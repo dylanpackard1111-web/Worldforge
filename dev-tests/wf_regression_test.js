@@ -11,7 +11,7 @@ const url=f=>pathToFileURL(path.resolve(f)).href;
 let pass=0,fail=0;const results=[];
 const ok=(c,m,detail='')=>{results.push([!!c,m,detail]);if(c){pass++;console.log('PASS',m,detail)}else{fail++;console.log('FAIL',m,detail)}};
 (async()=>{
- const b=await chromium.launch();const ctx=await b.newContext({...devices[dev]});const p=await ctx.newPage();
+ const b=await chromium.launch();/* M50: these checks use the shortcut buttons, which are off by default now */const _nc=b.newContext.bind(b),btnOn=()=>addEventListener('DOMContentLoaded',()=>{window.wfAncientSyncButtons=()=>document.body.classList.remove('wf-no-buttons');document.body.classList.remove('wf-no-buttons')});b.newContext=async o=>{const c=await _nc(o);await c.addInitScript(btnOn);return c};const ctx=await b.newContext({...devices[dev]});const p=await ctx.newPage();
  const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto(url(file));await p.waitForTimeout(600);
  const ev=(f,a)=>p.evaluate(f,a);const active=()=>ev(()=>document.querySelector('.wf-screen.active')?.id);
@@ -693,7 +693,7 @@ const ok=(c,m,detail='')=>{results.push([!!c,m,detail]);if(c){pass++;console.log
  const c4=await b.newContext({...devices[dev],acceptDownloads:true});const q=await c4.newPage();const e4=[];q.on('pageerror',e=>e4.push(e.message));
  await q.goto(url(file));await q.waitForTimeout(500);
  const qe=(f,a)=>q.evaluate(f,a);
- const begin=async(seed=250001)=>{await qe(seed=>{gameState.settings={difficulty:'standard',stewards:false};wfAncientCreateCampaign('LAG');gameState.worldState.randomSeed=seed;enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents()},seed);await q.waitForTimeout(250)};
+ const begin=async(seed=250001)=>{await qe(seed=>{gameState.settings={difficulty:'standard',stewards:false,buttons:true};wfAncientCreateCampaign('LAG');gameState.worldState.randomSeed=seed;enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents()},seed);await q.waitForTimeout(250)};
  await begin();
 
  /* Item 10 / 18: the AI interpreter is off by default and no secret is in the file */
@@ -813,7 +813,7 @@ const ok=(c,m,detail='')=>{results.push([!!c,m,detail]);if(c){pass++;console.log
  await qe(()=>{if(!$('eventSequence').hidden)wfAncientDismissEvents()});
 
  /* Item 12: a game week is a quarter of a month: from the same state, 4 game weeks ≈ 1 month, for each month of a year, on 5 seeds */
- const wk=await qe(()=>{const out=[];for(const seed of [250001,7,99,2024,31337]){gameState.settings={difficulty:'standard',stewards:false};wfAncientCreateCampaign('LAG');gameState.worldState.randomSeed=seed;let s=structuredClone(gameState);
+ const wk=await qe(()=>{const out=[];for(const seed of [250001,7,99,2024,31337]){gameState.settings={difficulty:'standard',stewards:false,buttons:true};wfAncientCreateCampaign('LAG');gameState.worldState.randomSeed=seed;let s=structuredClone(gameState);
    let dg=0,dp=0,ds=0,dr=0,date=true,ev=true;
    for(let m=0;m<12;m++){const a=resolveTurn(s,[]);let w=s;for(let k=0;k<4;k++)w=resolveTurn(w,[],{week:true});
     for(const id of WFAncientIds){const A=a.nations[id],W=w.nations[id];dg=Math.max(dg,Math.abs(A.economy.grain-W.economy.grain)/Math.max(5,A.economy.grain));dp=Math.max(dp,Math.abs(A.economy.population-W.economy.population)/A.economy.population);ds=Math.max(ds,Math.abs(A.stats.stability-W.stats.stability));for(const j of WFAncientIds)if(j!==id)dr=Math.max(dr,Math.abs(wfRel(a,id,j)-wfRel(w,id,j)))}
@@ -824,7 +824,7 @@ const ok=(c,m,detail='')=>{results.push([!!c,m,detail]);if(c){pass++;console.log
  ok(wk.every(x=>x.date&&x.ev&&x.dg<=0.03&&x.dp<=0.001&&x.ds<=0.5&&x.dr<=0.5),'M4-12 from the same state, 4 game weeks end where 1 month does, for every month of a year on 5 seeds (grain within 3%, population 0.1%, stability and relations 0.5, same date and same harvest, tribute, war and diplomacy events)',JSON.stringify(wk));
 
  /* Item 2: a defeated city levels off; standing orders keep a passive city fed */
- const ten=await qe(()=>{const run=(seed,pols,force)=>{gameState.settings={difficulty:'standard',stewards:false};wfAncientCreateCampaign('LAG');gameState.worldState.randomSeed=seed;let s=structuredClone(gameState);const pop=[];
+ const ten=await qe(()=>{const run=(seed,pols,force)=>{gameState.settings={difficulty:'standard',stewards:false,buttons:true};wfAncientCreateCampaign('LAG');gameState.worldState.randomSeed=seed;let s=structuredClone(gameState);const pop=[];
    /* Since the fairness rules (M3.5, M8) a passive Lagash is rarely conquered, so the defeat is set up directly: Lagash starts as Umma's tributary. */
    if(force){s.nations.LAG.overlord='UMM';s.nations.LAG.tributarySince=s.date.turn}
    for(let t=0;t<120;t++){const o=pols&&t===0?[{kind:'maintain_canals'},{kind:'levy_home',value:2},{kind:'grain_reserve',value:3},{kind:'refuse_demands'},{kind:'answer_calls',value:40}].map(policy=>({type:'set_policy',nationId:'LAG',policy})):[];s=resolveTurn(s,o);pop.push(s.nations.LAG.economy.population)}
