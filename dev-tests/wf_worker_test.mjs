@@ -57,10 +57,13 @@ await pg.evaluate(u=>wfAncientSaveAISettings({enabled:true,engine:'remote',url:u
 await pg.fill('#wfCommandText','Fix the canals and propose trade with Ur');await pg.click('#wfCommandSend');await pg.waitForTimeout(1200);
 let st=await pg.evaluate(()=>({q:gameState.pendingOrders.map(o=>o.type),log:$('wfActionLog')?.innerText||''}));
 ok(st.q.join()==='build_irrigation,propose_treaty','typed order read by the AI through the proxy and queued straight in',JSON.stringify(st));
+ok(/✨ AI/.test(st.log)&&/canal-diggers and envoys/.test(st.log),'the action log marks the entry as read by the AI and shows its one-line reply',st.log);
 ok(await pg.evaluate(()=>!JSON.stringify(gameState).includes('copper-reed')&&!localStorage.getItem('worldforge-country-1914')?.includes('copper-reed')),'passphrase never stored in the game state or save');
 const v=await pg.evaluate(()=>wfAncientVoice('UR','Will you trade?'));ok(v.by==='ai'&&/Relations stand/.test(v.text),'rival voice comes from the AI and passes the game\'s check',JSON.stringify(v));
 const ch=await pg.evaluate(()=>wfAncientChronicle([{type:'harvest',text:'The harvest brings 40 grain into the storehouses.'}]));ok(ch.used&&ch.accepted.length===1,'chronicle rewording comes back and passes the check',JSON.stringify(ch));
 env.PASSPHRASE='changed';await pg.evaluate(()=>{gameState.pendingOrders=[];renderLedger()});await pg.fill('#wfCommandText','Dig new canals');await pg.click('#wfCommandSend');await pg.waitForTimeout(1200);
 st=await pg.evaluate(()=>({q:gameState.pendingOrders.map(o=>o.type),note:WFAncientPlan?.note||''}));ok(st.q.join()==='build_irrigation','with the proxy refusing (401) the built-in parser still queues the order',JSON.stringify(st));
+ok(await pg.evaluate(()=>/wrong passphrase/.test($('wfToast')?.textContent||'')),'the fallback note gives the proxy\'s reason (here: wrong passphrase)');
+ok(await pg.evaluate(()=>/Offline: used the built-in parser/.test($('wfToast')?.textContent||'')&&!/✨ AI/.test($('wfActionLog').innerText)),'when the proxy fails, a toast says the built-in parser was used and the entry has no AI mark');
 ok(errs.length===0,'no page errors '+errs.join(' | '));
 srv.close();await b.close();console.log(`\nWorker checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0);
