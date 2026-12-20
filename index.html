@@ -2510,6 +2510,9 @@ function wfAncientUseScenario(key){key=WF_SCENARIOS[key]?key:"sumer";if(key===WF
  const data=key==="sumer"?WFScenarioBase:WF_SCENARIOS[key].data;if(!data)return false;
  for(const [name,obj] of Object.entries(T)){const src=data[name]??WFScenarioBase[name];if(Array.isArray(obj)){obj.length=0;obj.push(...structuredClone(src))}else{for(const k of Object.keys(obj))delete obj[k];Object.assign(obj,structuredClone(src))}}
  WFScenarioBase.orderLabels??=Object.fromEntries(Object.entries(WF_ANCIENT_ORDERS).map(([k,o])=>[k,o.label]));for(const [k,l] of Object.entries(WFScenarioBase.orderLabels))if(WF_ANCIENT_ORDERS[k])WF_ANCIENT_ORDERS[k].label=(key==="sumer"?null:data.orderLabels?.[k])||l;
+ /* G4: a scenario can change a few shared rules (data.rules); every key any scenario changes is reset to Sumer's value first. */
+ const ruleKeys=[...new Set(Object.values(WF_SCENARIOS).flatMap(sc=>Object.keys(sc.data?.rules||{})))];WFScenarioBase.rules??=Object.fromEntries(ruleKeys.map(k=>[k,WF_ANCIENT_RULES[k]]));
+ for(const k of ruleKeys)WF_ANCIENT_RULES[k]=(key==="sumer"?undefined:data.rules?.[k])??WFScenarioBase.rules[k];
  WFScenarioKey=key;return true}
 /* G2: Greece, spring 431 BCE (outbreak of the Peloponnesian War). Research handover research/wf_greece_431bce.js (Pleiades points, Thucydides 2.9 alliances).
    Powers, leaders, alliances and the war are sourced; population, levy, silver, walls and starting relations are game estimates. Still a preview:
@@ -2540,6 +2543,8 @@ WF_SCENARIOS.greece={key:"greece",title:"Peloponnesian War · 431 BCE",blurb:"At
    SYR:{name:"Syracuse",short:"Syracuse",leader:"No single ruler (assembly and generals)",government:"Democracy",site:"Syracuse (Sicily)",lat:37.070,lon:15.283,icon:"🐬",colour:"#f09a8a",treasury:20,production:17,stability:62,prestige:55,levy:40,army:26,grain:50,grainOutput:11,irrigation:1,partners:["COR","CAR"],noSuccession:true},
    CAR:{name:"Carthage",short:"Carthage",leader:"No single ruler (sufetes; names unknown for this period)",government:"Oligarchic republic (sufetes)",site:"Carthage (North Africa)",lat:36.853,lon:10.323,icon:"🌴",colour:"#b0905a",treasury:40,production:22,stability:66,prestige:60,levy:50,army:30,grain:55,grainOutput:12,irrigation:2,partners:["SYR"],noSuccession:true}
   }},
+ /* Greek grain ripens in early summer: Thucydides (2.19) puts the first invasion of Attica about eighty days after Plataea, "when the corn was ripe". Harvest at the end of May (game choice). */
+ rules:{harvestMonth:4},
  orderLabels:{build_irrigation:"Clear and drain new farmland",buy_timber:"Buy timber from sea traders",buy_copper:"Buy copper from sea traders",sell_grain:"Sell grain to sea traders"},
  WFAncientIds:["ATH","SPA","COR","THE","ARG","CRC","MAC","ODR","PER","SYR","CAR"],
  /* The five powers around the Isthmus sit closer together than their markers; small offsets (map units) with leader lines keep them apart. */
