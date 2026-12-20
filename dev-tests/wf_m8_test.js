@@ -9,7 +9,7 @@ let pass=0,fail=0;const ok=(c,m,d='')=>{if(c){pass++;console.log('PASS',m,d)}els
  const b=await chromium.launch();const p=await (await b.newContext({...devices[dev]})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  const ev=(f,a)=>p.evaluate(f,a);
  await p.goto(pathToFileURL(path.resolve(file)).href);await p.waitForTimeout(500);
- const begin=(c,sd)=>ev(([c,sd])=>{gameState.settings={difficulty:'standard'};wfAncientCreateCampaign(c);gameState.worldState.randomSeed=sd;enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents()},[c,sd]);
+ const begin=(c,sd)=>ev(([c,sd])=>{gameState.settings={difficulty:'standard',stewards:false};wfAncientCreateCampaign(c);gameState.worldState.randomSeed=sd;enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents()},[c,sd]);
 
  await begin('UMM',3);
  /* a rival that would attack (bad relations, much stronger) */
@@ -33,7 +33,7 @@ let pass=0,fail=0;const ok=(c,m,d='')=>{if(c){pass++;console.log('PASS',m,d)}els
  ok(coal.maxPending===1,'only one set of storm terms waits at a time (the side\'s leader sends them)',String(coal.maxPending));
 
  /* across 12 seeds, a weak, passive Umma never pays tribute to two cities in turn and never faces two separate attackers */
- const sweep=await ev(()=>{const out=[];for(let seed=1;seed<=12;seed++){gameState.settings={difficulty:'standard'};wfAncientCreateCampaign('UMM');gameState.worldState.randomSeed=seed*7919;enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents();const s=gameState,P='UMM';
+ const sweep=await ev(()=>{const out=[];for(let seed=1;seed<=12;seed++){gameState.settings={difficulty:'standard',stewards:false};wfAncientCreateCampaign('UMM');gameState.worldState.randomSeed=seed*7919;enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents();const s=gameState,P='UMM';
   s.nations[P].economy.levy=Math.min(s.nations[P].economy.levy,1);for(const id of WFAncientIds)if(id!==P)s.nations[id].diplomacy.relations[P]=Math.min(wfRel(s,id,P),-20);
   const ov=new Set();let sepWars=0;for(let m=0;m<36;m++){wfAncientSetStep({kind:'month'});wfAncientAdvance({force:true});if(!$('eventSequence').hidden)wfAncientDismissEvents();if(s.nations[P].overlord)ov.add(s.nations[P].overlord);sepWars=Math.max(sepWars,s.wars.filter(w=>!w.ended&&wfAncientSide(w,P)).length)}
   out.push({seed,ov:ov.size,sepWars})}return out});
