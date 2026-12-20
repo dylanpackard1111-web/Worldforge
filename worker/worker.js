@@ -73,6 +73,7 @@ The player rules the city named in facts.player. Reply only with JSON matching t
 
 How to read the request:
 - Split the instruction into separate actions and give one order for each. Use only the order types in the schema and only city ids that appear in facts (facts.cities keys, facts.player.id).
+- facts.recent lists the latest chronicle entries; use them to understand what just happened.
 - Use the facts for every number. Never invent a figure, a city, a person, a god or an event. If the player asks about history the facts do not cover, say so in "reply" and order nothing for it.
 - If the request is unclear or could mean very different things, order nothing for that part, ask one short "question", and give up to 4 "choices" ({label, text}); each text is a plain instruction the game can read.
 - Put any part you cannot turn into an order in "notUnderstood", quoting the player's words.
@@ -99,6 +100,7 @@ Order types and their fields (set every other field to null):
 const VOICE_PROMPT = `You speak as the ruler of a Sumerian city about 2500 BCE, answering a message from the player's city, in a game.
 Reply only with JSON {"reply": "..."} of at most 3 short sentences (under 350 characters).
 - Speak as facts.city.ruler, with the temperament in facts.city.persona and facts.city.personaLine. You may name facts.city.god.
+- facts.recent and facts.ledger say what has passed between the cities; you may refer to them.
 - Use only names and numbers that appear in the facts. Do not invent events, people or places.
 - Never promise, agree, accept, swear or offer a deal: the game's rules decide every outcome when time advances. You may hint at your mood, your worries and what would please you.
 - Plain words, no modern idioms.`;
