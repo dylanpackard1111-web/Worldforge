@@ -2931,15 +2931,24 @@ function wfAncientSummaryCard(start,events,stop,stepsDone,unit){
    ["Standing orders",(pol.length?pol.concat(Object.entries(polActs).map(([k,v])=>k+" ×"+v)):[(s.policies||[]).length?"Your standing orders took no action.":"No standing orders in force."]).concat(lapsedTip)]]}}
 let WFAncientBusy=false;
 /* Advances time by the chosen step. Orders queued now are carried out in the first step; standing orders act every month. */
-const WF_ANCIENT_STEWARD_WORDS={improve_relations:"sent envoys",propose_treaty:"offered a trade agreement",raise_levy:"raised the levy",release_levy:"sent levy home to the fields",build_irrigation:"dug canals",improve_harvest:"organised field work",fortify_city:"strengthened the walls",build_temple:"funded temple works"};
+const WF_ANCIENT_STEWARD_WORDS={improve_relations:"sent envoys",propose_treaty:"offered a trade agreement",raise_levy:"raised the levy",release_levy:"sent levy home to the fields",build_irrigation:"dug canals",improve_harvest:"organised field work",fortify_city:"strengthened the walls",build_temple:"funded temple works",respond_treaty:"accepted trade offers"};
 /* The domestic part of the rival cities' own order rules (wfAncientAIOrders), run on a copy so nothing is changed; no war, march or diplomacy. Standing orders still apply on top. */
 function wfAncientStewardOrders(s){return wfAncientStewardSplit(s).routine}
 /* M41: the stewards weigh everything a rival city would do. Routine work (and envoys or trade offers) goes ahead; big steps (war, peace, alliances, demands, marches)
    pause time and wait for your yes. A step you turn down is not raised again with the same city for 12 months. */
-function wfAncientStewardRoutine(o){return !!WF_ANCIENT_STEWARD_WORDS[o.type]&&(o.type!=="propose_treaty"||o.treatyType==="trade")}
+function wfAncientStewardRoutine(o){return !!WF_ANCIENT_STEWARD_WORDS[o.type]&&(o.type!=="propose_treaty"||o.treatyType==="trade")&&(o.type!=="respond_treaty"||o.offerType==="trade")}
+/* M44: offers waiting for you. A trade offer from a city that is not hostile is accepted as routine (unless a standing order already answers trade offers);
+   an alliance you could accept, or a tributary's plea for lower tribute, is a big step that waits for your yes. Peace offers and demands already stop time. */
+function wfAncientStewardAnswers(s){const P=s.playerNation,out=[],pol=(s.policies||[]).some(p=>p.kind==="routine_offers");
+ for(const t of s.treaties){if(t.status!=="proposed"||t.proposedTo!==P||!s.nations[t.proposedBy]||wfAncientQueuedAnswer(t.id,s)||wfAtWar(s,P,t.proposedBy))continue;const by=t.proposedBy,rel=wfRel(s,P,by),mk=(why)=>({type:"respond_treaty",treatyId:t.id,decision:"accept",targetNation:by,offerType:t.type,nationId:P,steward:true,reason:why,label:(t.type==="trade"?"Accept trade agreement with ":t.type==="alliance"?"Accept alliance with ":"Lower the tribute of ")+wfShort(by)});
+  if(t.type==="trade"&&!pol&&rel>=0)out.push(mk("relations with "+wfShort(by)+" are "+Math.round(rel)+"; trade earns each side "+wfR.tradeSilver+" silver a month"));
+  else if(t.type==="alliance"&&rel>=25&&!wfAncientAllianceConflict(s,P,by))out.push(mk(wfShort(by)+" offers an alliance and relations are "+Math.round(rel)+"; you would be expected to answer its calls to arms"));
+  else if(t.type==="relief"){const fv=wfAncientForecast(s,by);out.push(mk(wfShort(by)+" asks you to lower its tribute; it has "+wfFmt(fv.cover)+" months of grain"))}}
+ return out}
 function wfAncientStewardSplit(s){const out={routine:[],big:[]};if(s.settings?.stewards===false||!s.nations?.[s.playerNation])return out;const P=s.playerNation,levyRule=(s.policies||[]).some(p=>p.kind==="levy_home"),no=(s.ui?.stewardNo||[]).filter(x=>x.until>=s.date.turn);
  for(const o0 of wfAncientAIOrders(structuredClone(s),P)){const o={...o0,nationId:P,steward:true};if(levyRule&&/levy/.test(o.type))continue;
   if(wfAncientStewardRoutine(o))out.routine.push(o);else if(WF_ANCIENT_ORDERS[o.type]&&!no.some(x=>x.k===o.type+":"+(o.targetNation||"")))out.big.push(o)}
+ for(const o of wfAncientStewardAnswers(s)){if(wfAncientStewardRoutine(o))out.routine.push(o);else if(!no.some(x=>x.k===o.type+":"+(o.targetNation||"")))out.big.push(o)}
  return out}
 let WFAncientStewardPending=null;
 function wfAncientOpenStewardPlan(big){WFAncientStewardPending=null;const plan={where:"actions",text:"",steward:true,talk:false,engine:"rules",offline:false,note:"",question:null,choices:null,offers:[],notUnderstood:[],reply:"",rejected:[],orders:[],removed:[],fixes:[],advice:[]};
