@@ -2909,6 +2909,10 @@ function wfAncientSummaryCard(start,events,stop,stepsDone,unit){
    ["Standing orders",(pol.length?pol.concat(Object.entries(polActs).map(([k,v])=>k+" ×"+v)):[(s.policies||[]).length?"Your standing orders took no action.":"No standing orders in force."]).concat(lapsedTip)]]}}
 let WFAncientBusy=false;
 /* Advances time by the chosen step. Orders queued now are carried out in the first step; standing orders act every month. */
+const WF_ANCIENT_STEWARD_WORDS={raise_levy:"raised the levy",release_levy:"sent levy home to the fields",build_irrigation:"dug canals",improve_harvest:"organised field work",fortify_city:"strengthened the walls",build_temple:"funded temple works"};
+/* The domestic part of the rival cities' own order rules (wfAncientAIOrders), run on a copy so nothing is changed; no war, march or diplomacy. Standing orders still apply on top. */
+function wfAncientStewardOrders(s){if(s.settings?.stewards===false||!s.nations?.[s.playerNation])return [];const P=s.playerNation,levyRule=(s.policies||[]).some(p=>p.kind==="levy_home");
+ return wfAncientAIOrders(structuredClone(s),P).filter(o=>WF_ANCIENT_STEWARD_WORDS[o.type]&&!(levyRule&&/levy/.test(o.type))).map(o=>({...o,nationId:P,steward:true}))}
 function wfAncientAdvance(opts={}){
  if(!wfAncientMode())return WFAncientBaseAdvance();
  if(WFAncientBusy)return;
@@ -2923,7 +2927,11 @@ function wfAncientAdvance(opts={}){
   wfAncientSnapshot();
   const start=wfAncientFigures(gameState),orders=gameState.pendingOrders.map(o=>{const c={...o};delete c.explanation;delete c.said;delete c.entry;delete c.via;delete c.reply;return c});wfAncientLockActions();gameState.pendingOrders=[];const goals0=wfAncientGoalSnapshot(gameState);
   let all=[],done=0,stop=null;const t0=gameState.date.turn;
-  for(let i=0;i<plan.count;i++){const prev=wfAncientWatch(gameState);all=all.concat(wfAncientOneStep(plan.unit,i===0?orders:[]));done++;
+  const stewardDid=[];
+  for(let i=0;i<plan.count;i++){const prev=wfAncientWatch(gameState);let so=i===0?orders:[];
+   /* M40: as in Pax, your country does not sit idle: in a month with no orders from you, your stewards do routine work by the rival cities' own rules. */
+   if(!so.length&&(plan.unit!=="week"||!(Number(gameState.date.week)||0))){so=wfAncientStewardOrders(gameState);for(const o of so)stewardDid.push(o.type)}
+   all=all.concat(wfAncientOneStep(plan.unit,so));done++;
    if(plan.count>1||plan.until){stop=wfAncientStopReason(prev,gameState);if(stop)break}}
   const remaining=plan.until&&stop?0:plan.count-done;
   gameState.ui.jump=stop&&remaining>0?{unit:plan.unit,remaining,until:false}:null;
@@ -2931,7 +2939,7 @@ function wfAncientAdvance(opts={}){
   mapView=gameState.map.view;renderMap();renderLedger();if(gameState.ui.activePanel)renderActivePanel();persist();
   if(stop)stop.at=wfAncientDateText(gameState.date);
   const details=wfAncientPlaybackEvents(all,gameState.playerNation),card=wfAncientSummaryCard(start,all,stop,done,plan.unit);
-  card.goals=wfAncientGoalSnapshot(gameState).map(g=>({...g,from:(goals0.find(x=>x.k===g.k)||g).pct}));const seq=details.filter(e=>e.type!=="report");gameState.ui.eventPlayback={active:true,index:0,events:[...seq,card]};wfAncientShowEvent(0);if(seq.length)wfAncientStartAuto();wfAncientChronicleAfter(all);
+  if(stewardDid.length){const c={};for(const t of stewardDid)c[t]=(c[t]||0)+1;const parts=Object.entries(c).map(([t,k])=>WF_ANCIENT_STEWARD_WORDS[t]+(k===1?"":k===2?" twice":" "+k+" times"));card.figures=(card.figures||[]).concat(["Your stewards acted where you gave no orders: "+(parts.length>1?parts.slice(0,-1).join(", ")+" and "+parts[parts.length-1]:parts[0])+". Turn this off in ⚙️ Settings."])}card.goals=wfAncientGoalSnapshot(gameState).map(g=>({...g,from:(goals0.find(x=>x.k===g.k)||g).pct}));const seq=details.filter(e=>e.type!=="report");gameState.ui.eventPlayback={active:true,index:0,events:[...seq,card]};wfAncientShowEvent(0);if(seq.length)wfAncientStartAuto();wfAncientChronicleAfter(all);
  }catch(e){$("mapStatus").textContent="Turn rejected: "+e.message;wfAncientToast("Time could not be advanced: "+e.message);console.error(e)}
  finally{WFAncientBusy=false;wfAncientSyncStepUi();wfAncientSyncCommandBar()}
 }
@@ -3248,7 +3256,7 @@ function wfAncientPanelContent(key){
   return {title:"Royal and temple advisor",html:`${wfAncientAdvisorAskHtml()}<h4>Full report</h4><p class="muted tiny">Advice is calculated from the same forecast the rival cities use.</p>${wfAncientAmbitionsHtml()}${notes.map(x=>`<div class="advisor-note"><p>${escapeText(x)}</p></div>`).join("")}${wfAncientWarOptionsHtml()}<h4>Suggested actions</h4><div class="actiongrid">${wfAncientOrderButton("build_irrigation")}${wfAncientOrderButton("improve_harvest")}${wfAncientOrderButton("release_levy")}${wfAncientOrderButton("build_temple")}</div>`};
  }
  if(key==="ancientSettings"){
-  return {title:"World settings",html:`<div class="actiongrid"><button id="ancientSave">Save campaign</button><button id="ancientSlots">Save slots</button><button id="ancientExport">Export campaign save</button><button id="ancientImport">Import campaign save</button><button id="ancientExportHtml">Export playable HTML</button><button id="ancientExit">Return to main menu</button><button id="wfRewind">Go back one step<small>${wfAncientRewindList().length} kept (up to 3) · a jump counts as one</small></button></div><p class="muted tiny">The campaign is saved as one unified gameState. If Safari restricts local storage for a downloaded HTML file, use campaign export/import to keep a backup. No API credentials are stored here.</p><p class="muted tiny">Campaign seed: ${escapeText(String(wfSeed(s)))}. The same seed and the same orders always give the same campaign.${s.campaign?.rewinds?" Turns rewound so far: "+s.campaign.rewinds+".":""}</p><p id="saveFeedback" class="muted tiny"></p>${wfAncientAISettingsHtml()}`};
+  return {title:"World settings",html:`<label class="wf-switch tiny"><input type="checkbox" id="wfStewards" ${gameState.settings?.stewards===false?"":"checked"} onchange="gameState.settings=gameState.settings||{};gameState.settings.stewards=this.checked;persist()"> Stewards: in a month with no orders from you, your officials do routine work (field work, canals, levy, walls, temple) by the same rules the rival cities use. No war or diplomacy.</label><div class="actiongrid"><button id="ancientSave">Save campaign</button><button id="ancientSlots">Save slots</button><button id="ancientExport">Export campaign save</button><button id="ancientImport">Import campaign save</button><button id="ancientExportHtml">Export playable HTML</button><button id="ancientExit">Return to main menu</button><button id="wfRewind">Go back one step<small>${wfAncientRewindList().length} kept (up to 3) · a jump counts as one</small></button></div><p class="muted tiny">The campaign is saved as one unified gameState. If Safari restricts local storage for a downloaded HTML file, use campaign export/import to keep a backup. No API credentials are stored here.</p><p class="muted tiny">Campaign seed: ${escapeText(String(wfSeed(s)))}. The same seed and the same orders always give the same campaign.${s.campaign?.rewinds?" Turns rewound so far: "+s.campaign.rewinds+".":""}</p><p id="saveFeedback" class="muted tiny"></p>${wfAncientAISettingsHtml()}`};
  }
  if(key==="history"){
   return {title:"Chronicle",html:wfAncientBackButton()+(s.chronicle.slice().reverse().map(e=>`<div class="eventrow"><small>${monthNames[e.date.month]} ${Math.abs(e.date.year)} BCE${e.toldBy==="chronicler"?' · <span class="wf-told" title="Reworded by the AI chronicler and checked against the record">AI chronicler wording, checked</span>':""}</small><p>${escapeText(wfAncientTold(e))}</p>${e.why?.length?`<p class="muted tiny">${escapeText(e.why.join(" "))}</p>`:""}</div>`).join("")||'<p class="muted">No events recorded.</p>')};

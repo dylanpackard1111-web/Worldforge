@@ -15,7 +15,7 @@ let pass=0,fail=0;const ok=(c,m,d='')=>{if(c){pass++;console.log('PASS',m,d)}els
    /* every "In/By <Month>, X." or "Then X." clause must be one of this stretch's headlines (harvest lines reworded back) */
    const story=card.story||'';const clauses=[...story.matchAll(/(?:In|By) [A-Z][a-z]+, ([^.]+)\.|Then ([^.]+)\./g)].map(m=>(m[1]||m[2]).replace(/^(.+?) brings in a harvest of ([\d.]+) grain$/,"$1's harvest: $2 grain"));
    /* M38: "Uruk and Ur send gifts to Lagash" merges two headlines; a headline may start lower-case mid-sentence ("sickness in Kish"). */
-   const known=c=>{const lc=new Set([...heads].map(h=>h.toLowerCase()));if(lc.has(c.toLowerCase()))return true;const g=c.match(/^(.+) send gifts to (\S+)$/);return !!g&&g[1].split(/, | and /).every(n=>lc.has((n+' sends gifts to '+g[2]).toLowerCase()))};
+   const known=c=>{const lc=new Set([...heads].map(h=>h.toLowerCase()));if(lc.has(c.toLowerCase())||[...lc].some(h=>/\d$/.test(c)&&h.startsWith(c.toLowerCase()+'.')))return true;/* the clause regex stops at a decimal point ("levy to 5.0") */const g=c.match(/^(.+) send gifts to (\S+)$/);return !!g&&g[1].split(/, | and /).every(n=>lc.has((n+' sends gifts to '+g[2]).toLowerCase()))};
    return {story,clauses,unknown:clauses.filter(c=>!known(c)),shown:!!document.querySelector('#eventCopy .wf-story'),list:!!document.querySelector('#eventCopy details'),type:card.type}},[city,step,seed]);
   ok(r.story.length>20&&r.shown,`${city} ${step}: the summary card opens with a story paragraph`,r.story.slice(0,140));
   ok(r.clauses.length>=1&&r.unknown.length===0,`${city} ${step}: every happening in the story is one of this stretch's own events`,JSON.stringify(r.unknown));
