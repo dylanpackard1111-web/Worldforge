@@ -1,0 +1,30 @@
+// Milestone 32: questions typed in the order box go to the Advisor; "What does Umma want?" is answered from the game's figures;
+// "march on the Gu'edena" in a war marches on the city that contests the fields; "ask Ur to join us against Umma" outside a war names Umma.
+// Run: node dev-tests/wf_m32_test.js ../index.html "iPhone 13"
+const {chromium,devices}=require('playwright');const path=require('path');
+const file='file://'+path.resolve(__dirname,process.argv[2]||'../index.html'),dev=process.argv[3]||'iPhone 13';
+let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m,x||'')}};
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({...devices[dev],deviceScaleFactor:1})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto(file);await p.waitForTimeout(500);
+await p.evaluate(()=>{localStorage.clear();gameState.settings={difficulty:'standard'};wfAncientCreateCampaign('LAG');enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents()});
+const plan=t=>p.evaluate(async t=>{const r=await wfAncientMakePlan(t,"actions");return {o:r.checked.map(x=>x.order.type+':'+(x.order.targetNation||'')+(x.err?':ERR':'')),q:r.question||'',ch:(r.choices||[]).map(c=>c.text),adv:(r.advice||[]).join(' ')}},t);
+let r=await plan("ask Ur to join us against Umma");
+ok(/not at war with Umma/.test(r.q)&&r.ch.some(c=>/Declare war on umma/i.test(c))&&r.ch.some(c=>/alliance to ur/i.test(c))&&!r.o.length,'outside a war, "ask Ur to join us against Umma" asks about Umma (not Ur) and offers war on Umma or an alliance with Ur',JSON.stringify(r));
+await p.evaluate(()=>{for(const [a,b] of [['LAG','UMM'],['UMM','LAG']])gameState.nations[a].diplomacy.atWarWith.push(b)});
+r=await plan("march the levy to the Gu'edena");ok(r.o.join()==='march_levy:UMM'&&/change hands through peace terms/.test(r.adv),'in a war, "march the levy to the Gu\'edena" marches on Umma, with the reason',JSON.stringify(r));
+r=await plan("seize the Gu'edena");ok(/already hold/.test(r.q),'"seize the Gu\'edena" while holding them still asks how to keep them',JSON.stringify(r));
+await p.evaluate(()=>{for(const [a,b] of [['LAG','UMM'],['UMM','LAG']])gameState.nations[a].diplomacy.atWarWith=gameState.nations[a].diplomacy.atWarWith.filter(x=>x!==b);gameState.ui.advisorLog=[];closeContextPanel()});
+await p.fill('#wfCommandText','How are we doing?');await p.click('#wfCommandSend');await p.waitForTimeout(400);
+r=await p.evaluate(()=>({panel:gameState.ui.activePanel,log:(gameState.ui.advisorLog||[]).map(m=>m.title),q:gameState.pendingOrders.length,txt:document.querySelector('.wf-adv-log')?.innerText||''}));
+ok(r.panel==='advisor'&&r.log.join()==='Game summary'&&r.q===0&&/Storehouses:/.test(r.txt),'a question in the order box opens the Advisor with a game summary; nothing is queued',JSON.stringify(r).slice(0,300));
+await p.evaluate(()=>closeContextPanel());await p.fill('#wfCommandText','What does Umma want?');await p.click('#wfCommandSend');await p.waitForTimeout(400);
+r=await p.evaluate(()=>{const m=(gameState.ui.advisorLog||[]).at(-1);return {panel:gameState.ui.activePanel,t:m?.title,l:(m?.lines||[]).join(' | ')}});
+ok(r.panel==='advisor'&&r.t==='What Umma wants'&&/Its relations with you: -?\d+/.test(r.l)&&/claims the Gu'edena border fields, which you hold/.test(r.l)&&/levy strength/.test(r.l),'"What does Umma want?" answers with relations, its claim on the Gu\'edena and its strength',JSON.stringify(r).slice(0,500));
+await p.fill('#wfAdvText','what is Ur up to');await p.click('#wfAdvSend');await p.waitForTimeout(300);
+r=await p.evaluate(()=>(gameState.ui.advisorLog||[]).at(-1)?.title);ok(r==='What Ur wants','the Advisor box also answers questions about a named city',r);
+await p.evaluate(()=>{closeContextPanel();gameState.ui.advisorLog=[]});await p.fill('#wfCommandText',"Can we take the Gu'edena?");await p.click('#wfCommandSend');await p.waitForTimeout(400);
+r=await p.evaluate(()=>({panel:gameState.ui.activePanel,adv:(gameState.ui.advisorLog||[]).length}));ok(r.panel==='actions'&&r.adv===0,'a question the rules can answer with choices ("Can we take the Gu\'edena?") stays in Actions',JSON.stringify(r));
+r=await p.evaluate(()=>{const s=resolveTurn(structuredClone(gameState),[{type:'propose_treaty',treatyType:'alliance',targetNation:'UR',nationId:'LAG',label:'x'}]);return s.lastTurnEvents.map(e=>e.text).find(t=>/proposes/.test(t)&&/Ur City/.test(t))||''});
+ok(/proposes an alliance agreement/.test(r),'"proposes an alliance" (not "a alliance")',r);
+ok(errs.length===0,'no page errors '+errs.join(' | '));
+await b.close();console.log(`\nM32 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
