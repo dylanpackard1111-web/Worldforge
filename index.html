@@ -3733,6 +3733,7 @@ function wfAncientIdeas(s=gameState){const P=s.playerNation,n=s.nations[P];if(!n
  for(const t of besiegers){const od=wfAncientOdds(s,P,"sally",t);if(od&&od.p>=0.45)mk("Sally out against "+wfShort(t),{type:"sally_out",targetNation:t})}
  for(const t of wars){const od=wfAncientOdds(s,P,"march",t);if(od&&od.p>=0.55)mk("March on "+wfShort(t),{type:"march_levy",targetNation:t});else if(od&&wfAncientOdds(s,P,"march",t,2)?.p>od.p+0.1)mk("Raise the levy",{type:"raise_levy"});mk("Make peace with "+wfShort(t),{type:"make_peace",targetNation:t,terms:{captives:"return"}})}
  if(f.cover<3)mk("Put the city on lean rations",{type:"set_rations",mode:"lean"});
+ if(e.silver<3&&f.cover>=6)mk("Sell grain for silver",{type:"sell_grain"}); /* M70 */
  if(f.canalsShort||e.irrigation<4)mk("Dig new canals",{type:"build_irrigation"});
  if(f.monthsToHarvest<=4)mk("Organise field work",{type:"improve_harvest"});
  if(n.stats.stability<55)mk("Build temple works",{type:"build_temple"});

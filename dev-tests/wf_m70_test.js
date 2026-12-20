@@ -21,5 +21,7 @@ ok(r.ds>0.9,'silver rises by about 1 (trade income aside)',r.ds);
 ok(/less than 2 months of food/.test(r.e3||''),'no sale that leaves under 2 months of food',r.e3);
 const a=await p.evaluate(async()=>{await wfAncientAdvisorAsk('How can we get more silver?');const m=gameState.ui.advisorLog.slice(-1)[0];return m.lines.join(' ')+' || '+(m.suggest||[]).join(';')});
 ok(/Gulf traders pay 1 silver for 8 grain/.test(a)&&/Sell grain/.test(a),'the Advisor offers the grain sale for silver',a);
+const idea=await p.evaluate(()=>{localStorage.clear();wfAncientCreateCampaign('LAG');gameState.nations.LAG.economy.silver=1;gameState.nations.LAG.economy.grain=60;return wfAncientIdeas().map(x=>x.text).join('; ')});
+ok(/Sell grain for silver/.test(idea),'ideas suggest selling grain when silver is low and stores full',idea);
 ok(!errs.length,'no page errors',errs.join(' | '));
 await b.close();console.log(`\nM70 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
