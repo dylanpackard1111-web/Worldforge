@@ -1694,7 +1694,24 @@ function wfAncientMonthlyEconomy(s,id,record,o={}){
 /* Weekly chances: a monthly chance p becomes q = 1 - (1 - p)^(1/4) each week. The month's single seeded draw u decides the week:
    week k fires when 1-(1-q)^k <= u < 1-(1-q)^(k+1), so over four weeks the event happens exactly when u < p, as in a one-month step. */
 function wfAncientWeekFires(u,p,wk){if(!(p>0))return false;const q=1-Math.pow(1-Math.min(1,p),1/4),lo=wk===0?0:1-Math.pow(1-q,wk),hi=1-Math.pow(1-q,wk+1);return u>=lo&&u<hi}
+/* M27: a world that does not wait for you. Rare seeded events with small, labelled effects (game events, drawn from hazards attested for early Sumer:
+   river floods that breach canals, sickness, and raids from the eastern highlands, as in Eannatum of Lagash's wars with Elam). */
+const WF_ANCIENT_NATURE={floodChance:0.035,floodMonths:[2,3,4],sicknessChance:0.012,raidChance:0.014,raidTargets:["LAG","UMM","UR","ERI","URK"],raidRepelLevy:2.5};
+function wfAncientNatureEvents(s,record,fires){const R=WF_ANCIENT_NATURE,ids=WFAncientIds.filter(id=>s.nations[id]?.economy),pick=(key,list)=>list[Math.floor(wfAncientRand(wfSeed(s),s.date.turn,key)*list.length)%list.length];
+ if(!ids.length)return;
+ if(R.floodMonths.includes(s.date.month)&&fires(wfAncientRand(wfSeed(s),s.date.turn,"flood"),R.floodChance)){const id=pick("floodCity",ids),n=s.nations[id],e=n.economy,lost=Math.min(e.grain,Math.round(e.grain*0.1*10)/10),irr=e.irrigation>1.5?0.5:0;
+  e.grain=Math.max(0,e.grain-lost);e.irrigation=Math.max(1,e.irrigation-irr);
+  record("The spring flood breaks its banks near "+n.name+": "+(irr?"canals are breached (irrigation −"+irr+") and ":"")+wfFmt(lost)+" grain is lost in flooded storehouses (a game event).",id,wfHome(id),"economy",[id],{headline:"Flood at "+wfShort(id),why:["Spring floods on the Tigris and Euphrates could breach canals and levees."]})}
+ if(fires(wfAncientRand(wfSeed(s),s.date.turn,"sickness"),R.sicknessChance)){const id=pick("sickCity",ids),n=s.nations[id],e=n.economy,d=Math.round(e.population*0.025*10)/10;
+  e.population=Math.max(1,e.population-d);n.stats.stability=clamp(n.stats.stability-3,0,100);
+  record("Sickness spreads through "+n.name+": population −"+wfFmt(d)+", stability −3 (a game event).",id,wfHome(id),"politics",[id],{headline:"Sickness in "+wfShort(id)})}
+ if(fires(wfAncientRand(wfSeed(s),s.date.turn,"raid"),R.raidChance)){const list=R.raidTargets.filter(id=>s.nations[id]?.economy);if(!list.length)return;const id=pick("raidCity",list),n=s.nations[id],e=n.economy,home=e.levyAway?0:e.levy;
+  if(home>=R.raidRepelLevy){n.stats.stability=clamp(n.stats.stability+2,0,100);n.stats.prestige=clamp((n.stats.prestige||0)+2,0,100);
+   record("Raiders from the eastern highlands strike at "+n.name+"'s outlying fields, but its levy ("+wfFmt(home)+" units at home) drives them off: stability +2, prestige +2 (a game event).",id,wfHome(id),"military",[id],{headline:wfShort(id)+" drives off highland raiders",why:["A levy of "+R.raidRepelLevy+" units or more at home drives raiders off."]})}
+  else{const lost=Math.min(e.grain,Math.max(2,Math.round(e.grain*0.15*10)/10));e.grain=Math.max(0,e.grain-lost);n.stats.stability=clamp(n.stats.stability-3,0,100);
+   record("Raiders from the eastern highlands plunder "+n.name+"'s outlying fields and granaries: "+wfFmt(lost)+" grain lost, stability −3. With "+wfFmt(home)+" levy units at home, no one could stop them (a game event).",id,wfHome(id),"military",[id],{headline:"Highland raiders plunder "+wfShort(id),why:["A levy of "+R.raidRepelLevy+" units or more at home would have driven them off."]})}}}
 function wfAncientPolitics(s,record,o={}){const f=Number.isFinite(o.frac)?o.frac:1,wk=o.wk||0,fires=(u,p)=>o.weekly?wfAncientWeekFires(u,p,wk):u<p;
+ wfAncientNatureEvents(s,record,fires);
  for(const def of Object.values(WF_ANCIENT_FIELDS)){const [a,b]=def.claimants;if(!s.nations[a]||!s.nations[b]||!s.borderFields?.[def.id])continue;for(const [x,y] of [[a,b],[b,a]])if(wfRel(s,x,y)>-40)s.nations[x].diplomacy.relations[y]=Math.max(-40,wfRel(s,x,y)-wfR.fieldsGrievance*f)}
  /* Relations drift with events (labelled game reasons, not recorded conflicts):
     a tributary resents its overlord; trading with a city's bitter rival sours relations with it; neighbours sometimes quarrel over canal water and field edges. */
@@ -3089,6 +3106,7 @@ function wfAncientAdvisorAnswer(kind,s=gameState){const P=s.playerNation,n=s.nat
   if(f.beforeHarvest<0)L.push("⚠ Grain runs out about "+Math.max(0,Math.floor(f.cover))+" months from now, before the harvest.");
   if(n.overlord)L.push("You are a tributary of "+sh(n.overlord)+": "+Math.round(wfR.tributeShare*100)+"% of each harvest goes to it.");
   if(e.blockaded)L.push("⚠ "+sh(e.blockadedBy)+" is blockading the city.");
+  if(WF_ANCIENT_NATURE.raidTargets.includes(P)&&(e.levyAway?0:e.levy)<WF_ANCIENT_NATURE.raidRepelLevy)L.push("Raiders from the eastern highlands sometimes strike this city. A levy of "+WF_ANCIENT_NATURE.raidRepelLevy+" units at home drives them off; you have "+wfFmt(e.levyAway?0:e.levy)+".");
   if(!L.length)L.push("No neighbour is hostile now, and the storehouses will last to the harvest. Your city defence is "+wfFmt(def)+".");
   return {title:"Threats",lines:L}}
  return {title:"Strategic advice",lines:wfAncientAdvisorNotes(s).slice(0,4)}}
