@@ -64,8 +64,8 @@ const ok=(c,m,detail='')=>{if(c){pass++;console.log('PASS',m,detail)}else{fail++
  /* ---------- 5. A year jump plays on the map, and the review card leads with headlines ---------- */
  await begin('LAG',99);
  await ev(()=>{for(const id of WFAncientIds)if(id!=='LAG'){gameState.nations[id].ai=gameState.nations[id].ai||{};gameState.nations[id].ai.enabled=false}wfAncientSetStep({kind:'year'});wfAncientAdvance({force:true});wfAncientStopAuto();const pb=gameState.ui.eventPlayback;wfAncientShowEvent(pb.events.length-1)});
- const rv=await ev(()=>({title:$('eventTitle').textContent,lis:document.querySelectorAll('#eventCopy > .wf-headlines li').length,more:!!document.querySelector('#eventCopy details.wf-review-more'),open:document.querySelector('#eventCopy details.wf-review-more')?.open,full:$('eventCopy').textContent}));
- ok(/Year in review/.test(rv.title)&&rv.lis>=1&&rv.more&&!rv.open&&/Stores and people/.test(rv.full),'the year card leads with headlines and one line of figures; the full report is folded away, not lost',JSON.stringify({t:rv.title,lis:rv.lis}));
+ const rv=await ev(()=>({title:$('eventTitle').textContent,lis:document.querySelectorAll('#eventCopy > .wf-headlines li, #eventCopy > .wf-story').length,more:!!document.querySelector('#eventCopy details.wf-review-more'),open:document.querySelector('#eventCopy details.wf-review-more')?.open,full:$('eventCopy').textContent}));
+ ok(/Year in review/.test(rv.title)&&rv.lis>=1&&rv.more&&!rv.open&&/Stores and people/.test(rv.full),'the year card leads with headlines (or the story, from M11) and one line of figures; the full report is folded away, not lost',JSON.stringify({t:rv.title,lis:rv.lis}));
  await ev(()=>wfAncientDismissEvents());
 
  /* ---------- 6. An old save still loads and plays ---------- */
