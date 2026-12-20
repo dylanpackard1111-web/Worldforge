@@ -375,6 +375,8 @@ body:not(.wf-no-buttons) .wf-typed-hint{display:none}
 
 .ancient-campaign #worldMap .wf-control{fill-opacity:.26;stroke-opacity:.85;stroke-width:1.5}
 .ancient-campaign #worldMap .wf-control-tributary{fill-opacity:.34;stroke-dasharray:3 2.5}
+.ancient-campaign #worldMap .ancient-map-city circle.city-core{stroke:#fff8e4;stroke-width:2.2}
+.ancient-campaign #worldMap .ancient-map-city circle.city-shadow{pointer-events:none}
 .wf-contacts{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 8px;margin:0 -2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .wf-contacts::-webkit-scrollbar{display:none}
 .wf-contact{position:relative;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:62px;padding:7px 8px 6px;border-radius:12px;border:1px solid #ffffff1f;background:#ffffff0d;color:inherit;font:inherit;cursor:pointer}
@@ -908,7 +910,7 @@ function wfAncientRenderMapLayer(){
   body.appendChild(svgEl("circle",{class:"city-hit",r:15,fill:"transparent"}));
   if(n?.economy?.blockaded)body.appendChild(svgEl("circle",{class:"city-siege-ring",r:17.5,fill:"none"}));
   const lord=n?.overlord||n?.governedBy;if(lord)body.appendChild(svgEl("circle",{class:"city-tribute-ring","data-overlord":lord,r:mine?15.5:11.5,fill:"none",stroke:gameState.nations[lord]?.color||"#ccc"}));
-  body.appendChild(svgEl("circle",{class:"city-core",r:8,fill:gameState.nations[prov.controller]?.color||p.colour}));
+  body.appendChild(svgEl("circle",{class:"city-shadow",r:9.5,cy:1.2,fill:"#0007"}));body.appendChild(svgEl("circle",{class:"city-core",r:8,fill:WF_ANCIENT_MAP_COLOURS[prov.controller]||gameState.nations[prov.controller]?.color||p.colour}));
   if(mine)body.appendChild(svgEl("circle",{class:"city-player-ring",r:12.5,fill:"none"}));
   {const att=mine?null:wfAncientAttitude(gameState,id);if(att)body.appendChild(svgEl("circle",{class:"city-attitude wf-att-"+att.key,r:13.5,fill:"none","data-attitude":att.key}))}
   const [side,ly]=WFAncientLabels[id]||["start",4.5];const t=svgEl("text",{x:side==="end"?-14:14,y:ly,"text-anchor":side});t.textContent=p.short;{const pk=mine?null:wfAncientPersonaKey(gameState,id);if(pk){const ts=svgEl("tspan",{class:"wf-persona-glyph","data-persona":pk});ts.textContent=" "+WF_ANCIENT_PERSONA_GLYPH[pk];t.appendChild(ts)}}body.appendChild(t);

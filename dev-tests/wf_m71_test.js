@@ -10,6 +10,7 @@ await p.evaluate(()=>{localStorage.clear();gameState.settings={difficulty:'stand
 const r=await p.evaluate(()=>{const im=document.querySelector('#worldMap .wf-relief');if(!im)return null;const bb=im.getBoundingClientRect();return {op:Number(getComputedStyle(im).opacity),w:bb.width,disp:getComputedStyle(im).display,before:(im.compareDocumentPosition(document.querySelector('#worldMap .wf-river'))&Node.DOCUMENT_POSITION_FOLLOWING)!==0}});
 ok(r&&r.op>0.95&&r.disp!=='none','at the starting zoom the relief is fully shown',JSON.stringify(r));
 ok(r&&r.before,'rivers are drawn above the relief',JSON.stringify(r));
+const cc=await p.evaluate(()=>{const g=document.querySelector('#worldMap [data-territory="'+wfHome('UMM')+'"] .city-core');return g&&g.getAttribute('fill')===WF_ANCIENT_MAP_COLOURS.UMM});ok(cc,'city markers use the same colour as their area');
 const w=await p.evaluate(()=>{mapView.x=560;mapView.y=120;mapView.w=120;mapView.h=200;renderMap();const im=document.querySelector('#worldMap .wf-relief');return {disp:getComputedStyle(im).display,op:im.style.opacity}});
 ok(w.disp==='none'||Number(w.op)===0,'on the world view the relief is hidden',JSON.stringify(w));
 const m=await p.evaluate(()=>{const vw=wfAncientViewport();mapView.w=vw.w/14;mapView.h=vw.h/14;mapView.x=627-mapView.w/2;mapView.y=168-mapView.h/2;renderMap();return Number(document.querySelector('#worldMap .wf-relief').style.opacity)});
