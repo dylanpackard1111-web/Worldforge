@@ -684,7 +684,7 @@ function wfAncientCreateCampaign(id){
  gameState.ui={selectedProvinceId:"ancient:"+id.toLowerCase(),selectedNationId:id,activePanel:null,draftOrders:[],speed:0,paused:true,eventPlayback:{active:false,index:0,events:[]},selectedAncientPolity:id};
  gameState.pendingOrders=[];gameState.treaties=[];gameState.chronicle=[];gameState.divisions=[];gameState.chats={};
  /* Milestone 3.5 fix: a new campaign starts clean; wars, the Gu'edena holder, the ledger and grievances of an earlier campaign in the same page are not carried over. */
- for(const k of ["wars","borderFields","ledger","grievances","lastTurnEvents","policies","customLog","personas","ambitions","lastMoves"])delete gameState[k];
+ for(const k of ["wars","borderFields","ledger","grievances","lastTurnEvents","policies","customLog","personas","ambitions","lastMoves","truces"])delete gameState[k];
  gameState.nations={};gameState.provinces={};
  for(const [pid,p] of Object.entries(WF_ANCIENT.polities)){
   gameState.nations[pid]={
@@ -873,6 +873,7 @@ const WF_ANCIENT_RULES={
  militiaShare:0.03,       /* townspeople who help defend the walls, per population unit */
  fieldsYield:6,           /* grain the Gu'edena border fields add to their holder's harvest */
  warCooldown:24,          /* months a rival waits after a war before starting another */
+ truceMonths:24,          /* Milestone 8: months after a peace or surrender before either side starts a new war on the other (a game rule) */
  fieldsGrievance:0.5,     /* relations between the claimants of disputed fields sour by this much a month, down to -40 */
  demandCooldown:12,       /* months before a rival sends the player another demand */
  badYearChance:0.12,      /* seeded chance each year that a city has a poor flood year (a game event) */
@@ -1173,11 +1174,12 @@ function wfAncientConcludePeace(s,w,X,Y,terms,record,kind="peace",how=""){
  if(t.fields){const f=WF_ANCIENT_FIELDS[t.fields.id],fl=s.borderFields[t.fields.id];if(fl.holder!==t.fields.to){fl.holder=t.fields.to;lines.push("The "+f.title+" pass to "+s.nations[t.fields.to].name+". Boundary markers are set up and oaths sworn, as in the arbitration remembered from Kish's days.")}else lines.push("Boundary markers confirm "+s.nations[t.fields.to].name+"'s hold on the "+f.title+" and oaths are sworn.")}
  if(t.tributary){const v=s.nations[t.tributary.vassal],o=s.nations[t.tributary.overlord];if(v.overlord&&v.overlord!==o.id){wfAncientLedgerClose(s,"tribute",v.id,v.overlord,"ended","Replaced: "+v.name+" now pays tribute to "+o.name+".");lines.push(v.name+" stops paying tribute to "+s.nations[v.overlord].name+".")}if(o.overlord===v.id){o.overlord=null;wfAncientLedgerClose(s,"tribute",o.id,v.id,"ended","Ended by the peace terms.")}v.overlord=o.id;v.tributarySince=s.date.turn;wfAncientLedgerAdd(s,"tribute",[v.id,o.id],wfShort(v.id)+" pays "+Math.round(wfR.tributeShare*100)+"% of each harvest to "+wfShort(o.id),{note:"Agreed in the peace terms."});o.stats.prestige=clamp(o.stats.prestige+10,0,100);v.stats.prestige=clamp(v.stats.prestige-10,0,100);v.stats.stability=clamp(v.stats.stability-8,0,100);lines.push(v.name+" becomes a tributary of "+o.name+": it keeps its own rulers but pays "+Math.round(wfR.tributeShare*100)+"% of each harvest.")}
  if(t.release){const v=s.nations[t.release];wfAncientLedgerClose(s,"tribute",v.id,v.overlord,"ended","Released in the peace terms.");v.overlord=null;v.tributarySince=null;lines.push(v.name+" is released from tribute.")}
+ {const whole=w.leaders.A===X&&w.leaders.B===Y||w.leaders.A===Y&&w.leaders.B===X,pairs=whole?w.sides.A.flatMap(a=>w.sides.B.map(b=>[a,b])):[[X,Y]];wfAncientAddTruce(s,pairs)}
  if(w.leaders.A===X&&w.leaders.B===Y||w.leaders.A===Y&&w.leaders.B===X)wfAncientEndWar(s,w);else wfAncientLeaveWar(s,w,[X,Y].find(id=>id!==w.leaders.A&&id!==w.leaders.B)||Y);
  /* A blockade ends with its war, in the same month: no blockade drain, no seized harvest; the besieging levy turns for home (EndWar / LeaveWar send it). */
  wfAncientClearBlockades(s);
  for(const tr of s.treaties)if(tr.type==="peace"&&tr.status==="proposed"&&tr.parties.includes(X)&&tr.parties.includes(Y))tr.status="cancelled";
- wfAncientLedgerAdd(s,"peace",[X,Y],(kind==="surrender"?"Surrender of "+wfShort(Y)+" to "+wfShort(X):"Peace between "+wfShort(X)+" and "+wfShort(Y))+": "+wfAncientTermsText(s,t));
+ wfAncientLedgerAdd(s,"peace",[X,Y],(kind==="surrender"?"Surrender of "+wfShort(Y)+" to "+wfShort(X):"Peace between "+wfShort(X)+" and "+wfShort(Y))+": "+wfAncientTermsText(s,t)+"; truce for "+wfR.truceMonths+" months");
  if(!lines.length)lines.push("Neither side pays tribute and the border stays as it was.");
  s.worldTension=clamp(s.worldTension-8,0,100);
  const head=kind==="surrender"?(String(how).startsWith("elders-")?B.name+"'s elders accept "+A.name+"'s terms "+(how==="elders-blockade"?"after a blockade cut the city off from its fields.":"after its walls were stormed."):B.name+" surrenders to "+A.name+(how==="assault"?" after its walls are stormed.":" after a blockade cuts it off from its fields.")):A.name+" and "+B.name+" make peace.";
@@ -1223,12 +1225,14 @@ function wfAncientAssault(s,id,t,record){
  const w=wfAncientWarOf(s,id,t);if(w){w.losses[id]=(Number(w.losses[id])||0)+al;w.losses[t]=(Number(w.losses[t])||0)+dl;wfAncientAddScore(w,win?id:t,stormPlayer?wfR.stormScore:win?20:10)}
  const why=["Attack: "+wfAncientAttackText(ap)+", × luck "+wfFmt(lA,2)+" = "+wfFmt(atk)+".","Defence: "+wfAncientDefenceText(dp)+", × luck "+wfFmt(lD,2)+" = "+wfFmt(def)+".",win?"The attackers carried the walls ("+wfFmt(atk)+" against "+wfFmt(def)+").":"The walls held ("+wfFmt(def)+" against "+wfFmt(atk)+")."];
  let plunder="";
+ /* Milestone 8: in a war with allies on one side, the side's leader alone sends terms; a helper's storming counts for that leader. */
+ const sideOf=w?wfAncientSide(w,id):null,lead=sideOf?w.leaders[sideOf]:id,termsBy=lead&&lead!==id&&s.nations[lead]&&wfAtWar(s,lead,t)?lead:id;
  if(stormPlayer){const te=s.nations[t].economy,p=s.provinces[wfHome(t)],g=te.grain*wfR.stormPlunder,wl=Math.min(1,Number(p.fortification)||0);te.grain-=g;s.nations[id].economy.grain+=g;p.fortification=Math.max(0,(Number(p.fortification)||0)-1);te.irrigation=Math.max(0,te.irrigation-0.5);s.nations[t].stats.stability=clamp(s.nations[t].stats.stability-8,0,100);
-  plunder=" The attackers carry off "+wfFmt(g)+" grain, pull down "+wfFmt(wl)+" level of wall and wreck canal works (irrigation −0.5). The city has not surrendered: "+s.nations[id].name+" sends terms, which you may accept, refuse and fight on, or answer with an offer of grain.";
+  plunder=" The attackers carry off "+wfFmt(g)+" grain, pull down "+wfFmt(wl)+" level of wall and wreck canal works (irrigation −0.5). The city has not surrendered: "+(termsBy===id?s.nations[id].name:s.nations[termsBy].name+", whose war "+s.nations[id].name+" is fighting,")+" sends terms, which you may accept, refuse and fight on, or answer with an offer of grain.";
   why.push("War score +"+wfR.stormScore+" to "+wfShort(id)+"; stability −8.")}
  record((win?s.nations[id].name+" storms the walls of "+s.provinces[wfHome(t)].name+".":s.nations[id].name+"'s assault on "+s.provinces[wfHome(t)].name+" is thrown back.")+" The attackers lose "+wfFmt(al)+" levy units"+(dl?", the defenders "+wfFmt(dl):"")+"."+plunder,id,wfHome(t),"assault",[id,t],{headline:win?wfShort(id)+" storms "+wfShort(t):wfShort(t)+" throws back "+wfShort(id)+"'s assault",why});
  if(win&&!stormPlayer)wfAncientSurrender(s,t,id,record,"assault");
- if(stormPlayer&&w)wfAncientStormTerms(s,w,id,t,record);
+ if(stormPlayer&&w)wfAncientStormTerms(s,w,termsBy,t,record);
  return win;
 }
 /* After storming the player's walls the attacker sends terms; the player answers in Chats. */
@@ -1431,8 +1435,13 @@ function wfAncientDemandOrder(s,id,t,terms,reason,goal){
 }
 /* ----- Rival governments: the same forecast and costs the player sees ----- */
 function wfAncientNeighbours(s,id){return (s.map.provinceAdjacency[wfHome(id)]||[]).map(wfCityOf).filter(x=>x&&s.nations[x])}
+/* Milestone 8: no piling on. After a peace the two sides keep a truce; a city that pays tribute is under its overlord's protection;
+   and a city already fighting someone else is not attacked by a third city (allies still join through a call to arms). Game rules. */
+function wfAncientAddTruce(s,pairs){s.truces=(s.truces||[]).filter(x=>x.until>s.date.turn);for(const [a,b] of pairs){if(!a||!b||a===b)continue;s.truces=s.truces.filter(x=>!(x.a===a&&x.b===b||x.a===b&&x.b===a));s.truces.push({a,b,since:s.date.turn,until:s.date.turn+wfR.truceMonths})}}
+function wfAncientTruce(s,a,b){return (s.truces||[]).find(x=>x.until>s.date.turn&&(x.a===a&&x.b===b||x.a===b&&x.b===a))||null}
+function wfAncientProtected(s,id,t){const T=s.nations[t];if(!T)return "";if(wfAncientTruce(s,id,t))return "truce";if(T.overlord&&T.overlord!==id&&!wfAtWar(s,id,T.overlord))return "tributary";if((T.diplomacy.atWarWith||[]).some(e=>e!==id))return "at war";return ""}
 function wfAncientWarMotive(s,id,t){
- const n=s.nations[id],T=s.nations[t];if(!T||t===id||wfAllied(s,id,t)||T.overlord===id||T.governedBy||n.overlord===t)return null;
+ const n=s.nations[id],T=s.nations[t];if(!T||t===id||wfAllied(s,id,t)||T.overlord===id||T.governedBy||n.overlord===t||wfAncientProtected(s,id,t))return null;
  const rel=wfRel(s,id,t),mine=wfAncientFieldPower(s,id,{}),theirs=Math.max(0.1,wfAncientFieldPower(s,t,{home:true,walls:wfAncientWalls(s,t)})),R=mine/theirs,f=wfAncientForecast(s,id),ft=wfAncientForecast(s,t);
  let best=null;const consider=(score,reason,goal)=>{if(!best||score>best.score)best={score,reason,goal,target:t,R}};
  const fld=wfAncientSharedField(s,id,t);if(fld&&s.borderFields[fld.id].holder===t&&rel<0&&R>=0.85)consider(30+Math.min(25,-rel)+10*(R-1),"it claims the "+fld.title+", held by "+T.name,"fields");
@@ -1478,7 +1487,7 @@ function wfAncientAIMilitaryOrder(s,id){
  const threat=enemies.find(x=>{const ea=wfAncientArmy(s,x);if(!ea||s.nations[x].economy.levy<0.5)return false;if(ea.provinceId===a.homeId)return true;const p=wfAncientPath(s,ea.provinceId,a.homeId);return ea.destination===a.homeId&&p&&p.length-1<=2});
  if(threat&&away&&a.status!=="besieging")return a.destination===a.homeId?null:mk("recall_levy");
  if(threat&&!away)return null;
- if(a.status==="besieging"){const t=wfCityOf(a.provinceId);if(f.cover<1.5)return mk("recall_levy");if(s.treaties.some(x=>x.type==="peace"&&x.status==="proposed"&&x.stormed&&x.proposedBy===id&&x.proposedTo===t))return null;if(wfAncientFieldPower(s,id,{})>=1.6*wfAncientCityDefence(s,t))return mk("assault_city",t);return null}
+ if(a.status==="besieging"){const t=wfCityOf(a.provinceId);if(f.cover<1.5)return mk("recall_levy");{const w=wfAncientWarOf(s,id,t),mySide=w&&wfAncientSide(w,id);/* Milestone 8: wait for an answer to terms sent by this city or by its side's leader */if(s.treaties.some(x=>x.type==="peace"&&x.status==="proposed"&&x.stormed&&x.proposedTo===t&&(x.proposedBy===id||(mySide&&wfAncientSide(w,x.proposedBy)===mySide))))return null}if(wfAncientFieldPower(s,id,{})>=1.6*wfAncientCityDefence(s,t))return mk("assault_city",t);return null}
  if(away){if(f.cover<1.5&&a.destination!==a.homeId)return mk("recall_levy");return null}
  const mine=wfAncientFieldPower(s,id,{});
  const targets=enemies.map(t=>{const p=wfAncientPath(s,a.homeId,wfHome(t));return {t,dist:p?p.length-1:99}}).filter(x=>x.dist<99).sort((x,y)=>x.dist-y.dist||x.t.localeCompare(y.t));
