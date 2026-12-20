@@ -27,5 +27,8 @@ ok(x.join()==='respond_treaty:accept','"we accept" answers the oath',JSON.string
 x=await p.evaluate(()=>{const S=resolveTurn(structuredClone(gameState),[{type:'respond_treaty',treatyId:'PA-T',decision:'accept',nationId:'LAG'}]);const tc=wfAncientTruce(S,'LAG','UMM');return {tc,text:S.lastTurnEvents.filter(e=>/oath of peace/.test(e.text)).map(e=>e.text).join(' '),m:wfAncientWarMotive(S,'UMM','LAG')}});
 ok(x.tc?.pact&&x.tc.until-x.tc.since===24&&/swear an oath of peace/.test(x.text),'accepting swears the 24-month oath',JSON.stringify(x.tc));
 ok(x.m===null,'Umma then has no reason to attack you',JSON.stringify(x.m));
+x=await p.evaluate(()=>{const s=structuredClone(gameState);s.settings.stewards=true;const sp=wfAncientStewardSplit(s);closeContextPanel();wfAncientSyncDockWarning();return {big:sp.big.find(o=>o.offerType==='pact'),routine:sp.routine.some(o=>o.offerType==='pact'),dock:document.getElementById('wfDockWarn')?.textContent||''}});
+ok(x.big&&!x.routine&&/oath of peace offered by Umma/.test(x.big.label),'with stewards on, an oath offer pauses time and asks you',JSON.stringify(x.big));
+ok(/Umma offers an oath of peace/.test(x.dock),'the dock reminds you the offer is waiting',x.dock);
 ok(!errs.length,'no page errors',errs.join(' | '));
 await b.close();console.log(`\nM60 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
