@@ -414,7 +414,7 @@ html.wf-in-game,body.wf-in-game{overflow:hidden;overscroll-behavior:none;height:
     <p class="muted tiny ancient-history-note">Historical note: city-state locations are plotted as approximate archaeological site positions. Political boundaries in southern Mesopotamia around 2500 BCE are not sufficiently precise to draw as modern-style national borders. The map is a geographical backdrop, not a claim of exact ancient frontiers.</p>
    </div>
    <div class="setup-preview ancient-preview"><span class="eyebrow">YOUR POLITY</span><div class="preview-flag" id="setupCountryFlag">🏺</div><h2 id="setupCountryName">Lagash City-State</h2><p id="setupCountryLeader">Ur-Nanshe · c.2500 BCE</p><p id="setupCountryGovernment" class="muted tiny">Early dynastic city-state</p><div class="preview-divider"></div><div><small>START DATE</small><b>c.2500 BCE</b></div><div><small>HISTORICAL PERIOD</small><b>Early Dynastic IIIa</b></div><button class="primary wide" id="reviewCampaign">Review campaign →</button>
-    <p class="muted tiny">Only Lagash's ruler Ur-Nanshe is named here from evidence associated with this approximate date. Other rulers are left unidentified where the evidence is uncertain.</p>
+    <p class="muted tiny">Only Lagash's ruler Ur-Nanshe is named here from evidence associated with this approximate date. Other rulers are left unidentified where the evidence is uncertain. When a ruler dies (when is a game event), Lagash's attested First Dynasty successors follow; elsewhere the heir is unnamed.</p>
    </div>
   </div>
  </div>
@@ -1149,7 +1149,7 @@ function wfAncientEnsureEconomy(s){
   /* Milestone 4: rations, canal recovery and regrowth. */
   const e=n.economy;e.rations=e.rations==="lean"?"lean":"full";e.rationMode=["auto","full","lean"].includes(e.rationMode)?e.rationMode:"auto";e.irrigationPeak=Math.max(Number(e.irrigationPeak)||0,e.irrigation,0);e.basePopulation=Number(e.basePopulation)||WF_ANCIENT_START[id]?.population||e.population}
  /* Milestone 5: game personas for rival rulers, last month's levy moves (for the map) and the reign's ambitions. */
- if(!s.personas||typeof s.personas!=="object")s.personas=wfAncientAssignPersonas(s);s.lastMoves=Array.isArray(s.lastMoves)?s.lastMoves:[];wfAncientEnsureAmbitions(s);
+ if(!s.personas||typeof s.personas!=="object")s.personas=wfAncientAssignPersonas(s);wfAncientEnsureRulers(s);s.lastMoves=Array.isArray(s.lastMoves)?s.lastMoves:[];wfAncientEnsureAmbitions(s);
  if(s.campaign){s.campaign.economyModel="ancient-shared-economy-v2";s.campaign.warfareModel="early-dynastic-warfare-v1";s.campaign.diplomacyModel="ledger-v1"}
  return s;
 }
@@ -1748,8 +1748,24 @@ function wfAncientNatureEvents(s,record,fires){const R=WF_ANCIENT_NATURE,ids=WFA
    record("Raiders from the eastern highlands strike at "+n.name+"'s outlying fields, but its levy ("+wfFmt(home)+" units at home) drives them off: stability +2, prestige +2 (a game event).",id,wfHome(id),"military",[id],{headline:wfShort(id)+" drives off highland raiders",why:["A levy of "+R.raidRepelLevy+" units or more at home drives raiders off."]})}
   else{const lost=Math.min(e.grain,Math.max(2,Math.round(e.grain*0.15*10)/10));e.grain=Math.max(0,e.grain-lost);n.stats.stability=clamp(n.stats.stability-3,0,100);
    record("Raiders from the eastern highlands plunder "+n.name+"'s outlying fields and granaries: "+wfFmt(lost)+" grain lost, stability −3. With "+wfFmt(home)+" levy units at home, no one could stop them (a game event).",id,wfHome(id),"military",[id],{headline:"Highland raiders plunder "+wfShort(id),why:["A levy of "+R.raidRepelLevy+" units or more at home would have driven them off."]})}}}
+/* M44b: rulers die and are succeeded. When a ruler dies is a seeded game event (reign lengths at 2500 BCE are not known); the chance grows with years on the throne.
+   Successors are named only where the sources name them: for Lagash, the First Dynasty after Ur-Nanshe. Elsewhere the new ruler is "not securely identified". */
+const WF_ANCIENT_SUCCESSION={LAG:[{name:"Akurgal",note:"son of Ur-Nanshe"},{name:"Eannatum",note:"son of Akurgal"},{name:"Enannatum I",note:"brother of Eannatum"},{name:"Entemena",note:"son of Enannatum I"},{name:"Enannatum II",note:"son of Entemena"},{name:"Enentarzi",note:null},{name:"Lugalanda",note:"son of Enentarzi"},{name:"Urukagina",note:null}]};
+const WF_ANCIENT_RULER={base:0.002,perYear:0.00035,startYearsMax:10,stabilityLoss:3,relationsReset:0.2,personaChange:0.5};
+function wfAncientEnsureRulers(s){if(s.rulers&&typeof s.rulers==="object")return;s.rulers={};for(const id of WFAncientIds)if(s.nations[id])s.rulers[id]={since:s.date.turn-12*Math.floor(wfAncientRand(wfSeed(s),"reign-start",id)*(WF_ANCIENT_RULER.startYearsMax+1)),n:0}}
+function wfAncientLeaderName(s,id){return String(s.nations[id]?.government?.leader||"").replace(/\s*\(.*\)$/,"")}
+function wfAncientSuccession(s,record,fires){wfAncientEnsureRulers(s);const R=WF_ANCIENT_RULER;
+ for(const id of WFAncientIds){const n=s.nations[id];if(!n?.government)continue;const r=s.rulers[id]=s.rulers[id]||{since:s.date.turn,n:0},yrs=(s.date.turn-r.since)/12;
+  if(!fires(wfAncientRand(wfSeed(s),s.date.turn,id,"ruler-death"),R.base+R.perYear*Math.max(0,yrs)))continue;
+  const old=wfAncientLeaderName(s,id),known=!/not securely identified/i.test(old),next=(WF_ANCIENT_SUCCESSION[id]||[])[r.n]||null,P=s.playerNation;
+  n.government.leader=next?next.name+(next.note?" ("+next.note+")":""):"Ruler not securely identified";r.n+=1;r.since=s.date.turn;
+  n.stats.stability=clamp(n.stats.stability-R.stabilityLoss,0,100);
+  for(const o of WFAncientIds)if(o!==id&&s.nations[o]){for(const [x,y] of [[id,o],[o,id]])s.nations[x].diplomacy.relations[y]=Math.round(wfRel(s,x,y)*(1-R.relationsReset)*10)/10}
+  let changed=false;if(id!==P&&s.personas&&wfAncientRand(wfSeed(s),s.date.turn,id,"ruler-persona")<R.personaChange){const keys=Object.keys(WF_ANCIENT_PERSONAS).filter(k=>k!==s.personas[id]);if(keys.length){s.personas[id]=keys[Math.floor(wfAncientRand(wfSeed(s),s.date.turn,id,"ruler-persona-pick")*keys.length)%keys.length];changed=true}}
+  const who=known?old+" of "+n.name:"The ruler of "+n.name,heir=next?next.name+(next.note?", "+next.note+",":"")+" succeeds to the throne.":"The new ruler's name is not securely known from the sources.";
+  record(who+" dies after about "+Math.max(1,Math.round(yrs))+" year"+(Math.round(yrs)===1?"":"s")+" on the throne (when is a seeded game event; the true reign lengths are not known). "+heir+" Stability −"+R.stabilityLoss+"; relations with every city move a fifth of the way back to neutral as a new ruler starts afresh."+(changed?" The new ruler is "+WF_ANCIENT_PERSONAS[s.personas[id]].label.toLowerCase()+" (a game trait).":""),id,wfHome(id),"politics",[id],{headline:(known?old:"Ruler of "+wfShort(id))+" dies"+(next?"; "+next.name+" succeeds":"")+(id===P?" (your city)":"")})}}
 function wfAncientPolitics(s,record,o={}){const f=Number.isFinite(o.frac)?o.frac:1,wk=o.wk||0,fires=(u,p)=>o.weekly?wfAncientWeekFires(u,p,wk):u<p;
- wfAncientNatureEvents(s,record,fires);
+ wfAncientNatureEvents(s,record,fires);wfAncientSuccession(s,record,(u,p)=>o.weekly?wk===3&&u<p:u<p);
  for(const def of Object.values(WF_ANCIENT_FIELDS)){const [a,b]=def.claimants;if(!s.nations[a]||!s.nations[b]||!s.borderFields?.[def.id])continue;for(const [x,y] of [[a,b],[b,a]])if(wfRel(s,x,y)>-40)s.nations[x].diplomacy.relations[y]=Math.max(-40,wfRel(s,x,y)-wfR.fieldsGrievance*f)}
  /* Relations drift with events (labelled game reasons, not recorded conflicts):
     a tributary resents its overlord; trading with a city's bitter rival sours relations with it; neighbours sometimes quarrel over canal water and field edges. */
@@ -2168,7 +2184,7 @@ function wfAncientAssignPersonas(s){const keys=Object.keys(WF_ANCIENT_PERSONAS),
  order.forEach((id,i)=>{out[id]=i<keys.length?keys[(i+shift)%keys.length]:keys[Math.floor(wfAncientRand(seed,"persona",id)*keys.length)]});return out}
 function wfAncientPersonaKey(s,id){if(!s?.nations?.[id]||id===s.playerNation)return null;const k=s.personas?.[id];return WF_ANCIENT_PERSONAS[k]?k:null}
 function wfAncientPersona(s,id){const k=wfAncientPersonaKey(s,id);return k?WF_ANCIENT_PERSONAS[k]:WF_ANCIENT_PERSONA_NEUTRAL}
-function wfAncientRulerName(id,s=gameState){return /^Ur-Nanshe/.test(String(s.nations[id]?.government?.leader||""))?"Ur-Nanshe of "+wfShort(id):"the ruler of "+wfShort(id)}
+function wfAncientRulerName(id,s=gameState){const l=String(s.nations[id]?.government?.leader||"");return l&&!/not securely identified/i.test(l)?l.replace(/\s*\(.*\)$/,"")+" of "+wfShort(id):"the ruler of "+wfShort(id)}
 function wfAncientCap(t){t=String(t||"");return t.charAt(0).toUpperCase()+t.slice(1)}
 function wfAncientPersonaText(s,id){const k=wfAncientPersonaKey(s,id);return k?wfAncientRulerName(id,s)+" (game persona: "+k+")":""}
 function wfAncientPersonaWhy(s,id){const k=wfAncientPersonaKey(s,id);return k?wfAncientRulerName(id,s)+" "+WF_ANCIENT_PERSONAS[k].line+" (game persona: "+k+")":""}
@@ -2221,7 +2237,7 @@ const WF_ANCIENT_CHRONICLE_OK=["BCE","Sumer","I","The","A","An","In","On","At","
 function wfAncientNumbers(t){return (String(t).match(/\d+(?:\.\d+)?/g)||[]).map(x=>String(Number(x)))}
 function wfAncientKnownNames(s=gameState){const set=new Set();for(const id of WFAncientIds){const p=WF_ANCIENT.polities[id];[p.name,p.short,p.site,s.nations?.[id]?.name].forEach(x=>{if(x)set.add(String(x))})}
  for(const g of Object.values(WF_ANCIENT_GODS))set.add(g);for(const f of Object.values(WF_ANCIENT_FIELDS)){if(f.name)set.add(f.name);if(f.title)set.add(f.title)}
- for(const x of ["Ur-Nanshe","Mesalim","Eannatum","Enmetena","Lugalzagesi","Sargon","Akkad","Girsu","Nigin","Gu'abba","Elam","Mari","Ebla","Dilmun","Gilgamesh"])set.add(x);return [...set].filter(x=>x.length>=2)}
+ for(const x of ["Ur-Nanshe","Akurgal","Enannatum","Entemena","Enentarzi","Lugalanda","Urukagina","Mesalim","Eannatum","Enmetena","Lugalzagesi","Sargon","Akkad","Girsu","Nigin","Gu'abba","Elam","Mari","Ebla","Dilmun","Gilgamesh"])set.add(x);return [...set].filter(x=>x.length>=2)}
 function wfAncientChroniclerCheck(e,text,s=gameState){
  if(typeof text!=="string"||!text.trim())return "the rewording is empty";
  if(text.length>e.text.length*2+160)return "the rewording is too long";
@@ -2894,7 +2910,7 @@ function wfAncientDateText(d){return monthNames[d.month]+" "+Math.abs(d.year)+" 
    it rewords, it never adds a happening. The list stays available under "As a list". */
 const WF_ANCIENT_STORY_MINE=["war","peace","surrender","peace-refused","demand","call","battle","assault","siege","march","shortage","revolt","harvest","tribute","ambition","custom","diplomacy","trade","politics","military","economy"];
 const WF_ANCIENT_STORY_WORLD=["war","peace","surrender","battle","assault","siege","revolt","tribute","diplomacy","trade"];
-function wfAncientMidSentence(h){const w=String(h).split(/[ ']/)[0],names=WFAncientIds.map(id=>wfShort(id)).concat(["Ur-Nanshe","Girsu","Gu'edena","Ningirsu","Enlil","Inanna","Sumer"]);return names.includes(w)||/^[A-Z]{2}/.test(w)?h:h.charAt(0).toLowerCase()+h.slice(1)}
+function wfAncientMidSentence(h){const w=String(h).split(/[ ']/)[0],names=WFAncientIds.map(id=>wfShort(id)).concat(["Ur-Nanshe","Akurgal","Eannatum","Enannatum","Entemena","Enentarzi","Lugalanda","Urukagina","Girsu","Gu'edena","Ningirsu","Enlil","Inanna","Sumer"]);return names.includes(w)||/^[A-Z]{2}/.test(w)?h:h.charAt(0).toLowerCase()+h.slice(1)}
 function wfAncientStory(events,P,end){const s=gameState,mine=e=>(e.actors||[]).includes(P)||e.nationId===P,seen=new Set(),clean=h=>String(h||"").replace(/\s+/g," ").replace(/[.;:,]+$/,"").trim().replace(/^(.+?)'s harvest: ([\d.]+) grain$/,"$1 brings in a harvest of $2 grain");
  const mineEv=[],world=[];for(const e of events||[]){if(!e||!e.date)continue;const h=clean(wfAncientHeadline(e));if(!h||seen.has(h)||/^Standing order/i.test(h))continue;
   if(mine(e)&&WF_ANCIENT_STORY_MINE.includes(e.type)){seen.add(h);mineEv.push({e,h})}else if(!mine(e)&&WF_ANCIENT_STORY_WORLD.includes(e.type)){seen.add(h);world.push({e,h})}}
