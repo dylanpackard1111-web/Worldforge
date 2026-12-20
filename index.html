@@ -313,7 +313,7 @@ html.wf-in-game,body.wf-in-game{overflow:hidden;overscroll-behavior:none;height:
 .wf-att-word.wf-att-war,.wf-att-word.wf-att-hostile{color:#ff9b88}.wf-att-word.wf-att-friendly,.wf-att-word.wf-att-ally{color:#9fe09a}.wf-att-word.wf-att-wary{color:#e8d9a8}
 .wf-story{font:15px/1.55 Georgia,serif;color:#efe3c2;margin:2px 0 8px}
 /* Milestone 12: goals on the map. */
-.wf-goal-chip{position:absolute;z-index:6;left:10px;top:calc(104px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:4px;align-items:flex-start;max-width:58vw;background:rgba(7,21,34,.86);border:1px solid #c6b88a66;border-radius:12px;padding:6px 9px;color:#efe3c2;font:600 11.5px system-ui,-apple-system,sans-serif;text-align:left;min-height:0;box-shadow:0 4px 14px #0007}
+.wf-goal-chip{position:absolute;z-index:6;left:10px;bottom:var(--wf-goal-bottom,170px);top:auto;display:flex;flex-direction:column;gap:4px;align-items:flex-start;max-width:58vw;background:rgba(7,21,34,.86);border:1px solid #c6b88a66;border-radius:12px;padding:6px 9px;color:#efe3c2;font:600 11.5px system-ui,-apple-system,sans-serif;text-align:left;min-height:0;box-shadow:0 4px 14px #0007}
 .wf-goal-chip[hidden]{display:none}
 .wf-goal-choose{flex-direction:row;gap:5px;border-color:#d9b25f;color:#f6d88e;animation:wfGoalGlow 2.4s ease-in-out infinite}
 @keyframes wfGoalGlow{0%,100%{box-shadow:0 0 0 #d9b25f00}50%{box-shadow:0 0 12px #d9b25f88}}
@@ -323,7 +323,9 @@ html.wf-in-game,body.wf-in-game{overflow:hidden;overscroll-behavior:none;height:
 .wf-goal i{position:absolute;left:0;bottom:0;height:2px;background:#d9b25f;border-radius:2px}
 .wf-goal-ico{color:#d9b25f}
 .wf-goals-line{font-size:12px;color:#f0d68f;margin:2px 0 6px}
-#gameScreen.wf-cmd-inline .wf-goal-chip{top:calc(84px + env(safe-area-inset-top))}
+
+#worldMap.wf-flying .wf-news-layer{opacity:0}
+#worldMap.wf-tight .wf-persona-glyph{display:none}
 </style></head>
 <body>
 <section id="mainMenu" class="wf-screen active">
@@ -690,7 +692,7 @@ function wfAncientPlaceLabels(){const svg=$("worldMap");if(!svg||!wfAncientMode(
   if(!best){const [x,y,a]=it.cands[0];it.t.setAttribute("x",x);it.t.setAttribute("y",y);it.t.setAttribute("text-anchor",a);if(it.optional){it.t.setAttribute("visibility","hidden");if(note)note.setAttribute("visibility","hidden");continue}best=it.t.getBoundingClientRect()}placed.push(best);if(note&&note.getAttribute("visibility")!=="hidden")placed.push(note.getBoundingClientRect())}
 }
 function wfAncientScaleMarkers(){const svg=$("worldMap");if(!svg)return;const k=mapView.w/wfAncientViewport().w;
- if(wfAncientMode()&&wfAncientPlaceLabels.k&&Math.abs(k/wfAncientPlaceLabels.k-1)>0.08){clearTimeout(wfAncientPlaceLabels.timer);wfAncientPlaceLabels.timer=setTimeout(wfAncientPlaceLabels,140)}svg.classList.toggle("wf-zoomed-out",k>1/16);svg.classList.toggle("wf-province-zoom",1/k>=WF_ANCIENT_CAMERA.provincePxPerUnit);svg.classList.toggle("wf-world-view",1/k<WF_ANCIENT_CAMERA.worldViewPxPerUnit);svg.querySelectorAll(".wf-marker-body").forEach(el=>el.setAttribute("transform",`scale(${k})`))}
+ if(wfAncientMode()&&wfAncientPlaceLabels.k&&Math.abs(k/wfAncientPlaceLabels.k-1)>0.08){clearTimeout(wfAncientPlaceLabels.timer);wfAncientPlaceLabels.timer=setTimeout(wfAncientPlaceLabels,140)}svg.classList.toggle("wf-zoomed-out",k>1/16);svg.classList.toggle("wf-province-zoom",1/k>=WF_ANCIENT_CAMERA.provincePxPerUnit);svg.classList.toggle("wf-world-view",1/k<WF_ANCIENT_CAMERA.worldViewPxPerUnit);svg.classList.toggle("wf-tight",1/k<30);svg.querySelectorAll(".wf-marker-body").forEach(el=>el.setAttribute("transform",`scale(${k})`))}
 /* Default framing fits the city-state cluster on screen, leaving room for the top bar and the control dock. */
 /* Milestone 4: the part of the screen not covered by the top bar, the command bar and the dock (fractions of the height). */
 function wfAncientFreeArea(){const gs=$("gameScreen"),g=gs?.getBoundingClientRect();if(!g||!g.height)return {top:0,bottom:1};let top=0,bottom=g.height;const tb=document.querySelector("#gameScreen .game-top")?.getBoundingClientRect();if(tb&&tb.height)top=Math.max(0,tb.bottom-g.top);
@@ -2151,7 +2153,7 @@ function wfAncientChronicleAfter(events){const cfg=wfAncientAISettings();if(!cfg
 const WF_ANCIENT_AMBITIONS={
  tributary:{title:"Make another city pay you tribute",short:"A tributary city"},
  fields:{title:"Hold your claimed border fields for 3 years in a row",short:"Hold the border fields",needsClaim:true},
- granary:{title:"Fill the storehouses: 12 months of grain in store",short:"Full storehouses"},
+ granary:{title:"Fill the storehouses: 6 months of grain still in store on the eve of the harvest",short:"Full storehouses"},
  canals:{title:"Raise irrigation to level 6",short:"Great canals"},
  temples:{title:"Temple works at level 3 with stability 75 or more",short:"Temples and order"},
  peace:{title:"Five years of peace in a row, with at least one ally",short:"Peace and friends"},
@@ -2168,7 +2170,8 @@ function wfAncientAmbitionProgress(s,k){const P=s.playerNation,n=s.nations[P],e=
   const mine=wfAncientFieldPower(s,P,{}),opp=wfAncientNeighbours(s,P).filter(id=>s.nations[id]&&!s.nations[id].overlord).map(id=>({id,d:Math.max(0.5,wfAncientCityDefence(s,id))})).sort((a,b)=>a.d-b.d)[0];
   return opp?{pct:c(Math.min(90,mine/(1.5*opp.d)*90)),text:"no tributary yet; your strength "+wfFmt(mine)+" against "+wfShort(opp.id)+"'s city defence "+wfFmt(opp.d)+" (a defeated or overawed city usually becomes a tributary)"}:{pct:0,text:"no tributary yet"}}
  if(k==="fields"){const fld=Object.values(WF_ANCIENT_FIELDS).find(x=>x.claimants.includes(P)),mo=m.fields||0;return {pct:c(mo/36*100),text:(fld?fld.title:"the border fields")+": held "+mo+" of 36 months in a row"+(fld&&s.borderFields[fld.id]?.holder!==P?" (now held by "+wfShort(s.borderFields[fld.id].holder)+")":"")}}
- if(k==="granary")return {pct:c(f.cover/12*100),text:"stores "+wfFmt(e.grain)+" grain, "+wfFmt(f.cover)+" of 12 months"};
+ /* Milestone 12 review: counted on the eve of the next harvest, so a fresh harvest alone does not fill it */
+ if(k==="granary"){const toH=s.date.month===wfR.harvestMonth&&e.lastHarvest?.year===s.date.year?12:f.monthsToHarvest,eve=f.monthlyDraw>0?Math.max(0,e.grain-f.monthlyDraw*toH)/f.monthlyDraw:0;return {pct:c(eve/6*100),text:"about "+wfFmt(eve)+" of 6 months would be left on the eve of the next harvest (stores "+wfFmt(e.grain)+" grain now)"}}
  if(k==="canals")return {pct:c(e.irrigation/6*100),text:"irrigation "+wfFmt(e.irrigation)+" of 6"};
  if(k==="temples"){const t=e.temples||0,st=n.stats.stability;return {pct:c(Math.min(1,t/3)*50+Math.min(1,st/75)*50),text:"temple works "+wfFmt(t)+" of 3; stability "+Math.round(st)+" of 75"}}
  if(k==="peace"){const mo=m.peace||0,al=(n.diplomacy.allies||[]).filter(x=>s.nations[x]);return {pct:c(Math.min(1,mo/60)*(al.length?100:90)),text:"at peace "+mo+" of 60 months in a row; allies: "+(al.map(wfShort).join(", ")||"none yet")}}
@@ -2703,15 +2706,16 @@ function wfAncientDateText(d){return monthNames[d.month]+" "+Math.abs(d.year)+" 
    it rewords, it never adds a happening. The list stays available under "As a list". */
 const WF_ANCIENT_STORY_MINE=["war","peace","surrender","peace-refused","demand","call","battle","assault","siege","march","shortage","revolt","harvest","tribute","ambition","custom","diplomacy","trade","politics"];
 const WF_ANCIENT_STORY_WORLD=["war","peace","surrender","battle","assault","siege","revolt","tribute","diplomacy","trade"];
+function wfAncientMidSentence(h){const w=String(h).split(/[ ']/)[0],names=WFAncientIds.map(id=>wfShort(id)).concat(["Ur-Nanshe","Girsu","Gu'edena","Ningirsu","Enlil","Inanna","Sumer"]);return names.includes(w)||/^[A-Z]{2}/.test(w)?h:h.charAt(0).toLowerCase()+h.slice(1)}
 function wfAncientStory(events,P,end){const s=gameState,mine=e=>(e.actors||[]).includes(P)||e.nationId===P,seen=new Set(),clean=h=>String(h||"").replace(/\s+/g," ").replace(/[.;:,]+$/,"").trim().replace(/^(.+?)'s harvest: ([\d.]+) grain$/,"$1 brings in a harvest of $2 grain");
  const mineEv=[],world=[];for(const e of events||[]){if(!e||!e.date)continue;const h=clean(wfAncientHeadline(e));if(!h||seen.has(h)||/^Standing order/i.test(h))continue;
   if(mine(e)&&WF_ANCIENT_STORY_MINE.includes(e.type)){seen.add(h);mineEv.push({e,h})}else if(!mine(e)&&WF_ANCIENT_STORY_WORLD.includes(e.type)){seen.add(h);world.push({e,h})}}
  const rank=t=>["war","surrender","peace","assault","battle","siege","demand","call","revolt","shortage","tribute","peace-refused","harvest","march","ambition","custom","diplomacy","trade","politics"].indexOf(t);
- const keep=mineEv.slice().sort((a,b)=>rank(a.e.type)-rank(b.e.type)).slice(0,4);const ordered=mineEv.filter(x=>keep.includes(x));
+ const keep=mineEv.slice().sort((a,b)=>rank(a.e.type)-rank(b.e.type)).slice(0,3);const ordered=mineEv.filter(x=>keep.includes(x));
  const parts=[];let lastKey=null;
- ordered.forEach((x,i)=>{const key=x.e.date.year*12+x.e.date.month,mon=monthNames[x.e.date.month]||"";const lead=i===0?"In "+mon+", ":key===lastKey?"Then ":"By "+mon+", ";parts.push(lead+x.h+".");lastKey=key});
+ ordered.forEach((x,i)=>{const key=x.e.date.year*12+x.e.date.month,mon=monthNames[x.e.date.month]||"";const lead=i===0?"In "+mon+", ":key===lastKey?"Then ":"By "+mon+", ";parts.push(lead+wfAncientMidSentence(x.h)+".");lastKey=key});
  const gift=/^(\S+) sends gifts to (\S+)$/,gifts=world.filter(x=>gift.test(x.h)),rest=world.filter(x=>!gift.test(x.h));
- const w=rest.slice().sort((a,b)=>rank(a.e.type)-rank(b.e.type)).slice(0,3).map(x=>x.h);
+ const w=rest.slice().sort((a,b)=>rank(a.e.type)-rank(b.e.type)).slice(0,2).map(x=>x.h);
  if(gifts.length===1)w.push(gifts[0].h);else if(gifts.length>1){const names=[...new Set(gifts.flatMap(x=>{const m=x.h.match(gift);return [m[1],m[2]]}))];w.push("envoys with gifts go between "+(names.length>4?names.slice(0,3).join(", ")+" and "+(names.length-3)+" other cities":names.slice(0,-1).join(", ")+" and "+names[names.length-1]))}
  if(w.length)parts.push((parts.length?"Elsewhere, ":"Across Sumer, ")+(w.length===1?w[0]:w.slice(0,-1).join("; ")+"; and "+w[w.length-1])+".");
  if(!parts.length)return "";
@@ -2834,7 +2838,7 @@ const WF_ANCIENT_DECISION_TYPES=["war","demand","peace","peace-refused","call","
 function wfAncientDeciderHtml(e){const id=e?.nationId;if(!id||!WF_ANCIENT_DECISION_TYPES.includes(e.type)||!wfAncientPersonaKey(gameState,id))return "";const k=wfAncientPersonaKey(gameState,id),att=wfAncientAttitude(gameState,id);
  return `<p class="wf-decider"><span class="wf-persona-glyph">${WF_ANCIENT_PERSONA_GLYPH[k]}</span> ${escapeText(wfAncientCap(wfAncientRulerName(id))+" "+WF_ANCIENT_PERSONAS[k].line)}${att?` · <span class="wf-att-word wf-att-${att.key}">${escapeText(att.word)}</span>`:""} <span class="muted">(game persona)</span></p>`}
 function wfAncientNeedsMe(e){if(!e)return false;if(["brief","review","before"].includes(e.type))return true;return e.type==="demand"&&!!e.nationId&&e.nationId!==gameState.playerNation&&gameState.treaties.some(t=>t.status==="proposed"&&t.proposedBy===e.nationId&&t.proposedTo===gameState.playerNation)}
-function wfAncientEventPlaces(e){if(e?.type==="summary"&&e.pins?.length)return e.pins.map(p=>p.id).filter(id=>gameState.nations[id]&&WF_ANCIENT.polities[id]);if(!e||["brief","review","summary"].includes(e.type))return [];const out=[],add=id=>{if(id&&gameState.nations[id]&&WF_ANCIENT.polities[id]&&!out.includes(id))out.push(id)};
+function wfAncientEventPlaces(e){if(e?.type==="summary"&&e.pins?.length)return e.pins.map(p=>p.id).filter(id=>gameState.nations[id]&&WF_ANCIENT.polities[id]);if(!e)return [];if(["brief","review","summary"].includes(e.type))return [];const out=[],add=id=>{if(id&&gameState.nations[id]&&WF_ANCIENT.polities[id]&&!out.includes(id))out.push(id)};
  if(e.type==="before"){add(e.target);return out}const c=e.provinceId?wfCityOf(e.provinceId):null;add(c);if(!c)add(e.nationId);for(const a of e.actors||[])if(out.length<2)add(a);return out}
 function wfAncientPlaceEventCard(){const es=$("eventSequence"),dock=$("ancientDock"),gs=$("gameScreen");if(!es||!gs)return;if(!es.classList.contains("wf-on-map")){es.style.removeProperty("--wf-ev-bottom");return}
  const g=gs.getBoundingClientRect(),d=dock&&dock.offsetParent?dock.getBoundingClientRect():null,side=window.innerHeight<500&&window.innerWidth>window.innerHeight*1.3,top=document.querySelector("#gameScreen .game-top")?.getBoundingClientRect?.();es.classList.toggle("wf-side",side);
@@ -2845,17 +2849,18 @@ function wfAncientFreeBand(){const svg=$("worldMap")?.getBoundingClientRect?.(),
  if(side)return {t,b:1,l:0,r:clamp((card.left-svg.left)/svg.width,0.3,1)};const b=clamp(((card&&card.height?card.top:svg.top+svg.height*0.6)-svg.top)/svg.height,t+0.2,1);return {t,b,l:0,r:1}}
 function wfAncientFlyTo(ids){let target;
  if(!ids||!ids.length){const keep={...mapView};wfAncientMapView();target={...mapView};mapView=keep;
-  /* the home view, nudged up so the cities clear the card */const band=wfAncientFreeBand(),f=wfAncientFocusBox();target.y=f.cy-target.h*(band.t+band.b)/2;target.x=f.cx-target.w*(band.l+band.r)/2}
+  /* the home view, nudged up so the cities clear the card */const band=wfAncientFreeBand(),f=wfAncientFocusBox();target.y=f.cy-target.h*(band.t+band.b)/2;target.x=f.cx-target.w*(band.l+band.r)/2;
+  /* keep your own city in view (Kish and Eridu sit at the ends of the cluster) */const P=gameState.playerNation;if(P&&WF_ANCIENT.polities[P]){const [px,py]=wfAncientCityPoint(P),m=target.h*0.06,top=target.y+target.h*band.t+m,bot=target.y+target.h*band.b-m;if(py<top)target.y-=top-py;else if(py>bot)target.y+=py-bot;const lft=target.x+target.w*band.l+m,rgt=target.x+target.w*band.r-m;if(px<lft)target.x-=lft-px;else if(px>rgt)target.x+=px-rgt}}
  else{const pts=ids.map(wfAncientCityPoint),xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2,vp=wfAncientViewport(),band=wfAncientFreeBand(),frac=Math.max(0.2,band.b-band.t),hfrac=Math.max(0.3,band.r-band.l);
   const home=WF_ANCIENT_CAMERA.portraitW,w=clamp(Math.max((Math.max(...xs)-Math.min(...xs))*1.9/hfrac,(Math.max(...ys)-Math.min(...ys))*1.9/(vp.aspect*frac),home*(ids.length>1?0.6:0.5)),WF_ANCIENT_CAMERA.minW*1.5,WF_ANCIENT_CAMERA.homeMaxW),h=w*vp.aspect;
   target={x:cx-w*(band.l+band.r)/2,y:cy-h*(band.t+band.b)/2,w,h}}
  wfAncientTween(target)}
-function wfAncientTween(target){if(WFAncientFlight)cancelAnimationFrame(WFAncientFlight.raf);const from={...mapView},vp=wfAncientViewport(),reduce=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function wfAncientTween(target){if(WFAncientFlight)cancelAnimationFrame(WFAncientFlight.raf);$("worldMap")?.classList.remove("wf-flying");const from={...mapView},vp=wfAncientViewport(),reduce=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
  const setV=(x,y,w)=>{mapView.x=x;mapView.y=y;mapView.w=w;mapView.h=w*vp.aspect;
   /* clamp to the map edges, but let the camera sit lower or higher than the home clamp so a city can clear the card */mapView.x=clamp(mapView.x,0,1000-mapView.w);mapView.y=clamp(mapView.y,-mapView.h*0.5,520-mapView.h*0.5);applyMapView();wfAncientScaleMarkers()};
  if(reduce||typeof requestAnimationFrame!=="function"){setV(target.x,target.y,target.w);setTimeout(wfAncientPlaceNews,200);return}
- const t0=performance.now(),dur=650,f={raf:0};WFAncientFlight=f;
- const step=now=>{if(WFAncientFlight!==f)return;const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;setV(from.x+(target.x-from.x)*e,from.y+(target.y-from.y)*e,from.w+(target.w-from.w)*e);if(k<1)f.raf=requestAnimationFrame(step);else{WFAncientFlight=null;setTimeout(wfAncientPlaceNews,200)}};
+ const t0=performance.now(),dur=650,f={raf:0};WFAncientFlight=f;$("worldMap")?.classList.add("wf-flying");
+ const step=now=>{if(WFAncientFlight!==f)return;const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;setV(from.x+(target.x-from.x)*e,from.y+(target.y-from.y)*e,from.w+(target.w-from.w)*e);if(k<1)f.raf=requestAnimationFrame(step);else{WFAncientFlight=null;setTimeout(()=>{wfAncientPlaceNews();$("worldMap")?.classList.remove("wf-flying")},200)}};
  f.raf=requestAnimationFrame(step)}
 function wfAncientStartAuto(){if(WFAncientPlaybackTimer)return;const p0=gameState.ui.eventPlayback;if(!p0?.active||(p0.events?.length||0)<2||wfAncientNeedsMe(p0.events[p0.index]))return;$("eventAuto").textContent="Ⅱ Pause";
  WFAncientPlaybackTimer=setInterval(()=>{const p=gameState.ui.eventPlayback||{index:0,events:[]};if(!p.active||$("eventSequence").hidden){wfAncientStopAuto();return}if(p.index>=p.events.length-1){wfAncientStopAuto();return}wfAncientShowEvent(p.index+1)},2800)}
@@ -3096,11 +3101,13 @@ function wfAncientEnsureCommandBar(){
 /* Milestone 12: goals to play for, on the map. A chip under the top bar shows your reign's ambitions and their progress, or asks you to choose them. */
 function wfAncientGoalSnapshot(s){const A=s.ambitions;if(!A||!Array.isArray(A.chosen))return [];return A.chosen.filter(k=>WF_ANCIENT_AMBITIONS[k]).map(k=>({k,title:WF_ANCIENT_AMBITIONS[k].short,pct:A.reached?.[k]!=null?100:wfAncientAmbitionProgress(s,k).pct}))}
 function wfAncientGoalsHtml(e){if(!e.goals?.length)return "";return `<p class="wf-goals-line">◎ ${e.goals.map(g=>`${escapeText(g.title)}: ${g.from===g.pct?g.pct+"%":g.from+"% → "+g.pct+"%"}`).join(" · ")}</p>`}
+function wfAncientPlaceGoalChip(chip){const wrap=chip.parentElement,bar=$("wfCommandBar"),dock=$("ancientDock");if(!wrap)return;const w=wrap.getBoundingClientRect(),inline=$("gameScreen")?.classList.contains("wf-cmd-inline");
+ const ref=(!inline&&bar&&!bar.hidden&&bar.offsetParent)?bar.getBoundingClientRect():(dock&&dock.offsetParent?dock.getBoundingClientRect():null);chip.style.setProperty("--wf-goal-bottom",Math.max(8,ref&&ref.height?w.bottom-ref.top+8:170)+"px")}
 function wfAncientSyncGoalChip(on){const wrap=document.querySelector("#gameScreen .mapwrap");if(!wrap)return;let chip=$("wfGoalChip");
  if(!chip){chip=document.createElement("button");chip.type="button";chip.id="wfGoalChip";chip.addEventListener("click",()=>{if(wfAncientMode())openContextPanel("advisor")});wrap.appendChild(chip)}
  const s=gameState;if(!on||!wfAncientMode()||!s?.ambitions){chip.hidden=true;return}const A=s.ambitions,ch=(A.chosen||[]).filter(k=>WF_ANCIENT_AMBITIONS[k]);
- if(!ch.length){chip.hidden=false;chip.className="wf-goal-chip wf-goal-choose";chip.innerHTML=`<span class="wf-goal-ico">◎</span> Choose your goals`;chip.setAttribute("aria-label","Choose 1 or 2 ambitions for this reign");return}
- chip.hidden=false;chip.className="wf-goal-chip";chip.innerHTML=ch.map(k=>{const r=A.reached?.[k]!=null,pc=r?100:wfAncientAmbitionProgress(s,k).pct;return `<span class="wf-goal"><span class="wf-goal-ico">${r?"✓":"◎"}</span> ${escapeText(WF_ANCIENT_AMBITIONS[k].short)} <b>${pc}%</b><i style="width:${pc}%"></i></span>`}).join("");
+ if(!ch.length){chip.hidden=false;chip.className="wf-goal-chip wf-goal-choose";wfAncientPlaceGoalChip(chip);chip.innerHTML=`<span class="wf-goal-ico">◎</span> Choose your goals`;chip.setAttribute("aria-label","Choose 1 or 2 ambitions for this reign");return}
+ chip.hidden=false;chip.className="wf-goal-chip";wfAncientPlaceGoalChip(chip);chip.innerHTML=ch.map(k=>{const r=A.reached?.[k]!=null,pc=r?100:wfAncientAmbitionProgress(s,k).pct;return `<span class="wf-goal"><span class="wf-goal-ico">${r?"✓":"◎"}</span> ${escapeText(WF_ANCIENT_AMBITIONS[k].short)} <b>${pc}%</b><i style="width:${pc}%"></i></span>`}).join("");
  chip.setAttribute("aria-label","Your ambitions: "+ch.map(k=>WF_ANCIENT_AMBITIONS[k].short+" "+(A.reached?.[k]!=null?100:wfAncientAmbitionProgress(s,k).pct)+"%").join(", ")+". Tap for details.")}
 function wfAncientSyncCommandBar(){
  const bar=wfAncientEnsureCommandBar();if(!bar)return;if(!$("wfStepChip"))wfAncientEnsureStepUi();const on=wfAncientMode()&&$("gameScreen").classList.contains("active")&&!$("contextPanel").classList.contains("open")&&$("eventSequence").hidden&&!$("wfStepMenu")?.classList.contains("open");
@@ -3239,7 +3246,7 @@ $("wfRecentre")?.addEventListener("click",()=>{if(wfAncientMode())wfAncientFlyHo
 $("eventSequence").addEventListener("keydown",e=>{if(e.key==="ArrowRight")$("eventNext").click();if(e.key==="ArrowLeft")$("eventPrevious").click()});
 const WFAncientBaseSetScreen=setScreen;
 function wfAncientShowHint(){const h=document.querySelector("#gameScreen .map-hint");if(!h)return;h.classList.remove("faded");clearTimeout(wfAncientShowHint.timer);wfAncientShowHint.timer=setTimeout(()=>h.classList.add("faded"),8000)}
-$("worldMap").addEventListener("pointerdown",()=>{if(wfAncientMode())document.querySelector("#gameScreen .map-hint")?.classList.add("faded");if(WFAncientPlaybackTimer){wfAncientStopAuto()}if(WFAncientFlight){cancelAnimationFrame(WFAncientFlight.raf);WFAncientFlight=null}});
+$("worldMap").addEventListener("pointerdown",()=>{if(wfAncientMode())document.querySelector("#gameScreen .map-hint")?.classList.add("faded");if(WFAncientPlaybackTimer){wfAncientStopAuto()}if(WFAncientFlight){cancelAnimationFrame(WFAncientFlight.raf);WFAncientFlight=null;wfAncientPlaceNews();$("worldMap")?.classList.remove("wf-flying")}});
 /* Milestone 5: in the ancient map a drag starts after 6 screen pixels. The shared map code counts 4 map units, which at Sumer's zoom is about 180 pixels
    of finger travel (more when zoomed in), so short drags did nothing and longer ones jumped. Runs in the capture phase, before the shared handler. */
 ($("worldMap").parentElement||document).addEventListener("pointermove",e=>{if(wfAncientMode()&&drag&&pointers.size===1&&!didDrag&&pointers.has(e.pointerId)&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)didDrag=true},true);
