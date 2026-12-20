@@ -2079,6 +2079,11 @@ function wfAncientCreativeClause(q,F,ctx){
  if(has(/\b(feast|banquet)\b/)){if(t&&!C(t).atWar)return add({title:"Feast for the envoys of "+sh(t),category:"diplomacy",targetNation:t,scale:scale||"small"});return add({title:"Feast for the people",category:"internal",scale:scale||"small"})}
  if(has(/\b(drill|drills|exercises|war games|weapons practice)\b/))return add({title:"Drill the levy",category:"military",scale:scale||"small"});
  if(has(/\b(market day|market|fair|bazaar)\b/)&&!has(/\btrade (deal|agreement|pact)\b/))return add({title:"Market day",category:"economy",scale:scale||"small"});
+ /* M26: more everyday creative orders. Steles and inscriptions are well attested for Early Dynastic Lagash (Ur-Nanshe's plaques, the Stele of the Vultures). */
+ if(has(/\b(caravans?|merchants?|traders?|trading (expedition|mission|party)|expedition for (tin|copper|timber|wood|stone|lapis))\b/)&&!has(/\btrade (deal|agreement|pact)\b/)){if(t&&!C(t).atWar)return add({title:"Merchant caravan to "+sh(t),category:"diplomacy",targetNation:t,scale:scale||"small"});return add({title:"Trading expedition",category:"economy",scale:scale||"small"})}
+ if(has(/\b(granar(y|ies)|storehouses?|store ?rooms?|silos?)\b/)&&has(/\b(build|make|raise|construct|dig|new|more|add)\b/))return add({title:"New storehouses",category:"economy"});
+ if(has(/\b(stele|stelae|steles|monument|inscriptions?|inscribe|scribes?|record (our |my |the )?(deeds|victories|reign)|victory (monument|stele))\b/))return add({title:has(/\bscribes?\b/)?"Scribes record the ruler's deeds":"A stele recording the ruler's deeds",category:"internal"});
+ if(has(/\b(taxe?s?|levies on the people|debts?|remit|relief for (the )?(people|households|poor)|help the poor|feed the poor)\b/)&&!has(/\blevy\b/))return add({title:"Relief for the households",category:"internal"});
  if(has(/\b(call|convene|hold|gather)\s+(an?\s+|the\s+)?(assembly|council)\b|\bcensus\b|\bnew laws?\b|\breforms?\b/))return add({title:has(/\bcensus\b/)?"Census of households":has(/\blaws?|reforms?\b/)?"New ordinances":"Assembly of the city",category:"internal"});
  return null}
 
@@ -2521,12 +2526,28 @@ function wfAncientNoNothing(r,F,text){
  return {...r,question:"I couldn't turn that into an order. Did you mean one of these?",choices:ch.slice(0,3),reply:r.reply}}
 function wfAncientChatRephrase(cl,F){
  const q=wfAncientNorm(cl),t=wfAncientFindTargetF(q,F),nm=t?" with "+F.cities[t].name:"";
+ if(!t&&/\b(prepare|get ready|be ready|ready ourselves|make ready)\b.*\b(war|fight|battle|attack)\b|^\s*(prepare|ready) for war\s*$/.test(q))return "get ready to defend the city";
+ if(/\b(grow|increase|boost|raise|expand)\b.*\b(population|people|numbers|city size)\b|\bmore people\b|\bbigger city\b/.test(q))return "grow the economy";
  if(/\b(war|attack|march|peace|truce)\b/.test(q)&&!/\bor\b/.test(q))return cl;
  if(/\b(will|would|could|can) you (be|become) (my|our) all(y|ies)\b|\b(let us|shall we|we should|we must) (be|become) allies\b|\bbe (my|our) all(y|ies)\b|\b(ally|allied) with (me|us)\b|\bstand with (me|us)\b|\bform an alliance\b/.test(q))return "propose an alliance"+nm;
  if(/\b(let us|shall we|we should|i want to|we want to|we wish to|i wish to|will you|would you)\s+(trade|exchange goods|open trade)\b|\btrade with (me|us)\b|\btrade (grain|silver|goods)\b/.test(q)&&!/\bpropose\b/.test(q))return "propose a trade agreement"+nm;
  const m=cl.match(/^\s*(?:now\s+|so\s+)?(?:give|send|pay|hand over|bring)\s+(?:me|us)\b(.*)$/i);
  if(m){const rest=m[1].replace(/\s*,?\s*\b(or|otherwise)\b.*$/i,"").trim();return "demand "+(rest||"tribute")+(t&&!new RegExp(F.cities[t].name.split(" ")[0],"i").test(rest)?nm.replace(" with "," from "):"")}
  return cl}
+/* M26: orders aimed at every city at once, the disputed fields, and making a city a tributary. */
+function wfAncientSpecialClause(cl,F){const q=wfAncientNorm(cl),C=F.cities,sh=id=>(C[id]?.name||id).replace(/ (City-State|Polity|Settlement)$/,""),ids=Object.keys(C);
+ if(/\b(all|every|each)\b[^.]*\b(cit(y|ies)|neighbou?rs?|states|rulers)\b|\b(everyone|everybody|all of them)\b/.test(q)){
+  const free=ids.filter(id=>!C[id].atWar).sort((a,b)=>C[b].relations-C[a].relations);
+  if(/\btrade\b/.test(q)){const list=free.filter(id=>!C[id].trade&&C[id].relations>=-10).slice(0,4);return list.length?{orders:list.map(id=>({type:"propose_treaty",treatyType:"trade",targetNation:id})),advice:list.length<free.length?["Trade proposals go to the "+list.length+" friendliest cities without a trade agreement; cities at war or with bad relations are left out."]:[]}:{question:"Every city you could trade with already has an agreement with you, or is hostile. What should we do instead?",choices:[{label:"Grow the economy",text:"Grow the economy"}]}}
+  if(/\b(relations|friends?|friendship|envoys?|gifts?|goodwill|peace with)\b/.test(q)){const list=free.slice(0,3);if(list.length)return {orders:list.map(id=>({type:"improve_relations",targetNation:id})),advice:["Envoys go to the three friendliest cities first ("+list.map(sh).join(", ")+"); send more next month if you can spare the silver."]}}}
+ const fld=Object.values(WF_ANCIENT_FIELDS).find(f=>new RegExp(f.name.toLowerCase().replace("'","'?")).test(q));
+ if(fld&&/\b(take|seize|occupy|reclaim|retake|recover|capture|conquer|claim|win|get)\b/.test(q)){const holder=gameState.borderFields?.[fld.id]?.holder,P=F.player.id;
+  if(holder===P)return {question:"You already hold the "+fld.title+". Keep them safe?",choices:[{label:"Keep 2 levy units at home",text:"Keep at least 2 levy units at home"},{label:"Fortify the city",text:"Fortify the city"}]};
+  if(holder&&C[holder])return {question:"The "+fld.title+" are held by "+sh(holder)+". Taking them means war, or terms after a war. What should we do?",choices:[{label:"Declare war on "+sh(holder)+" and march the levy",text:"Declare war on "+sh(holder)+" and march the levy on "+sh(holder)},{label:"Raise the levy first",text:"Raise the levy"},{label:"Demand 8 grain tribute from "+sh(holder),text:"Demand 8 grain from "+sh(holder)}]}}
+ const tgt=wfAncientFindTargetF(q,F);
+ if(tgt&&/\b(vassals?|tributar(y|ies)|submit|submission|bow to us|kneel|our subjects?|subject city)\b/.test(q)){const def=C[tgt].defence;
+  return {question:"A city becomes a tributary when it is defeated or overawed. "+sh(tgt)+"'s city defence is "+wfFmt(def)+". What should we do?",choices:[{label:"Demand 8 grain tribute from "+sh(tgt),text:"Demand 8 grain from "+sh(tgt)},{label:"Declare war on "+sh(tgt)+" and march the levy",text:"Declare war on "+sh(tgt)+" and march the levy on "+sh(tgt)},{label:"Raise the levy first",text:"Raise the levy"}]}}
+ return null}
 function wfAncientChatCallToArms(cl,F,defTarget){
  if(!defTarget)return null;const q=wfAncientNorm(cl);
  if(!/\b(join (me|us)|help (me|us)|fight (with|beside|alongside) (me|us)|march with (me|us)|come to (my|our) aid|stand with (me|us))\b.*\b(against|on|in the war)\b/.test(q))return null;
@@ -2539,7 +2560,9 @@ function wfAncientRulesInterpretRaw(text,F){
   /* In a chat, "No, …" refuses what that city is waiting on you to answer, and the rest is read on its own. */
   if(defTarget){const m=cl.match(/^\s*(no|never|we refuse|not a chance|absolutely not)\b[\s,.!]*/i),tr=m&&F.awaitingAnswer.find(t=>t.from===defTarget);if(tr){if(!orders.some(o=>o.treatyId===tr.treatyId)){const o={type:"respond_treaty",treatyId:tr.treatyId,decision:"reject"};orders.push(o);understood.push({clause:cl,order:o})}cl=cl.slice(m[0].length);if(!cl.trim())continue}}
   /* M21: everyday diplomatic phrasing ("will you be my ally?", "let us trade", "give me 5 silver or face war", "join us against Umma"). */
-  {const ca=wfAncientChatCallToArms(cl,F,defTarget);if(ca){if(!orders.some(o=>o.type==="call_to_arms"&&o.targetNation===ca.targetNation)){orders.push(ca);understood.push({clause:cl,order:ca})}continue}cl=wfAncientChatRephrase(cl,F)}
+  {const ca=wfAncientChatCallToArms(cl,F,defTarget);if(ca){if(!orders.some(o=>o.type==="call_to_arms"&&o.targetNation===ca.targetNation)){orders.push(ca);understood.push({clause:cl,order:ca})}continue}
+   const sp=wfAncientSpecialClause(cl,F);if(sp){if(sp.question){if(!question){question=sp.question;choices=sp.choices}continue}for(const o of sp.orders)if(!orders.some(x=>x.type===o.type&&x.targetNation===o.targetNation&&x.treatyType===o.treatyType)){orders.push(o);understood.push({clause:cl,order:o})}if(sp.advice)advice.push(...sp.advice);continue}
+   cl=wfAncientChatRephrase(cl,F)}
   const r=wfAncientRulesClause(cl,F,defTarget);let got=r.orders;if(r.advice)advice.push(...r.advice);if(r.offers)for(const x of r.offers)if(!offers.some(y=>y.text===x.text))offers.push(x);
   if(r.question){if(!question){question=r.question;choices=r.choices}else if(r.question!==question)notUnderstood.push("“"+cl+"” (answer the question above first)");continue}
   const ws=words(cl);let left=r.goal?[]:ws.filter(w=>!wfAncientWordUsed(w,got,F));
