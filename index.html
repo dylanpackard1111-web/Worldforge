@@ -1537,6 +1537,8 @@ function wfAncientWarMotive(s,id,t){
  if(f.beforeHarvest<0&&ft.spareGrain>10&&R>=1.2&&rel<15)consider(35+10*(R-1.2),"it faces hunger before the harvest (short by "+wfFmt(-f.beforeHarvest)+" grain) and covets "+T.name+"'s full storehouses","tribute");
  if(rel<=-25&&R>=1.0)consider(18+Math.min(20,(-rel-25)/1.5)+10*(R-1),fld?"the long quarrel with "+T.name+" over the "+fld.title+" and their canal water (relations "+Math.round(rel)+")":"a bitter quarrel with "+T.name+" over canal water and field edges (relations "+Math.round(rel)+"; a game reason)","tribute");
  if(R>=2.0&&rel<-5)consider(10+10*(R-2)+Math.min(15,-rel/2),T.name+" is weak (strength "+wfFmt(theirs)+" against "+wfFmt(mine)+") and on bad terms with it","tribute");
+ /* M29: ambitious and proud rulers seek hegemony over weaker neighbours, as Early Dynastic rulers did (Eannatum of Lagash campaigned far beyond Umma; rulers claimed the title "king of Kish"). */
+ {const pk=wfAncientPersonaKey(s,id);if((pk==="ambitious"||pk==="proud")&&R>=1.3&&rel<10)consider(14+12*(R-1.3)+(10-rel)/4,"its ruler seeks hegemony over "+T.name+" (strength "+wfFmt(mine)+" against "+wfFmt(theirs)+" at its walls)","tribute")}
  if(best&&wfAncientActiveTradePartners(s,id).includes(t))best.score-=15;
  /* Milestone 5: the ruler's game persona scales the motive (a cautious ruler also wants a clear edge). */
  if(best){const pp=wfAncientPersona(s,id);if(pp.minR&&R<pp.minR)return null;best.score*=pp.warMul*(best.goal==="tribute"&&/covets|is weak/.test(best.reason)?(pp.tributeMul||1):1)*(/quarrel/.test(best.reason)?(pp.quarrelMul||1):1);if(pp.label!=="none"&&pp.warMul*(pp.tributeMul||1)*(pp.quarrelMul||1)>1)best.reason+="; "+wfAncientPersonaWhy(s,id);best.persona=pp.label}
