@@ -716,7 +716,7 @@ const ok=(c,m,detail='')=>{results.push([!!c,m,detail]);if(c){pass++;console.log
  /* Item 7: plan card from the command box, remove a line, one Confirm */
  ok(await qe(()=>{const r=$('wfCommandBar')?.getBoundingClientRect();return !!r&&r.width>100&&r.height>20&&getComputedStyle($('wfCommandBar')).display!=='none'}),'M4-7 the command box is shown on the map');
  const eco0=await qe(()=>JSON.stringify(gameState.nations.LAG.economy));
- await q.fill('#wfCommandText',brief);await q.click('#wfCommandSend');await q.waitForTimeout(400);
+ await q.fill('#wfCommandText',brief);await q.click('#wfCommandEnhance');await q.waitForTimeout(400);
  const card=await qe(()=>({text:document.body.innerText,rm:document.querySelectorAll('[data-plan-remove]').length,conf:$('ancientConfirm')?.textContent||'',panel:gameState.ui.activePanel,bar:getComputedStyle($('wfCommandBar')).display}));
  ok(card.panel==='actions'&&/I'll do:/.test(card.text)&&card.rm===3&&/Confirm plan \(3 orders\)/.test(card.conf),'M4-7 the command box opens a plan card with 3 numbered lines, each removable, and one Confirm',card.conf);
  ok(/Irrigation [\d.]+ → [\d.]+/.test(card.text)&&/→/.test(card.text),'M4-7 the plan card shows before → after numbers');
