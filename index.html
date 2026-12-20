@@ -272,6 +272,33 @@ html.wf-in-game,body.wf-in-game{overflow:hidden;overscroll-behavior:none;height:
 .wf-span select{width:100%;margin-top:3px}
 .wf-chat-draft .draft-order{margin:6px 0}
 .wf-pol-meta{display:block;margin-top:2px;color:#9fb3c4}
+/* Milestone 7: events play out on the map. The card docks above the controls and the map stays visible. */
+#eventSequence.wf-on-map{inset:auto 0 var(--wf-ev-bottom,150px) 0;padding:0 8px;background:none;align-items:flex-end;pointer-events:none}
+#eventSequence.wf-on-map .event-card{width:min(520px,100%);max-height:min(46dvh,400px);padding:10px 14px 0;border-radius:14px;background:rgba(14,33,45,.95);box-shadow:0 10px 36px #000a}
+#eventSequence.wf-on-map h2{font-size:17px;margin:2px 0 0}
+#eventSequence.wf-on-map .eyebrow{font-size:10.5px;letter-spacing:.08em}
+#eventSequence.wf-on-map .event-progress{margin:6px 0}
+#eventSequence.wf-on-map .event-copy{font-size:13.5px;line-height:1.45}
+#eventSequence.wf-on-map .event-controls{margin-top:4px;padding:8px 0 10px;bottom:0;margin-bottom:0;background:linear-gradient(rgba(14,33,45,0),rgba(14,33,45,.98) 30%)}
+#eventSequence.wf-on-map .event-controls button{min-height:38px;font-size:13px}
+#eventSequence.wf-on-map #eventDate,#eventSequence.wf-on-map #eventCounter{font-size:11px}
+#eventSequence details summary{cursor:pointer;color:#c9a765;font-size:12.5px;margin:2px 0 4px}
+#eventSequence details[open] summary{margin-bottom:6px}
+#eventSequence .wf-review-more{margin:4px 0}
+#eventSequence.wf-on-map.wf-side{inset:var(--wf-ev-top,60px) 0 var(--wf-ev-bottom,8px) auto;width:var(--wf-ev-w,min(400px,50vw));padding:0 8px 0 0;align-items:stretch;justify-content:flex-end}
+#eventSequence.wf-on-map.wf-side .event-card{max-height:100%;width:100%}
+/* The highlighted city pulses while its event is shown. */
+.ancient-map-city.event-highlight circle.city-core{animation:wfPulse 1.2s ease-in-out infinite}
+@keyframes wfPulse{0%,100%{stroke-width:3;filter:drop-shadow(0 0 6px #f4d57d)}50%{stroke-width:5;filter:drop-shadow(0 0 14px #f4d57d)}}
+@media (prefers-reduced-motion: reduce){.ancient-map-city.event-highlight circle.city-core{animation:none}}
+/* Milestone 7: the political picture on the map. Areas of control in the ruler's colour, war lines, tribute lines. */
+.wf-control{fill-opacity:.24;stroke-opacity:.7;stroke-width:1.4;stroke-dasharray:none}
+.wf-control-tributary{fill-opacity:.3;stroke-dasharray:2 2.5}
+.wf-war-line{stroke:#e04a3a;stroke-width:2.6;stroke-dasharray:5 4;stroke-linecap:round;fill:none;vector-effect:non-scaling-stroke;opacity:.95}
+.wf-war-badge circle{fill:#5a1410;stroke:#ff8a76;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.wf-war-badge path{stroke:#ffe4d6;stroke-width:1.5;stroke-linecap:round;fill:none;vector-effect:non-scaling-stroke}
+.wf-tribute-line{stroke-width:1.8;stroke-dasharray:1.5 3.5;stroke-linecap:round;fill:none;vector-effect:non-scaling-stroke;opacity:.95}
+.wf-tribute-arrow{stroke:none;opacity:.95}
 </style></head>
 <body>
 <section id="mainMenu" class="wf-screen active">
@@ -742,8 +769,8 @@ function wfAncientRenderMapLayer(){
  let layer=svg.querySelector("#ancientWorldLayer");if(layer)layer.remove();layer=svgEl("g",{id:"ancientWorldLayer"});
  /* Sourced geography (WF_SUMER_2500_GEO): Euphrates solid, the debated Tigris dashed, canals thinner, gulf head and marsh with soft edges.
     The two rivers are not joined at Qurna: in c. 2500 BCE each reached the gulf head or the marshes on its own. */
- wfAncientDrawGeo(layer);{const hint=document.querySelector(".map-hint");if(hint)hint.textContent="Approximate sites, rivers and coastline · no claimed borders · shading: approximate area of control (a game estimate) · pinch and drag"}
- wfAncientControlLayer(layer);
+ wfAncientDrawGeo(layer);{const hint=document.querySelector(".map-hint");if(hint)hint.textContent="Approximate sites, rivers and coastline · no claimed borders · shading: approximate area of control (a game estimate) · red dashes: at war · dotted arrow: pays tribute · pinch and drag"}
+ wfAncientControlLayer(layer);wfAncientTiesLayer(layer);
  for(const [text,lon,lat] of [["SOUTHERN MESOPOTAMIA",44.9,33.0]]){const q=project(lon,lat),g=svgEl("g",{transform:`translate(${q[0]} ${q[1]})`,"pointer-events":"none"}),body=svgEl("g",{class:"wf-marker-body"}),t=svgEl("text",{x:0,y:0,"text-anchor":"middle",class:"ancient-map-label"});t.textContent=text;body.appendChild(t);g.appendChild(body);layer.appendChild(g)}
  /* Other sites of the Lagash state (not separate city-states in the game): shown only at province zoom. */
  for(const st of WF_ANCIENT_SITES){const q=project(st.lon,st.lat),g=svgEl("g",{class:"wf-site-marker",transform:`translate(${q[0]} ${q[1]})`,"aria-label":st.name+": "+st.note}),body=svgEl("g",{class:"wf-marker-body"});body.appendChild(svgEl("circle",{r:3.5,class:"wf-site-dot"}));const t=svgEl("text",{x:st.side==="end"?-7:7,y:st.dy||3.5,"text-anchor":st.side||"start",class:"wf-site-label"});t.textContent=st.name;body.appendChild(t);g.appendChild(body);layer.appendChild(g)}
@@ -2123,6 +2150,17 @@ function wfAncientControlLayer(layer){const g=svgEl("g",{class:"wf-control-layer
   const r=near*Math.max(0.25,Math.min(0.48,0.2+0.1*Math.sqrt(pop/30))),lord=n.overlord||n.governedBy||null,owner=lord||gameState.provinces[wfHome(id)]?.controller||id,col=gameState.nations[owner]?.color||"#999";
   const c=svgEl("circle",{cx:x,cy:y,r,class:"wf-control"+(lord?" wf-control-tributary":""),fill:col,stroke:col,"data-control":id,"data-colour-of":owner});const t=svgEl("title");t.textContent="Approximate area of control of "+wfShort(id)+(lord?", a tributary of "+wfShort(lord):"")+" (a game estimate, not a border)";c.appendChild(t);g.appendChild(c)}
  layer.appendChild(g)}
+/* Milestone 7: who is at war with whom (red dashed line, crossed spears) and who pays tribute to whom (dotted line in the overlord's colour, arrow towards the overlord).
+   Drawn from gameState only, so the map changes the moment a war starts, a city submits or a peace is made. */
+function wfAncientTiesLayer(layer){const s=gameState,g=svgEl("g",{class:"wf-ties-layer","pointer-events":"none","aria-hidden":"true"}),seen={};
+ for(const id of WFAncientIds){const n=s.nations[id];if(!n||!WF_ANCIENT.polities[id])continue;
+  for(const t of n.diplomacy?.atWarWith||[]){if(!s.nations[t]||!WF_ANCIENT.polities[t])continue;const key=[id,t].sort().join("-");if(seen[key])continue;seen[key]=1;const [x1,y1]=wfAncientCityPoint(id),[x2,y2]=wfAncientCityPoint(t);
+   const l=svgEl("path",{d:`M${x1} ${y1}L${x2} ${y2}`,class:"wf-war-line","data-war":key});const tt=svgEl("title");tt.textContent="At war: "+wfShort(id)+" and "+wfShort(t);l.appendChild(tt);g.appendChild(l);
+   const b=svgEl("g",{class:"wf-war-badge",transform:`translate(${(x1+x2)/2} ${(y1+y2)/2})`}),bb=svgEl("g",{class:"wf-marker-body"});bb.appendChild(svgEl("circle",{r:7}));bb.appendChild(svgEl("path",{d:"M-3.6 -3.6L3.6 3.6M3.6 -3.6L-3.6 3.6"}));b.appendChild(bb);g.appendChild(b)}
+  const o=n.overlord;if(o&&s.nations[o]&&WF_ANCIENT.polities[o]){const [x1,y1]=wfAncientCityPoint(id),[x2,y2]=wfAncientCityPoint(o),col=s.nations[o].color||"#c9b27a";
+   const l=svgEl("path",{d:`M${x1} ${y1}L${x2} ${y2}`,class:"wf-tribute-line",stroke:col,"data-tribute":id+">"+o});const tt=svgEl("title");tt.textContent=wfShort(id)+" pays tribute to "+wfShort(o);l.appendChild(tt);g.appendChild(l);
+   const a=Math.atan2(y2-y1,x2-x1)*180/Math.PI,ag=svgEl("g",{transform:`translate(${x1+(x2-x1)*0.62} ${y1+(y2-y1)*0.62})`}),ab=svgEl("g",{class:"wf-marker-body"});ab.appendChild(svgEl("path",{d:"M5 0L-4 -4.5L-4 4.5Z",class:"wf-tribute-arrow",fill:col,transform:`rotate(${a})`}));ag.appendChild(ab);g.appendChild(ag)}}
+ layer.appendChild(g)}
 function wfAncientClashLayer(layer){const pb=gameState.ui.eventPlayback,evs=(pb?.active&&pb.events?.length?pb.events:gameState.lastTurnEvents)||[],seen={};
  for(const e of evs){if(!["battle","assault","siege"].includes(e?.type)||!e.provinceId)continue;const c=wfCityOf(e.provinceId);if(!c)continue;const kind=e.type==="siege"?"siege":"battle",key=kind+":"+c;if(seen[key])continue;seen[key]=1;
   const [x,y]=wfAncientCityPoint(c),g=svgEl("g",{class:"wf-clash wf-clash-"+kind,transform:`translate(${x} ${y})`,"pointer-events":"none","data-clash":key}),b=svgEl("g",{class:"wf-marker-body"});
@@ -2545,8 +2583,14 @@ function wfAncientPlaybackEvents(events,P){
  const shown=[],elsewhere=[];let report=null;
  for(const e of events){if(e.type==="report"){report=e;continue}const mine=(e.actors||[]).includes(P)||e.nationId===P||WF_ANCIENT_SHOW_ALWAYS.includes(e.type);(mine?shown:elsewhere).push(e)}
  if(elsewhere.length)shown.push({date:{...elsewhere[0].date},type:"summary",text:elsewhere.slice(0,4).map(wfAncientHeadline).join(". ")+".",headlines:elsewhere.slice(0,4).map(wfAncientHeadline),more:Math.max(0,elsewhere.length-4),nationId:null,provinceId:null,actors:[]});
- if(report)shown.push(report);return shown;
+ if(report)shown.push(report);return wfAncientGroupRepeats(shown);
 }
+/* Milestone 7: the same routine news again and again (gifts, trade offers, standing orders) is shown once, with how often it happened.
+   Wars, battles, sieges, demands and anything that needs an answer are never grouped. */
+const WF_ANCIENT_NO_GROUP=["war","peace","surrender","battle","assault","siege","demand","call","revolt","shortage","summary","report","brief","review","before","ambition","reign","custom","rejected-order"];
+function wfAncientGroupRepeats(list){const out=[],at={};for(const e of list){if(WF_ANCIENT_NO_GROUP.includes(e.type)){out.push(e);continue}
+ const key=e.type+"|"+e.nationId+"|"+[...(e.actors||[])].sort().join(",")+"|"+String(e.headline||e.text||"").replace(/[0-9.,]+/g,"#").slice(0,90);
+ if(at[key]!==undefined){const g=out[at[key]];g.repeat=(g.repeat||1)+1;g.lastDate={...e.date};continue}at[key]=out.length;out.push({...e})}return out}
 /* Rewind: the last 3 states before Advance, kept in memory and (when the browser allows) in local storage. */
 const WF_ANCIENT_REWIND_KEY="worldforge-ancient-rewind";
 let WFAncientRewind=(()=>{try{const a=JSON.parse(localStorage.getItem(WF_ANCIENT_REWIND_KEY)||"[]");return Array.isArray(a)?a:[]}catch(e){return []}})();
@@ -2608,7 +2652,7 @@ function wfAncientSummaryCard(start,events,stop,stepsDone,unit){
  const ledger=(s.ledger||[]).slice(start.ledger).filter(x=>x.parties.includes(P)).map(x=>x.text+(x.status&&x.status!=="active"?" ("+(WF_ANCIENT_LEDGER_STATUS[x.status]||x.status)+")":""));
  const pol=(s.policies||[]).map(p=>{const k=(p.actions||0)-(start.policy[p.id]||0);return k>0?"“"+wfAncientPolicyLabel(p)+"”: acted "+k+" time"+(k===1?"":"s"):null}).filter(Boolean);
  const polActs={};for(const e of events)if(e.type==="policy"&&e.nationId===P&&/^Standing order: /.test(e.headline||""))polActs[e.headline.slice(16)]=(polActs[e.headline.slice(16)]||0)+1;
- return {date:{...s.date},type:"review",title:(months>=12?"Year in review":"In review")+": "+wfAncientDateText(start.date)+" to "+wfAncientDateText(s.date),nationId:null,provinceId:null,actors:[],stop,
+ return {date:{...s.date},type:"review",title:(months>=12?"Year in review":"In review")+": "+wfAncientDateText(start.date)+" to "+wfAncientDateText(s.date),nationId:null,provinceId:null,actors:[],stop,headlines:heads.slice(0,5),more:Math.max(0,heads.length-5),figures:["Grain "+num(start.grain,end.grain)+" (stores "+wfFmt(end.cover)+" months)","Population "+num(start.pop,end.pop)],
   sections:[["Harvest",harvests.length?harvests:["No harvest in this stretch."]],["Stores and people",["Grain "+num(start.grain,end.grain)+" (stores now cover "+wfFmt(end.cover)+" months)","Population "+num(start.pop,end.pop),"Irrigation "+num(start.irr,end.irr),"Stability "+num(start.stab,end.stab,0),"Silver "+num(start.silver,end.silver),"Levy "+num(start.levy,end.levy)]],
    ["Wars",warsBegun.length||warsEnded.length?warsBegun.concat(warsEnded):["No war began or ended for "+wfShort(P)+"."]],["Agreements and the ledger",ledger.length?ledger.slice(0,8):["No new entries."]],
    ["Standing orders",pol.length?pol.concat(Object.entries(polActs).map(([k,v])=>k+" ×"+v)):[(s.policies||[]).length?"Your standing orders took no action.":"No standing orders in force."]]]}}
@@ -2636,7 +2680,7 @@ function wfAncientAdvance(opts={}){
   mapView=gameState.map.view;renderMap();renderLedger();if(gameState.ui.activePanel)renderActivePanel();persist();
   if(stop)stop.at=wfAncientDateText(gameState.date);
   const details=wfAncientPlaybackEvents(all,gameState.playerNation),card=wfAncientSummaryCard(start,all,stop,done,plan.unit);
-  gameState.ui.eventPlayback={active:true,index:0,events:[card,...details]};wfAncientShowEvent(0);wfAncientChronicleAfter(all);
+  const seq=details.filter(e=>e.type!=="report");gameState.ui.eventPlayback={active:true,index:0,events:[...seq,card]};wfAncientShowEvent(0);if(seq.length)wfAncientStartAuto();wfAncientChronicleAfter(all);
  }catch(e){$("mapStatus").textContent="Turn rejected: "+e.message;wfAncientToast("Time could not be advanced: "+e.message);console.error(e)}
  finally{WFAncientBusy=false;wfAncientSyncStepUi();wfAncientSyncCommandBar()}
 }
@@ -2666,10 +2710,10 @@ function wfAncientOfferCardHtml(t){const s=gameState,q=wfAncientQueuedAnswer(t.i
 function wfAncientOffersHtml(ids){return (ids||[]).map(id=>gameState.treaties.find(t=>t.id===id&&t.status==="proposed")).filter(Boolean).map(wfAncientOfferCardHtml).join("")}
 function wfAncientSummaryHtml(e){
  const stop=e.stop?`<div class="wf-stop"><b>Stopped in ${escapeText(e.stop.at||"")}: ${escapeText(e.stop.text)}.</b>${e.stop.treatyId?wfAncientOffersHtml(e.stop.treatyIds||[e.stop.treatyId]):""}${(e.stop.kind==="war"||e.stop.kind==="siege"||e.stop.kind==="peace")&&gameState.nations[gameState.playerNation].diplomacy.atWarWith.length?wfAncientWarOptionsHtml():""}<div class="wf-card-actions">${e.stop.target&&e.stop.kind!=="war"&&e.stop.kind!=="siege"&&!e.stop.treatyId?`<button class="wf-link-btn" data-open-chat="${escapeText(e.stop.target)}">Answer in Chats</button>`:""}${gameState.ui.jump?.remaining>0?`<button id="wfCarryOn" class="primary">Carry on (${gameState.ui.jump.remaining} ${gameState.ui.jump.unit==="week"?"week":"month"}${gameState.ui.jump.remaining===1?"":"s"} left)</button>`:""}</div></div>`:"";
- const total=(gameState.ui.eventPlayback?.events?.length||1)-1,all=total?`<button id="wfShowAll" class="wf-link-btn">Show all (${total} event${total===1?"":"s"})</button>`:"";
+ const total=(gameState.ui.eventPlayback?.events?.length||1)-1,all=total?`<button id="wfShowAll" class="wf-link-btn">Replay on the map (${total} event${total===1?"":"s"})</button>`:"";
  if(e.type==="before"){const left=(e.treatyIds||[]).filter(id=>gameState.treaties.some(t=>t.id===id&&t.status==="proposed")&&!wfAncientQueuedAnswer(id)).length;return `<p>${escapeText(e.text)}</p>${wfAncientOffersHtml(e.treatyIds)}<div class="wf-card-actions">${e.target&&left?`<button class="wf-link-btn" data-open-chat="${escapeText(e.target)}">Open Chats</button>`:""}<button id="wfAdvanceAnyway" class="${left?"":"primary"}">${left?"Advance anyway":"Advance"}</button></div>`}
  if(e.type==="brief")return stop+`${e.headlines.length?`<ul class="wf-headlines">${e.headlines.map(h=>`<li>${escapeText(h)}</li>`).join("")}</ul>${e.more?`<p class="muted tiny">and ${e.more} more.</p>`:""}`:'<p class="muted">A quiet stretch: nothing that needs you.</p>'}<p class="tiny">${e.figures.map(escapeText).join(" · ")}</p><div class="wf-card-actions">${all}<button id="wfOpenChronicle" class="wf-link-btn">Chronicle</button></div>`;
- return stop+e.sections.map(([h,l])=>`<p class="wf-review-h">${escapeText(h)}</p>${h==="Stores and people"||l.length===1?`<p class="wf-review-p">${l.map(escapeText).join(" · ")}</p>`:`<ul class="wf-headlines">${l.map(x=>`<li>${escapeText(x)}</li>`).join("")}</ul>`}`).join("")+`<div class="wf-card-actions">${all}<button id="wfOpenChronicle" class="wf-link-btn">Full detail in the Chronicle</button></div>`;
+ return stop+`${e.headlines?.length?`<ul class="wf-headlines">${e.headlines.map(h=>`<li>${escapeText(h)}</li>`).join("")}</ul>${e.more?`<p class="muted tiny">and ${e.more} more.</p>`:""}`:""}${e.figures?`<p class="tiny">${e.figures.map(escapeText).join(" · ")}</p>`:""}<details class="wf-review-more"><summary>Full report</summary>`+e.sections.map(([h,l])=>`<p class="wf-review-h">${escapeText(h)}</p>${h==="Stores and people"||l.length===1?`<p class="wf-review-p">${l.map(escapeText).join(" · ")}</p>`:`<ul class="wf-headlines">${l.map(x=>`<li>${escapeText(x)}</li>`).join("")}</ul>`}`).join("")+`</details><div class="wf-card-actions">${all}<button id="wfOpenChronicle" class="wf-link-btn">Full detail in the Chronicle</button></div>`;
 }
 /* The step chooser: a chip at the start of the command bar. */
 function wfAncientEnsureStepUi(){
@@ -2694,23 +2738,56 @@ function wfAncientShowEvent(i){
  const e=events[playback.index];$("eventTitle").textContent=WF_ANCIENT_EVENT_TITLES[e.type]||"A development in the world";
  $("eventDate").textContent=monthNames[e.date.month]+" "+Math.abs(e.date.year)+" BCE · "+(e.nationId?wfAncientPolityName(e.nationId):"Sumer");
  if(e.type==="summary")$("eventCopy").innerHTML=`<ul class="wf-headlines">${(e.headlines||[e.text]).map(h=>`<li>${escapeText(h)}</li>`).join("")}</ul>${e.more?`<p class="muted tiny">and ${e.more} more.</p>`:""}<button id="wfOpenChronicle" class="wf-link-btn">Read everything in the Chronicle</button>`;
- else $("eventCopy").innerHTML=`<p>${escapeText(wfAncientTold(e))}</p>${e.why?.length?`<ul class="wf-why">${e.why.map(w=>`<li>${escapeText(w)}</li>`).join("")}</ul>`:""}${e.type==="demand"&&e.nationId&&e.nationId!==gameState.playerNation&&gameState.treaties.some(t=>t.status==="proposed"&&t.proposedBy===e.nationId&&t.proposedTo===gameState.playerNation)?`<button id="wfOpenDemand" class="wf-link-btn" data-target="${e.nationId}">Answer in Chats</button>`:""}`;
+ else $("eventCopy").innerHTML=`<p>${escapeText(wfAncientTold(e))}</p>${e.repeat>1?`<p class="muted tiny">${e.repeat} times in this stretch, last in ${escapeText((monthNames[e.lastDate?.month]||"")+" "+Math.abs(e.lastDate?.year||0)+" BCE")}.</p>`:""}${e.why?.length?`<details class="wf-why-more"><summary>Why</summary><ul class="wf-why">${e.why.map(w=>`<li>${escapeText(w)}</li>`).join("")}</ul></details>`:""}${e.type==="demand"&&e.nationId&&e.nationId!==gameState.playerNation&&gameState.treaties.some(t=>t.status==="proposed"&&t.proposedBy===e.nationId&&t.proposedTo===gameState.playerNation)?`<button id="wfOpenDemand" class="wf-link-btn" data-target="${e.nationId}">Answer in Chats</button>`:""}`;
  const sumCard=["brief","review","before"].includes(e.type);if(sumCard){$("eventTitle").textContent=e.title;$("eventDate").textContent=wfAncientDateText(gameState.date)+" · "+wfAncientPolityName(gameState.playerNation);$("eventCopy").innerHTML=wfAncientSummaryHtml(e)}
- $("eventCounter").textContent=sumCard?(events.length>1?"Summary · "+(events.length-1)+" events in detail":"Summary"):"Event "+(playback.index+1)+" of "+events.length;$("eventProgress").style.width=((playback.index+1)/events.length*100)+"%";
+ $("eventCounter").textContent=sumCard?(events.length>1?"Summary · "+(events.length-1)+" events on the map":"Summary"):"Event "+(playback.index+1)+" of "+(events.length-1);$("eventProgress").style.width=((playback.index+1)/events.length*100)+"%";
  gameState.ui.highlightedProvinceId=e.provinceId||null;renderMap();
- $("eventPrevious").disabled=playback.index===0;$("eventNext").textContent=sumCard?(e.type==="before"?"Not now":"Done"):playback.index===events.length-1?"Finish →":"Next →";$("eventAuto").hidden=e.type==="before"||events.length<2;
- $("eventSequence").hidden=false;wfAncientSyncCommandBar();
+ $("eventPrevious").disabled=playback.index===0;$("eventNext").textContent=sumCard?(e.type==="before"?"Not now":"Done"):playback.index===events.length-1?"Finish →":"Next →";$("eventAuto").hidden=sumCard||events.length<2;
+ {const eb=document.querySelector("#eventSequence .eyebrow");if(eb)eb.textContent=sumCard?(e.type==="before"?"BEFORE TIME MOVES ON":"THE CHRONICLE · SUMMARY"):"ON THE MAP · "+(monthNames[e.date.month]||"").toUpperCase()+" "+Math.abs(e.date.year)+" BCE"}
+ if($("hudDate"))$("hudDate").textContent=sumCard?dateLabel():(monthNames[e.date.month]||"")+" "+Math.abs(e.date.year)+" BCE";
+ $("eventSequence").classList.toggle("wf-on-map",wfAncientMode());$("eventSequence").classList.toggle("wf-summary-card",sumCard);$("eventSequence").hidden=false;wfAncientSyncCommandBar();wfAncientPlaceEventCard();
+ if(wfAncientMode())wfAncientFlyTo(wfAncientEventPlaces(e));
+ if(WFAncientPlaybackTimer&&wfAncientNeedsMe(e))wfAncientStopAuto();
 }
+/* Milestone 7: events play out on the map. The card sits at the bottom, the camera flies to where each event happens,
+   auto-play moves on by itself and pauses on anything that needs the player, and the summary comes last. */
+let WFAncientFlight=null;
+function wfAncientNeedsMe(e){if(!e)return false;if(["brief","review","before"].includes(e.type))return true;return e.type==="demand"&&!!e.nationId&&e.nationId!==gameState.playerNation&&gameState.treaties.some(t=>t.status==="proposed"&&t.proposedBy===e.nationId&&t.proposedTo===gameState.playerNation)}
+function wfAncientEventPlaces(e){if(!e||["brief","review","summary"].includes(e.type))return [];const out=[],add=id=>{if(id&&gameState.nations[id]&&WF_ANCIENT.polities[id]&&!out.includes(id))out.push(id)};
+ if(e.type==="before"){add(e.target);return out}const c=e.provinceId?wfCityOf(e.provinceId):null;add(c);if(!c)add(e.nationId);for(const a of e.actors||[])if(out.length<2)add(a);return out}
+function wfAncientPlaceEventCard(){const es=$("eventSequence"),dock=$("ancientDock"),gs=$("gameScreen");if(!es||!gs)return;if(!es.classList.contains("wf-on-map")){es.style.removeProperty("--wf-ev-bottom");return}
+ const g=gs.getBoundingClientRect(),d=dock&&dock.offsetParent?dock.getBoundingClientRect():null,side=window.innerHeight<500&&window.innerWidth>window.innerHeight*1.3,top=document.querySelector("#gameScreen .game-top")?.getBoundingClientRect?.();es.classList.toggle("wf-side",side);
+ if(side){es.style.setProperty("--wf-ev-w",Math.max(260,Math.min(400,d&&d.width?g.right-d.right-14:400))+"px");es.style.setProperty("--wf-ev-top",Math.max(8,(top&&top.height?top.bottom-g.top:8)+6)+"px");es.style.setProperty("--wf-ev-bottom","8px");return}es.style.setProperty("--wf-ev-bottom",Math.max(8,d&&d.height?g.bottom-d.top+6:8)+"px")}
+/* The free part of the map: below the top bar and above the event card, as fractions of the map's height. */
+function wfAncientFreeBand(){const svg=$("worldMap")?.getBoundingClientRect?.(),card=document.querySelector("#eventSequence:not([hidden]) .event-card")?.getBoundingClientRect?.(),top=document.querySelector("#gameScreen .game-top")?.getBoundingClientRect?.();
+ if(!svg||svg.height<20)return {t:0.1,b:0.55,l:0,r:1};const t=clamp(((top&&top.height?top.bottom:svg.top+svg.height*0.1)-svg.top)/svg.height,0,0.4),side=!!(card&&card.width&&card.left>svg.left+svg.width*0.35);
+ if(side)return {t,b:1,l:0,r:clamp((card.left-svg.left)/svg.width,0.3,1)};const b=clamp(((card&&card.height?card.top:svg.top+svg.height*0.6)-svg.top)/svg.height,t+0.2,1);return {t,b,l:0,r:1}}
+function wfAncientFlyTo(ids){let target;
+ if(!ids||!ids.length){const keep={...mapView};wfAncientMapView();target={...mapView};mapView=keep;
+  /* the home view, nudged up so the cities clear the card */const band=wfAncientFreeBand(),f=wfAncientFocusBox();target.y=f.cy-target.h*(band.t+band.b)/2;target.x=f.cx-target.w*(band.l+band.r)/2}
+ else{const pts=ids.map(wfAncientCityPoint),xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2,vp=wfAncientViewport(),band=wfAncientFreeBand(),frac=Math.max(0.2,band.b-band.t),hfrac=Math.max(0.3,band.r-band.l);
+  const home=WF_ANCIENT_CAMERA.portraitW,w=clamp(Math.max((Math.max(...xs)-Math.min(...xs))*1.9/hfrac,(Math.max(...ys)-Math.min(...ys))*1.9/(vp.aspect*frac),home*(ids.length>1?0.6:0.5)),WF_ANCIENT_CAMERA.minW*1.5,WF_ANCIENT_CAMERA.homeMaxW),h=w*vp.aspect;
+  target={x:cx-w*(band.l+band.r)/2,y:cy-h*(band.t+band.b)/2,w,h}}
+ wfAncientTween(target)}
+function wfAncientTween(target){if(WFAncientFlight)cancelAnimationFrame(WFAncientFlight.raf);const from={...mapView},vp=wfAncientViewport(),reduce=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const setV=(x,y,w)=>{mapView.x=x;mapView.y=y;mapView.w=w;mapView.h=w*vp.aspect;
+  /* clamp to the map edges, but let the camera sit lower or higher than the home clamp so a city can clear the card */mapView.x=clamp(mapView.x,0,1000-mapView.w);mapView.y=clamp(mapView.y,-mapView.h*0.5,520-mapView.h*0.5);applyMapView();wfAncientScaleMarkers()};
+ if(reduce||typeof requestAnimationFrame!=="function"){setV(target.x,target.y,target.w);return}
+ const t0=performance.now(),dur=650,f={raf:0};WFAncientFlight=f;
+ const step=now=>{if(WFAncientFlight!==f)return;const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;setV(from.x+(target.x-from.x)*e,from.y+(target.y-from.y)*e,from.w+(target.w-from.w)*e);if(k<1)f.raf=requestAnimationFrame(step);else WFAncientFlight=null};
+ f.raf=requestAnimationFrame(step)}
+function wfAncientStartAuto(){if(WFAncientPlaybackTimer)return;const p0=gameState.ui.eventPlayback;if(!p0?.active||(p0.events?.length||0)<2||wfAncientNeedsMe(p0.events[p0.index]))return;$("eventAuto").textContent="Ⅱ Pause";
+ WFAncientPlaybackTimer=setInterval(()=>{const p=gameState.ui.eventPlayback||{index:0,events:[]};if(!p.active||$("eventSequence").hidden){wfAncientStopAuto();return}if(p.index>=p.events.length-1){wfAncientStopAuto();return}wfAncientShowEvent(p.index+1)},2800)}
 function wfAncientStopAuto(){if(WFAncientPlaybackTimer){clearInterval(WFAncientPlaybackTimer);WFAncientPlaybackTimer=null}$("eventAuto").textContent="▶ Auto-play"}
 $("eventPrevious").onclick=()=>{wfAncientStopAuto();wfAncientShowEvent((gameState.ui.eventPlayback?.index||0)-1)};
 $("eventNext").onclick=()=>{const p=gameState.ui.eventPlayback||{index:0,events:[]};if(p.index>=p.events.length-1||["brief","review","before"].includes(p.events[p.index]?.type)){wfAncientDismissEvents();return}wfAncientShowEvent(p.index+1)};
 $("eventDismiss").onclick=wfAncientDismissEvents;
-$("eventCopy").addEventListener("click",e=>{{const sb=e.target.closest("[data-ancient-say]");if(sb){const say=sb.dataset.ancientSay;wfAncientDismissEvents();wfAncientTranslatePanelInput(say).then(()=>{const t=$("ancientPrompt");if(t)t.value=say});return}}if(e.target.closest("#wfOpenChronicle")){wfAncientDismissEvents();openContextPanel("history")}if(e.target.closest("#wfShowAll")){wfAncientShowEvent(1);return}if(e.target.closest("#wfCarryOn")){wfAncientDismissEvents();wfAncientAdvance();return}if(e.target.closest("#wfAdvanceAnyway")){wfAncientDismissEvents();wfAncientAdvance({force:true});return}const ta=e.target.closest("[data-ancient-treaty]");if(ta){wfAncientQueue(wfAncientAnswerOrder(ta.dataset.treatyId,ta.dataset.ancientTreaty));wfAncientShowEvent(gameState.ui.eventPlayback.index);return}const ua=e.target.closest("[data-ancient-undo-answer]");if(ua){wfAncientUndoAnswer(ua.dataset.ancientUndoAnswer);wfAncientShowEvent(gameState.ui.eventPlayback.index);return}const og=e.target.closest("[data-ancient-offer-grain]");if(og){wfAncientDismissEvents();gameState.ui.peaceTarget=og.dataset.ancientOfferGrain;gameState.ui.peacePreset="we:grain:10";openContextPanel("peace");return}const oc=e.target.closest("[data-open-chat]");if(oc){wfAncientDismissEvents();gameState.ui.chatTarget=oc.dataset.openChat;openContextPanel("chats");return}const d=e.target.closest("#wfOpenDemand");if(d){wfAncientDismissEvents();gameState.ui.chatTarget=d.dataset.target;openContextPanel("chats")}});
+$("eventCopy").addEventListener("click",e=>{{const sb=e.target.closest("[data-ancient-say]");if(sb){const say=sb.dataset.ancientSay;wfAncientDismissEvents();wfAncientTranslatePanelInput(say).then(()=>{const t=$("ancientPrompt");if(t)t.value=say});return}}if(e.target.closest("#wfOpenChronicle")){wfAncientDismissEvents();openContextPanel("history")}if(e.target.closest("#wfShowAll")){wfAncientShowEvent(0);wfAncientStartAuto();return}if(e.target.closest("#wfCarryOn")){wfAncientDismissEvents();wfAncientAdvance();return}if(e.target.closest("#wfAdvanceAnyway")){wfAncientDismissEvents();wfAncientAdvance({force:true});return}const ta=e.target.closest("[data-ancient-treaty]");if(ta){wfAncientQueue(wfAncientAnswerOrder(ta.dataset.treatyId,ta.dataset.ancientTreaty));wfAncientShowEvent(gameState.ui.eventPlayback.index);return}const ua=e.target.closest("[data-ancient-undo-answer]");if(ua){wfAncientUndoAnswer(ua.dataset.ancientUndoAnswer);wfAncientShowEvent(gameState.ui.eventPlayback.index);return}const og=e.target.closest("[data-ancient-offer-grain]");if(og){wfAncientDismissEvents();gameState.ui.peaceTarget=og.dataset.ancientOfferGrain;gameState.ui.peacePreset="we:grain:10";openContextPanel("peace");return}const oc=e.target.closest("[data-open-chat]");if(oc){wfAncientDismissEvents();gameState.ui.chatTarget=oc.dataset.openChat;openContextPanel("chats");return}const d=e.target.closest("#wfOpenDemand");if(d){wfAncientDismissEvents();gameState.ui.chatTarget=d.dataset.target;openContextPanel("chats")}});
 /* Milestone 4: terms the elders may accept if left unanswered: shown in the dock before the month ends, never silently. */
 function wfAncientEldersRisk(s){const P=s.playerNation;for(const t of s.treaties||[]){if(t.status!=="proposed"||t.type!=="peace"||t.proposedTo!==P)continue;const by=t.proposedBy,w=(s.wars||[]).find(x=>!x.ended&&wfAncientSide(x,P)&&wfAncientSide(x,by)&&wfAncientSide(x,P)!==wfAncientSide(x,by));if(!w)continue;const e=s.nations[P].economy;
   if(t.stormed||w.stormedBy===by||(e.blockaded&&e.blockadedBy===by)){const count=w.unansweredStorm||0,final=count>=1&&s.date.turn>=t.expiresTurn&&!(Number(s.date.week)||0);return {treaty:t,by,count,final,text:final?"If you advance without answering "+wfShort(by)+"'s terms, your elders will accept them this month ("+wfAncientTermsText(s,t.terms)+").":wfShort(by)+"'s terms await your answer in Chats. If "+(count>=1?"they go":"two sets go")+" unanswered, your elders will accept them."}}}return null}
-function wfAncientDismissEvents(){wfAncientStopAuto();$("eventSequence").hidden=true;gameState.ui.highlightedProvinceId=null;gameState.ui.eventPlayback={active:false,index:0,events:[]};persist();renderMap();wfAncientSyncCommandBar()}
-$("eventAuto").onclick=()=>{if(WFAncientPlaybackTimer){wfAncientStopAuto();return}$("eventAuto").textContent="Ⅱ Pause";{const p0=gameState.ui.eventPlayback;if(p0&&p0.index===0&&["brief","review"].includes(p0.events[0]?.type)&&p0.events.length>1)wfAncientShowEvent(1)}WFAncientPlaybackTimer=setInterval(()=>{const p=gameState.ui.eventPlayback||{index:0,events:[]};if(p.index>=p.events.length-1){wfAncientDismissEvents();return}wfAncientShowEvent(p.index+1)},2600)};
+function wfAncientDismissEvents(){if($("hudDate"))$("hudDate").textContent=dateLabel();if(document.activeElement?.id!=="wfCommandText")wfAncientViewportReset();const was=!$("eventSequence").hidden&&$("eventSequence").classList.contains("wf-on-map");wfAncientStopAuto();$("eventSequence").hidden=true;$("eventSequence").classList.remove("wf-on-map","wf-summary-card","wf-side");gameState.ui.highlightedProvinceId=null;gameState.ui.eventPlayback={active:false,index:0,events:[]};if(was&&wfAncientMode()){wfAncientSyncCommandBar();if(WFAncientFlight){cancelAnimationFrame(WFAncientFlight.raf);WFAncientFlight=null}const keep={...mapView};wfAncientMapView();const home={...mapView};mapView=keep;wfAncientTween(home);setTimeout(()=>{if($("eventSequence").hidden){wfAncientClampView(mapView);applyMapView();persist()}},720)}persist();renderMap();wfAncientSyncCommandBar()}
+$("eventAuto").onclick=()=>{if(WFAncientPlaybackTimer){wfAncientStopAuto();return}const p=gameState.ui.eventPlayback;if(p&&p.index>=p.events.length-1)return;if(wfAncientNeedsMe(p?.events?.[p.index])){wfAncientShowEvent(p.index+1)}wfAncientStartAuto()};
 function wfAncientQueueFromInput(){
  const text=$("playerPrompt").value,u=wfAncientUnderstand(text,gameState),orders=u.orders;
  if(!orders.length){$("draftPreview").innerHTML=wfAncientUnderstandHtml(u)+'<p class="muted">I could not translate that instruction into a supported Ancient World order. Try irrigation, harvest, levy, temple, walls, diplomacy, war, march, siege or peace instructions.</p>';$("confirmDraft").disabled=true;$("promptStatus").textContent="No supported order found.";return}
@@ -3072,7 +3149,7 @@ $("wfRecentre")?.addEventListener("click",()=>{if(wfAncientMode())wfAncientFlyHo
 $("eventSequence").addEventListener("keydown",e=>{if(e.key==="ArrowRight")$("eventNext").click();if(e.key==="ArrowLeft")$("eventPrevious").click()});
 const WFAncientBaseSetScreen=setScreen;
 function wfAncientShowHint(){const h=document.querySelector("#gameScreen .map-hint");if(!h)return;h.classList.remove("faded");clearTimeout(wfAncientShowHint.timer);wfAncientShowHint.timer=setTimeout(()=>h.classList.add("faded"),8000)}
-$("worldMap").addEventListener("pointerdown",()=>{if(wfAncientMode())document.querySelector("#gameScreen .map-hint")?.classList.add("faded")});
+$("worldMap").addEventListener("pointerdown",()=>{if(wfAncientMode())document.querySelector("#gameScreen .map-hint")?.classList.add("faded");if(WFAncientPlaybackTimer){wfAncientStopAuto()}if(WFAncientFlight){cancelAnimationFrame(WFAncientFlight.raf);WFAncientFlight=null}});
 /* Milestone 5: in the ancient map a drag starts after 6 screen pixels. The shared map code counts 4 map units, which at Sumer's zoom is about 180 pixels
    of finger travel (more when zoomed in), so short drags did nothing and longer ones jumped. Runs in the capture phase, before the shared handler. */
 ($("worldMap").parentElement||document).addEventListener("pointermove",e=>{if(wfAncientMode()&&drag&&pointers.size===1&&!didDrag&&pointers.has(e.pointerId)&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)didDrag=true},true);

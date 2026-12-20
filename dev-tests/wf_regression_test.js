@@ -1,4 +1,4 @@
-/* WorldForge regression tests (Milestones 1, 1.5, 2, 3, 3.5, 4 and 6).
+/* WorldForge regression tests (Milestones 1, 1.5, 2, 3, 3.5, 4, 6 and 7).
    Runs the game in headless Chromium with Playwright, emulating an iPhone.
    Usage: node wf_regression_test.js path/to/index.html ["iPhone 13"|"iPhone 13 landscape"|...] [tag] [path/to/milestone1.html] [path/to/milestone2.html] [path/to/milestone3.html] [path/to/milestone3.5.html]
    The optional fourth to sixth arguments are earlier builds, used to test that their saves migrate.
@@ -119,10 +119,12 @@ const ok=(c,m,detail='')=>{results.push([!!c,m,detail]);if(c){pass++;console.log
  ok(!await ev(()=>$('eventSequence').hidden),'event playback opens');await p.screenshot({path:`event-${tag}.png`});
  ok(await ev(()=>{const c=document.querySelector('#eventSequence .event-card').getBoundingClientRect();return [...document.querySelectorAll('#eventSequence .event-controls button')].every(x=>{const r=x.getBoundingClientRect();return r.width>0&&r.top>=c.top-1&&r.bottom<=c.bottom+1&&r.bottom<=innerHeight})}),'all playback buttons are fully visible without scrolling the card');
  ok(await ev(()=>!document.getElementById('wfToast')?.classList.contains('show')),'no toast covers the event card');
- const types=await ev(()=>gameState.ui.eventPlayback.events.map(e=>e.type));ok(types[0]==='brief'&&types.includes('summary')&&types[types.length-1]==='report','M4-6 playback opens on a short summary card, then groups rival news into one card and ends with the storehouse report',types.join(','));
- ok(await ev(()=>!!$('wfShowAll')&&/Show all/.test($('wfShowAll').textContent)&&$('eventNext').textContent==='Done'&&!$('eventAuto').hidden),'M4-6 the summary card has "Show all", a Done button, and Auto-play stays');
- await p.click('#wfShowAll');await p.waitForTimeout(60);
- const n=await ev(()=>gameState.ui.eventPlayback.events.length);for(let i=1;i<n;i++)await p.click('#eventNext');ok(await ev(()=>$('eventSequence').hidden),'"Show all", then stepping through all events, closes playback');
+ const types=await ev(()=>gameState.ui.eventPlayback.events.map(e=>e.type));ok(types[types.length-1]==='brief'&&types.includes('summary')&&!types.includes('report'),'M7 playback plays the events first, groups rival news into one card, folds the storehouse report into the summary, and ends on the summary card',types.join(','));
+ ok(await ev(()=>!!WFAncientPlaybackTimer&&$('eventSequence').classList.contains('wf-on-map')&&gameState.ui.eventPlayback.index===0),'M7 events auto-play on the map, starting with the first event');
+ await ev(()=>{wfAncientStopAuto();wfAncientShowEvent(gameState.ui.eventPlayback.events.length-1)});
+ ok(await ev(()=>!!$('wfShowAll')&&/Replay/.test($('wfShowAll').textContent)&&$('eventNext').textContent==='Done'&&$('eventAuto').hidden),'M7 the summary card has "Replay on the map" and a Done button');
+ await p.click('#wfShowAll');await p.waitForTimeout(60);ok(await ev(()=>gameState.ui.eventPlayback.index===0&&!!WFAncientPlaybackTimer),'M7 Replay starts again from the first event, playing by itself');await ev(()=>wfAncientStopAuto());
+ const n=await ev(()=>gameState.ui.eventPlayback.events.length);for(let i=0;i<n;i++)await p.click('#eventNext');ok(await ev(()=>$('eventSequence').hidden),'stepping through all events, then Done on the summary, closes playback');
  await advance();
  ok(await ev(()=>{const ps=[...$('chronicle').querySelectorAll('p')].map(x=>x.textContent);return ps.some(x=>x.startsWith('January 2500 BCE'))&&ps.some(x=>x.startsWith('February 2500 BCE'))}),'chronicle entries keep their own dates');
 
@@ -263,7 +265,7 @@ const ok=(c,m,detail='')=>{results.push([!!c,m,detail]);if(c){pass++;console.log
  await qAdvance();await q.click('#ancientAdvance');await q.waitForTimeout(150);
  const sum=await qe(()=>{const evs=gameState.ui.eventPlayback.events,i=evs.findIndex(e=>e.type==='summary');return {i,n:evs[i]?.headlines?.length||0,len:Math.max(0,...(evs[i]?.headlines||[]).map(h=>h.length)),more:evs[i]?.more||0}});
  ok(sum.i>=0&&sum.n>=1&&sum.n<=4&&sum.len<=72,'A4 rival news card shows at most 4 short headlines',JSON.stringify(sum));
- if(sum.i>=0){await q.click('#wfShowAll');for(let i=1;i<sum.i;i++)await q.click('#eventNext');await q.waitForTimeout(80);
+ if(sum.i>=0){await qe(i=>{wfAncientStopAuto();wfAncientShowEvent(i)},sum.i);await q.waitForTimeout(80);
   ok(await qe(()=>document.querySelectorAll('#eventCopy .wf-headlines li').length>=1&&!!$('wfOpenChronicle')),'A4 the card shows a headline list and a Chronicle link');
   await q.screenshot({path:`m3-summary-${tag}.png`});
   await q.click('#wfOpenChronicle');await q.waitForTimeout(100);ok(await qe(()=>$('eventSequence').hidden&&$('contextTitle').textContent==='Chronicle'),'A4 the Chronicle link opens the full Chronicle');await qe(()=>closeContextPanel())}
@@ -786,6 +788,7 @@ const ok=(c,m,detail='')=>{results.push([!!c,m,detail]);if(c){pass++;console.log
  await qe(()=>{const s=gameState;s.nations.LAG.economy.levy=0;for(const id of ['UMM','URK','UR'])s.nations[id].diplomacy.relations.LAG=-70;s.nations.LAG.diplomacy.relations.UMM=-70});
  const t0=await qe(()=>({turn:gameState.date.turn,label:wfAncientDateLabel()}));
  await q.click('#ancientAdvance');await q.waitForTimeout(600);
+ await qe(()=>{wfAncientStopAuto();const pb=gameState.ui.eventPlayback;if(pb?.active)wfAncientShowEvent(pb.events.length-1)});
  const jump=await qe(()=>({title:$('eventTitle').textContent,copy:$('eventCopy').innerText,turn:gameState.date.turn,jump:gameState.ui.jump,carry:!!$('wfCarryOn')}));
  ok(/Stopped in [A-Z][a-z]+ \d+ BCE:/.test(jump.copy)&&jump.turn-t0.turn<12&&jump.jump&&jump.jump.remaining>0&&jump.carry,'M4-13 a year jump stops early with "Stopped in …: …" and offers to carry on',jump.copy.split('\n').find(l=>/Stopped/.test(l))||jump.copy.slice(0,120));
  await qe(()=>wfAncientDismissEvents());await q.waitForTimeout(100);
@@ -805,7 +808,7 @@ const ok=(c,m,detail='')=>{results.push([!!c,m,detail]);if(c){pass++;console.log
  /* rivals' governments are paused here so that nothing stops the year early: this checks the card, not the stops */
  await qe(()=>{for(const id of WFAncientIds)if(id!=='LAG'){gameState.nations[id].ai=gameState.nations[id].ai||{};gameState.nations[id].ai.enabled=false}wfAncientSetStep({kind:'year'})});
  let rev=null;for(let i=0;i<3&&!rev;i++){await qe(()=>{if(!$('eventSequence').hidden)wfAncientDismissEvents();wfAncientAdvance({force:true})});await q.waitForTimeout(300);
-  const r=await qe(()=>({title:$('eventTitle').textContent,copy:$('eventCopy').innerText,turn:gameState.date.turn}));if(/Year in review/.test(r.title))rev=r}
+  const r=await qe(()=>{wfAncientStopAuto();const pb=gameState.ui.eventPlayback;if(pb?.active)wfAncientShowEvent(pb.events.length-1);return {title:$('eventTitle').textContent,copy:$('eventCopy').textContent,turn:gameState.date.turn}});if(/Year in review/.test(r.title))rev=r}
  ok(!!rev&&/Harvest/.test(rev.copy)&&/Wars/.test(rev.copy)&&/Stores and people/.test(rev.copy),'M4-14 an unbroken year ends on a "Year in review" card',rev?rev.title:'no review card in 3 tries');
  await qe(()=>{if(!$('eventSequence').hidden)wfAncientDismissEvents()});
 
