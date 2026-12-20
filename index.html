@@ -299,6 +299,12 @@ html.wf-in-game,body.wf-in-game{overflow:hidden;overscroll-behavior:none;height:
 .wf-war-badge path{stroke:#ffe4d6;stroke-width:1.5;stroke-linecap:round;fill:none;vector-effect:non-scaling-stroke}
 .wf-tribute-line{stroke-width:1.8;stroke-dasharray:1.5 3.5;stroke-linecap:round;fill:none;vector-effect:non-scaling-stroke;opacity:.95}
 .wf-tribute-arrow{stroke:none;opacity:.95}
+/* Milestone 9: rival news tags beside the cities while "Elsewhere in Sumer" shows. */
+.wf-news-bg{fill:rgba(10,26,33,.9);stroke-width:1.4;vector-effect:non-scaling-stroke}
+.wf-news-text{font:600 10px system-ui,-apple-system,sans-serif;fill:#f3e6c4}
+.wf-news-pin{animation:wfNewsIn .35s ease-out both}
+@keyframes wfNewsIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.wf-news-pin{animation:none}}
 </style></head>
 <body>
 <section id="mainMenu" class="wf-screen active">
@@ -804,12 +810,20 @@ function wfAncientRenderMapLayer(){
  {const wk=Number(gameState.date.week)||0;if(wk>0)for(const id of WFAncientIds){const a=wfAncientArmy(gameState,id),n=gameState.nations[id];if(!a||!n||!a.destination||n.economy.levy<0.5)continue;const here=wfCityOf(a.provinceId),path=wfAncientPath(gameState,a.provinceId,a.destination),nxt=path&&path[1]?wfCityOf(path[1]):null;if(!here||!nxt)continue;const [x,y]=wfAncientCityPoint(here),[x2,y2]=wfAncientCityPoint(nxt),f=wk/4;
   if(a.provinceId===a.homeId)layer.appendChild(svgEl("path",{d:`M${x} ${y}L${x2} ${y2}`,class:"wf-march-line",stroke:n.color}));
   const g=svgEl("g",{class:"wf-march-progress","data-march":id,transform:`translate(${x+(x2-x)*f} ${y+(y2-y)*f})`}),b=svgEl("g",{class:"wf-marker-body"});b.appendChild(svgEl("circle",{r:4.5,fill:n.color,class:"wf-march-dot"}));const t=svgEl("text",{x:7,y:3,class:"wf-march-wk"});t.textContent=wk+"/4";b.appendChild(t);g.appendChild(b);layer.appendChild(g)}}
- wfAncientClashLayer(layer);wfAncientMoveLayer(layer);
+ wfAncientClashLayer(layer);wfAncientMoveLayer(layer);wfAncientNewsLayer(layer);
  {const f=wfAncientFocusBox(),g=svgEl("g",{id:"wfSumerMarker",class:"wf-sumer-marker",transform:`translate(${f.cx} ${f.cy})`,tabindex:0,role:"button","aria-label":"Sumer: nine city-states. Tap to zoom in."}),body=svgEl("g",{class:"wf-marker-body"});
   body.appendChild(svgEl("circle",{r:18,fill:"transparent"}));body.appendChild(svgEl("circle",{class:"sumer-core",r:10}));const t=svgEl("text",{x:15,y:-1,class:"sumer-label"});t.textContent="Sumer";body.appendChild(t);const t2=svgEl("text",{x:15,y:12,class:"sumer-sub"});t2.textContent="9 city-states";body.appendChild(t2);g.appendChild(body);
   g.addEventListener("click",()=>{if(didDrag)return;wfAncientFlyHome()});g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();wfAncientFlyHome()}});layer.appendChild(g)}
- svg.appendChild(layer);wfAncientScaleMarkers();wfAncientPlaceLabels();
+ svg.appendChild(layer);wfAncientScaleMarkers();wfAncientPlaceLabels();wfAncientPlaceNews();
 }
+/* Milestone 9: move each news tag to the first spot (below, above, right, left, further below) that covers no city name, dot or other tag. */
+function wfAncientPlaceNews(){const pins=[...document.querySelectorAll("#worldMap .wf-news-pin")];if(!pins.length)return;
+ const hit=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top,obst=[...document.querySelectorAll("#worldMap .ancient-map-city text, #worldMap .ancient-map-city .city-core")].map(el=>el.getBoundingClientRect()).filter(r=>r.width>0),placed=[];
+ for(const pg of pins){const rect=pg.querySelector("rect"),t=pg.querySelector("text");if(!rect||!t)continue;const w=Number(rect.getAttribute("width"))||40;
+  const cands=[[0,11],[0,-27],[w/2+10,-8],[-w/2-10,-8],[0,29],[0,-45],[w/2+10,10],[-w/2-10,10],[w/2+10,-26],[-w/2-10,-26]];let best=null;
+  for(const [dx,dy] of cands){rect.setAttribute("x",dx-w/2);rect.setAttribute("y",dy);t.setAttribute("x",dx);t.setAttribute("y",dy+11.5);const r=rect.getBoundingClientRect();if(!obst.some(o=>hit(o,r))&&!placed.some(o=>hit(o,r))){best=r;break}}
+  /* no clear spot at this zoom: the tag stays hidden (the card lists every item) rather than cover a city name */
+  pg.toggleAttribute("visibility",false);if(!best){pg.setAttribute("visibility","hidden");continue}placed.push(best)}}
 renderMap=function(){WFAncientBaseRenderMap();if(wfAncientMode())wfAncientRenderMapLayer()};
 selectTerritory=function(id){if(wfAncientMode()&&gameState.provinces[id]){gameState.ui.selectedProvinceId=id;gameState.ui.selectedNationId=gameState.provinces[id].controller;gameState.ui.selectedAncientPolity=gameState.provinces[id].controller;$("selectedName").textContent=gameState.provinces[id].name;$("selectedMeta").textContent=wfAncientPolityName(gameState.provinces[id].controller)+" · ancient city-core marker";renderMap();renderLedger();openContextPanel("country");return}return WFAncientBaseSelectTerritory(id)};
 renderMapSelection=function(){if(wfAncientMode()){wfAncientRenderMapLayer();return}return WFAncientBaseRenderMapSelection()};
@@ -2588,10 +2602,21 @@ function wfAncientDraftHtml(checked,u){return (u?wfAncientUnderstandHtml(u):"")+
 function wfAncientHeadline(e){if(e.headline)return e.headline;const t=String(e.text||"").split(/(?<=[.!?])\s/)[0].replace(/[.!?]$/,"");return t.length>72?t.slice(0,70)+"…":t}
 const WF_ANCIENT_SHOW_ALWAYS=["war","peace","surrender","battle","assault","revolt"];
 /* Playback shows what concerns the player and every war, battle, surrender and peace; the rest become a few headlines. */
+/* Milestone 9: rival news on the map. Each city with news elsewhere gets a short tag beside it while the "Elsewhere in Sumer" card shows. */
+function wfAncientNewsPins(list){const by={},out=[];for(const e of list){const id=(e.provinceId&&wfCityOf(e.provinceId))||e.nationId;if(!id||!WF_ANCIENT.polities[id]||!gameState.nations[id])continue;
+  let h=wfAncientHeadline(e);const nm=wfShort(id);if(h.startsWith(nm+" "))h=h.slice(nm.length+1);else if(h.startsWith(nm+"'s "))h=h.slice(nm.length+3);h=h.replace(/^sends /i,"");if(!h)continue;h=h.charAt(0).toLowerCase()+h.slice(1);if(h.length>30)h=h.slice(0,29)+"…";
+  const rank=["war","peace","surrender","battle","assault","siege","tribute","revolt","call","demand","diplomacy","trade","military","politics","custom"].indexOf(e.type);
+  if(by[id]){by[id].n++;continue}by[id]={id,text:h,n:1,rank:rank<0?99:rank};out.push(by[id])}return out.sort((a,b)=>a.rank-b.rank).slice(0,5)}
+function wfAncientNewsLayer(layer){const pb=gameState.ui.eventPlayback,e=pb?.active?pb.events?.[pb.index]:null;if(!e||e.type!=="summary"||!Array.isArray(e.pins)||!e.pins.length)return;
+ const g=svgEl("g",{class:"wf-news-layer","pointer-events":"none","aria-hidden":"true"});
+ for(const pin of e.pins){if(!gameState.nations[pin.id]||!WF_ANCIENT.polities[pin.id])continue;const [x,y]=wfAncientCityPoint(pin.id),txt=pin.text+(pin.n>1?" +"+(pin.n-1):""),w=Math.max(30,txt.length*5.7+12);
+  const pg=svgEl("g",{class:"wf-news-pin",transform:`translate(${x} ${y})`,"data-news":pin.id}),body=svgEl("g",{class:"wf-marker-body"});
+  body.appendChild(svgEl("rect",{x:-w/2,y:11,width:w,height:16,rx:8,class:"wf-news-bg",stroke:gameState.nations[pin.id].color||"#c9a765"}));const t=svgEl("text",{x:0,y:22.5,"text-anchor":"middle",class:"wf-news-text"});t.textContent=txt;body.appendChild(t);pg.appendChild(body);g.appendChild(pg)}
+ layer.appendChild(g)}
 function wfAncientPlaybackEvents(events,P){
  const shown=[],elsewhere=[];let report=null;
  for(const e of events){if(e.type==="report"){report=e;continue}const mine=(e.actors||[]).includes(P)||e.nationId===P||WF_ANCIENT_SHOW_ALWAYS.includes(e.type);(mine?shown:elsewhere).push(e)}
- if(elsewhere.length)shown.push({date:{...elsewhere[0].date},type:"summary",text:elsewhere.slice(0,4).map(wfAncientHeadline).join(". ")+".",headlines:elsewhere.slice(0,4).map(wfAncientHeadline),more:Math.max(0,elsewhere.length-4),nationId:null,provinceId:null,actors:[]});
+ if(elsewhere.length)shown.push({date:{...elsewhere[0].date},type:"summary",text:elsewhere.slice(0,4).map(wfAncientHeadline).join(". ")+".",headlines:elsewhere.slice(0,4).map(wfAncientHeadline),more:Math.max(0,elsewhere.length-4),pins:wfAncientNewsPins(elsewhere),nationId:null,provinceId:null,actors:[]});
  if(report)shown.push(report);return wfAncientGroupRepeats(shown);
 }
 /* Milestone 7: the same routine news again and again (gifts, trade offers, standing orders) is shown once, with how often it happened.
@@ -2746,7 +2771,7 @@ function wfAncientShowEvent(i){
  playback.index=clamp(i,0,events.length-1);
  const e=events[playback.index];$("eventTitle").textContent=WF_ANCIENT_EVENT_TITLES[e.type]||"A development in the world";
  $("eventDate").textContent=monthNames[e.date.month]+" "+Math.abs(e.date.year)+" BCE · "+(e.nationId?wfAncientPolityName(e.nationId):"Sumer");
- if(e.type==="summary")$("eventCopy").innerHTML=`<ul class="wf-headlines">${(e.headlines||[e.text]).map(h=>`<li>${escapeText(h)}</li>`).join("")}</ul>${e.more?`<p class="muted tiny">and ${e.more} more.</p>`:""}<button id="wfOpenChronicle" class="wf-link-btn">Read everything in the Chronicle</button>`;
+ if(e.type==="summary"){const list=`<ul class="wf-headlines">${(e.headlines||[e.text]).map(h=>`<li>${escapeText(h)}</li>`).join("")}</ul>${e.more?`<p class="muted tiny">and ${e.more} more.</p>`:""}`;$("eventCopy").innerHTML=(e.pins?.length&&wfAncientMode()?`<p>News from ${e.pins.length} other cit${e.pins.length===1?"y":"ies"}, tagged on the map.</p><details class="wf-why-more"><summary>As a list</summary>${list}</details>`:list)+`<button id="wfOpenChronicle" class="wf-link-btn">Read everything in the Chronicle</button>`}
  else $("eventCopy").innerHTML=`<p>${escapeText(wfAncientTold(e))}</p>${e.repeat>1?`<p class="muted tiny">${e.repeat} times in this stretch, last in ${escapeText((monthNames[e.lastDate?.month]||"")+" "+Math.abs(e.lastDate?.year||0)+" BCE")}.</p>`:""}${e.why?.length?`<details class="wf-why-more"><summary>Why</summary><ul class="wf-why">${e.why.map(w=>`<li>${escapeText(w)}</li>`).join("")}</ul></details>`:""}${e.type==="demand"&&e.nationId&&e.nationId!==gameState.playerNation&&gameState.treaties.some(t=>t.status==="proposed"&&t.proposedBy===e.nationId&&t.proposedTo===gameState.playerNation)?`<button id="wfOpenDemand" class="wf-link-btn" data-target="${e.nationId}">Answer in Chats</button>`:""}`;
  const sumCard=["brief","review","before"].includes(e.type);if(sumCard){$("eventTitle").textContent=e.title;$("eventDate").textContent=wfAncientDateText(gameState.date)+" · "+wfAncientPolityName(gameState.playerNation);$("eventCopy").innerHTML=wfAncientSummaryHtml(e)}
  $("eventCounter").textContent=sumCard?(events.length>1?"Summary · "+(events.length-1)+" events on the map":"Summary"):"Event "+(playback.index+1)+" of "+(events.length-1);$("eventProgress").style.width=((playback.index+1)/events.length*100)+"%";
@@ -2762,7 +2787,7 @@ function wfAncientShowEvent(i){
    auto-play moves on by itself and pauses on anything that needs the player, and the summary comes last. */
 let WFAncientFlight=null;
 function wfAncientNeedsMe(e){if(!e)return false;if(["brief","review","before"].includes(e.type))return true;return e.type==="demand"&&!!e.nationId&&e.nationId!==gameState.playerNation&&gameState.treaties.some(t=>t.status==="proposed"&&t.proposedBy===e.nationId&&t.proposedTo===gameState.playerNation)}
-function wfAncientEventPlaces(e){if(!e||["brief","review","summary"].includes(e.type))return [];const out=[],add=id=>{if(id&&gameState.nations[id]&&WF_ANCIENT.polities[id]&&!out.includes(id))out.push(id)};
+function wfAncientEventPlaces(e){if(e?.type==="summary"&&e.pins?.length)return e.pins.map(p=>p.id).filter(id=>gameState.nations[id]&&WF_ANCIENT.polities[id]);if(!e||["brief","review","summary"].includes(e.type))return [];const out=[],add=id=>{if(id&&gameState.nations[id]&&WF_ANCIENT.polities[id]&&!out.includes(id))out.push(id)};
  if(e.type==="before"){add(e.target);return out}const c=e.provinceId?wfCityOf(e.provinceId):null;add(c);if(!c)add(e.nationId);for(const a of e.actors||[])if(out.length<2)add(a);return out}
 function wfAncientPlaceEventCard(){const es=$("eventSequence"),dock=$("ancientDock"),gs=$("gameScreen");if(!es||!gs)return;if(!es.classList.contains("wf-on-map")){es.style.removeProperty("--wf-ev-bottom");return}
  const g=gs.getBoundingClientRect(),d=dock&&dock.offsetParent?dock.getBoundingClientRect():null,side=window.innerHeight<500&&window.innerWidth>window.innerHeight*1.3,top=document.querySelector("#gameScreen .game-top")?.getBoundingClientRect?.();es.classList.toggle("wf-side",side);
@@ -2781,9 +2806,9 @@ function wfAncientFlyTo(ids){let target;
 function wfAncientTween(target){if(WFAncientFlight)cancelAnimationFrame(WFAncientFlight.raf);const from={...mapView},vp=wfAncientViewport(),reduce=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
  const setV=(x,y,w)=>{mapView.x=x;mapView.y=y;mapView.w=w;mapView.h=w*vp.aspect;
   /* clamp to the map edges, but let the camera sit lower or higher than the home clamp so a city can clear the card */mapView.x=clamp(mapView.x,0,1000-mapView.w);mapView.y=clamp(mapView.y,-mapView.h*0.5,520-mapView.h*0.5);applyMapView();wfAncientScaleMarkers()};
- if(reduce||typeof requestAnimationFrame!=="function"){setV(target.x,target.y,target.w);return}
+ if(reduce||typeof requestAnimationFrame!=="function"){setV(target.x,target.y,target.w);setTimeout(wfAncientPlaceNews,200);return}
  const t0=performance.now(),dur=650,f={raf:0};WFAncientFlight=f;
- const step=now=>{if(WFAncientFlight!==f)return;const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;setV(from.x+(target.x-from.x)*e,from.y+(target.y-from.y)*e,from.w+(target.w-from.w)*e);if(k<1)f.raf=requestAnimationFrame(step);else WFAncientFlight=null};
+ const step=now=>{if(WFAncientFlight!==f)return;const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;setV(from.x+(target.x-from.x)*e,from.y+(target.y-from.y)*e,from.w+(target.w-from.w)*e);if(k<1)f.raf=requestAnimationFrame(step);else{WFAncientFlight=null;setTimeout(wfAncientPlaceNews,200)}};
  f.raf=requestAnimationFrame(step)}
 function wfAncientStartAuto(){if(WFAncientPlaybackTimer)return;const p0=gameState.ui.eventPlayback;if(!p0?.active||(p0.events?.length||0)<2||wfAncientNeedsMe(p0.events[p0.index]))return;$("eventAuto").textContent="Ⅱ Pause";
  WFAncientPlaybackTimer=setInterval(()=>{const p=gameState.ui.eventPlayback||{index:0,events:[]};if(!p.active||$("eventSequence").hidden){wfAncientStopAuto();return}if(p.index>=p.events.length-1){wfAncientStopAuto();return}wfAncientShowEvent(p.index+1)},2800)}
