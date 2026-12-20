@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorldForge: Turn on AI</title>
+<style>
+body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:760px;margin:0 auto;padding:16px 18px 40px;color:#2b2418;background:#f7f1e4}
+h1{font-size:1.5em;margin:.2em 0}h2{font-size:1.1em;margin:1.4em 0 .3em;border-bottom:1px solid #d8c9a8;padding-bottom:2px}
+ol,ul{padding-left:1.3em}li{margin:.25em 0}code{background:#ece0c6;padding:1px 4px;border-radius:4px;font-size:.92em;word-break:break-all}
+.box{background:#fffaf0;border:1px solid #d8c9a8;border-radius:10px;padding:10px 14px;margin:10px 0}.warn{border-color:#c0703a;background:#fff3e8}
+table{border-collapse:collapse;width:100%;font-size:.92em}td,th{border:1px solid #d8c9a8;padding:4px 6px;text-align:left;vertical-align:top}small{color:#6b5d45}
+</style></head><body>
+<h1>Turn on AI in WorldForge</h1>
+<p><small>About 30 minutes, no programming. AI is optional: with it off, the game is fully playable. Menu names on the websites below may differ slightly from what is written here.</small></p>
+
+<div class="box"><b>What AI adds.</b> Your typed instructions are read by an OpenAI model instead of the built-in parser. Optionally, rival rulers can answer in their own words, and the Chronicle can be reworded.<br>
+<b>What it can never do.</b> Change a number in the game. Every order still goes through the game's rules and waits for you to confirm it. Rival words cannot promise anything. A rewording with a wrong number or an invented event is thrown away. If anything fails, the game quietly uses its built-in text.</div>
+
+<div class="box warn"><b>Your OpenAI key never goes in the game.</b> It stays in a small proxy (a Cloudflare Worker) that only you control. Never paste the key into the game, a save, a message or a file. Anyone who has the key can spend your money.</div>
+
+<h2>1. Put the game on an https address</h2>
+<p>The iPhone Files preview may block network calls, so play the hosted copy. The game is now hosted on GitHub Pages at <code>https://dylanpackard1111-web.github.io/Worldforge/</code> (once Pages is turned on in the repository: Settings → Pages → Deploy from a branch → main → / (root)).</p>
+<p>In Safari, open the address and use <b>Share → Add to Home Screen</b>. To bring a campaign across, use <b>Settings → Export campaign save</b> in the old copy and <b>Import campaign save</b> in the new one.</p>
+<h2>2. Get an OpenAI key and set a budget limit</h2>
+<ol>
+<li>Sign in at <code>platform.openai.com</code>. API use is billed separately from a ChatGPT subscription.</li>
+<li><b>Billing:</b> add a small amount of credit, for example $5. If your account uses prepaid credit, leave automatic recharge <b>off</b>. You then cannot spend more than you put in.</li>
+<li><b>Limits:</b> set a monthly budget limit, for example $5, and an email alert.</li>
+<li><b>API keys → Create new secret key.</b> Copy it once. You will paste it only into Cloudflare in step 3.</li>
+</ol>
+
+<h2>3. Deploy the proxy (Cloudflare Worker)</h2>
+<ol>
+<li>In <code>dash.cloudflare.com</code>: <b>Workers &amp; Pages → Create → Worker</b>. Name it <i>worldforge-proxy</i>, then tap <b>Deploy</b>.</li>
+<li>Tap <b>Edit code</b>. Delete everything, paste the whole of <code>worker.js</code> (from the <i>worldforge-proxy</i> folder), then tap <b>Deploy</b>.</li>
+<li>Open the Worker's <b>Settings → Variables and Secrets</b> and add:
+<table><tr><th>Name</th><th>Type</th><th>Value</th></tr>
+<tr><td><code>OPENAI_API_KEY</code></td><td><b>Secret</b></td><td>your key from step 2</td></tr>
+<tr><td><code>PASSPHRASE</code></td><td><b>Secret</b></td><td>a few random words you make up, e.g. <i>copper-reed-lantern-42</i></td></tr>
+<tr><td><code>ALLOWED_MODELS</code></td><td>Text</td><td><code>gpt-5.4-mini</code> (the models you allow)</td></tr>
+<tr><td><code>DAILY_LIMIT</code></td><td>Text</td><td><code>200</code> (requests a day; optional, 200 if unset)</td></tr></table>
+Save and deploy.</li>
+<li>Copy the Worker's address, like <code>https://worldforge-proxy.yourname.workers.dev</code>.</li>
+<li>Optional, once the game is hosted: add the Text variable <code>ALLOWED_ORIGINS</code> with your game's address, e.g. <code>https://dylanpackard1111-web.github.io</code>. Other pages then cannot use your proxy.</li>
+</ol>
+<p><small>Prefer a computer and the command line? See <code>README.md</code> in the same folder.</small></p>
+
+<h2>4. Connect the game</h2>
+<ol>
+<li>In the game, open <b>Settings → AI interpreter</b>.</li>
+<li>Tick <b>Use the AI interpreter</b> and choose <b>Remote AI through my proxy</b>.</li>
+<li>Paste the <b>proxy address</b> and type the <b>passphrase</b>. Tick "remember" only on your own phone.</li>
+<li>Choose a <b>model</b> that is on your <code>ALLOWED_MODELS</code> list.</li>
+<li>Optional: tick <b>AI chronicler</b> and <b>Rival voices</b>. Each adds requests.</li>
+<li>Tap <b>Save interpreter settings</b>, then <b>Test connection</b>. Nothing is queued by the test.</li>
+</ol>
+<table><tr><th>Test connection says</th><th>What to do</th></tr>
+<tr><td>Yes: AI interpreter … answered in … ms</td><td>Done.</td></tr>
+<tr><td>… proxy answered 401</td><td>The passphrase in the game does not match <code>PASSPHRASE</code>.</td></tr>
+<tr><td>… proxy answered 400</td><td>The model is not on <code>ALLOWED_MODELS</code>, or is misspelled.</td></tr>
+<tr><td>… proxy answered 429</td><td>The daily limit is reached. Try tomorrow, or raise <code>DAILY_LIMIT</code>.</td></tr>
+<tr><td>… proxy answered 502</td><td>OpenAI refused. Check the key, your credit, and that the model name exists for your account.</td></tr>
+<tr><td>… proxy answered 500</td><td>A secret is missing in the Worker (<code>OPENAI_API_KEY</code> or <code>PASSPHRASE</code>).</td></tr>
+<tr><td>no answer within 5 seconds / no connection</td><td>Check the address. In the Files preview, use the hosted copy from step 1 instead.</td></tr>
+<tr><td>no proxy address</td><td>The address must start with <code>https://</code>.</td></tr></table>
+
+<h2>5. What it costs</h2>
+<p>You pay OpenAI per <i>token</i> (about 3–4 characters). Check current prices at <code>openai.com/api/pricing</code>. Prices and model names change, and newer models appear. Measured from the game's own requests:</p>
+<table><tr><th>Request</th><th>Sent (tokens)</th><th>Reply, reasoning included (tokens)</th></tr>
+<tr><td>Command or chat message</td><td>about 3 500–4 500</td><td>about 300–1 500</td></tr>
+<tr><td>Rival voice (one per chat message)</td><td>about 500</td><td>about 100–600</td></tr>
+<tr><td>Chronicle rewording (one per time step)</td><td>about 700</td><td>about 300–1 000</td></tr></table>
+<p><b>Worked example</b>, using prices reported in December 2026 (check before relying on them): <i>gpt-5.4-mini</i> at $0.75 per million tokens sent and $4.50 per million in replies. (gpt-5.4-nano is no longer suggested: OpenAI marks it deprecated.)</p>
+<ul>
+<li>A command costs up to about <b>$0.01</b> with mini.</li>
+<li>An evening of 30 commands, 20 chat messages with rival voices and 60 time steps with the chronicler is 130 requests. It costs about <b>$0.85</b> with mini.</li>
+<li>The worst possible day at the 200-request limit, every request at its maximum size (about 7 000 tokens sent, 2 000 returned), costs about <b>$2.90</b> with mini.</li>
+</ul>
+<p>Cloudflare's Workers and Pages free plans currently cover far more requests than this. Free tiers can change or end, so check <code>developers.cloudflare.com/workers/platform/pricing</code>. Your OpenAI budget limit from step 2 is the final safety net.</p>
+
+<h2>Turning it off, and what is sent</h2>
+<ul>
+<li><b>Off in the game:</b> untick <b>Use the AI interpreter</b>.</li>
+<li><b>Off everywhere:</b> delete the Worker in Cloudflare, or revoke the key in OpenAI (API keys → revoke).</li>
+<li><b>Sent each time:</b> your typed text and figures from your campaign, such as city names, grain and relations. With the options on, rewording also sends the Chronicle lines of that step, and rival voices send one city's figures, the ledger lines between you and its game persona. Nothing else is sent: no key, no saves, no phone details. The proxy asks OpenAI not to store requests (<code>store: false</code>).</li>
+</ul>
+</body></html>
