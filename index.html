@@ -377,6 +377,7 @@ html.wf-in-game,body.wf-in-game{overflow:hidden;overscroll-behavior:none;height:
 .ancient-campaign #ancientDock button span{font-size:22px!important;line-height:1;margin:0!important}
 .ancient-campaign #ancientDock #ancientAdvance{flex:1.25}.ancient-campaign #ancientDock #ancientAdvance .wf-step-tag{font-size:10px;margin-top:2px}
 @media (orientation:landscape) and (max-height:500px){.ancient-campaign #ancientDock button{min-height:40px}.ancient-campaign #ancientDock button span{font-size:20px!important}.ancient-campaign #ancientDock{width:min(330px,42vw)!important}}
+#wfDockWarn.wf-soft{background:rgba(30,44,58,.94)!important;border-color:rgba(232,217,176,.45)!important;color:#efe6c6!important}
 </style></head>
 <body>
 <section id="mainMenu" class="wf-screen active">
@@ -3436,12 +3437,15 @@ function wfAncientSyncCommandBar(){
 function wfAncientSyncDockWarning(){
  const gs=$("gameScreen"),bar=$("wfCommandBar");if(!gs||!bar)return;let w=$("wfDockWarn");
  if(!w){w=document.createElement("button");w.type="button";w.id="wfDockWarn";gs.appendChild(w);w.addEventListener("click",()=>{const t=w.dataset.target;if(t){gameState.ui.chatTarget=t;openContextPanel("chats")}})}
- let text=null,target=null;
+ let text=null,target=null,soft=false;
  if(wfAncientMode()){const s=gameState,P=s.playerNation,er=wfAncientEldersRisk(s),answered=id=>s.pendingOrders.some(o=>o.type==="respond_treaty"&&o.treatyId===id);
   if(er&&!answered(er.treaty.id)){text=er.text;target=er.by}
-  else{const d=s.treaties.find(t=>t.status==="proposed"&&t.proposedTo===P&&["demand","call_to_arms"].includes(t.type)&&!answered(t.id));if(d){target=d.proposedBy;text=d.type==="demand"?wfShort(d.proposedBy)+" demands "+wfAncientDemandText(s,d.terms)+". Answer in Chats before "+monthNames[(d.expiresTurn-s.date.turn+s.date.month+12)%12]+"; no answer counts as a refusal.":wfShort(d.proposedBy)+" calls you to arms against "+wfShort(d.enemy)+". Answer in Chats."}}}
+  else{const d=s.treaties.find(t=>t.status==="proposed"&&t.proposedTo===P&&["demand","call_to_arms"].includes(t.type)&&!answered(t.id));if(d){target=d.proposedBy;text=d.type==="demand"?wfShort(d.proposedBy)+" demands "+wfAncientDemandText(s,d.terms)+". Answer in Chats before "+monthNames[(d.expiresTurn-s.date.turn+s.date.month+12)%12]+"; no answer counts as a refusal.":wfShort(d.proposedBy)+" calls you to arms against "+wfShort(d.enemy)+". Answer in Chats."}
+   /* M34: other offers (peace, trade, alliance, lower tribute) lapse unanswered too. Show the soonest one, and how many more wait, so a good offer is not missed. */
+   else{const by=t=>monthNames[(t.expiresTurn-s.date.turn+s.date.month+12)%12],list=s.treaties.filter(t=>t.status==="proposed"&&t.proposedTo===P&&["peace","trade","alliance","relief"].includes(t.type)&&!answered(t.id)&&s.nations[t.proposedBy]).sort((a,b)=>(a.type==="peace"?0:1)-(b.type==="peace"?0:1)||a.expiresTurn-b.expiresTurn);
+    if(list.length){const d=list[0],who=wfShort(d.proposedBy),more=list.length-1;target=d.proposedBy;soft=true;text=(d.type==="peace"?who+" offers peace ("+wfAncientTermsText(s,d.terms)+")":d.type==="relief"?who+" asks you to lower its tribute":who+" proposes "+(d.type==="alliance"?"an alliance":"a trade agreement"))+". Answer in Chats before "+by(d)+", or it lapses."+(more>0?" "+more+" more offer"+(more>1?"s":"")+" waiting.":"")}}}}
  w.hidden=bar.hidden||!text;const g=gs.getBoundingClientRect();
- if(!w.hidden){w.dataset.target=target||"";w.textContent="⚠ "+text;const b=bar.getBoundingClientRect();w.style.left=(b.left-g.left)+"px";w.style.width=b.width+"px";w.style.bottom=(g.bottom-b.top+5)+"px"}
+ if(!w.hidden){w.dataset.target=target||"";w.textContent=(soft?"✉ ":"⚠ ")+text;w.classList.toggle("wf-soft",soft);const b=bar.getBoundingClientRect();w.style.left=(b.left-g.left)+"px";w.style.width=b.width+"px";w.style.bottom=(g.bottom-b.top+5)+"px"}
  wfAncientRenderActionLog();
  /* The re-centre button sits above the command bar (and the warning), never under it. */
  const rc=$("wfRecentre");if(rc){if(bar.hidden||gs.classList.contains("wf-cmd-inline"))rc.style.bottom="";else{const al=$("wfActionLog"),top=Math.min(bar.getBoundingClientRect().top,w.hidden?Infinity:w.getBoundingClientRect().top,al&&!al.hidden?al.getBoundingClientRect().top:Infinity);rc.style.bottom=(g.bottom-top+8)+"px"}}
