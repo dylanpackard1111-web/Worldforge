@@ -2163,7 +2163,7 @@ async function wfAncientRemoteTask(task,payload,cfg){
  if(!/^https:\/\//i.test(cfg.url)&&!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(cfg.url))throw new Error("no proxy address");
  const ctl=typeof AbortController!=="undefined"?new AbortController():null,timer=setTimeout(()=>ctl&&ctl.abort(),WF_ANCIENT_AI_TIMEOUT);
  try{const res=await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"application/json","X-WorldForge-Passphrase":cfg.passphrase||""},body:JSON.stringify({task,model:cfg.model,...payload}),signal:ctl?.signal,cache:"no-store",credentials:"omit"});
-  if(!res.ok)throw new Error("proxy answered "+res.status);const body=await res.text();if(body.length>20000)throw new Error("reply too large");return body}
+  if(!res.ok){let why="";try{const j=JSON.parse((await res.text()).slice(0,2000));why=[j.error,j.detail].filter(Boolean).join(": ")}catch(e){}throw new Error("proxy answered "+res.status+(why?" ("+String(why).slice(0,220)+")":""))}const body=await res.text();if(body.length>20000)throw new Error("reply too large");return body}
  finally{clearTimeout(timer)}}
 /* After time advances: the chronicler rewords in the background; the fixed wording stays wherever a rewording fails its check. */
 function wfAncientChronicleAfter(events){const cfg=wfAncientAISettings();if(!cfg.enabled||!cfg.chronicler)return;
@@ -2544,7 +2544,7 @@ async function wfAncientRemoteCall(text,F,cfg){
  if(!/^https:\/\//i.test(cfg.url)&&!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(cfg.url))throw new Error("no proxy address");
  const ctl=typeof AbortController!=="undefined"?new AbortController():null,timer=setTimeout(()=>ctl&&ctl.abort(),WF_ANCIENT_AI_TIMEOUT);
  try{const res=await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"application/json","X-WorldForge-Passphrase":cfg.passphrase||""},body:JSON.stringify({model:cfg.model,text:String(text).slice(0,600),facts:F}),signal:ctl?.signal,cache:"no-store",credentials:"omit"});
-  if(!res.ok)throw new Error("proxy answered "+res.status);const body=await res.text();if(body.length>20000)throw new Error("reply too large");return body}
+  if(!res.ok){let why="";try{const j=JSON.parse((await res.text()).slice(0,2000));why=[j.error,j.detail].filter(Boolean).join(": ")}catch(e){}throw new Error("proxy answered "+res.status+(why?" ("+String(why).slice(0,220)+")":""))}const body=await res.text();if(body.length>20000)throw new Error("reply too large");return body}
  finally{clearTimeout(timer)}}
 /* The one entry point. Returns {engine, offline, note, orders (bare), notUnderstood, question, choices, reply, rejected}. Never throws. */
 async function wfAncientInterpret(text,opts={}){
