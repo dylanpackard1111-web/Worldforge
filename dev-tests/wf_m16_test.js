@@ -5,7 +5,7 @@ const file='file://'+path.resolve(__dirname,process.argv[2]||'../index.html'),de
 let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m,x||'')}};
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({...devices[dev],deviceScaleFactor:1})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto(file);await p.waitForTimeout(500);
-const start=c=>p.evaluate(c=>{localStorage.clear();gameState.settings={difficulty:'standard'};wfAncientCreateCampaign(c);enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents()},c);
+const start=c=>p.evaluate(c=>{localStorage.clear();gameState.settings={difficulty:'standard'};wfAncientCreateCampaign(c);gameState.ui.guideOff=true;enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents()},c);
 for(const c of ['LAG','UMM','ERI','KIS','NIP']){await start(c);const r=await p.evaluate(async()=>{const out=[];for(const x of wfAncientIdeas()){const pl=await wfAncientMakePlan(x.text,'actions');out.push({t:x.text,ok:pl.checked.length>0&&pl.checked.every(c=>!c.err)&&!pl.question&&!pl.notUnderstood.length})}return out});
  ok(r.length>=2&&r.length<=4&&r.every(x=>x.ok),c+': 2-4 ideas, each read by the parser and allowed by the rules',JSON.stringify(r))}
 await start('LAG');ok(await p.evaluate(()=>$('wfActionLog')?.hidden!==false),'no ideas shown until the box is tapped');
