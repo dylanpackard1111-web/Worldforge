@@ -1983,7 +1983,7 @@ function wfAncientRulesClause(text,F,defTarget){
  /* 3. Answering a proposal that awaits the player. */
  /* M43: "offer them 8 grain instead" / "we'll pay 10 grain, no more" answers a grain demand with a smaller amount. */
  {const m=q.match(/\b(offer|pay|give|send|settle for|counter with)\b[^.]*?\b(\d+(?:\.\d+)?)\s*(grain|barley)?/),dm=m&&F.awaitingAnswer.filter(t=>t.type==="demand"&&t.grainAsked&&(!target||t.from===target));
-  if(m&&dm?.length===1&&Number(m[2])<dm[0].grainAsked&&(m[3]||/\binstead|only|no more|at most|just|half|counter|settle\b/.test(q)))return add({type:"respond_treaty",treatyId:dm[0].treatyId,decision:"counter",amount:Number(m[2])})}
+  if(m&&dm?.length===1&&Number(m[2])<dm[0].grainAsked&&(m[3]||/\binstead|only|no more|at most|just|half|counter|settle\b/.test(q)))return add({type:"respond_treaty",treatyId:dm[0].treatyId,decision:"counter",amount:Number(m[2]),targetNation:dm[0].from})}
  if(has(/\b(accept|meet|agree to|pay|grant|give in to|yield to|refuse|reject|decline|turn down|ignore|join)\b/)&&F.awaitingAnswer.length&&has(/\b(demand|terms|proposal|offer|call|calls|request|alliance|trade|their|its|his)\b/)){
   const acc=!has(/\b(refuse|reject|decline|turn down|ignore)\b/),kind=has(/\bdemand\b/)?"demand":has(/\bterms|peace\b/)?"peace":has(/\bcall\b/)?"call_to_arms":has(/\balliance\b/)?"alliance":has(/\btrade\b/)?"trade":has(/\brelief|tribute\b/)?"relief":null;
   const list=F.awaitingAnswer.filter(t=>(!target||t.from===target)&&(!kind||t.type===kind));
@@ -2036,6 +2036,8 @@ function wfAncientRulesClause(text,F,defTarget){
  if(has(/\bkeep\b[^.]*\b(levy|army|troops|soldiers|men|forces)\b[^.]*\b(home|at home|in the city)\b|\bkeep\b[^.]*\b(home)\b[^.]*\b(levy|army)\b/)){
   if(army&&!army.home)return add({type:"recall_levy"});
   return add({type:"set_policy",policy:{kind:"levy_home",value:Math.max(1,Math.floor(F.player.levy+1e-9))}})}
+ /* "send the levy home": an army in the field marches home; a levy already home is released to the fields. */
+ if(has(/\b(send|let)\b[^.]*\b(levy|levies|army|troops|soldiers|men)\b[^.]*\b(home|back)\b/)&&!target)return add(army&&!army.home?{type:"recall_levy"}:{type:"release_levy"});
  if(has(/\b(recall|withdraw|bring (back|home)|bring\b[^.]*\bhome|return home|come home|march home|pull back|fall back)\b/)&&has(/\b(levy|levies|army|troops|soldiers|men|forces)\b/))return add({type:"recall_levy"});
  if(has(/\b(impose direct rule|direct rule|take (direct )?control|annex|govern)\b/)&&target)return add({type:"take_control",targetNation:target});
  if(has(/\b(march|advance on|send the levy|send (our|the) (army|troops|levy)|besiege|lay siege|blockade|attack|invade)\b/)&&target){

@@ -1,0 +1,15 @@
+// Phrase audit (running list): everyday orders must each become an order, or a clear question, never "nothing".
+// Run: node dev-tests/wf_phrases_test.js ../index.html "iPhone 13"
+const {chromium,devices}=require('playwright');const path=require('path');
+const file='file://'+path.resolve(__dirname,process.argv[2]||'../index.html'),dev=process.argv[3]||'iPhone 13';
+let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m,x||'')}};
+const cases=[["build up our army","raise_levy"],["make peace with umma","?"],["send gifts to uruk","improve_relations:URK"],["ally with ur","propose_treaty:UR"],["trade with kish","propose_treaty:KIS"],["dig more canals","build_irrigation"],["strengthen the walls","fortify_city"],["build a temple to ningirsu","build_temple"],["raise the levy","raise_levy"],["send the levy home","release_levy"],["attack umma","declare_war:UMM"],["make ningirsu glad","?"],["increase grain stores","improve_harvest"],["improve the harvest","improve_harvest"],["keep 3 levy at home","set_policy"],["accept trade offers from friendly cities","set_policy"],["refuse demands unless they are stronger","set_policy"],["ask ur to join us against umma","?"],["demand 10 grain from shuruppak","demand_tribute:SHU"],["build a stele celebrating our victory","custom_action"],["hold a festival","custom_action"],["send envoys to nippur","improve_relations:NIP"],["give 5 grain to eridu","give_gift:ERI"],["offer umma 5 grain instead","respond_treaty:UMM"],["expand our borders","?"]];
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({...devices[dev],deviceScaleFactor:1})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto(file);await p.waitForTimeout(500);
+const r=await p.evaluate(cs=>{localStorage.clear();gameState.settings={difficulty:'standard',stewards:false};wfAncientCreateCampaign('LAG');const s=gameState;s.treaties.push({id:'T-d',type:'demand',parties:['UMM','LAG'],proposedBy:'UMM',proposedTo:'LAG',createdTurn:0,expiresTurn:3,status:'proposed',terms:{kind:'grain',amount:12}});const F=wfAncientFacts(s);
+ return cs.map(([t,want])=>{const x=wfAncientRulesInterpret(t,F),got=(x.orders||[]).map(o=>o.type+(o.targetNation?':'+o.targetNation:''));return {t,want,got,q:x.question||''}})},cases);
+for(const x of r){const good=x.want==='?'?(x.got.length>0||!!x.q):x.got.some(g=>g===x.want||g.startsWith(x.want+':')||x.want===g.split(':')[0]&&!x.want.includes(':'));ok(good,`"${x.t}" → ${x.want}`,JSON.stringify(x))}
+const away=await p.evaluate(()=>{const s=gameState;const a=wfAncientArmy(s,'LAG');a.provinceId=wfHome('UMM');a.status='besieging';const F=wfAncientFacts(s);return (wfAncientRulesInterpret('send the levy home',F).orders||[]).map(o=>o.type).join()});
+ok(away==='recall_levy','"send the levy home" with the levy in the field marches it home',away);
+ok(!errs.length,'no page errors',errs.join(' | '));
+await b.close();console.log(`\nPhrase audit (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
