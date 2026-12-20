@@ -312,6 +312,18 @@ html.wf-in-game,body.wf-in-game{overflow:hidden;overscroll-behavior:none;height:
 .wf-decider{font-size:12.5px;color:#d8cfb4;margin:2px 0 6px}
 .wf-att-word.wf-att-war,.wf-att-word.wf-att-hostile{color:#ff9b88}.wf-att-word.wf-att-friendly,.wf-att-word.wf-att-ally{color:#9fe09a}.wf-att-word.wf-att-wary{color:#e8d9a8}
 .wf-story{font:15px/1.55 Georgia,serif;color:#efe3c2;margin:2px 0 8px}
+/* Milestone 12: goals on the map. */
+.wf-goal-chip{position:absolute;z-index:6;left:10px;top:calc(104px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:4px;align-items:flex-start;max-width:58vw;background:rgba(7,21,34,.86);border:1px solid #c6b88a66;border-radius:12px;padding:6px 9px;color:#efe3c2;font:600 11.5px system-ui,-apple-system,sans-serif;text-align:left;min-height:0;box-shadow:0 4px 14px #0007}
+.wf-goal-chip[hidden]{display:none}
+.wf-goal-choose{flex-direction:row;gap:5px;border-color:#d9b25f;color:#f6d88e;animation:wfGoalGlow 2.4s ease-in-out infinite}
+@keyframes wfGoalGlow{0%,100%{box-shadow:0 0 0 #d9b25f00}50%{box-shadow:0 0 12px #d9b25f88}}
+@media (prefers-reduced-motion: reduce){.wf-goal-choose{animation:none}}
+.wf-goal{position:relative;display:block;padding-bottom:4px;white-space:nowrap}
+.wf-goal b{color:#f6d88e}
+.wf-goal i{position:absolute;left:0;bottom:0;height:2px;background:#d9b25f;border-radius:2px}
+.wf-goal-ico{color:#d9b25f}
+.wf-goals-line{font-size:12px;color:#f0d68f;margin:2px 0 6px}
+#gameScreen.wf-cmd-inline .wf-goal-chip{top:calc(84px + env(safe-area-inset-top))}
 </style></head>
 <body>
 <section id="mainMenu" class="wf-screen active">
@@ -2735,7 +2747,7 @@ function wfAncientAdvance(opts={}){
  WFAncientBusy=true;
  try{
   wfAncientSnapshot();
-  const start=wfAncientFigures(gameState),orders=gameState.pendingOrders.map(o=>{const c={...o};delete c.explanation;return c});gameState.pendingOrders=[];
+  const start=wfAncientFigures(gameState),orders=gameState.pendingOrders.map(o=>{const c={...o};delete c.explanation;return c});gameState.pendingOrders=[];const goals0=wfAncientGoalSnapshot(gameState);
   let all=[],done=0,stop=null;
   for(let i=0;i<plan.count;i++){const prev=wfAncientWatch(gameState);all=all.concat(wfAncientOneStep(plan.unit,i===0?orders:[]));done++;
    if(plan.count>1||plan.until){stop=wfAncientStopReason(prev,gameState);if(stop)break}}
@@ -2745,7 +2757,7 @@ function wfAncientAdvance(opts={}){
   mapView=gameState.map.view;renderMap();renderLedger();if(gameState.ui.activePanel)renderActivePanel();persist();
   if(stop)stop.at=wfAncientDateText(gameState.date);
   const details=wfAncientPlaybackEvents(all,gameState.playerNation),card=wfAncientSummaryCard(start,all,stop,done,plan.unit);
-  const seq=details.filter(e=>e.type!=="report");gameState.ui.eventPlayback={active:true,index:0,events:[...seq,card]};wfAncientShowEvent(0);if(seq.length)wfAncientStartAuto();wfAncientChronicleAfter(all);
+  card.goals=wfAncientGoalSnapshot(gameState).map(g=>({...g,from:(goals0.find(x=>x.k===g.k)||g).pct}));const seq=details.filter(e=>e.type!=="report");gameState.ui.eventPlayback={active:true,index:0,events:[...seq,card]};wfAncientShowEvent(0);if(seq.length)wfAncientStartAuto();wfAncientChronicleAfter(all);
  }catch(e){$("mapStatus").textContent="Turn rejected: "+e.message;wfAncientToast("Time could not be advanced: "+e.message);console.error(e)}
  finally{WFAncientBusy=false;wfAncientSyncStepUi();wfAncientSyncCommandBar()}
 }
@@ -2777,8 +2789,8 @@ function wfAncientSummaryHtml(e){
  const stop=e.stop?`<div class="wf-stop"><b>Stopped in ${escapeText(e.stop.at||"")}: ${escapeText(e.stop.text)}.</b>${e.stop.treatyId?wfAncientOffersHtml(e.stop.treatyIds||[e.stop.treatyId]):""}${(e.stop.kind==="war"||e.stop.kind==="siege"||e.stop.kind==="peace")&&gameState.nations[gameState.playerNation].diplomacy.atWarWith.length?wfAncientWarOptionsHtml():""}<div class="wf-card-actions">${e.stop.target&&e.stop.kind!=="war"&&e.stop.kind!=="siege"&&!e.stop.treatyId?`<button class="wf-link-btn" data-open-chat="${escapeText(e.stop.target)}">Answer in Chats</button>`:""}${gameState.ui.jump?.remaining>0?`<button id="wfCarryOn" class="primary">Carry on (${gameState.ui.jump.remaining} ${gameState.ui.jump.unit==="week"?"week":"month"}${gameState.ui.jump.remaining===1?"":"s"} left)</button>`:""}</div></div>`:"";
  const total=(gameState.ui.eventPlayback?.events?.length||1)-1,all=total?`<button id="wfShowAll" class="wf-link-btn">Replay on the map (${total} event${total===1?"":"s"})</button>`:"";
  if(e.type==="before"){const left=(e.treatyIds||[]).filter(id=>gameState.treaties.some(t=>t.id===id&&t.status==="proposed")&&!wfAncientQueuedAnswer(id)).length;return `<p>${escapeText(e.text)}</p>${wfAncientOffersHtml(e.treatyIds)}<div class="wf-card-actions">${e.target&&left?`<button class="wf-link-btn" data-open-chat="${escapeText(e.target)}">Open Chats</button>`:""}<button id="wfAdvanceAnyway" class="${left?"":"primary"}">${left?"Advance anyway":"Advance"}</button></div>`}
- if(e.type==="brief"){const list=e.headlines.length?`<ul class="wf-headlines">${e.headlines.map(h=>`<li>${escapeText(h)}</li>`).join("")}</ul>${e.more?`<p class="muted tiny">and ${e.more} more.</p>`:""}`:"";return stop+`${e.story?`<p class="wf-story">${escapeText(e.story)}</p>${list?`<details class="wf-why-more"><summary>As a list</summary>${list}</details>`:""}`:list||'<p class="muted">A quiet stretch: nothing that needs you.</p>'}<p class="tiny">${e.figures.map(escapeText).join(" · ")}</p><div class="wf-card-actions">${all}<button id="wfOpenChronicle" class="wf-link-btn">Chronicle</button></div>`}
- return stop+`${e.story?`<p class="wf-story">${escapeText(e.story)}</p>`:""}${!e.story&&e.headlines?.length?`<ul class="wf-headlines">${e.headlines.map(h=>`<li>${escapeText(h)}</li>`).join("")}</ul>${e.more?`<p class="muted tiny">and ${e.more} more.</p>`:""}`:""}${e.figures?`<p class="tiny">${e.figures.map(escapeText).join(" · ")}</p>`:""}<details class="wf-review-more"><summary>Full report</summary>`+e.sections.map(([h,l])=>`<p class="wf-review-h">${escapeText(h)}</p>${h==="Stores and people"||l.length===1?`<p class="wf-review-p">${l.map(escapeText).join(" · ")}</p>`:`<ul class="wf-headlines">${l.map(x=>`<li>${escapeText(x)}</li>`).join("")}</ul>`}`).join("")+`</details><div class="wf-card-actions">${all}<button id="wfOpenChronicle" class="wf-link-btn">Full detail in the Chronicle</button></div>`;
+ if(e.type==="brief"){const list=e.headlines.length?`<ul class="wf-headlines">${e.headlines.map(h=>`<li>${escapeText(h)}</li>`).join("")}</ul>${e.more?`<p class="muted tiny">and ${e.more} more.</p>`:""}`:"";return stop+`${e.story?`<p class="wf-story">${escapeText(e.story)}</p>${list?`<details class="wf-why-more"><summary>As a list</summary>${list}</details>`:""}`:list||'<p class="muted">A quiet stretch: nothing that needs you.</p>'}<p class="tiny">${e.figures.map(escapeText).join(" · ")}</p>${wfAncientGoalsHtml(e)}<div class="wf-card-actions">${all}<button id="wfOpenChronicle" class="wf-link-btn">Chronicle</button></div>`}
+ return stop+`${e.story?`<p class="wf-story">${escapeText(e.story)}</p>`:""}${!e.story&&e.headlines?.length?`<ul class="wf-headlines">${e.headlines.map(h=>`<li>${escapeText(h)}</li>`).join("")}</ul>${e.more?`<p class="muted tiny">and ${e.more} more.</p>`:""}`:""}${e.figures?`<p class="tiny">${e.figures.map(escapeText).join(" · ")}</p>`:""}${wfAncientGoalsHtml(e)}<details class="wf-review-more"><summary>Full report</summary>`+e.sections.map(([h,l])=>`<p class="wf-review-h">${escapeText(h)}</p>${h==="Stores and people"||l.length===1?`<p class="wf-review-p">${l.map(escapeText).join(" · ")}</p>`:`<ul class="wf-headlines">${l.map(x=>`<li>${escapeText(x)}</li>`).join("")}</ul>`}`).join("")+`</details><div class="wf-card-actions">${all}<button id="wfOpenChronicle" class="wf-link-btn">Full detail in the Chronicle</button></div>`;
 }
 /* The step chooser: a chip at the start of the command bar. */
 function wfAncientEnsureStepUi(){
@@ -3081,9 +3093,18 @@ function wfAncientEnsureCommandBar(){
  bar.addEventListener("submit",e=>{e.preventDefault();const inp=$("wfCommandText"),text=inp.value.trim();if(!text){inp.focus();return}inp.blur();inp.value="";gameState.ui.commandText=text;wfAncientTranslatePanelInput(text)});
  return bar;
 }
+/* Milestone 12: goals to play for, on the map. A chip under the top bar shows your reign's ambitions and their progress, or asks you to choose them. */
+function wfAncientGoalSnapshot(s){const A=s.ambitions;if(!A||!Array.isArray(A.chosen))return [];return A.chosen.filter(k=>WF_ANCIENT_AMBITIONS[k]).map(k=>({k,title:WF_ANCIENT_AMBITIONS[k].short,pct:A.reached?.[k]!=null?100:wfAncientAmbitionProgress(s,k).pct}))}
+function wfAncientGoalsHtml(e){if(!e.goals?.length)return "";return `<p class="wf-goals-line">◎ ${e.goals.map(g=>`${escapeText(g.title)}: ${g.from===g.pct?g.pct+"%":g.from+"% → "+g.pct+"%"}`).join(" · ")}</p>`}
+function wfAncientSyncGoalChip(on){const wrap=document.querySelector("#gameScreen .mapwrap");if(!wrap)return;let chip=$("wfGoalChip");
+ if(!chip){chip=document.createElement("button");chip.type="button";chip.id="wfGoalChip";chip.addEventListener("click",()=>{if(wfAncientMode())openContextPanel("advisor")});wrap.appendChild(chip)}
+ const s=gameState;if(!on||!wfAncientMode()||!s?.ambitions){chip.hidden=true;return}const A=s.ambitions,ch=(A.chosen||[]).filter(k=>WF_ANCIENT_AMBITIONS[k]);
+ if(!ch.length){chip.hidden=false;chip.className="wf-goal-chip wf-goal-choose";chip.innerHTML=`<span class="wf-goal-ico">◎</span> Choose your goals`;chip.setAttribute("aria-label","Choose 1 or 2 ambitions for this reign");return}
+ chip.hidden=false;chip.className="wf-goal-chip";chip.innerHTML=ch.map(k=>{const r=A.reached?.[k]!=null,pc=r?100:wfAncientAmbitionProgress(s,k).pct;return `<span class="wf-goal"><span class="wf-goal-ico">${r?"✓":"◎"}</span> ${escapeText(WF_ANCIENT_AMBITIONS[k].short)} <b>${pc}%</b><i style="width:${pc}%"></i></span>`}).join("");
+ chip.setAttribute("aria-label","Your ambitions: "+ch.map(k=>WF_ANCIENT_AMBITIONS[k].short+" "+(A.reached?.[k]!=null?100:wfAncientAmbitionProgress(s,k).pct)+"%").join(", ")+". Tap for details.")}
 function wfAncientSyncCommandBar(){
  const bar=wfAncientEnsureCommandBar();if(!bar)return;if(!$("wfStepChip"))wfAncientEnsureStepUi();const on=wfAncientMode()&&$("gameScreen").classList.contains("active")&&!$("contextPanel").classList.contains("open")&&$("eventSequence").hidden&&!$("wfStepMenu")?.classList.contains("open");
- bar.hidden=!on;for(const ab of document.querySelectorAll('[data-ancient-panel="advisor"]')){const need=wfAncientMode()&&!!gameState.ambitions&&!gameState.ambitions.chosen?.length;ab.classList.toggle("wf-needs-choice",need);ab.title=need?"Choose 1 or 2 ambitions for this reign":""}const gs=$("gameScreen"),dock=$("ancientDock");if(!gs||!dock)return;
+ bar.hidden=!on;wfAncientSyncGoalChip(on);for(const ab of document.querySelectorAll('[data-ancient-panel="advisor"]')){const need=wfAncientMode()&&!!gameState.ambitions&&!gameState.ambitions.chosen?.length;ab.classList.toggle("wf-needs-choice",need);ab.title=need?"Choose 1 or 2 ambitions for this reign":""}const gs=$("gameScreen"),dock=$("ancientDock");if(!gs||!dock)return;
  /* Short landscape screens: the bar shares the dock's row, so the map keeps its height. */
  const inline=window.innerHeight<500&&window.innerWidth>window.innerHeight*1.3;gs.classList.toggle("wf-cmd-inline",inline&&wfAncientMode());if(!on)return;
  const d=dock.getBoundingClientRect(),g=gs.getBoundingClientRect();if(!d.width)return;const inp=$("wfCommandText");
