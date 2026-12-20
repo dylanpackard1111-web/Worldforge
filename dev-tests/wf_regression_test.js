@@ -824,10 +824,12 @@ const ok=(c,m,detail='')=>{results.push([!!c,m,detail]);if(c){pass++;console.log
  ok(wk.every(x=>x.date&&x.ev&&x.dg<=0.03&&x.dp<=0.001&&x.ds<=0.5&&x.dr<=0.5),'M4-12 from the same state, 4 game weeks end where 1 month does, for every month of a year on 5 seeds (grain within 3%, population 0.1%, stability and relations 0.5, same date and same harvest, tribute, war and diplomacy events)',JSON.stringify(wk));
 
  /* Item 2: a defeated city levels off; standing orders keep a passive city fed */
- const ten=await qe(()=>{const run=(seed,pols)=>{gameState.settings={difficulty:'standard'};wfAncientCreateCampaign('LAG');gameState.worldState.randomSeed=seed;let s=structuredClone(gameState);const pop=[];
+ const ten=await qe(()=>{const run=(seed,pols,force)=>{gameState.settings={difficulty:'standard'};wfAncientCreateCampaign('LAG');gameState.worldState.randomSeed=seed;let s=structuredClone(gameState);const pop=[];
+   /* Since the fairness rules (M3.5, M8) a passive Lagash is rarely conquered, so the defeat is set up directly: Lagash starts as Umma's tributary. */
+   if(force){s.nations.LAG.overlord='UMM';s.nations.LAG.tributarySince=s.date.turn}
    for(let t=0;t<120;t++){const o=pols&&t===0?[{kind:'maintain_canals'},{kind:'levy_home',value:2},{kind:'grain_reserve',value:3},{kind:'refuse_demands'},{kind:'answer_calls',value:40}].map(policy=>({type:'set_policy',nationId:'LAG',policy})):[];s=resolveTurn(s,o);pop.push(s.nations.LAG.economy.population)}
    const last=pop.slice(-36);return {min:+Math.min(...pop).toFixed(1),final:+pop.at(-1).toFixed(1),spread3y:+(Math.max(...last)-Math.min(...last)).toFixed(2),trib:s.nations.LAG.overlord||null}};
-  return {passive:run(250001,false),pol7:run(7,true),pol99:run(99,true)}});
+  return {passive:run(250001,false,true),pol7:run(7,true),pol99:run(99,true)}});
  ok(ten.passive.trib&&ten.passive.min>=20&&ten.passive.spread3y<=2&&ten.passive.final>=ten.passive.min,'M4-2 a defeated city (passive, 10 years) levels off instead of starving',JSON.stringify(ten.passive));
  ok(ten.pol7.min>=40&&ten.pol99.min>=40,'M4-8 with the five standing orders a passive city stays fed for 10 years (seeds 7 and 99)',JSON.stringify([ten.pol7,ten.pol99]));
 
