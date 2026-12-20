@@ -2909,10 +2909,22 @@ function wfAncientSummaryCard(start,events,stop,stepsDone,unit){
    ["Standing orders",(pol.length?pol.concat(Object.entries(polActs).map(([k,v])=>k+" ×"+v)):[(s.policies||[]).length?"Your standing orders took no action.":"No standing orders in force."]).concat(lapsedTip)]]}}
 let WFAncientBusy=false;
 /* Advances time by the chosen step. Orders queued now are carried out in the first step; standing orders act every month. */
-const WF_ANCIENT_STEWARD_WORDS={raise_levy:"raised the levy",release_levy:"sent levy home to the fields",build_irrigation:"dug canals",improve_harvest:"organised field work",fortify_city:"strengthened the walls",build_temple:"funded temple works"};
+const WF_ANCIENT_STEWARD_WORDS={improve_relations:"sent envoys",propose_treaty:"offered a trade agreement",raise_levy:"raised the levy",release_levy:"sent levy home to the fields",build_irrigation:"dug canals",improve_harvest:"organised field work",fortify_city:"strengthened the walls",build_temple:"funded temple works"};
 /* The domestic part of the rival cities' own order rules (wfAncientAIOrders), run on a copy so nothing is changed; no war, march or diplomacy. Standing orders still apply on top. */
-function wfAncientStewardOrders(s){if(s.settings?.stewards===false||!s.nations?.[s.playerNation])return [];const P=s.playerNation,levyRule=(s.policies||[]).some(p=>p.kind==="levy_home");
- return wfAncientAIOrders(structuredClone(s),P).filter(o=>WF_ANCIENT_STEWARD_WORDS[o.type]&&!(levyRule&&/levy/.test(o.type))).map(o=>({...o,nationId:P,steward:true}))}
+function wfAncientStewardOrders(s){return wfAncientStewardSplit(s).routine}
+/* M41: the stewards weigh everything a rival city would do. Routine work (and envoys or trade offers) goes ahead; big steps (war, peace, alliances, demands, marches)
+   pause time and wait for your yes. A step you turn down is not raised again with the same city for 12 months. */
+function wfAncientStewardRoutine(o){return !!WF_ANCIENT_STEWARD_WORDS[o.type]&&(o.type!=="propose_treaty"||o.treatyType==="trade")}
+function wfAncientStewardSplit(s){const out={routine:[],big:[]};if(s.settings?.stewards===false||!s.nations?.[s.playerNation])return out;const P=s.playerNation,levyRule=(s.policies||[]).some(p=>p.kind==="levy_home"),no=(s.ui?.stewardNo||[]).filter(x=>x.until>=s.date.turn);
+ for(const o0 of wfAncientAIOrders(structuredClone(s),P)){const o={...o0,nationId:P,steward:true};if(levyRule&&/levy/.test(o.type))continue;
+  if(wfAncientStewardRoutine(o))out.routine.push(o);else if(WF_ANCIENT_ORDERS[o.type]&&!no.some(x=>x.k===o.type+":"+(o.targetNation||"")))out.big.push(o)}
+ return out}
+let WFAncientStewardPending=null;
+function wfAncientOpenStewardPlan(big){WFAncientStewardPending=null;const plan={where:"actions",text:"",steward:true,talk:false,engine:"rules",offline:false,note:"",question:null,choices:null,offers:[],notUnderstood:[],reply:"",rejected:[],orders:[],removed:[],fixes:[],advice:[]};
+ for(const o of big){try{plan.orders.push(wfAncientFinishOrder(o))}catch(e){}}
+ plan.advice=[...big.filter(o=>o.reason).map(o=>"Why: "+wfAncientCap(String(o.reason))+"."),...wfAncientMilitaryAdvice(plan.orders,gameState,plan.offers)];wfAncientPlanCheck(plan);
+ plan.directNote="⏸ Time is paused: your stewards want to take a big step. Confirm to add it to this month, or Discard (they will not ask again about it for a year). Then press ⏳ to carry on.";
+ WFAncientPlan=plan;openContextPanel("actions")}
 function wfAncientAdvance(opts={}){
  if(!wfAncientMode())return WFAncientBaseAdvance();
  if(WFAncientBusy)return;
@@ -2927,14 +2939,16 @@ function wfAncientAdvance(opts={}){
   wfAncientSnapshot();
   const start=wfAncientFigures(gameState),orders=gameState.pendingOrders.map(o=>{const c={...o};delete c.explanation;delete c.said;delete c.entry;delete c.via;delete c.reply;return c});wfAncientLockActions();gameState.pendingOrders=[];const goals0=wfAncientGoalSnapshot(gameState);
   let all=[],done=0,stop=null;const t0=gameState.date.turn;
-  const stewardDid=[];
+  const stewardDid=[];let stewardAsk=null;WFAncientStewardPending=null;
   for(let i=0;i<plan.count;i++){const prev=wfAncientWatch(gameState);let so=i===0?orders:[];
    /* M40: as in Pax, your country does not sit idle: in a month with no orders from you, your stewards do routine work by the rival cities' own rules. */
-   if(!so.length&&(plan.unit!=="week"||!(Number(gameState.date.week)||0))){so=wfAncientStewardOrders(gameState);for(const o of so)stewardDid.push(o.type)}
+   if(!so.length&&(plan.unit!=="week"||!(Number(gameState.date.week)||0))){const sp=wfAncientStewardSplit(gameState);if(sp.big.length){stewardAsk=sp.big;gameState.ui.jump={unit:plan.unit,remaining:plan.count-i,until:false};break}so=sp.routine;for(const o of so)stewardDid.push(o.type)}
    all=all.concat(wfAncientOneStep(plan.unit,so));done++;
    if(plan.count>1||plan.until){stop=wfAncientStopReason(prev,gameState);if(stop)break}}
+  if(stewardAsk&&!done){persist();renderLedger();wfAncientOpenStewardPlan(stewardAsk);return}
   const remaining=plan.until&&stop?0:plan.count-done;
-  gameState.ui.jump=stop&&remaining>0?{unit:plan.unit,remaining,until:false}:null;
+  if(stewardAsk){WFAncientStewardPending=stewardAsk;stop={text:"Your stewards want to "+stewardAsk.map(o=>wfAncientFinishOrder(o).label.replace(/^./,c=>c.toLowerCase())).join(" and ")+": confirm or discard it, then carry on",target:stewardAsk[0].targetNation||null,kind:"steward"}}
+  else gameState.ui.jump=stop&&remaining>0?{unit:plan.unit,remaining,until:false}:null;
   gameState.lastTurnEvents=all;wfAncientRivalMessages(all,t0);
   mapView=gameState.map.view;renderMap();renderLedger();if(gameState.ui.activePanel)renderActivePanel();persist();
   if(stop)stop.at=wfAncientDateText(gameState.date);
@@ -3071,7 +3085,7 @@ $("eventCopy").addEventListener("click",e=>{{const sb=e.target.closest("[data-an
 /* Milestone 4: terms the elders may accept if left unanswered: shown in the dock before the month ends, never silently. */
 function wfAncientEldersRisk(s){const P=s.playerNation;for(const t of s.treaties||[]){if(t.status!=="proposed"||t.type!=="peace"||t.proposedTo!==P)continue;const by=t.proposedBy,w=(s.wars||[]).find(x=>!x.ended&&wfAncientSide(x,P)&&wfAncientSide(x,by)&&wfAncientSide(x,P)!==wfAncientSide(x,by));if(!w)continue;const e=s.nations[P].economy;
   if(t.stormed||w.stormedBy===by||(e.blockaded&&e.blockadedBy===by)){const count=w.unansweredStorm||0,final=count>=1&&s.date.turn>=t.expiresTurn&&!(Number(s.date.week)||0);return {treaty:t,by,count,final,text:final?"If you advance without answering "+wfShort(by)+"'s terms, your elders will accept them this month ("+wfAncientTermsText(s,t.terms)+").":wfShort(by)+"'s terms await your answer in Chats. If "+(count>=1?"they go":"two sets go")+" unanswered, your elders will accept them."}}}return null}
-function wfAncientDismissEvents(){if($("hudDate"))$("hudDate").textContent=dateLabel();if(document.activeElement?.id!=="wfCommandText")wfAncientViewportReset();const was=!$("eventSequence").hidden&&$("eventSequence").classList.contains("wf-on-map");wfAncientStopAuto();$("eventSequence").hidden=true;$("eventSequence").classList.remove("wf-on-map","wf-summary-card","wf-side");gameState.ui.highlightedProvinceId=null;gameState.ui.eventPlayback={active:false,index:0,events:[]};if(was&&wfAncientMode()){wfAncientSyncCommandBar();if(WFAncientFlight){cancelAnimationFrame(WFAncientFlight.raf);WFAncientFlight=null}const keep={...mapView};wfAncientMapView();const home={...mapView};mapView=keep;wfAncientTween(home);setTimeout(()=>{if($("eventSequence").hidden){wfAncientClampView(mapView);applyMapView();persist()}},720)}persist();renderMap();wfAncientSyncCommandBar()}
+function wfAncientDismissEvents(){if(WFAncientStewardPending&&wfAncientMode()){const b=WFAncientStewardPending;setTimeout(()=>{if(gameState.ui.eventPlayback?.active)return;wfAncientOpenStewardPlan(b)},0)}if($("hudDate"))$("hudDate").textContent=dateLabel();if(document.activeElement?.id!=="wfCommandText")wfAncientViewportReset();const was=!$("eventSequence").hidden&&$("eventSequence").classList.contains("wf-on-map");wfAncientStopAuto();$("eventSequence").hidden=true;$("eventSequence").classList.remove("wf-on-map","wf-summary-card","wf-side");gameState.ui.highlightedProvinceId=null;gameState.ui.eventPlayback={active:false,index:0,events:[]};if(was&&wfAncientMode()){wfAncientSyncCommandBar();if(WFAncientFlight){cancelAnimationFrame(WFAncientFlight.raf);WFAncientFlight=null}const keep={...mapView};wfAncientMapView();const home={...mapView};mapView=keep;wfAncientTween(home);setTimeout(()=>{if($("eventSequence").hidden){wfAncientClampView(mapView);applyMapView();persist()}},720)}persist();renderMap();wfAncientSyncCommandBar()}
 $("eventAuto").onclick=()=>{if(WFAncientPlaybackTimer){wfAncientStopAuto();return}const p=gameState.ui.eventPlayback;if(p&&p.index>=p.events.length-1)return;if(wfAncientNeedsMe(p?.events?.[p.index])){wfAncientShowEvent(p.index+1)}wfAncientStartAuto()};
 function wfAncientQueueFromInput(){
  const text=$("playerPrompt").value,u=wfAncientUnderstand(text,gameState),orders=u.orders;
@@ -3256,7 +3270,7 @@ function wfAncientPanelContent(key){
   return {title:"Royal and temple advisor",html:`${wfAncientAdvisorAskHtml()}<h4>Full report</h4><p class="muted tiny">Advice is calculated from the same forecast the rival cities use.</p>${wfAncientAmbitionsHtml()}${notes.map(x=>`<div class="advisor-note"><p>${escapeText(x)}</p></div>`).join("")}${wfAncientWarOptionsHtml()}<h4>Suggested actions</h4><div class="actiongrid">${wfAncientOrderButton("build_irrigation")}${wfAncientOrderButton("improve_harvest")}${wfAncientOrderButton("release_levy")}${wfAncientOrderButton("build_temple")}</div>`};
  }
  if(key==="ancientSettings"){
-  return {title:"World settings",html:`<label class="wf-switch tiny"><input type="checkbox" id="wfStewards" ${gameState.settings?.stewards===false?"":"checked"} onchange="gameState.settings=gameState.settings||{};gameState.settings.stewards=this.checked;persist()"> Stewards: in a month with no orders from you, your officials do routine work (field work, canals, levy, walls, temple) by the same rules the rival cities use. No war or diplomacy.</label><div class="actiongrid"><button id="ancientSave">Save campaign</button><button id="ancientSlots">Save slots</button><button id="ancientExport">Export campaign save</button><button id="ancientImport">Import campaign save</button><button id="ancientExportHtml">Export playable HTML</button><button id="ancientExit">Return to main menu</button><button id="wfRewind">Go back one step<small>${wfAncientRewindList().length} kept (up to 3) · a jump counts as one</small></button></div><p class="muted tiny">The campaign is saved as one unified gameState. If Safari restricts local storage for a downloaded HTML file, use campaign export/import to keep a backup. No API credentials are stored here.</p><p class="muted tiny">Campaign seed: ${escapeText(String(wfSeed(s)))}. The same seed and the same orders always give the same campaign.${s.campaign?.rewinds?" Turns rewound so far: "+s.campaign.rewinds+".":""}</p><p id="saveFeedback" class="muted tiny"></p>${wfAncientAISettingsHtml()}`};
+  return {title:"World settings",html:`<label class="wf-switch tiny"><input type="checkbox" id="wfStewards" ${gameState.settings?.stewards===false?"":"checked"} onchange="gameState.settings=gameState.settings||{};gameState.settings.stewards=this.checked;persist()"> Stewards: in a month with no orders from you, your officials act by the same rules the rival cities use. Routine work (fields, canals, levy, walls, temple, envoys, trade offers) goes ahead; big steps (war, peace, alliances, demands, marches) pause time and ask you first.</label><div class="actiongrid"><button id="ancientSave">Save campaign</button><button id="ancientSlots">Save slots</button><button id="ancientExport">Export campaign save</button><button id="ancientImport">Import campaign save</button><button id="ancientExportHtml">Export playable HTML</button><button id="ancientExit">Return to main menu</button><button id="wfRewind">Go back one step<small>${wfAncientRewindList().length} kept (up to 3) · a jump counts as one</small></button></div><p class="muted tiny">The campaign is saved as one unified gameState. If Safari restricts local storage for a downloaded HTML file, use campaign export/import to keep a backup. No API credentials are stored here.</p><p class="muted tiny">Campaign seed: ${escapeText(String(wfSeed(s)))}. The same seed and the same orders always give the same campaign.${s.campaign?.rewinds?" Turns rewound so far: "+s.campaign.rewinds+".":""}</p><p id="saveFeedback" class="muted tiny"></p>${wfAncientAISettingsHtml()}`};
  }
  if(key==="history"){
   return {title:"Chronicle",html:wfAncientBackButton()+(s.chronicle.slice().reverse().map(e=>`<div class="eventrow"><small>${monthNames[e.date.month]} ${Math.abs(e.date.year)} BCE${e.toldBy==="chronicler"?' · <span class="wf-told" title="Reworded by the AI chronicler and checked against the record">AI chronicler wording, checked</span>':""}</small><p>${escapeText(wfAncientTold(e))}</p>${e.why?.length?`<p class="muted tiny">${escapeText(e.why.join(" "))}</p>`:""}</div>`).join("")||'<p class="muted">No events recorded.</p>')};
@@ -3555,7 +3569,7 @@ $("contextContent").addEventListener("click",e=>{
  if(b.dataset.ancientRemove!==undefined){gameState.pendingOrders.splice(Number(b.dataset.ancientRemove),1);persist();renderLedger();renderActivePanel();return}
  if(b.id==="ancientTranslate"){wfAncientTranslatePanelInput();return}
  if(b.id==="ancientConfirm"){wfAncientConfirmPanelOrder();return}
- if(b.id==="ancientCancel"){WFAncientPlan=null;gameState.ui.draftOrders=[];gameState.ui.draftSuggest=[];renderActivePanel();return}
+ if(b.id==="ancientCancel"){if(WFAncientPlan?.steward){const t=gameState.date.turn;gameState.ui.stewardNo=(gameState.ui.stewardNo||[]).filter(x=>x.until>=t).concat(WFAncientPlan.orders.map(o=>({k:o.type+":"+(o.targetNation||""),until:t+12})));persist()}WFAncientPlan=null;gameState.ui.draftOrders=[];gameState.ui.draftSuggest=[];renderActivePanel();return}
  if(b.id==="ancientClearOrders"){gameState.pendingOrders=[];persist();renderLedger();renderActivePanel();return}
  if(b.dataset.ancientChat){gameState.ui.chatTarget=b.dataset.ancientChat;openContextPanel("chats");return}
  if(b.dataset.ancientTreaty){wfAncientAskConfirm(wfAncientAnswerOrder(b.dataset.treatyId,b.dataset.ancientTreaty));return}
