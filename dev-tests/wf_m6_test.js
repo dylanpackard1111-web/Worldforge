@@ -49,7 +49,7 @@ const KEY='worldforge-country-1914';
   ok(await ev(p,(d)=>gameState.date.year===d.year&&gameState.date.month===d.month,saved),'reload and continue keeps the saved date',JSON.stringify(saved));
   ok(await ev(p,()=>document.querySelector('.wf-screen.active')?.id)==='gameScreen','continue opens the game screen');
   /* zoom out to the whole world and back: no errors */
-  await ev(p,()=>{for(let i=0;i<20;i++)zoom(1.33)});const w=await ev(p,()=>mapView.w);ok(w>300,'map zooms out towards the whole world',w.toFixed(0));
+  await ev(p,()=>{for(let i=0;i<20;i++)zoom(1.33)});const w=await ev(p,()=>({w:mapView.w,max:wfMaxViewWidth()}));ok(w.w>=w.max*0.99&&w.w>250,'map zooms out to the widest whole-world view the screen allows',w.w.toFixed(0)+' of '+w.max.toFixed(0));
   await ev(p,()=>{for(let i=0;i<20;i++)zoom(.75)});
   /* save slot round trip */
   await ev(p,async()=>{await saveToSlot(2)});const before=await ev(p,()=>gameState.date.turn);
@@ -103,30 +103,49 @@ const KEY='worldforge-country-1914';
  const {ctx,p,errs}=await fresh();
  await p.goto(url);await p.waitForTimeout(500);
  await p.click('#newGame');await p.click('#reviewCampaign');await p.click('#startCampaign');await p.waitForTimeout(400);
- const und=t=>ev(p,t=>{const r=wfAncientUnderstand(t,gameState);return {types:r.orders.map(o=>o.type),labels:r.orders.map(o=>o.label||''),q:r.question?{text:r.question.text||r.question.prompt||'',choices:(r.question.choices||r.question.options||[]).map(c=>c.label||c.text||String(c))}:null,notes:JSON.stringify(r).slice(0,4000)}},t);
+ const und=t=>ev(p,t=>{const r=wfAncientUnderstand(t,gameState);return {types:r.orders.map(o=>o.type),labels:r.orders.map(o=>o.label||''),expl:r.orders.map(o=>o.explanation||'').join(' '),q:r.question,choices:(r.choices||[]).map(c=>c.label),offers:(r.offers||[]).map(c=>c.label)}},t);
  /* 1: pleasing the city god asks one question with costed choices, never picks silently */
- for(const t of ['Make Ningirsu glad','Please Ningirsu','Honour Ningirsu','Win the favour of Ningirsu','Worship Ningirsu']){
-  const r=await und(t);
-  ok(r.types.length===0&&r.q&&r.q.choices.length===3&&/offering/i.test(r.q.choices.join(' '))&&/festival/i.test(r.q.choices.join(' '))&&/temple/i.test(r.q.choices.join(' ')),'"'+t+'" asks one question: offerings, festival or temple works',JSON.stringify(r.q));
-  ok(r.q&&r.q.choices.every(c=>/\d/.test(c)),'"'+t+'" choices show their cost',JSON.stringify(r.q&&r.q.choices));
+ for(const t of ['Make Ningirsu glad','Please Ningirsu','Honour Ningirsu','Win the favour of Ningirsu','Worship Ningirsu','Appease Ningirsu']){
+  const r=await und(t),cj=r.choices.join(' | ');
+  ok(r.types.length===0&&!!r.q&&r.choices.length===3&&/Offerings to Ningirsu \(small\)/.test(cj)&&/Festival for Ningirsu/.test(cj)&&/Temple works/.test(cj),'"'+t+'" asks one question: offerings, festival or temple works',r.q+' :: '+cj);
+  ok(r.choices.length===3&&r.choices.every(c=>/\d+ (grain|labour|silver)/.test(c)),'"'+t+'" choices show their cost');
  }
- const off=await und('Make offerings to Ningirsu');ok(off.types.length===1,'"Make offerings to Ningirsu" still makes one order',JSON.stringify(off.types));
+ const off=await und('Make offerings to Ningirsu');ok(off.types.length===1&&off.types[0]==='custom_action'&&!off.q,'"Make offerings to Ningirsu" still makes one order straight away',JSON.stringify(off.types));
+ const tw=await und('Build a temple for Ningirsu');ok(tw.types.length===1&&tw.types[0]==='build_temple','"Build a temple for Ningirsu" is still temple works',JSON.stringify(tw.types));
+ /* tapping a choice in the plan card drafts that order */
+ await p.fill('#wfCommandText','Make Ningirsu glad');await p.click('#wfCommandSend');await p.waitForTimeout(250);
+ ok(await p.locator('[data-plan-choice]').count()===3,'plan card shows three choices for "Make Ningirsu glad"');
+ await p.locator('[data-plan-choice]').nth(1).click();await p.waitForTimeout(250);
+ ok(await ev(p,()=>WFAncientPlan.orders.some(o=>o.type==='custom_action'&&/Festival for Ningirsu/.test(o.title))),'tapping "Festival for Ningirsu" drafts the festival');
+ await ev(p,()=>{WFAncientPlan=null;closeContextPanel()});
  /* 2: grain stores never release the levy or make a diplomatic offer by themselves */
- for(const t of ['Increase grain stores','Build up our grain reserves','Grow the economy']){
+ for(const t of ['Increase grain stores','Build up our grain reserves','Fill the granaries','Grow the economy']){
   const r=await und(t);
-  ok(!r.types.includes('release_levy')&&!r.types.includes('propose_trade')&&!r.types.some(x=>/treaty|trade_deal|propose/.test(x)),'"'+t+'" does not release the levy or offer a deal by itself',JSON.stringify(r.types));
+  ok(!r.types.includes('release_levy')&&!r.types.includes('propose_treaty'),'"'+t+'" does not release the levy or offer a deal by itself',JSON.stringify(r.types));
  }
  const g=await und('Increase grain stores');
- ok(g.types.includes('improve_harvest')||g.types.includes('set_policy')||g.types.length>0,'"Increase grain stores" still gives grain orders',JSON.stringify(g.types));
- ok(/levy/i.test(g.notes)&&/trade/i.test(g.notes),'"Increase grain stores" offers the levy and trade ideas as choices');
+ ok(g.types.includes('improve_harvest')&&g.types.includes('set_policy'),'"Increase grain stores" keeps field work and the 3-month grain reserve',JSON.stringify(g.types));
+ ok(g.offers.some(o=>/release .* levy/i.test(o)&&/grain a month/.test(o)&&/strength/.test(o))&&g.offers.some(o=>/trade agreement/.test(o)&&/silver a month/.test(o)),'"Increase grain stores" offers the levy and a trade deal as tappable choices with numbers',g.offers.join(' | '));
+ const ec=await und('Grow the economy');ok(ec.offers.some(o=>/trade agreement/.test(o)),'"Grow the economy" offers the trade deal instead of queuing it',ec.offers.join(' | '));
+ await p.fill('#wfCommandText','Increase grain stores');await p.click('#wfCommandSend');await p.waitForTimeout(250);
+ const n0=await ev(p,()=>WFAncientPlan.orders.length);
+ ok(await p.locator('[data-plan-offer]').count()===2,'plan card shows the two offers as buttons');
+ await p.locator('[data-plan-offer]').first().click();await p.waitForTimeout(250);
+ ok(await ev(p,()=>WFAncientPlan.orders.some(o=>o.type==='release_levy'))&&await ev(p,()=>WFAncientPlan.orders.length)===n0+1,'tapping the levy offer adds "release levy" to the plan');
+ ok(await p.locator('[data-plan-offer]').count()===1,'the tapped offer leaves the list; the other stays');
+ await ev(p,()=>{WFAncientPlan=null;closeContextPanel()});
  /* 3: ziggurat */
  const z=await und('Build a great ziggurat');
  ok(z.types.length===1&&z.types[0]==='build_temple','"Build a great ziggurat" becomes temple works',JSON.stringify(z.types));
- ok(/raised platform/i.test(z.labels.join(' ')),'ziggurat label says temple on a raised platform',z.labels.join(' '));
- ok(/Ur-Nammu/.test(z.notes)&&/2100 BCE/.test(z.notes),'ziggurat note gives the Ur-Nammu date');
- ok(!/attested/i.test(z.notes)||/not attested|later/i.test(z.notes),'ziggurat is not labelled as attested for 2500 BCE');
- const zEff=await ev(p,()=>{const a=wfAncientUnderstand('Build a great ziggurat',gameState).orders[0],b=wfAncientUnderstand('Build temple works',gameState).orders[0];return {a:JSON.stringify(wfAncientOrderCost(a,gameState.playerNation)),b:JSON.stringify(wfAncientOrderCost(b,gameState.playerNation)),sa:a?.scale||null,sb:b?.scale||null}});
- ok(zEff.a===zEff.b&&zEff.sa===zEff.sb,'"great" ziggurat costs and works the same as ordinary temple works',JSON.stringify(zEff));
+ ok(z.labels[0]==='Temple works (temple on a raised platform)','ziggurat label says temple on a raised platform',z.labels.join(' '));
+ ok(/about 400 years later \(Ur-Nammu of Ur, c\. 2100 BCE\)/.test(z.expl)&&/raised platforms/.test(z.expl),'ziggurat note gives the Ur-Nammu date',z.expl);
+ ok(!/Attested/i.test(z.expl),'ziggurat is not labelled as attested');
+ await p.fill('#wfCommandText','Build a great ziggurat');await p.click('#wfCommandSend');await p.waitForTimeout(250);
+ ok(/Ur-Nammu of Ur, c\. 2100 BCE/.test(await p.textContent('#contextContent')),'the plan card shows the ziggurat note');await ev(p,()=>{WFAncientPlan=null;closeContextPanel()});
+ const tag=await ev(p,()=>wfAncientHistoryTag({title:'A great ziggurat for Ningirsu'}));ok(tag.attested===false&&/Ur-Nammu/.test(tag.text),'history tag: ziggurat is not in the attested list',JSON.stringify(tag));
+ const zEff=await ev(p,()=>{const a=wfAncientUnderstand('Build a great ziggurat',gameState).orders[0],b=wfAncientUnderstand('Build temple works',gameState).orders[0],c=wfAncientUnderstand('Build a grand ziggurat',gameState).orders[0];
+  const s1=structuredClone(gameState),s2=structuredClone(gameState);const r1=resolveTurn(s1,[a]),r2=resolveTurn(s2,[b]);const k=x=>JSON.stringify({e:x.nations.LAG.economy,st:x.nations.LAG.stats});return {same:k(r1)===k(r2),c:c?.type,scale:[a.scale,b.scale]}});
+ ok(zEff.same&&zEff.c==='build_temple','"great" or "grand" ziggurat has exactly the effect of ordinary temple works',JSON.stringify(zEff));
  ok(errs.length===0,'no errors in the parser checks',errs.join(' | ').slice(0,300));
  await ctx.close();
  }
