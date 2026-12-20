@@ -326,6 +326,23 @@ html.wf-in-game,body.wf-in-game{overflow:hidden;overscroll-behavior:none;height:
 
 #worldMap.wf-flying .wf-news-layer{opacity:0}
 #worldMap.wf-tight .wf-persona-glyph{display:none}
+/* Milestone 13: typed orders, Pax-style. */
+#wfCommandBar #wfCommandEnhance{min-width:40px;padding:0 8px;font-size:17px;background:rgba(201,167,101,.14);border:1px solid #c9a76588}
+#gameScreen.wf-cmd-inline #wfCommandEnhance{min-width:34px;padding:0}
+#wfActionLog{position:absolute;z-index:42;box-sizing:border-box;background:rgba(9,24,33,.93);border:1px solid #a68d5a77;border-radius:13px;color:#efe3c2;font-size:13px;box-shadow:0 8px 24px #0009;backdrop-filter:blur(12px);display:flex;flex-direction:column;overflow:hidden}
+#wfActionLog[hidden]{display:none}
+.wf-al-head{display:flex;align-items:center;gap:6px;width:100%;min-height:34px;padding:4px 10px;background:none;border:0;color:#e7cf95;font-size:12px;font-weight:700;text-align:left;cursor:pointer}
+.wf-al-head span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wf-al-head i{font-style:normal;color:#a9b3a8;font-weight:400}
+.wf-al-body{overflow-y:auto;padding:0 8px 8px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
+#wfActionLog.wf-collapsed .wf-al-body{display:none}
+.wf-al-item{display:flex;gap:6px;align-items:flex-start;background:#163240;border:1px solid #6fae6f66;border-radius:11px 11px 3px 11px;padding:6px 6px 6px 9px}
+.wf-al-item.wf-locked{background:#1a2329;border-color:#55606066;color:#b8b6a6}
+.wf-al-text{flex:1;min-width:0}.wf-al-said{margin:0 0 2px;font-weight:600}.wf-al-orders{margin:0;padding:0;list-style:none;font-size:12px;color:#bcd3b8}.wf-al-orders li::before{content:"→ "}
+.wf-al-item.wf-locked .wf-al-orders{color:#9aa39a}
+.wf-al-btns{display:flex;gap:4px;flex:0 0 auto}.wf-al-btns button{min-width:34px;min-height:34px;padding:0;border-radius:9px;border:1px solid #6d7b70;background:#0e2029;color:#f2ecd9;font-size:15px}
+.wf-al-lock{flex:0 0 auto;font-size:13px;padding:6px 4px}
+.wf-al-sub{margin:2px 2px 0;font-size:11px;color:#a9b3a8}
+.wf-direct-note{border-left:3px solid #d9b25f;padding-left:8px;color:#f6d88e}
 </style></head>
 <body>
 <section id="mainMenu" class="wf-screen active">
@@ -858,7 +875,7 @@ renderLedger=function(){
  $("playerNationSelect").value=n.id;
  $("chronicle").innerHTML=gameState.chronicle.slice().reverse().map(x=>`<p>${escapeText(monthNames[x.date?.month]||"")} ${Math.abs(Number(x.date?.year)||0)} BCE — ${escapeText(wfAncientTold(x))}</p>`).join("")||"<p>No events recorded.</p>";
  $("pendingOrders").innerHTML=gameState.pendingOrders.map((o,i)=>`<div class="orderrow"><span>${i+1}. ${escapeText(o.label||o.type)}</span><button data-remove-order="${i}" class="small">×</button></div>`).join("")||'<p class="muted">No pending orders.</p>';
- const dock=document.querySelector('#ancientAdvance');if(dock)dock.dataset.queued=gameState.pendingOrders.length?String(gameState.pendingOrders.length):"";
+ const dock=document.querySelector('#ancientAdvance');if(dock)dock.dataset.queued=gameState.pendingOrders.length?String(gameState.pendingOrders.length):"";wfAncientRenderActionLog();
 };
 /* ===== ANCIENT SHARED ECONOMY AND EARLY DYNASTIC WARFARE (Milestones 2 and 3) =====
    Simulation layer: pure functions of a gameState. Every city-state, player and rival,
@@ -1331,6 +1348,7 @@ function wfAncientCheckOrder(s,actorId,o,reserved){
  if(n.governedBy&&["declare_war","make_peace","propose_treaty"].includes(o.type))return n.name+" is under the direct rule of "+wfAncientPolityName(n.governedBy)+" and has no foreign policy of its own.";
  if(o.type==="propose_treaty"){if(!["trade","alliance"].includes(o.treatyType))return "Choose a trade or alliance agreement.";if(atWar)return "No agreement can be proposed while at war with "+t.name+".";if((r.proposals||[]).includes(o.treatyType+":"+t.id))return "A "+o.treatyType+" proposal to "+t.name+" is already in this month's queue.";if(o.treatyType==="alliance"){const c=wfAncientAllianceConflict(s,actorId,t.id);if(c)return c}if(s.treaties.some(x=>x.type===o.treatyType&&["proposed","accepted"].includes(x.status)&&x.parties.includes(actorId)&&x.parties.includes(t.id)))return "A "+o.treatyType+" agreement with "+t.name+" already exists or awaits a reply."}
  if(o.type==="improve_relations"&&Number(n.diplomacy.relations[t.id]||0)>=100)return "Relations with "+t.name+" are already at the maximum.";
+ if(o.type==="improve_relations"&&atWar)return "You are at war with "+t.name+"; envoys bearing gifts would not be received. Propose peace instead.";
  if(o.type==="give_gift"){if(!["grain","silver"].includes(o.kind))return "A gift can be grain or silver.";const v=Number(o.amount);if(!Number.isFinite(v)||v<1)return "Say how much to send (at least 1 "+o.kind+").";if(v>200)return "That gift is larger than any store in Sumer.";if(atWar)return "You are at war with "+t.name+": offer grain or silver in peace terms instead (for example “make peace with "+t.name.split(" ")[0]+", we pay 10 grain”).";}
  if(o.type==="demand_tribute"){if(actorId!==s.playerNation)return "Rival cities send demands with a threat of war instead.";if(!["grain","silver"].includes(o.kind))return "Tribute can be demanded in grain or silver.";const v=Number(o.amount);if(!Number.isFinite(v)||v<1||v>60)return "Demand between 1 and 60 "+o.kind+".";if(atWar)return "You are at war with "+t.name+": put the payment in peace terms instead (for example “make peace with "+t.name.split(" ")[0]+" if they pay "+v+" "+o.kind+"”).";if(t.overlord===actorId)return t.name+" already pays you tribute every harvest.";if((r.proposals||[]).includes("tribute:"+t.id))return "A tribute demand to "+t.name+" is already in this month's queue.";const last=n.lastTributeDemand?.[t.id];if(Number.isFinite(last)&&s.date.turn-last<6)return "You demanded tribute from "+t.name+" less than six months ago.";}
  if(o.type==="set_policy"){const err=wfAncientPolicyCheck(o.policy);if(err)return err;if((r.proposals||[]).includes("policy:"+wfAncientPolicyKey(o.policy)))return "That standing order is already in this month's queue.";const cur=(s.policies||[]).find(x=>wfAncientPolicyKey(x)===wfAncientPolicyKey(o.policy));if(cur&&(o.policy.kind==="on_attack"?JSON.stringify(cur.then)===JSON.stringify(o.policy.then):(!WF_ANCIENT_POLICIES[o.policy.kind].value||Number(cur.value)===Number(o.policy.value))))return "That standing order is already in force.";}
@@ -2249,7 +2267,7 @@ async function wfAncientVoice(id,playerText,base="",opts={}){const s=gameState,c
  if(!engine||!wfAncientPersonaKey(s,id))return {text:script,by:"script",why:null};
  const facts=wfAncientVoiceFacts(s,id);let raw;
  try{if(engine==="mock")raw=opts.mockReply?opts.mockReply(facts,playerText):wfAncientMockVoice(facts);else{if(engine!=="remote"||!cfg.model)return {text:script,by:"script",why:"no model chosen"};raw=await wfAncientRemoteTask("voice",{text:String(playerText||"").slice(0,600),facts},cfg)}}
- catch(err){return {text:script,by:"script",why:/abort/i.test(String(err?.name)+err?.message)?"no answer within 5 seconds":String(err?.message||err)}}
+ catch(err){return {text:script,by:"script",why:/abort/i.test(String(err?.name)+err?.message)?"no answer within 15 seconds":String(err?.message||err)}}
  let o;try{o=typeof raw==="string"?JSON.parse(raw):raw}catch(err){return {text:script,by:"script",why:"the answer was not valid JSON"}}
  const t=String(o?.reply||"").replace(/[<>\u0000-\u001f]/g," ").replace(/\s+/g," ").trim(),err=wfAncientVoiceCheck(t,facts,base);
  if(err)return {text:script,by:"script",why:err};
@@ -2518,7 +2536,7 @@ function wfAncientAISettings(){let o={};try{o=JSON.parse(localStorage.getItem(WF
 function wfAncientSaveAISettings(v){const o={enabled:!!v.enabled,engine:v.engine==="mock"?"mock":"remote",url:String(v.url||"").trim(),model:String(v.model||"").trim(),modelChosen:!!String(v.model||"").trim(),remember:!!v.remember,chronicler:!!v.chronicler,voices:!!v.voices};
  try{localStorage.setItem(WF_ANCIENT_AI_KEY,JSON.stringify(o))}catch(e){}WFAncientAIPass=String(v.passphrase||"");
  try{if(o.remember&&WFAncientAIPass)localStorage.setItem(WF_ANCIENT_AI_PASS_KEY,WFAncientAIPass);else localStorage.removeItem(WF_ANCIENT_AI_PASS_KEY)}catch(e){}}
-const WF_ANCIENT_AI_TIMEOUT=5000;
+const WF_ANCIENT_AI_TIMEOUT=15000;
 /* Calls the player's proxy. Sends only the player's text and the facts summary. Resolves to the raw answer text, or throws. */
 async function wfAncientRemoteCall(text,F,cfg){
  if(!/^https:\/\//i.test(cfg.url)&&!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(cfg.url))throw new Error("no proxy address");
@@ -2535,7 +2553,7 @@ async function wfAncientInterpret(text,opts={}){
  let raw=null;
  try{if(engine==="mock"){raw=wfAncientMockReply(text,F);if(raw==null){await new Promise(r=>setTimeout(r,opts.mockDelay??50));throw new Error("timed out")}}
   else raw=await wfAncientRemoteCall(text,F,cfg)}
- catch(e){return rules("Offline: used the built-in parser ("+(/abort/i.test(String(e?.name)+e?.message)?"no answer within 5 seconds":String(e?.message||"no connection"))+(engine==="remote"?"; model "+cfg.model:"")+").")}
+ catch(e){return rules("Offline: used the built-in parser ("+(/abort/i.test(String(e?.name)+e?.message)?"no answer within 15 seconds":String(e?.message||"no connection"))+(engine==="remote"?"; model "+cfg.model:"")+").")}
  const v=wfAncientValidateEngineOutput(raw);
  if(!v.ok)return rules("Offline: used the built-in parser ("+v.error.replace(/\.$/,"").replace(/^./,c=>c.toLowerCase())+").");
  return {...v.out,engine,offline:false,note:engine==="mock"?"Mock AI (test mode, no network).":"AI interpreter ("+cfg.model+").",understood:null};
@@ -2661,7 +2679,7 @@ function wfAncientRewindList(){const s=gameState,n=wfAncientStepNo(s);return WFA
 function wfAncientSnapshot(){const s=gameState;let raw;try{raw=JSON.stringify(s)}catch(e){return}WFAncientRewind=wfAncientRewindList();WFAncientRewind.push({turn:s.date.turn,step:wfAncientStepNo(s),date:{...s.date},player:s.playerNation,seed:wfSeed(s),raw});while(WFAncientRewind.length>3)WFAncientRewind.shift();try{localStorage.setItem(WF_ANCIENT_REWIND_KEY,JSON.stringify(WFAncientRewind))}catch(e){}}
 function wfAncientRewindOne(){const list=wfAncientRewindList();const snap=list[list.length-1];if(!snap)return false;let st;try{st=JSON.parse(snap.raw)}catch(e){return false}
  const from={...gameState.date},count=(gameState.campaign?.rewinds||0)+1;for(const k of Object.keys(gameState))delete gameState[k];Object.assign(gameState,wfAncientEnsureEconomy(st));
- gameState.campaign=gameState.campaign||{};gameState.campaign.rewinds=count;gameState.pendingOrders=[];gameState.ui.eventPlayback={active:false,index:0,events:[]};
+ gameState.campaign=gameState.campaign||{};gameState.campaign.rewinds=count;gameState.pendingOrders=[];gameState.ui.sentActions=null;gameState.ui.eventPlayback={active:false,index:0,events:[]};
  gameState.ui.jump=null;gameState.chronicle.push({date:{...gameState.date},type:"rewind",text:"The last advance of time was undone: the campaign went back from "+wfAncientDateText(from)+" to "+wfAncientDateText(gameState.date)+" (rewind "+count+" in this campaign)."});
  WFAncientRewind=WFAncientRewind.filter(x=>x!==snap);try{localStorage.setItem(WF_ANCIENT_REWIND_KEY,JSON.stringify(WFAncientRewind))}catch(e){}
  mapView=gameState.map.view;renderMap();renderLedger();persist();return true}
@@ -2751,7 +2769,7 @@ function wfAncientAdvance(opts={}){
  WFAncientBusy=true;
  try{
   wfAncientSnapshot();
-  const start=wfAncientFigures(gameState),orders=gameState.pendingOrders.map(o=>{const c={...o};delete c.explanation;return c});gameState.pendingOrders=[];const goals0=wfAncientGoalSnapshot(gameState);
+  const start=wfAncientFigures(gameState),orders=gameState.pendingOrders.map(o=>{const c={...o};delete c.explanation;delete c.said;delete c.entry;return c});wfAncientLockActions();gameState.pendingOrders=[];const goals0=wfAncientGoalSnapshot(gameState);
   let all=[],done=0,stop=null;
   for(let i=0;i<plan.count;i++){const prev=wfAncientWatch(gameState);all=all.concat(wfAncientOneStep(plan.unit,i===0?orders:[]));done++;
    if(plan.count>1||plan.until){stop=wfAncientStopReason(prev,gameState);if(stop)break}}
@@ -2914,7 +2932,7 @@ const WF_ANCIENT_EXAMPLES=["Fix the canals, keep two levy units at home, and off
 /* Settings for the optional AI interpreter. Field values are filled in by script after rendering (never written into the page's
    markup), so "Export playable HTML" cannot copy them. The passphrase field is always shown empty. */
 const WF_ANCIENT_MODEL_SUGGESTIONS=["gpt-5.4-mini","gpt-5-mini","gpt-5-nano"];
-function wfAncientAISettingsHtml(){const c=wfAncientAISettings();return `<h4>AI interpreter (optional)</h4><p class="muted tiny">Off by default. When on, your typed instructions and a short summary of game facts (figures from this campaign) go to <b>your own proxy</b>, which holds the OpenAI key as a server secret. No key is ever stored in this page, in saves, in exports or in local storage. If the proxy does not answer within 5 seconds, or answers with anything invalid, the built-in parser is used and the plan card says so. Every order is still checked by the game's rules. Setting up the proxy: see the “Turn on AI” guide that comes with the game.</p>
+function wfAncientAISettingsHtml(){const c=wfAncientAISettings();return `<h4>AI interpreter (optional)</h4><p class="muted tiny">Off by default. When on, your typed instructions and a short summary of game facts (figures from this campaign) go to <b>your own proxy</b>, which holds the OpenAI key as a server secret. No key is ever stored in this page, in saves, in exports or in local storage. If the proxy does not answer within 15 seconds, or answers with anything invalid, the built-in parser is used and the plan card says so. Every order is still checked by the game's rules. Setting up the proxy: see the “Turn on AI” guide that comes with the game.</p>
 <label class="wf-switch tiny"><input type="checkbox" id="wfAIOn" ${c.enabled?"checked":""}> Use the AI interpreter</label>
 <label class="tiny">ENGINE<select id="wfAIEngine"><option value="remote" ${c.engine==="remote"?"selected":""}>Remote AI through my proxy</option><option value="mock" ${c.engine==="mock"?"selected":""}>Mock AI (test mode, no network)</option></select></label>
 <label class="tiny">PROXY ADDRESS (https://…)<input id="wfAIUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://worldforge-proxy.example.workers.dev"></label>
@@ -3042,20 +3060,26 @@ async function wfAncientMakePlan(text,where){
  /* In a chat, only matters to settle with that city are drafted there; the rest belong in Actions. */
  if(chatWith){const keep=[],away=[];for(const o of plan.orders)((WF_ANCIENT_TARGETED.includes(o.type)&&o.targetNation===chatWith&&!["take_control","send_demand","march_levy","assault_city","sally_out"].includes(o.type))||(o.type==="respond_treaty"&&gameState.treaties.find(t=>t.id===o.treatyId)?.proposedBy===chatWith)?keep:away).push(o);
   if(away.length){plan.notUnderstood.push(away.map(o=>o.label).join("; ")+" (not something to settle with "+wfShort(chatWith)+": use the command box or Actions)");plan.movedText=text}plan.orders=keep}
- if(!plan.advice.length)plan.advice.push(...wfAncientMilitaryAdvice(plan.orders));
+ if(!plan.advice.length)plan.advice.push(...wfAncientMilitaryAdvice(plan.orders,gameState,plan.offers));
  return wfAncientPlanCheck(plan);
 }
 /* Odds for attacks typed plainly ("Attack Umma"): a weak or hopeless attack is never drafted silently. */
-function wfAncientMilitaryAdvice(orders,s=gameState){const P=s.playerNation,out=[],raised=orders.filter(o=>o.type==="raise_levy").length*2;
+function wfAncientMilitaryAdvice(orders,s=gameState,offers=null){const P=s.playerNation,out=[],raised=orders.filter(o=>o.type==="raise_levy").length*2,offer=(label,text)=>{if(offers&&!offers.some(x=>x.text===text))offers.push({label,text})},canRaise=!raised&&!wfAncientCheckOrder(s,P,{type:"raise_levy",nationId:P},wfAncientQueuedReserved());
+ /* Milestone 14: a declaration on its own moves no one. Say so, give both sides' odds, and offer the march and a levy rise. */
+ for(const o of orders){if(o.type!=="declare_war"||!s.nations[o.targetNation]||orders.some(x=>["march_levy","assault_city"].includes(x.type)&&x.targetNation===o.targetNation))continue;const t=o.targetNation,me=wfAncientOdds(s,P,"march",t,raised),them=wfAncientOdds(s,t,"march",P);
+  out.push((them&&them.p>=0.5?"⚠ ":"")+"Declaring war does not move your levy: it stays at home to defend unless you also order a march."+(me?" If you march on "+wfShort(t)+": about "+Math.round(me.p*100)+"% ("+wfAncientOddsWord(me.p)+").":"")+(them?" If "+wfShort(t)+" marches on you: its odds are about "+Math.round(them.p*100)+"%"+(them.p>=0.5?", so it is the stronger side":"")+".":"")+" Game estimates.");
+  if(me)offer("March the levy on "+wfShort(t)+" (~"+Math.round(me.p*100)+"%)","March on "+wfShort(t));
+  if(canRaise){const up=wfAncientOdds(s,P,"march",t,2);if(up)offer("Raise the levy first (march odds then ~"+Math.round(up.p*100)+"%)","Raise the levy")}}
  for(const o of orders){const k=o.type==="march_levy"?"march":o.type==="assault_city"?"assault":o.type==="sally_out"?"sally":null;if(!k||!o.targetNation||!s.nations[o.targetNation])continue;
   if(k==="march"&&!wfAtWar(s,P,o.targetNation)&&!orders.some(x=>x.type==="declare_war"&&x.targetNation===o.targetNation))continue;
-  const od=wfAncientOdds(s,P,k,o.targetNation,raised);if(od)out.push((od.p<0.5?"⚠ ":"")+wfShort(o.targetNation)+": "+wfAncientOddsText(od)+"."+(od.p<0.25?" This attack looks hopeless.":od.p<0.5?" You are the weaker side.":""))}
+  const od=wfAncientOdds(s,P,k,o.targetNation,raised);if(od){out.push((od.p<0.5?"⚠ ":"")+wfShort(o.targetNation)+": "+wfAncientOddsText(od)+"."+(od.p<0.25?" This attack looks hopeless.":od.p<0.5?" You are the weaker side.":""));
+   if(od.p<0.5&&canRaise&&k!=="sally"){const up=wfAncientOdds(s,P,k,o.targetNation,2);if(up&&up.p>od.p+0.02)offer("Raise the levy first (then ~"+Math.round(up.p*100)+"%)","Raise the levy")}}}
  return out}
 function wfAncientPlanCostText(o){const c=wfAncientOrderCost(o,gameState.playerNation,gameState),p=[],num=v=>Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):wfFmt(v);if(c.grain)p.push(num(c.grain)+" grain");if(c.labour)p.push(num(c.labour)+" labour");if(c.silver)p.push(num(c.silver)+" silver");return p.length?" ("+p.join(", ")+")":""}
 function wfAncientPlanHtml(plan){
  if(!plan)return "";const ok=plan.checked.filter(x=>!x.err),bad=plan.checked.filter(x=>x.err);let i=0;
  const line=(x,idx)=>`<li class="wf-plan-line"><div class="wf-plan-head"><b>${escapeText(x.order.label)}<span class="wf-plan-cost">${escapeText(wfAncientPlanCostText(x.order))}</span></b><button class="small wf-plan-x" data-plan-remove="${idx}" aria-label="Remove this line">×</button></div>${["set_policy","give_gift","demand_tribute","set_rations","call_to_arms"].includes(x.order.type)&&x.order.explanation?`<p class="tiny wf-plan-ex">${escapeText(x.order.explanation)}</p>`:""}${x.order.type==="build_temple"&&x.order.platform?`<p class="tiny wf-plan-ex">${escapeText(WF_ANCIENT_ZIGGURAT_NOTE)}</p>`:""}${wfAncientEffectHtml(x.effect)}</li>`;
- return `<div class="wf-plan">${plan.note?`<p class="wf-plan-note${plan.offline?" wf-offline":""}">${escapeText(plan.note)}</p>`:""}${plan.fixes?.length?`<p class="wf-plan-note wf-typo">${escapeText(plan.fixes.join(" "))}</p>`:""}${plan.question?`<div class="wf-plan-q"><b>${escapeText(plan.question)}</b>${plan.choices?.length?`<div class="wf-plan-choices">${plan.choices.map((c,j)=>`<button data-plan-choice="${j}">${escapeText(c.label)}</button>`).join("")}</div>`:'<p class="muted tiny">Answer in the box above.</p>'}</div>`:""}
+ return `<div class="wf-plan">${plan.directNote?`<p class="wf-plan-note wf-direct-note">${escapeText(plan.directNote)}</p>`:""}${plan.note?`<p class="wf-plan-note${plan.offline?" wf-offline":""}">${escapeText(plan.note)}</p>`:""}${plan.fixes?.length?`<p class="wf-plan-note wf-typo">${escapeText(plan.fixes.join(" "))}</p>`:""}${plan.question?`<div class="wf-plan-q"><b>${escapeText(plan.question)}</b>${plan.choices?.length?`<div class="wf-plan-choices">${plan.choices.map((c,j)=>`<button data-plan-choice="${j}">${escapeText(c.label)}</button>`).join("")}</div>`:'<p class="muted tiny">Answer in the box above.</p>'}</div>`:""}
  ${plan.advice?.length?`<div class="wf-advice">${plan.advice.map(a=>`<p class="tiny${/^⚠/.test(a)?" wf-warn":""}">${escapeText(a)}</p>`).join("")}</div>`:""}${plan.offers?.length?`<div class="wf-plan-choices wf-plan-offers"><p class="tiny muted">Also possible (tap to add):</p>${plan.offers.map((c,j)=>`<button data-plan-offer="${j}">${escapeText(c.label)}</button>`).join("")}</div>`:""}
  <p class="wf-plan-h">I'll do:</p>${ok.length?`<ol>${plan.checked.map((x,idx)=>x.err?"":line(x,idx)).join("")}</ol>`:'<p class="muted tiny">Nothing.</p>'}
  ${bad.length?`<p class="wf-plan-h">Can't do:</p><ul>${plan.checked.map((x,idx)=>x.err?`<li class="wf-plan-bad"><b>${escapeText(x.order.label)}</b> because ${escapeText(x.err.replace(/^./,ch=>ch.toLowerCase()))}${x.suggest.map((sg,j)=>`<button class="wf-suggest" data-ancient-suggest="${idx}:${j}">${escapeText(sg.label)}</button>`).join("")}</li>`:"").join("")}</ul>`:""}
@@ -3069,7 +3093,8 @@ function wfAncientPlanFor(where){return WFAncientPlan&&WFAncientPlan.where===whe
 function wfAncientPlanRemove(idx){const p=WFAncientPlan;if(!p)return;const x=p.checked[idx];if(!x)return;p.removed.push(x.order.label);p.orders=p.checked.filter((y,j)=>j!==idx).map(y=>y.order);wfAncientPlanCheck(p);renderActivePanel()}
 function wfAncientPlanConfirm(){
  const p=WFAncientPlan;if(!p)return 0;let added=0;const labels=[];
- for(const x of p.checked)if(!x.err&&wfAncientQueue(x.order)){added++;labels.push(x.order.label)}
+ const eid=p.where==="actions"&&p.text?wfAncientNewEntryId():null;
+ for(const x of p.checked)if(!x.err&&wfAncientQueue(eid?{...x.order,said:p.text,entry:eid}:x.order)){added++;labels.push(x.order.label)}
  WFAncientPlan=null;gameState.ui.draftOrders=[];gameState.ui.draftSuggest=[];gameState.ui.chatDraft=null;persist();renderLedger();renderActivePanel();
  if(added)wfAncientToast("Plan confirmed: "+added+" order"+(added===1?"":"s")+" queued ("+labels.join("; ")+"). Advance time to carry "+(added===1?"it":"them")+" out.");
  if($("ancientPromptStatus"))$("ancientPromptStatus").textContent=added?"Plan confirmed and queued. Advance time to carry it out.":"No order was added.";
@@ -3088,21 +3113,58 @@ async function wfAncientPlanChoice(j,list="choices"){const p=WFAncientPlan;const
  if(p.where.startsWith("chat:")){const box=$("ancientChatText");if(box)box.value=c.text;wfAncientSendChat();return}
  const keep=p.checked.filter(x=>!x.err).map(x=>x.order),np=await wfAncientMakePlan(c.text,"actions");
  np.text=p.text;np.orders=keep.concat(np.orders.filter(o=>!keep.some(k=>k.type===o.type&&k.targetNation===o.targetNation)));np.notUnderstood=p.notUnderstood.concat(np.notUnderstood);
- if(list==="offers"){np.offers=p.offers.filter((x,i)=>i!==j);np.advice=p.advice;np.question=p.question;np.choices=p.choices}wfAncientPlanCheck(np);WFAncientPlan=np;renderActivePanel()}
+ if(list==="offers"){np.offers=p.offers.filter((x,i)=>i!==j);const fresh=[],mil=wfAncientMilitaryAdvice(np.orders,gameState,fresh);np.advice=mil.length?mil:p.advice;np.offers=np.offers.map(x=>fresh.find(y=>y.text===x.text)||x);np.question=p.question;np.choices=p.choices}wfAncientPlanCheck(np);WFAncientPlan=np;renderActivePanel()}
+/* Milestone 13: typed orders, Pax-style. "Do it" reads the instruction and, when it is clear and every line passes the rules, adds it to this turn at once,
+   with a short note and Undo (nothing happens until time advances). Anything that needs a choice, cannot be done, or looks hopeless opens the plan card instead.
+   ✨ Enhance opens the fuller plan card: costs, before → after numbers, advice and extra ideas to tap. The rules decide every outcome either way. */
+let WFAncientLastDirect=null;
+/* The action log (asked for by the player, after Pax Historia): every order for this turn sits in a chat-style list above the command bar, headed
+   "Your actions for <city> · <month> BCE". Each one has × (take it out) and ✎ (put the words back in the box to change them) until time advances;
+   then the list is locked (🔒) and shown as what was sent. The list is only a view of gameState.pendingOrders, so the Actions panel and the dock agree. */
+function wfAncientActionGroups(){const g=[],by={};gameState.pendingOrders.forEach((o,i)=>{const k=o.entry||("o"+i);if(!by[k]){by[k]={key:k,said:o.said||"",orders:[]};g.push(by[k])}by[k].orders.push(o)});return g}
+function wfAncientNewEntryId(){gameState.ui.entrySeq=(Number(gameState.ui.entrySeq)||0)+1;return "e"+gameState.ui.entrySeq}
+async function wfAncientDoIt(text){if(wfAncientAISettings().enabled)wfAncientToast("Reading your order…");const plan=await wfAncientMakePlan(text,"actions"),ok=plan.checked.filter(x=>!x.err),bad=plan.checked.filter(x=>x.err),warn=(plan.advice||[]).some(a=>/^⚠/.test(a)),war=ok.some(x=>x.order.type==="declare_war");
+ if(!ok.length||bad.length||plan.question||plan.notUnderstood?.length||warn||war){WFAncientPlan=plan;plan.directNote=!ok.length&&!plan.question?"":"This needs a look before it goes into the turn"+(plan.question?": answer the question below.":bad.length?": some of it cannot be done as it stands.":warn?": read the warning first.":war?": war is a big step, so check the odds first.":".");if(gameState.ui.activePanel!=="actions")openContextPanel("actions");else renderActivePanel();return {direct:false,plan}}
+ const id=wfAncientNewEntryId(),before=gameState.pendingOrders.length;let added=0;for(const x of ok){if(wfAncientQueue({...x.order,said:text,entry:id}))added++}
+ WFAncientLastDirect={text,entry:id};gameState.ui.actionLogOpen=true;const tt=$("wfToast");if(tt){tt.classList.remove("show");clearTimeout(wfAncientToast.timer)}
+ wfAncientRenderActionLog();return {direct:true,added,before}}
+function wfAncientEnhance(text){const d=WFAncientLastDirect;if(d&&d.text===text)wfAncientRemoveEntry(d.entry,true);return wfAncientTranslatePanelInput(text)}
+function wfAncientRemoveEntry(key,quiet){const before=gameState.pendingOrders.length;const g=wfAncientActionGroups().find(x=>x.key===key);if(!g)return 0;gameState.pendingOrders=gameState.pendingOrders.filter(o=>!g.orders.includes(o));const n=before-gameState.pendingOrders.length;
+ if(WFAncientLastDirect?.entry===key)WFAncientLastDirect=null;persist();renderLedger();wfAncientSyncDockWarning();if(gameState.ui.activePanel==="actions")renderActivePanel();if(!quiet&&n)wfAncientToast("Taken out of this turn: "+g.orders.map(o=>o.label).join("; ")+".");return n}
+function wfAncientUndoDirect(quiet){const d=WFAncientLastDirect;return d?wfAncientRemoveEntry(d.entry,quiet):0}
+function wfAncientEditEntry(key){const g=wfAncientActionGroups().find(x=>x.key===key);if(!g)return;const text=g.said||g.orders.map(o=>o.label).join(" and ");wfAncientRemoveEntry(key,true);const inp=$("wfCommandText");if(inp){inp.value=text;inp.focus();try{inp.setSelectionRange(text.length,text.length)}catch(e){}}wfAncientToast("Change the words and tap Do it. Until then it is out of this turn.")}
+/* Called as time advances: what was sent is kept, locked, for the log. */
+function wfAncientLockActions(){const g=wfAncientActionGroups();gameState.ui.sentActions=g.length?{date:wfAncientDateText(gameState.date),items:g.map(x=>({said:x.said,labels:x.orders.map(o=>o.label)}))}:null;WFAncientLastDirect=null;gameState.ui.actionLogOpen=false}
+function wfAncientActionHeader(){const P=gameState.playerNation;return "Your actions for "+wfShort(P)+" · "+wfAncientDateText(gameState.date)}
+function wfAncientRenderActionLog(){const gs=$("gameScreen"),bar=$("wfCommandBar");if(!gs||!wfAncientMode()||!gameState.nations?.[gameState.playerNation])return;let el=$("wfActionLog");
+ const inp=$("wfCommandText");
+ if(!el){el=document.createElement("div");el.id="wfActionLog";gs.appendChild(el);
+  el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.alToggle!==undefined){gameState.ui.actionLogOpen=!gameState.ui.actionLogOpen;wfAncientRenderActionLog();return}if(b.dataset.alX)wfAncientRemoveEntry(b.dataset.alX);else if(b.dataset.alEdit)wfAncientEditEntry(b.dataset.alEdit);else if(b.dataset.alEnhance){const g=wfAncientActionGroups().find(x=>x.key===b.dataset.alEnhance);if(g){wfAncientRemoveEntry(g.key,true);wfAncientTranslatePanelInput(g.said)}}})}
+ const groups=wfAncientActionGroups(),sent=gameState.ui.sentActions,open=gameState.ui.actionLogOpen!==false;
+ const on=!!(bar&&!bar.hidden)&&!$("contextPanel")?.classList.contains("open")&&!!$("eventSequence")?.hidden&&!$("wfStepMenu")?.classList.contains("open")&&(groups.length>0||!!sent);if(!on){el.hidden=true;return}
+ const item=g=>`<div class="wf-al-item" data-al-key="${escapeText(g.key)}"><div class="wf-al-text">${g.said?`<p class="wf-al-said">“${escapeText(g.said)}”</p>`:""}<ul class="wf-al-orders">${g.orders.map(o=>`<li>${escapeText(o.label+wfAncientPlanCostText(o))}</li>`).join("")}</ul></div><div class="wf-al-btns">${g.said?`<button data-al-edit="${escapeText(g.key)}" aria-label="Edit">✎</button>`:""}<button data-al-x="${escapeText(g.key)}" aria-label="Remove">×</button></div></div>`;
+ const locked=sent?`<p class="wf-al-sub">Sent for ${escapeText(sent.date)}: carried out, now locked.</p>${sent.items.map(x=>`<div class="wf-al-item wf-locked"><div class="wf-al-text">${x.said?`<p class="wf-al-said">“${escapeText(x.said)}”</p>`:""}<ul class="wf-al-orders">${x.labels.map(l=>`<li>${escapeText(l)}</li>`).join("")}</ul></div><span class="wf-al-lock" aria-label="Locked">🔒</span></div>`).join("")}`:"";
+ el.classList.toggle("wf-collapsed",!open);
+ const nOrd=groups.reduce((n,g)=>n+g.orders.length,0);el.innerHTML=`<button class="wf-al-head" data-al-toggle aria-expanded="${open}"><span>${open?escapeText(wfAncientActionHeader()):(nOrd?"📜 Actions ("+nOrd+")":"📜 Sent 🔒")}</span><i>${open?(nOrd?nOrd+" order"+(nOrd===1?"":"s"):"none yet")+" ▾":"▸"}</i></button><div class="wf-al-body">${locked}${groups.map(item).join("")}${groups.length?`<p class="wf-al-sub">Carried out when you advance time. ✎ edit · × remove</p>`:""}</div>`;
+ el.hidden=false;wfAncientPlaceActionLog();const body=el.querySelector(".wf-al-body");if(body)body.scrollTop=body.scrollHeight}
+function wfAncientPlaceActionLog(){const el=$("wfActionLog"),bar=$("wfCommandBar"),gs=$("gameScreen");if(!el||el.hidden||!gs)return;const g=gs.getBoundingClientRect(),b=bar&&!bar.hidden&&bar.offsetParent?bar.getBoundingClientRect():null;
+ if(!b){el.hidden=true;return}const w=$("wfDockWarn"),top=w&&!w.hidden?Math.min(b.top,w.getBoundingClientRect().top):b.top;const folded=el.classList.contains("wf-collapsed"),wd=folded?Math.min(150,b.width*0.45):Math.min(Math.max(b.width,320),g.width-16),right=Math.min(b.right-g.left,g.width-8);el.style.left=Math.max(8,right-wd)+"px";el.style.width=wd+"px";el.style.bottom=(g.bottom-top+6)+"px";el.style.maxHeight=Math.max(90,Math.min(g.height*(g.width>g.height?.62:.34),top-g.top-(g.width>g.height?56:70)))+"px";
+ const c=$("wfGoalChip");if(c&&!c.hidden)wfAncientPlaceGoalChip(c)}
 /* The command bar on the map: always just above the dock, the main way to give orders. Created here so the page markup stays unchanged. */
 function wfAncientEnsureCommandBar(){
  let bar=$("wfCommandBar");if(bar)return bar;const gs=$("gameScreen");if(!gs)return null;
  bar=document.createElement("form");bar.id="wfCommandBar";bar.setAttribute("autocomplete","off");bar.setAttribute("role","search");
- bar.innerHTML=`<input id="wfCommandText" type="text" enterkeyhint="send" autocapitalize="sentences" placeholder="Tell your government… e.g. fix the canals" aria-label="Instructions to your government"><button type="submit" id="wfCommandSend" aria-label="Make a plan">Plan</button>`;
+ bar.innerHTML=`<input id="wfCommandText" type="text" enterkeyhint="send" autocapitalize="sentences" placeholder="Tell your government… e.g. fix the canals" aria-label="Instructions to your government"><button type="button" id="wfCommandEnhance" aria-label="Enhance: turn this into a fuller plan to review" title="Enhance: a fuller plan to review">✨</button><button type="submit" id="wfCommandSend" aria-label="Do it: add this order to the turn">Do it</button>`;
  gs.appendChild(bar);
- bar.addEventListener("submit",e=>{e.preventDefault();const inp=$("wfCommandText"),text=inp.value.trim();if(!text){inp.focus();return}inp.blur();inp.value="";gameState.ui.commandText=text;wfAncientTranslatePanelInput(text)});
+ bar.addEventListener("submit",e=>{e.preventDefault();const inp=$("wfCommandText"),text=inp.value.trim();if(!text){inp.focus();return}inp.blur();inp.value="";gameState.ui.commandText=text;wfAncientDoIt(text)});
+ $("wfCommandEnhance").addEventListener("click",()=>{const inp=$("wfCommandText"),text=inp.value.trim()||WFAncientLastDirect?.text||"";if(!text){inp.focus();wfAncientToast("Type an instruction first, then tap ✨ to turn it into a fuller plan.");return}inp.blur();inp.value="";wfAncientEnhance(text)});
  return bar;
 }
 /* Milestone 12: goals to play for, on the map. A chip under the top bar shows your reign's ambitions and their progress, or asks you to choose them. */
 function wfAncientGoalSnapshot(s){const A=s.ambitions;if(!A||!Array.isArray(A.chosen))return [];return A.chosen.filter(k=>WF_ANCIENT_AMBITIONS[k]).map(k=>({k,title:WF_ANCIENT_AMBITIONS[k].short,pct:A.reached?.[k]!=null?100:wfAncientAmbitionProgress(s,k).pct}))}
 function wfAncientGoalsHtml(e){if(!e.goals?.length)return "";return `<p class="wf-goals-line">◎ ${e.goals.map(g=>`${escapeText(g.title)}: ${g.from===g.pct?g.pct+"%":g.from+"% → "+g.pct+"%"}`).join(" · ")}</p>`}
 function wfAncientPlaceGoalChip(chip){const wrap=chip.parentElement,bar=$("wfCommandBar"),dock=$("ancientDock");if(!wrap)return;const w=wrap.getBoundingClientRect(),inline=$("gameScreen")?.classList.contains("wf-cmd-inline");
- const ref=(!inline&&bar&&!bar.hidden&&bar.offsetParent)?bar.getBoundingClientRect():(dock&&dock.offsetParent?dock.getBoundingClientRect():null);chip.style.setProperty("--wf-goal-bottom",Math.max(8,ref&&ref.height?w.bottom-ref.top+8:170)+"px")}
+ const al=$("wfActionLog"),ref=(al&&!al.hidden&&al.offsetParent&&!al.classList.contains("wf-collapsed"))?al.getBoundingClientRect():(!inline&&bar&&!bar.hidden&&bar.offsetParent)?bar.getBoundingClientRect():(dock&&dock.offsetParent?dock.getBoundingClientRect():null);chip.style.setProperty("--wf-goal-bottom",Math.max(8,ref&&ref.height?w.bottom-ref.top+8:170)+"px")}
 function wfAncientSyncGoalChip(on){const wrap=document.querySelector("#gameScreen .mapwrap");if(!wrap)return;let chip=$("wfGoalChip");
  if(!chip){chip=document.createElement("button");chip.type="button";chip.id="wfGoalChip";chip.addEventListener("click",()=>{if(wfAncientMode())openContextPanel("advisor")});wrap.appendChild(chip)}
  const s=gameState;if(!on||!wfAncientMode()||!s?.ambitions){chip.hidden=true;return}const A=s.ambitions,ch=(A.chosen||[]).filter(k=>WF_ANCIENT_AMBITIONS[k]);
@@ -3116,8 +3178,8 @@ function wfAncientSyncCommandBar(){
  const inline=window.innerHeight<500&&window.innerWidth>window.innerHeight*1.3;gs.classList.toggle("wf-cmd-inline",inline&&wfAncientMode());if(!on)return;
  const d=dock.getBoundingClientRect(),g=gs.getBoundingClientRect();if(!d.width)return;const inp=$("wfCommandText");
  if(inline){const rc=$("wfRecentre"),rr=rc&&rc.offsetParent?rc.getBoundingClientRect():null,maxR=rr&&rr.width?rr.left-g.left-6:g.width-8,left=d.right-g.left+6;
-  bar.style.left=left+"px";bar.style.width=Math.max(150,maxR-left)+"px";bar.style.bottom=(g.bottom-d.bottom)+"px";bar.style.height=d.height+"px";if(inp)inp.placeholder="Tell your government…"}
- else{bar.style.left=(d.left-g.left)+"px";bar.style.width=d.width+"px";bar.style.bottom=(g.bottom-d.top+6)+"px";bar.style.height="";if(inp)inp.placeholder="Tell your government… e.g. fix the canals"}
+  bar.style.left=left+"px";bar.style.width=Math.max(150,maxR-left)+"px";bar.style.bottom=(g.bottom-d.bottom)+"px";bar.style.height=d.height+"px";if(inp)inp.placeholder="Your actions for "+wfShort(gameState.playerNation)+"…"}
+ else{bar.style.left=(d.left-g.left)+"px";bar.style.width=d.width+"px";bar.style.bottom=(g.bottom-d.top+6)+"px";bar.style.height="";if(inp)inp.placeholder=wfAncientMode()&&gameState.nations?.[gameState.playerNation]?"Type your actions for "+wfShort(gameState.playerNation)+", "+monthNames[gameState.date.month]+" "+Math.abs(gameState.date.year)+" BCE…":"Tell your government… e.g. fix the canals"}
  wfAncientSyncDockWarning();
 }
 /* Milestone 4: a warning just above the command bar while terms the elders may accept, or a demand, await the player's answer. */
@@ -3130,8 +3192,9 @@ function wfAncientSyncDockWarning(){
   else{const d=s.treaties.find(t=>t.status==="proposed"&&t.proposedTo===P&&["demand","call_to_arms"].includes(t.type)&&!answered(t.id));if(d){target=d.proposedBy;text=d.type==="demand"?wfShort(d.proposedBy)+" demands "+wfAncientDemandText(s,d.terms)+". Answer in Chats before "+monthNames[(d.expiresTurn-s.date.turn+s.date.month+12)%12]+"; no answer counts as a refusal.":wfShort(d.proposedBy)+" calls you to arms against "+wfShort(d.enemy)+". Answer in Chats."}}}
  w.hidden=bar.hidden||!text;const g=gs.getBoundingClientRect();
  if(!w.hidden){w.dataset.target=target||"";w.textContent="⚠ "+text;const b=bar.getBoundingClientRect();w.style.left=(b.left-g.left)+"px";w.style.width=b.width+"px";w.style.bottom=(g.bottom-b.top+5)+"px"}
+ wfAncientRenderActionLog();
  /* The re-centre button sits above the command bar (and the warning), never under it. */
- const rc=$("wfRecentre");if(rc){if(bar.hidden||gs.classList.contains("wf-cmd-inline"))rc.style.bottom="";else{const top=Math.min(bar.getBoundingClientRect().top,w.hidden?Infinity:w.getBoundingClientRect().top);rc.style.bottom=(g.bottom-top+8)+"px"}}
+ const rc=$("wfRecentre");if(rc){if(bar.hidden||gs.classList.contains("wf-cmd-inline"))rc.style.bottom="";else{const al=$("wfActionLog"),top=Math.min(bar.getBoundingClientRect().top,w.hidden?Infinity:w.getBoundingClientRect().top,al&&!al.hidden?al.getBoundingClientRect().top:Infinity);rc.style.bottom=(g.bottom-top+8)+"px"}}
 }
 /* Scripted replies in chats quote the figures behind the council's view and promise nothing the resolver and the ledger will not do. */
 function wfAncientChatReply(id,plan){

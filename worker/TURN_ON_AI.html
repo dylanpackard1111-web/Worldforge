@@ -30,7 +30,7 @@ table{border-collapse:collapse;width:100%;font-size:.92em}td,th{border:1px solid
 <h2>3. Deploy the proxy (Cloudflare Worker)</h2>
 <ol>
 <li>In <code>dash.cloudflare.com</code>: <b>Workers &amp; Pages → Create → Worker</b>. Name it <i>worldforge-proxy</i>, then tap <b>Deploy</b>.</li>
-<li>Tap <b>Edit code</b>. Delete everything, paste the whole of <code>worker.js</code> (from the <i>worldforge-proxy</i> folder), then tap <b>Deploy</b>.</li>
+<li>Tap <b>Edit code</b>. Delete everything, paste the whole of <code>worker.js</code>, then tap <b>Deploy</b>. On an iPhone: open <code>https://raw.githubusercontent.com/dylanpackard1111-web/Worldforge/main/worker/worker.js</code> in Safari, press and hold the text, <b>Select All</b>, <b>Copy</b>, then paste it into the Cloudflare editor.</li>
 <li>Open the Worker's <b>Settings → Variables and Secrets</b> and add:
 <table><tr><th>Name</th><th>Type</th><th>Value</th></tr>
 <tr><td><code>OPENAI_API_KEY</code></td><td><b>Secret</b></td><td>your key from step 2</td></tr>
@@ -59,7 +59,7 @@ Save and deploy.</li>
 <tr><td>… proxy answered 429</td><td>The daily limit is reached. Try tomorrow, or raise <code>DAILY_LIMIT</code>.</td></tr>
 <tr><td>… proxy answered 502</td><td>OpenAI refused. Check the key, your credit, and that the model name exists for your account.</td></tr>
 <tr><td>… proxy answered 500</td><td>A secret is missing in the Worker (<code>OPENAI_API_KEY</code> or <code>PASSPHRASE</code>).</td></tr>
-<tr><td>no answer within 5 seconds / no connection</td><td>Check the address. In the Files preview, use the hosted copy from step 1 instead.</td></tr>
+<tr><td>no answer within 15 seconds / no connection</td><td>Check the address. In the Files preview, use the hosted copy from step 1 instead.</td></tr>
 <tr><td>no proxy address</td><td>The address must start with <code>https://</code>.</td></tr></table>
 
 <h2>5. What it costs</h2>
