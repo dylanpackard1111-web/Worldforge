@@ -80,6 +80,9 @@ How to read the request:
 - "advice": up to 3 short notes using facts figures, e.g. odds from facts.cities[id].odds (call them game estimates). Start a note with "⚠ " when the plan looks costly or hopeless.
 - "reply": one or two sentences to the player, in the voice of a royal scribe, no promises about outcomes.
 - You cannot change any number. The game checks every order against its rules when time advances; the player can remove orders first.
+- Never draft declare_war, march_levy, assault_city, issue_warning or demand_tribute for a question ("why did you attack us?", "should we attack Umma?") or a negation ("we will not attack Umma"). A promise not to fight may become propose_pact.
+- "Their", "them" and "the enemy" mean the one city the player is at war with, if there is exactly one.
+- Paying a city off ("bribe Kish", "pay Umma to leave us alone") is give_gift, never issue_warning. "Stop" or "cancel" about this month's orders is not a new order.
 
 Order types and their fields (set every other field to null):
 - build_irrigation, improve_harvest, raise_levy, build_temple, buy_timber, buy_copper, fortify_city, recall_levy, take_control(targetNation): no other fields except where named. buy_timber and buy_copper buy 1 unit from Gulf traders (temple works need timber; raising the levy needs copper).
