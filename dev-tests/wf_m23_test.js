@@ -38,5 +38,11 @@ await p.evaluate(()=>wfAncientAdvance(1));await p.waitForTimeout(800);await p.ev
 r=await p.evaluate(()=>({d:$('hudDate').textContent,before:getComputedStyle($('hudDate'),'::before').content}));ok(r.d==='February 2500 BCE'&&/‹/.test(r.before),'after a step the date shows ‹',JSON.stringify(r));
 await p.click('#hudDate');await p.waitForTimeout(300);ok(await p.evaluate(()=>/Go back one step\?/.test($('wfConfirmCard')?.innerText||'')&&$('contextPanel').classList.contains('open')),'tapping the date asks to go back one step');
 await p.click('#wfRewindGo');await p.waitForTimeout(400);ok(await p.evaluate(()=>$('hudDate').textContent==='January 2500 BCE'),'confirming returns to January');
+/* M25: coloured areas of control that touch instead of overlapping */
+await p.evaluate(()=>{gameState.nations.ERI.overlord='UR';renderMap()});await p.waitForTimeout(200);
+r=await p.evaluate(()=>{const els=[...document.querySelectorAll('#worldMap .wf-control')];const own=els.map(el=>{const id=el.dataset.control,[x,y]=wfAncientCityPoint(id),pt=document.querySelector('#worldMap').createSVGPoint();pt.x=x;pt.y=y;const inside=els.filter(o=>o.isPointInFill(pt)).map(o=>o.dataset.control);return {id,inside,colour:el.getAttribute('fill'),of:el.dataset.colourOf}});return own});
+ok(r.length===9&&r.every(x=>x.inside.length===1&&x.inside[0]===x.id),'nine areas of control, each city inside its own area only',JSON.stringify(r.map(x=>x.id+':'+x.inside.join('/'))));
+ok(new Set(r.filter(x=>x.id!=='ERI').map(x=>x.colour)).size===8,'each independent city has its own colour');
+const eri=r.find(x=>x.id==='ERI'),ur=r.find(x=>x.id==='UR');ok(eri.of==='UR'&&eri.colour===ur.colour,'a tributary is shaded in its overlord\'s colour',JSON.stringify([eri,ur]));
 ok(errs.length===0,'no page errors '+errs.join(' | '));
 await b.close();console.log(`\nM23 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
