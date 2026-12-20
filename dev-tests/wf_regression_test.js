@@ -1,6 +1,6 @@
-/* WorldForge regression tests (Milestones 1, 1.5, 2, 3, 3.5 and 4).
+/* WorldForge regression tests (Milestones 1, 1.5, 2, 3, 3.5, 4 and 6).
    Runs the game in headless Chromium with Playwright, emulating an iPhone.
-   Usage: node wf_regression_test.js path/to/WorldForge_Advanced.html ["iPhone 13"|"iPhone 13 landscape"|...] [tag] [path/to/milestone1.html] [path/to/milestone2.html] [path/to/milestone3.html] [path/to/milestone3.5.html]
+   Usage: node wf_regression_test.js path/to/index.html ["iPhone 13"|"iPhone 13 landscape"|...] [tag] [path/to/milestone1.html] [path/to/milestone2.html] [path/to/milestone3.html] [path/to/milestone3.5.html]
    The optional fourth to sixth arguments are earlier builds, used to test that their saves migrate.
    Screenshots are written to the current folder.
    This is an emulation: it cannot reproduce the real iOS keyboard or Safari's page zoom. */
@@ -24,7 +24,7 @@ const ok=(c,m,detail='')=>{results.push([!!c,m,detail]);if(c){pass++;console.log
 
  /* ---------- Setup and Milestone 1 behaviour ---------- */
  ok(await active()==='mainMenu','starts on main menu');
- ok(await ev(()=>{try{renderLedger();translatePlayerPromptToOrders('improve relations with france',gameState);renderMapSelection();return true}catch(e){return e.message}})===true,'legacy-mode render/translate calls do not recurse');
+ ok(await ev(()=>{try{renderLedger();translatePlayerPromptToOrders('improve relations with umma',gameState);renderMapSelection();return true}catch(e){return e.message}})===true,'main-menu render/translate calls are safe before a campaign starts');
  await p.click('#newGame');await p.waitForTimeout(200);
  ok(await active()==='setupScreen','New Game opens setup');
  ok(await p.locator('#setupCountryList button').count()===9,'9 city-states listed');
