@@ -346,6 +346,14 @@ html.wf-in-game,body.wf-in-game{overflow:hidden;overscroll-behavior:none;height:
 .wf-al-ai{font-size:10px;font-weight:700;color:#e7cf95;border:1px solid #c9a76588;border-radius:6px;padding:0 4px;vertical-align:1px}.wf-al-reply{margin:0 0 2px;font-size:12px;font-style:italic;color:#d9cfae}
 .wf-al-ideas{display:flex;flex-wrap:wrap;gap:6px}.wf-al-ideas .wf-al-sub{flex-basis:100%}.wf-al-ideas button{min-height:34px;padding:0 10px;border-radius:17px;border:1px solid #c9a76588;background:#1d3644;color:#f2ecd9;font-size:13px}
 .wf-direct-note{border-left:3px solid #d9b25f;padding-left:8px;color:#f6d88e}
+
+.ancient-campaign #gameScreen .map-hint.wf-key{pointer-events:auto;cursor:pointer;left:calc(10px + env(safe-area-inset-left));transform:none;opacity:1;font-size:11px;padding:6px 10px;z-index:35;-webkit-tap-highlight-color:transparent}
+.ancient-campaign #gameScreen .map-hint.wf-key.open{white-space:normal;max-height:calc(100% - 150px);overflow:auto;width:min(270px,calc(100vw - 24px));border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:5px;background:#071522ee;font-size:12px;line-height:1.3}
+.map-hint.wf-key b{color:#e7cf95;font-size:12px;letter-spacing:.06em;text-transform:uppercase}.map-hint.wf-key small{color:#9fb0b8;font-size:11px}
+.map-hint.wf-key i{display:inline-block;width:18px;height:10px;margin-right:7px;vertical-align:middle;border-radius:3px}
+.map-hint.wf-key .k-site{width:10px;height:10px;border-radius:50%;background:#e4c47e;margin:0 15px 0 4px}.map-hint.wf-key .k-river{height:0;border-top:3px solid #75b5c4}.map-hint.wf-key .k-ctrl{background:#e4c47e44;border:1px solid #e4c47e88}
+.map-hint.wf-key .k-war{height:0;border-top:2px dashed #e04a3a}.map-hint.wf-key .k-trib{height:0;border-top:2px dotted #e4c47e}
+.menu-actions .menu-button.primary{background:#b88a43;border-color:#e4c47e;color:#14202a;font-weight:750}
 </style></head>
 <body>
 <section id="mainMenu" class="wf-screen active">
@@ -816,7 +824,7 @@ function wfAncientRenderMapLayer(){
  let layer=svg.querySelector("#ancientWorldLayer");if(layer)layer.remove();layer=svgEl("g",{id:"ancientWorldLayer"});
  /* Sourced geography (WF_SUMER_2500_GEO): Euphrates solid, the debated Tigris dashed, canals thinner, gulf head and marsh with soft edges.
     The two rivers are not joined at Qurna: in c. 2500 BCE each reached the gulf head or the marshes on its own. */
- wfAncientDrawGeo(layer);{const hint=document.querySelector(".map-hint");if(hint)hint.textContent="Approximate sites, rivers and coastline · no claimed borders · shading: approximate area of control (a game estimate) · red dashes: at war · dotted arrow: pays tribute · pinch and drag"}
+ wfAncientDrawGeo(layer);wfAncientMapKey();
  wfAncientControlLayer(layer);wfAncientTiesLayer(layer);
  for(const [text,lon,lat] of [["SOUTHERN MESOPOTAMIA",44.9,33.0]]){const q=project(lon,lat),g=svgEl("g",{transform:`translate(${q[0]} ${q[1]})`,"pointer-events":"none"}),body=svgEl("g",{class:"wf-marker-body"}),t=svgEl("text",{x:0,y:0,"text-anchor":"middle",class:"ancient-map-label"});t.textContent=text;body.appendChild(t);g.appendChild(body);layer.appendChild(g)}
  /* Other sites of the Lagash state (not separate city-states in the game): shown only at province zoom. */
@@ -3347,8 +3355,12 @@ function wfAncientFlyHome(){wfAncientMapView();applyMapView();persist()}
 $("wfRecentre")?.addEventListener("click",()=>{if(wfAncientMode())wfAncientFlyHome()});
 $("eventSequence").addEventListener("keydown",e=>{if(e.key==="ArrowRight")$("eventNext").click();if(e.key==="ArrowLeft")$("eventPrevious").click()});
 const WFAncientBaseSetScreen=setScreen;
-function wfAncientShowHint(){const h=document.querySelector("#gameScreen .map-hint");if(!h)return;h.classList.remove("faded");clearTimeout(wfAncientShowHint.timer);wfAncientShowHint.timer=setTimeout(()=>h.classList.add("faded"),8000)}
-$("worldMap").addEventListener("pointerdown",()=>{if(wfAncientMode())document.querySelector("#gameScreen .map-hint")?.classList.add("faded");if(WFAncientPlaybackTimer){wfAncientStopAuto()}if(WFAncientFlight){cancelAnimationFrame(WFAncientFlight.raf);WFAncientFlight=null;wfAncientPlaceNews();$("worldMap")?.classList.remove("wf-flying")}});
+function wfAncientShowHint(){wfAncientMapKey()}
+/* M20: the map's key is a small "ⓘ Map key" pill; a tap opens the full key. */
+function wfAncientMapKey(open){const h=document.querySelector("#gameScreen .map-hint");if(!h)return;if(open!=null)h.classList.toggle("open",!!open);h.classList.remove("faded");h.classList.add("wf-key");h.setAttribute("role","button");h.setAttribute("aria-expanded",h.classList.contains("open")?"true":"false");
+ h.innerHTML=h.classList.contains("open")?'<b>Map key</b><span><i class="k-site"></i>Sites: approximate locations</span><span><i class="k-river"></i>Rivers (dashed: debated course)</span><span><i class="k-ctrl"></i>Shading: area of control, a game estimate</span><span><i class="k-war"></i>Red dashes: at war</span><span><i class="k-trib"></i>Dotted arrow: pays tribute</span><span>Ruler’s character: ⚔ ambitious · ⛨ cautious · ✶ pious · ⚖ greedy · ♛ proud</span><small>No borders are claimed. Pinch to zoom, drag to move.</small>':'ⓘ Map key';
+ if(!h.dataset.wfKey){h.dataset.wfKey="1";h.addEventListener("click",e=>{e.stopPropagation();wfAncientMapKey(!h.classList.contains("open"))});h.addEventListener("pointerdown",e=>e.stopPropagation())}}
+$("worldMap").addEventListener("pointerdown",()=>{if(wfAncientMode()&&document.querySelector("#gameScreen .map-hint.open"))wfAncientMapKey(false);if(WFAncientPlaybackTimer){wfAncientStopAuto()}if(WFAncientFlight){cancelAnimationFrame(WFAncientFlight.raf);WFAncientFlight=null;wfAncientPlaceNews();$("worldMap")?.classList.remove("wf-flying")}});
 /* Milestone 5: in the ancient map a drag starts after 6 screen pixels. The shared map code counts 4 map units, which at Sumer's zoom is about 180 pixels
    of finger travel (more when zoomed in), so short drags did nothing and longer ones jumped. Runs in the capture phase, before the shared handler. */
 ($("worldMap").parentElement||document).addEventListener("pointermove",e=>{if(wfAncientMode()&&drag&&pointers.size===1&&!didDrag&&pointers.has(e.pointerId)&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)didDrag=true},true);
