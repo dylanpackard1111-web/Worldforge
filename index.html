@@ -2870,13 +2870,15 @@ function wfAncientDateText(d){return monthNames[d.month]+" "+Math.abs(d.year)+" 
 /* The summary card shown first after every advance: a short brief for a week or a month, a "Year in review" for longer jumps. */
 /* Milestone 11: the stretch told as a short story. Built only from this stretch's own events (their headlines, in order, with their months) and the city's figures:
    it rewords, it never adds a happening. The list stays available under "As a list". */
-const WF_ANCIENT_STORY_MINE=["war","peace","surrender","peace-refused","demand","call","battle","assault","siege","march","shortage","revolt","harvest","tribute","ambition","custom","diplomacy","trade","politics"];
+const WF_ANCIENT_STORY_MINE=["war","peace","surrender","peace-refused","demand","call","battle","assault","siege","march","shortage","revolt","harvest","tribute","ambition","custom","diplomacy","trade","politics","military","economy"];
 const WF_ANCIENT_STORY_WORLD=["war","peace","surrender","battle","assault","siege","revolt","tribute","diplomacy","trade"];
 function wfAncientMidSentence(h){const w=String(h).split(/[ ']/)[0],names=WFAncientIds.map(id=>wfShort(id)).concat(["Ur-Nanshe","Girsu","Gu'edena","Ningirsu","Enlil","Inanna","Sumer"]);return names.includes(w)||/^[A-Z]{2}/.test(w)?h:h.charAt(0).toLowerCase()+h.slice(1)}
 function wfAncientStory(events,P,end){const s=gameState,mine=e=>(e.actors||[]).includes(P)||e.nationId===P,seen=new Set(),clean=h=>String(h||"").replace(/\s+/g," ").replace(/[.;:,]+$/,"").trim().replace(/^(.+?)'s harvest: ([\d.]+) grain$/,"$1 brings in a harvest of $2 grain");
  const mineEv=[],world=[];for(const e of events||[]){if(!e||!e.date)continue;const h=clean(wfAncientHeadline(e));if(!h||seen.has(h)||/^Standing order/i.test(h))continue;
   if(mine(e)&&WF_ANCIENT_STORY_MINE.includes(e.type)){seen.add(h);mineEv.push({e,h})}else if(!mine(e)&&WF_ANCIENT_STORY_WORLD.includes(e.type)){seen.add(h);world.push({e,h})}}
- const rank=t=>["war","surrender","peace","assault","battle","siege","demand","call","revolt","shortage","tribute","peace-refused","harvest","march","ambition","custom","diplomacy","trade","politics"].indexOf(t);
+ const rank=t=>["war","surrender","peace","assault","battle","siege","demand","call","revolt","shortage","tribute","peace-refused","harvest","march","ambition","custom","politics","military","economy","diplomacy","trade"].indexOf(t);
+ /* M38: several cities sending you gifts in one turn read as one sentence ("Uruk and Ur send gifts to Lagash"), not a string of "Then…". */
+ {const g=/^(\S+) sends gifts to (\S+)$/,mg=mineEv.filter(x=>{const m=x.h.match(g);return m&&m[2]===wfShort(P)});if(mg.length>1){const names=mg.map(x=>x.h.match(g)[1]);mg[0].h=names.slice(0,-1).join(", ")+" and "+names[names.length-1]+" send gifts to "+wfShort(P);for(const x of mg.slice(1))mineEv.splice(mineEv.indexOf(x),1)}}
  const keep=mineEv.slice().sort((a,b)=>rank(a.e.type)-rank(b.e.type)).slice(0,3);const ordered=mineEv.filter(x=>keep.includes(x));
  const parts=[];let lastKey=null;
  ordered.forEach((x,i)=>{const key=x.e.date.year*12+x.e.date.month,mon=monthNames[x.e.date.month]||"";const lead=i===0?"In "+mon+", ":key===lastKey?"Then ":"By "+mon+", ";parts.push(lead+wfAncientMidSentence(x.h)+".");lastKey=key});
