@@ -366,6 +366,8 @@ html.wf-in-game,body.wf-in-game{overflow:hidden;overscroll-behavior:none;height:
 .wf-adv-a b{display:block;color:#e7cf95;font-size:12px;letter-spacing:.04em;margin-bottom:3px}.wf-adv-a p{margin:3px 0}.wf-adv-a button{margin-top:4px;min-height:36px}
 .wf-adv-chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}.wf-adv-chips button{flex:0 0 auto;border-radius:16px;min-height:34px;padding:5px 12px;font-size:12px;border-color:#7b5fb0aa;color:#d8c9f5;background:#1d1f3a}
 .wf-adv-row{display:flex;gap:6px}.wf-adv-row input{flex:1;min-width:0;min-height:42px;font-size:16px}.wf-adv-row button{min-height:42px}
+
+.ancient-campaign .top-meta>div.wf-can-rewind{cursor:pointer}.ancient-campaign .top-meta>div.wf-can-rewind #hudDate::before{content:"‹ ";color:#e7cf95;font-weight:800}
 </style></head>
 <body>
 <section id="mainMenu" class="wf-screen active">
@@ -891,7 +893,7 @@ selectTerritory=function(id){if(wfAncientMode()&&gameState.provinces[id]){gameSt
 renderMapSelection=function(){if(wfAncientMode()){wfAncientRenderMapLayer();return}return WFAncientBaseRenderMapSelection()};
 renderLedger=function(){
  if(!wfAncientMode())return WFAncientBaseRenderLedger();
- wfAncientSyncAICoin();
+ wfAncientSyncAICoin();wfAncientSyncDatePill();
  wfAncientEnsureEconomy(gameState);
  const n=gameState.nations[gameState.playerNation],s=n.stats,e=n.economy,f=wfAncientForecast(gameState,n.id);
  $("hudDate").textContent=dateLabel();$("hudFlag").textContent=wfAncientFlag(n.id);$("hudNation").textContent=n.name;$("hudLeader").textContent=n.government.leader;$("hudGovernment").textContent=n.government.name;$("hudTreasury").textContent=wfFmt(e.grain,0)+" · "+wfFmt(f.cover)+" mo";if($("hudTreasury").previousElementSibling)$("hudTreasury").previousElementSibling.textContent="GRAIN STORES";$("hudTension").textContent=gameState.worldTension;$("hudStatus").textContent="TURN "+gameState.date.turn;
@@ -2599,6 +2601,9 @@ function wfAncientAIUsageText(){const u=wfAncientAIUsageGet(),c=wfAncientAISetti
   (pr?"Prices used for "+c.model+": $"+pr[0]+" in / $"+pr[1]+" out per million tokens (checked December 2026). ":c.model?"This game has no price for “"+c.model+"”: its tokens are counted, its dollars are not. ":"")+
   (u.estimated?f(u.estimated)+" call"+(u.estimated===1?" was":"s were")+" estimated because your proxy sends no token counts: paste the new worker.js into Cloudflare for exact counts. ":"")+
   "This is an estimate. Your real balance is on platform.openai.com under Settings → Billing."}
+/* M24: like Pax's date pill, the date in the top bar takes you back one step (the rewind kept in World settings). */
+function wfAncientSyncDatePill(){const d=$("hudDate")?.parentElement;if(!d)return;const n=wfAncientMode()?wfAncientRewindList().length:0;d.classList.toggle("wf-can-rewind",n>0);d.setAttribute("role","button");d.setAttribute("aria-label",n?"Date. Tap to go back one step ("+n+" kept).":"Date");
+ if(!d.dataset.wfPill){d.dataset.wfPill="1";d.addEventListener("click",()=>{if(!wfAncientMode())return;if(wfAncientRewindList().length){openContextPanel("ancientSettings");wfAncientAskRewind()}else wfAncientToast("Nothing to go back to yet: a step is kept each time you advance time.")})}}
 function wfAncientSyncAICoin(){const gs=$("gameScreen");if(!gs)return;let b=$("wfAICoin");const c=wfAncientAISettings(),on=wfAncientMode()&&c.enabled&&c.engine==="remote"&&gameState.ui?.screen!=="menu";
  if(!b){b=document.createElement("button");b.id="wfAICoin";b.type="button";b.className="wf-ai-coin";b.addEventListener("click",()=>{openContextPanel("ancientSettings");setTimeout(()=>$("wfAIBudget")?.scrollIntoView({block:"center"}),60)});gs.appendChild(b)}
  const u=wfAncientAIUsageGet(),left=u.budget-u.spent;b.hidden=!on;b.classList.toggle("low",!!u.budget&&left<=u.budget*0.1);

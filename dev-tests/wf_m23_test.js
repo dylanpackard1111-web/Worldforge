@@ -30,5 +30,13 @@ await p.evaluate(()=>{gameState.pendingOrders=[];wfAncientSaveAISettings({enable
 await p.fill('#wfAdvText','How do we grow?');await p.click('#wfAdvSend');await p.waitForTimeout(700);
 t=await p.evaluate(()=>({log:document.querySelector('.wf-adv-log').innerText,q:gameState.pendingOrders.length}));ok(/✨ AI/.test(t.log)&&/Mock AI/.test(t.log)&&t.q===0,'with the AI on, its reading is added and marked, and still nothing is queued',t.log.slice(-300));
 const box=await p.evaluate(()=>{const r=document.querySelector('.wf-adv-row').getBoundingClientRect();return {r:r.right,w:innerWidth}});ok(box.r<=box.w,'the ask row fits the screen',JSON.stringify(box));
+/* M24: the date in the top bar goes back one step, like Pax's date pill */
+await p.evaluate(()=>{closeContextPanel();wfAncientSaveAISettings({enabled:false});localStorage.removeItem('worldforge-ancient-rewind');gameState.settings={difficulty:'standard'};wfAncientCreateCampaign('LAG');enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents()});await p.waitForTimeout(300);
+await p.click('#hudDate');await p.waitForTimeout(200);let r=await p.evaluate(()=>({toast:$('wfToast')?.textContent||'',cls:$('hudDate').parentElement.className}));
+ok(/Nothing to go back to yet/.test(r.toast)&&!/wf-can-rewind/.test(r.cls),'before any step the date says there is nothing to go back to',JSON.stringify(r));
+await p.evaluate(()=>wfAncientAdvance(1));await p.waitForTimeout(800);await p.evaluate(()=>{if(!$('eventSequence').hidden)wfAncientDismissEvents()});await p.waitForTimeout(200);
+r=await p.evaluate(()=>({d:$('hudDate').textContent,before:getComputedStyle($('hudDate'),'::before').content}));ok(r.d==='February 2500 BCE'&&/‹/.test(r.before),'after a step the date shows ‹',JSON.stringify(r));
+await p.click('#hudDate');await p.waitForTimeout(300);ok(await p.evaluate(()=>/Go back one step\?/.test($('wfConfirmCard')?.innerText||'')&&$('contextPanel').classList.contains('open')),'tapping the date asks to go back one step');
+await p.click('#wfRewindGo');await p.waitForTimeout(400);ok(await p.evaluate(()=>$('hudDate').textContent==='January 2500 BCE'),'confirming returns to January');
 ok(errs.length===0,'no page errors '+errs.join(' | '));
 await b.close();console.log(`\nM23 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
