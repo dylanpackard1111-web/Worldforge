@@ -24,9 +24,9 @@ const MAX_BODY = 40000;          // bytes accepted from the game
 const UPSTREAM_TIMEOUT = 25000;  // ms
 
 /* ---------- Schemas (strict Structured Outputs: every property listed in required, optional ones nullable) ---------- */
-const ORDER_TYPES = ["build_irrigation", "improve_harvest", "raise_levy", "release_levy", "build_temple", "buy_timber", "buy_copper", "fortify_city", "improve_relations",
+const ORDER_TYPES = ["build_irrigation", "improve_harvest", "raise_levy", "release_levy", "build_temple", "buy_timber", "buy_copper", "sell_grain", "fortify_city", "improve_relations",
   "propose_treaty", "respond_treaty", "declare_war", "make_peace", "march_levy", "recall_levy", "assault_city", "sally_out", "take_control",
-  "ask_relief", "set_rations", "give_gift", "demand_tribute", "issue_warning", "propose_pact", "set_policy", "clear_policy", "call_to_arms", "custom_action"];
+  "ask_relief", "set_rations", "give_gift", "demand_tribute", "issue_warning", "propose_pact", "raid_fields", "set_policy", "clear_policy", "call_to_arms", "custom_action"];
 const TRIGGER_TYPES = ["call_to_arms", "raise_levy", "fortify_city", "recall_levy", "propose_treaty", "improve_relations", "sally_out",
   "set_rations", "give_gift", "make_peace", "release_levy", "build_temple"];
 const POLICY_KINDS = ["maintain_canals", "levy_home", "grain_reserve", "refuse_demands", "routine_offers", "on_attack", "answer_calls"];
@@ -54,7 +54,7 @@ const ORDER = obj({
   title: S("string"), category: E(["religion", "diplomacy", "economy", "military", "internal", "intelligence"]), scale: E(["small", "medium", "large"]),
   treatyType: E(["trade", "alliance"]), terms: nullable(TERMS), kind: E(["grain", "silver"]), amount: S("number"),
   policy: nullable(obj({ kind: { type: "string", enum: POLICY_KINDS }, value: S("number"), by: S("string"), then: { type: "array", items: TRIGGER_ORDER } })),
-  policyKind: E(POLICY_KINDS), policyId: S("string"), treatyId: S("string"), decision: E(["accept", "reject"]), mode: E(["auto", "full", "lean"])
+  policyKind: E(POLICY_KINDS), policyId: S("string"), treatyId: S("string"), decision: E(["accept", "reject"]), mode: E(["auto", "full", "lean", "burn", "water"])
 });
 const INTERPRET_SCHEMA = obj({
   orders: { type: "array", items: ORDER },
@@ -80,9 +80,12 @@ How to read the request:
 - "advice": up to 3 short notes using facts figures, e.g. odds from facts.cities[id].odds (call them game estimates). Start a note with "⚠ " when the plan looks costly or hopeless.
 - "reply": one or two sentences to the player, in the voice of a royal scribe, no promises about outcomes.
 - You cannot change any number. The game checks every order against its rules when time advances; the player can remove orders first.
+- Never draft declare_war, march_levy, assault_city, issue_warning or demand_tribute for a question ("why did you attack us?", "should we attack Umma?") or a negation ("we will not attack Umma"). A promise not to fight may become propose_pact.
+- "Their", "them" and "the enemy" mean the one city the player is at war with, if there is exactly one.
+- Paying a city off ("bribe Kish", "pay Umma to leave us alone") is give_gift, never issue_warning. "Stop" or "cancel" about this month's orders is not a new order.
 
 Order types and their fields (set every other field to null):
-- build_irrigation, improve_harvest, raise_levy, build_temple, buy_timber, buy_copper, fortify_city, recall_levy, take_control(targetNation): no other fields except where named. buy_timber and buy_copper buy 1 unit from Gulf traders (temple works need timber; raising the levy needs copper).
+- build_irrigation, improve_harvest, raise_levy, build_temple, buy_timber, buy_copper, sell_grain, fortify_city, recall_levy, take_control(targetNation): no other fields except where named. buy_timber and buy_copper buy 1 unit from Gulf traders (temple works need timber; raising the levy needs copper). sell_grain sells 8 grain to Gulf traders for 1 silver ("sell grain", "trade our surplus for silver").
 - release_levy: amount (1 or 2 levy units).
 - improve_relations(targetNation): envoys with gifts. Not possible with a city you are at war with.
 - give_gift(targetNation, kind "grain"|"silver", amount ≥ 1). demand_tribute(targetNation, kind, amount 1-60).
@@ -94,6 +97,7 @@ Order types and their fields (set every other field to null):
 - ask_relief(targetNation = the overlord). set_rations(mode "auto"|"full"|"lean").
 - call_to_arms(targetNation = the enemy, ally = an allied city id).
 - propose_pact(targetNation): an oath of peace for 24 months with a city the player is not at war with ("let us swear not to attack each other"). The game decides whether it swears.
+- raid_fields(targetNation, mode "burn"|"water"): only at war; burn crops and granaries, or cut the canals that water the enemy fields.
 - issue_warning(targetNation): warn a city the player is not at war with to keep away (for "stay away from our fields", "back off or there will be war"). The game decides whether it heeds.
 - set_policy(policy {kind, value, by, then}): a standing order. kinds: maintain_canals, levy_home (value = levy units), grain_reserve (value = months), refuse_demands, routine_offers (value = relations), on_attack (by = a city id or null, then = up to 3 orders of the trigger types), answer_calls (value = relations).
 - clear_policy(policyId from facts.policies, or policyKind).

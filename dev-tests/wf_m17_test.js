@@ -22,7 +22,7 @@ await start();r=await p.evaluate(()=>{const s=gameState,pn=s.nations.LAG.name,ev
 ok(r.a===1&&r.b===0,'gift messages are not repeated month after month',JSON.stringify(r));
 // a 2-year run: at most 3 messages a step, all from records
 await start();r=await p.evaluate(()=>{let max=0;for(let i=0;i<24;i++){const before=Object.values(gameState.chats||{}).flat().length;wfAncientAdvance({force:true});if(!$('eventSequence').hidden)wfAncientDismissEvents();max=Math.max(max,Object.values(gameState.chats||{}).flat().length-before)}return {max,all:Object.values(gameState.chats||{}).flat().map(m=>m.text)}});
-ok(r.max<=3,'at most 3 rival messages per step',r.max);ok(r.all.every(t=>/sends word|proposes|offers peace|calls on|sends envoys|stands inside/.test(t)),'every message is one of the record-based kinds');
+ok(r.max<=3,'at most 3 rival messages per step',r.max);ok(r.all.every(t=>/sends word|proposes|offers peace|an oath of peace|calls on|sends envoys|stands inside/.test(t)),'every message is one of the record-based kinds');
 // with mock rival voices, the AI adds a checked line
 await start();await p.evaluate(()=>wfAncientSaveAISettings({enabled:true,engine:'mock',url:'',model:'',voices:true,chronicler:false}));
 await p.evaluate(()=>{const s=gameState;wfAncientStartWar(s,'UMM','LAG','test',()=>{});wfAncientRivalMessages([],s.date.turn)});await p.waitForTimeout(300);
