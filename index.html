@@ -354,6 +354,10 @@ html.wf-in-game,body.wf-in-game{overflow:hidden;overscroll-behavior:none;height:
 .map-hint.wf-key .k-site{width:10px;height:10px;border-radius:50%;background:#e4c47e;margin:0 15px 0 4px}.map-hint.wf-key .k-river{height:0;border-top:3px solid #75b5c4}.map-hint.wf-key .k-ctrl{background:#e4c47e44;border:1px solid #e4c47e88}
 .map-hint.wf-key .k-war{height:0;border-top:2px dashed #e04a3a}.map-hint.wf-key .k-trib{height:0;border-top:2px dotted #e4c47e}
 .menu-actions .menu-button.primary{background:#b88a43;border-color:#e4c47e;color:#14202a;font-weight:750}
+
+.wf-ai-coin{position:absolute;z-index:35;right:calc(10px + env(safe-area-inset-right));top:calc(62px + env(safe-area-inset-top));min-height:30px;padding:5px 11px;border-radius:16px;background:#071522d9;border:1px solid #c9a76588;color:#f2e2b4;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.wf-ai-coin.low{border-color:#e04a3a;color:#ffb4a8}.wf-ai-coin[hidden]{display:none}
+@media (orientation:landscape) and (max-height:500px){.wf-ai-coin{top:54px}}
 </style></head>
 <body>
 <section id="mainMenu" class="wf-screen active">
@@ -879,6 +883,7 @@ selectTerritory=function(id){if(wfAncientMode()&&gameState.provinces[id]){gameSt
 renderMapSelection=function(){if(wfAncientMode()){wfAncientRenderMapLayer();return}return WFAncientBaseRenderMapSelection()};
 renderLedger=function(){
  if(!wfAncientMode())return WFAncientBaseRenderLedger();
+ wfAncientSyncAICoin();
  wfAncientEnsureEconomy(gameState);
  const n=gameState.nations[gameState.playerNation],s=n.stats,e=n.economy,f=wfAncientForecast(gameState,n.id);
  $("hudDate").textContent=dateLabel();$("hudFlag").textContent=wfAncientFlag(n.id);$("hudNation").textContent=n.name;$("hudLeader").textContent=n.government.leader;$("hudGovernment").textContent=n.government.name;$("hudTreasury").textContent=wfFmt(e.grain,0)+" · "+wfFmt(f.cover)+" mo";if($("hudTreasury").previousElementSibling)$("hudTreasury").previousElementSibling.textContent="GRAIN STORES";$("hudTension").textContent=gameState.worldTension;$("hudStatus").textContent="TURN "+gameState.date.turn;
@@ -2171,8 +2176,8 @@ async function wfAncientChronicle(events,opts={}){
 async function wfAncientRemoteTask(task,payload,cfg){
  if(!/^https:\/\//i.test(cfg.url)&&!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(cfg.url))throw new Error("no proxy address");
  const ctl=typeof AbortController!=="undefined"?new AbortController():null,timer=setTimeout(()=>ctl&&ctl.abort(),WF_ANCIENT_AI_TIMEOUT);
- try{const res=await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"application/json","X-WorldForge-Passphrase":cfg.passphrase||""},body:JSON.stringify({task,model:cfg.model,...payload}),signal:ctl?.signal,cache:"no-store",credentials:"omit"});
-  if(!res.ok){let why="";try{const j=JSON.parse((await res.text()).slice(0,2000));why=[j.error,j.detail].filter(Boolean).join(": ")}catch(e){}throw new Error("proxy answered "+res.status+(why?" ("+String(why).slice(0,220)+")":""))}const body=await res.text();if(body.length>20000)throw new Error("reply too large");return body}
+ try{const sent=JSON.stringify({task,model:cfg.model,...payload}),res=await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"application/json","X-WorldForge-Passphrase":cfg.passphrase||""},body:sent,signal:ctl?.signal,cache:"no-store",credentials:"omit"});
+  if(!res.ok){let why="";try{const j=JSON.parse((await res.text()).slice(0,2000));why=[j.error,j.detail].filter(Boolean).join(": ")}catch(e){}throw new Error("proxy answered "+res.status+(why?" ("+String(why).slice(0,220)+")":""))}const body=await res.text();wfAncientAIUsageAdd(res,cfg.model,sent.length,body.length);if(body.length>20000)throw new Error("reply too large");return body}
  finally{clearTimeout(timer)}}
 /* After time advances: the chronicler rewords in the background; the fixed wording stays wherever a rewording fails its check. */
 function wfAncientChronicleAfter(events){const cfg=wfAncientAISettings();if(!cfg.enabled||!cfg.chronicler)return;
@@ -2565,13 +2570,39 @@ function wfAncientAISettings(){let o={};try{o=JSON.parse(localStorage.getItem(WF
 function wfAncientSaveAISettings(v){const o={enabled:!!v.enabled,engine:v.engine==="mock"?"mock":"remote",url:String(v.url||"").trim(),model:String(v.model||"").trim(),modelChosen:!!String(v.model||"").trim(),remember:!!v.remember,chronicler:!!v.chronicler,voices:!!v.voices};
  try{localStorage.setItem(WF_ANCIENT_AI_KEY,JSON.stringify(o))}catch(e){}WFAncientAIPass=String(v.passphrase||"");
  try{if(o.remember&&WFAncientAIPass)localStorage.setItem(WF_ANCIENT_AI_PASS_KEY,WFAncientAIPass);else localStorage.removeItem(WF_ANCIENT_AI_PASS_KEY)}catch(e){}}
+
+/* ----- M22: AI spending counter (like Pax's coin balance). Kept on this device apart from saves; never sent anywhere. ----- */
+const WF_ANCIENT_AI_USAGE_KEY="worldforge-ai-usage";
+/* US dollars per million tokens [input, output], from OpenAI's pricing page, checked December 2026. Cached input is counted at the full input price, so the counter errs on the high side. */
+const WF_ANCIENT_AI_PRICES={"gpt-5.4-mini":[0.75,4.5],"gpt-5-mini":[0.25,2],"gpt-5-nano":[0.05,0.4]};
+function wfAncientAIUsageGet(){let u={};try{u=JSON.parse(localStorage.getItem(WF_ANCIENT_AI_USAGE_KEY)||"{}")||{}}catch(e){}const n=k=>Math.max(0,Number(u[k])||0);
+ return {budget:n("budget"),spent:n("spent"),inTok:n("inTok"),outTok:n("outTok"),calls:n("calls"),estimated:n("estimated"),unpriced:n("unpriced"),unpricedModel:String(u.unpricedModel||""),since:String(u.since||new Date().toISOString().slice(0,10))}}
+function wfAncientAIUsageSave(u){try{localStorage.setItem(WF_ANCIENT_AI_USAGE_KEY,JSON.stringify(u))}catch(e){}wfAncientSyncAICoin()}
+function wfAncientAIUsageAdd(res,model,sentChars,gotChars){
+ const h=res&&res.headers&&typeof res.headers.get==="function"?res.headers.get("X-WorldForge-Usage"):null,m=/^(\d+),(\d+)/.exec(h||"");let i,o,est=false;
+ /* An older proxy sends no token counts: estimate from the text sizes plus the fixed instructions and schema (~2,500 tokens) and some reasoning (~600). */
+ if(m){i=+m[1];o=+m[2]}else{i=Math.round(sentChars/3.5)+2500;o=Math.round(gotChars/3.5)+600;est=true}
+ const u=wfAncientAIUsageGet(),pr=WF_ANCIENT_AI_PRICES[model];u.calls++;u.inTok+=i;u.outTok+=o;if(est)u.estimated++;
+ if(pr)u.spent+=i/1e6*pr[0]+o/1e6*pr[1];else{u.unpriced++;u.unpricedModel=String(model||"").slice(0,40)}wfAncientAIUsageSave(u);return {i,o,est}}
+function wfAncientMoney(x){return "$"+(x<10?x.toFixed(3):x.toFixed(2))}
+function wfAncientAIUsageText(){const u=wfAncientAIUsageGet(),c=wfAncientAISettings(),pr=WF_ANCIENT_AI_PRICES[c.model],d=new Date(u.since+"T12:00:00Z");
+ const since=isNaN(d)?u.since:d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}),f=x=>Math.round(x).toLocaleString("en-GB");
+ return "Since "+since+": "+f(u.calls)+" AI call"+(u.calls===1?"":"s")+" · "+f(u.inTok)+" tokens in · "+f(u.outTok)+" out ≈ "+wfAncientMoney(u.spent)+(u.budget?" of "+wfAncientMoney(u.budget)+" ("+wfAncientMoney(Math.max(0,u.budget-u.spent))+" left)":"")+". "+
+  (pr?"Prices used for "+c.model+": $"+pr[0]+" in / $"+pr[1]+" out per million tokens (checked December 2026). ":c.model?"This game has no price for “"+c.model+"”: its tokens are counted, its dollars are not. ":"")+
+  (u.estimated?f(u.estimated)+" call"+(u.estimated===1?" was":"s were")+" estimated because your proxy sends no token counts: paste the new worker.js into Cloudflare for exact counts. ":"")+
+  "This is an estimate. Your real balance is on platform.openai.com under Settings → Billing."}
+function wfAncientSyncAICoin(){const gs=$("gameScreen");if(!gs)return;let b=$("wfAICoin");const c=wfAncientAISettings(),on=wfAncientMode()&&c.enabled&&c.engine==="remote"&&gameState.ui?.screen!=="menu";
+ if(!b){b=document.createElement("button");b.id="wfAICoin";b.type="button";b.className="wf-ai-coin";b.addEventListener("click",()=>{openContextPanel("ancientSettings");setTimeout(()=>$("wfAIBudget")?.scrollIntoView({block:"center"}),60)});gs.appendChild(b)}
+ const u=wfAncientAIUsageGet(),left=u.budget-u.spent;b.hidden=!on;b.classList.toggle("low",!!u.budget&&left<=u.budget*0.1);
+ b.textContent=u.budget?"🪙 "+wfAncientMoney(Math.max(0,left)):"🪙 "+wfAncientMoney(u.spent)+" used";
+ b.title=u.budget?"Estimated AI credit left. Tap for details.":"Estimated AI spending. Tap to enter the credit you added.";b.setAttribute("aria-label",b.title+" "+b.textContent.replace("🪙 ",""))}
 const WF_ANCIENT_AI_TIMEOUT=15000;
 /* Calls the player's proxy. Sends only the player's text and the facts summary. Resolves to the raw answer text, or throws. */
 async function wfAncientRemoteCall(text,F,cfg){
  if(!/^https:\/\//i.test(cfg.url)&&!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(cfg.url))throw new Error("no proxy address");
  const ctl=typeof AbortController!=="undefined"?new AbortController():null,timer=setTimeout(()=>ctl&&ctl.abort(),WF_ANCIENT_AI_TIMEOUT);
- try{const res=await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"application/json","X-WorldForge-Passphrase":cfg.passphrase||""},body:JSON.stringify({model:cfg.model,text:String(text).slice(0,600),facts:F}),signal:ctl?.signal,cache:"no-store",credentials:"omit"});
-  if(!res.ok){let why="";try{const j=JSON.parse((await res.text()).slice(0,2000));why=[j.error,j.detail].filter(Boolean).join(": ")}catch(e){}throw new Error("proxy answered "+res.status+(why?" ("+String(why).slice(0,220)+")":""))}const body=await res.text();if(body.length>20000)throw new Error("reply too large");return body}
+ try{const sent=JSON.stringify({model:cfg.model,text:String(text).slice(0,600),facts:F}),res=await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"application/json","X-WorldForge-Passphrase":cfg.passphrase||""},body:sent,signal:ctl?.signal,cache:"no-store",credentials:"omit"});
+  if(!res.ok){let why="";try{const j=JSON.parse((await res.text()).slice(0,2000));why=[j.error,j.detail].filter(Boolean).join(": ")}catch(e){}throw new Error("proxy answered "+res.status+(why?" ("+String(why).slice(0,220)+")":""))}const body=await res.text();wfAncientAIUsageAdd(res,cfg.model,sent.length,body.length);if(body.length>20000)throw new Error("reply too large");return body}
  finally{clearTimeout(timer)}}
 /* The one entry point. Returns {engine, offline, note, orders (bare), notUnderstood, question, choices, reply, rejected}. Never throws. */
 async function wfAncientInterpret(text,opts={}){
@@ -2988,7 +3019,9 @@ function wfAncientAISettingsHtml(){const c=wfAncientAISettings();return `<h4>AI 
 <p class="muted tiny">Suggestions (small, low-cost OpenAI models as of late 2026): ${WF_ANCIENT_MODEL_SUGGESTIONS.join(", ")}. Model names and prices change: check current prices on OpenAI's pricing page before choosing, and add the same name to ALLOWED_MODELS on your proxy. With AI on and no model chosen, the built-in parser is used.</p>
 <label class="wf-switch tiny"><input type="checkbox" id="wfAIChron" ${c.chronicler?"checked":""}> AI chronicler: rewords the Chronicle after each step. Every rewording is checked against the record (same numbers and names, no new events); any that fails keeps the fixed wording.</label>
 <label class="wf-switch tiny"><input type="checkbox" id="wfAIVoices" ${c.voices?"checked":""}> Rival voices: rival rulers answer in Chats in their own words, from their figures, the ledger and their game persona only. A voice cannot promise anything or change anything; one that fails the check is replaced by the scripted words.</label>
-<div class="actiongrid"><button id="wfAISave" class="primary">Save interpreter settings</button><button id="wfAITest">Test connection</button></div><p id="wfAIStatus" class="muted tiny"></p>`}
+<div class="actiongrid"><button id="wfAISave" class="primary">Save interpreter settings</button><button id="wfAITest">Test connection</button></div><p id="wfAIStatus" class="muted tiny"></p>
+<label class="tiny">AI CREDIT COUNTER: YOUR OPENAI BALANCE NOW ($)<input id="wfAIBudget" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 5.00" value="${wfAncientAIUsageGet().budget?wfAncientAIUsageGet().budget:""}"></label>
+<div class="actiongrid"><button id="wfAIBudgetSave">Count down from this</button><button id="wfAIUsageReset">Reset counter</button></div><p id="wfAIUsage" class="muted tiny">${escapeText(wfAncientAIUsageText())}</p>`}
 function wfAncientAIFill(){const c=wfAncientAISettings();if($("wfAIUrl"))$("wfAIUrl").value=c.url;if($("wfAIModel"))$("wfAIModel").value=c.model}
 function wfAncientAIRead(){const c=wfAncientAISettings(),p=$("wfAIPass")?.value||"";return {enabled:!!$("wfAIOn")?.checked,engine:$("wfAIEngine")?.value||"remote",url:$("wfAIUrl")?.value||"",model:$("wfAIModel")?.value||"",remember:!!$("wfAIRemember")?.checked,chronicler:!!$("wfAIChron")?.checked,voices:!!$("wfAIVoices")?.checked,passphrase:p||c.passphrase}}
 function wfAncientPanelContent(key){
@@ -3364,7 +3397,9 @@ $("contextContent").addEventListener("click",e=>{
  if(b.id==="ancientExport"){const blob=new Blob([JSON.stringify(gameState,null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="WorldForge_Ancient_Campaign.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1200);return}
  if(b.id==="ancientImport"){$("saveFileInput").click();return}
  if(b.id==="ancientExportHtml"){exportPlayableHtml();return}
- if(b.id==="wfAISave"){const v=wfAncientAIRead();if(v.enabled&&v.engine==="remote"&&!/^https:\/\//i.test(v.url.trim())){$("wfAIStatus").textContent="The proxy address must start with https://.";return}wfAncientSaveAISettings(v);if($("wfAIPass"))$("wfAIPass").value="";$("wfAIStatus").textContent=v.enabled?"Saved. The command box and Chats now use the "+(v.engine==="mock"?"mock AI (test mode)":"AI interpreter, with the built-in parser as fallback")+".":"Saved. The AI interpreter is off; the built-in parser is used.";return}
+ if(b.id==="wfAIBudgetSave"){const v=Math.max(0,Number(String($("wfAIBudget")?.value||"").replace(/[$,\s]/g,""))||0);wfAncientAIUsageSave({budget:v,spent:0,inTok:0,outTok:0,calls:0,estimated:0,unpriced:0,since:new Date().toISOString().slice(0,10)});$("wfAIUsage").textContent=(v?"Counting down from "+wfAncientMoney(v)+". ":"No balance set: the counter shows spending only. ")+wfAncientAIUsageText();return}
+ if(b.id==="wfAIUsageReset"){const u=wfAncientAIUsageGet();wfAncientAIUsageSave({budget:u.budget,spent:0,inTok:0,outTok:0,calls:0,estimated:0,unpriced:0,since:new Date().toISOString().slice(0,10)});$("wfAIUsage").textContent="Counter reset. "+wfAncientAIUsageText();return}
+ if(b.id==="wfAISave"){const v=wfAncientAIRead();if(v.enabled&&v.engine==="remote"&&!/^https:\/\//i.test(v.url.trim())){$("wfAIStatus").textContent="The proxy address must start with https://.";return}wfAncientSaveAISettings(v);wfAncientSyncAICoin();if($("wfAIPass"))$("wfAIPass").value="";$("wfAIStatus").textContent=v.enabled?"Saved. The command box and Chats now use the "+(v.engine==="mock"?"mock AI (test mode)":"AI interpreter, with the built-in parser as fallback")+".":"Saved. The AI interpreter is off; the built-in parser is used.";return}
  if(b.id==="wfAITest"){const v=wfAncientAIRead(),st=$("wfAIStatus");st.textContent="Testing…";wfAncientSaveAISettings({...v,enabled:true});const t0=Date.now();
   wfAncientInterpret("Fix the canals and propose trade with Ur",{}).then(r=>{st.textContent=(r.offline?"No: "+r.note:"Yes: "+String(r.note||r.engine).replace(/\.$/,"")+" answered in "+(Date.now()-t0)+" ms with "+r.orders.length+" order"+(r.orders.length===1?"":"s")+".")+" (Nothing was queued.)"}).finally(()=>wfAncientSaveAISettings(v));return}
  if(b.id==="ancientExit"){closeContextPanel();setSimulationSpeed(0);showMainMenu();return}

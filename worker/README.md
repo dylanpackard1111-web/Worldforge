@@ -16,3 +16,9 @@ Rules for this folder:
 - Never commit an OpenAI key, a passphrase or a Cloudflare account ID. Those go only into the
   Worker's *Settings → Variables and Secrets* in the Cloudflare dashboard.
 - Suggested model: `gpt-5.4-mini`. Reasoning effort is sent as `low` to reasoning models (set `REASONING_EFFORT` to change it).
+
+## Updating the Worker (December 2026: AI credit counter)
+
+The new worker.js also sends OpenAI's token counts back to the game, in a header called `X-WorldForge-Usage`. The game's 🪙 counter uses them to show what the AI has cost. If you skip this update, everything still works, but the counter has to estimate the cost from the length of the text.
+
+To update, open the Worker in Cloudflare, tap **Edit code**, and replace all of the code with the new `worker/worker.js`. Then tap **Deploy**. Your variables and secrets stay as they are.
