@@ -5,7 +5,7 @@ const file='file://'+path.resolve(__dirname,process.argv[2]||'../index.html'),de
 let pass=0,fail=0;const ok=(c,m)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m)}};
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices[dev],deviceScaleFactor:1});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto(file);await p.waitForTimeout(500);
-await p.evaluate(()=>{localStorage.clear();gameState.settings={difficulty:'standard'};wfAncientCreateCampaign('LAG');enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents()});await p.waitForTimeout(200);
+await p.evaluate(()=>{localStorage.clear();gameState.settings={difficulty:'standard'};wfAncientCreateCampaign('LAG');gameState.ui.guideOff=true;enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents()});await p.waitForTimeout(200);
 const st=()=>p.evaluate(()=>({q:gameState.pendingOrders.map(o=>o.type),panel:gameState.ui.activePanel||null,log:$('wfActionLog')&&!$('wfActionLog').hidden?$('wfActionLog').innerText:null,ph:$('wfCommandText').placeholder}));
 const send=async(t,btn='#wfCommandSend')=>{await p.fill('#wfCommandText',t);await p.click(btn);await p.waitForTimeout(350);return st()};
 let s=await st();ok(/Type your actions for Lagash, January 2500 BCE/.test(s.ph)||(/landscape/.test(dev)&&/Your actions for Lagash/.test(s.ph)),'placeholder names city and date: '+s.ph);ok(s.log===null,'no log while nothing is queued');
