@@ -7,7 +7,7 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fai
 await p.goto(file);await p.waitForTimeout(500);
 await p.evaluate(()=>{localStorage.clear();gameState.settings={difficulty:'standard'};wfAncientCreateCampaign('LAG');enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents();openContextPanel('actions')});await p.waitForTimeout(250);
 let r=await p.evaluate(()=>({chips:[...document.querySelectorAll('.wf-res span')].map(x=>x.textContent),clear:$('ancientClearOrders').hidden,expl:[...document.querySelectorAll('#contextContent p')].filter(x=>/turned into ordinary orders/.test(x.textContent)).map(x=>x.checkVisibility())}));
-ok(r.chips.length===3&&/grain$/.test(r.chips[0])&&/labour$/.test(r.chips[1])&&/silver$/.test(r.chips[2]),'grain, labour and silver show as three chips',JSON.stringify(r.chips));
+ok(r.chips.length===4&&/timber$/.test(r.chips[3])&&/grain$/.test(r.chips[0])&&/labour$/.test(r.chips[1])&&/silver$/.test(r.chips[2]),'grain, labour, silver and timber show as chips',JSON.stringify(r.chips));
 ok(r.clear===true,'"Clear queued orders" is hidden when nothing is queued');
 ok(r.expl.length===1&&r.expl[0]===false,'the standing-order explanation is folded into Examples',JSON.stringify(r.expl));
 await p.fill('#ancientPrompt','dig new canals');await p.click('#ancientTranslate');await p.waitForTimeout(250);await p.click('#ancientConfirm');await p.waitForTimeout(300);
