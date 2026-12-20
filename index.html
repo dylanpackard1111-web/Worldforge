@@ -346,6 +346,31 @@ html.wf-in-game,body.wf-in-game{overflow:hidden;overscroll-behavior:none;height:
 .wf-al-ai{font-size:10px;font-weight:700;color:#e7cf95;border:1px solid #c9a76588;border-radius:6px;padding:0 4px;vertical-align:1px}.wf-al-reply{margin:0 0 2px;font-size:12px;font-style:italic;color:#d9cfae}
 .wf-al-ideas{display:flex;flex-wrap:wrap;gap:6px}.wf-al-ideas .wf-al-sub{flex-basis:100%}.wf-al-ideas button{min-height:34px;padding:0 10px;border-radius:17px;border:1px solid #c9a76588;background:#1d3644;color:#f2ecd9;font-size:13px}
 .wf-direct-note{border-left:3px solid #d9b25f;padding-left:8px;color:#f6d88e}
+
+.ancient-campaign #gameScreen .map-hint.wf-key{pointer-events:auto;cursor:pointer;left:calc(10px + env(safe-area-inset-left));transform:none;opacity:1;font-size:11px;padding:6px 10px;z-index:35;-webkit-tap-highlight-color:transparent}
+.ancient-campaign #gameScreen .map-hint.wf-key.open{white-space:normal;max-height:calc(100% - 150px);overflow:auto;width:min(270px,calc(100vw - 24px));border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:5px;background:#071522ee;font-size:12px;line-height:1.3}
+.map-hint.wf-key b{color:#e7cf95;font-size:12px;letter-spacing:.06em;text-transform:uppercase}.map-hint.wf-key small{color:#9fb0b8;font-size:11px}
+.map-hint.wf-key i{display:inline-block;width:18px;height:10px;margin-right:7px;vertical-align:middle;border-radius:3px}
+.map-hint.wf-key .k-site{width:10px;height:10px;border-radius:50%;background:#e4c47e;margin:0 15px 0 4px}.map-hint.wf-key .k-river{height:0;border-top:3px solid #75b5c4}.map-hint.wf-key .k-ctrl{background:#e4c47e44;border:1px solid #e4c47e88}
+.map-hint.wf-key .k-war{height:0;border-top:2px dashed #e04a3a}.map-hint.wf-key .k-trib{height:0;border-top:2px dotted #e4c47e}
+.menu-actions .menu-button.primary{background:#b88a43;border-color:#e4c47e;color:#14202a;font-weight:750}
+
+.wf-ai-coin{position:absolute;z-index:35;right:calc(10px + env(safe-area-inset-right));top:calc(62px + env(safe-area-inset-top));min-height:30px;padding:5px 11px;border-radius:16px;background:#071522d9;border:1px solid #c9a76588;color:#f2e2b4;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.wf-ai-coin.low{border-color:#e04a3a;color:#ffb4a8}.wf-ai-coin[hidden]{display:none}
+@media (orientation:landscape) and (max-height:500px){.wf-ai-coin{top:54px}}
+
+.wf-adv-ask{margin:0 0 12px;padding:10px;border:1px solid #c9a76555;border-radius:12px;background:#0b1c26}
+.wf-adv-log{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:7px;margin-bottom:8px}
+.wf-adv-q{align-self:flex-end;max-width:85%;background:#2b4a63;color:#f2ecd9;border-radius:12px 12px 3px 12px;padding:6px 10px;font-size:13px}
+.wf-adv-a{align-self:flex-start;max-width:96%;background:#13293a;border:1px solid #30485d;border-radius:12px 12px 12px 3px;padding:7px 10px;font-size:13px}
+.wf-adv-a b{display:block;color:#e7cf95;font-size:12px;letter-spacing:.04em;margin-bottom:3px}.wf-adv-a p{margin:3px 0}.wf-adv-a button{margin-top:4px;min-height:36px}
+.wf-adv-chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}.wf-adv-chips button{flex:0 0 auto;border-radius:16px;min-height:34px;padding:5px 12px;font-size:12px;border-color:#7b5fb0aa;color:#d8c9f5;background:#1d1f3a}
+.wf-adv-row{display:flex;gap:6px}.wf-adv-row input{flex:1;min-width:0;min-height:42px;font-size:16px}.wf-adv-row button{min-height:42px}
+
+.ancient-campaign .top-meta>div.wf-can-rewind{cursor:pointer}.ancient-campaign .top-meta>div.wf-can-rewind #hudDate::before{content:"‹ ";color:#e7cf95;font-weight:800}
+
+.ancient-campaign #worldMap .wf-control{fill-opacity:.26;stroke-opacity:.85;stroke-width:1.5}
+.ancient-campaign #worldMap .wf-control-tributary{fill-opacity:.34;stroke-dasharray:3 2.5}
 </style></head>
 <body>
 <section id="mainMenu" class="wf-screen active">
@@ -816,7 +841,7 @@ function wfAncientRenderMapLayer(){
  let layer=svg.querySelector("#ancientWorldLayer");if(layer)layer.remove();layer=svgEl("g",{id:"ancientWorldLayer"});
  /* Sourced geography (WF_SUMER_2500_GEO): Euphrates solid, the debated Tigris dashed, canals thinner, gulf head and marsh with soft edges.
     The two rivers are not joined at Qurna: in c. 2500 BCE each reached the gulf head or the marshes on its own. */
- wfAncientDrawGeo(layer);{const hint=document.querySelector(".map-hint");if(hint)hint.textContent="Approximate sites, rivers and coastline · no claimed borders · shading: approximate area of control (a game estimate) · red dashes: at war · dotted arrow: pays tribute · pinch and drag"}
+ wfAncientDrawGeo(layer);wfAncientMapKey();
  wfAncientControlLayer(layer);wfAncientTiesLayer(layer);
  for(const [text,lon,lat] of [["SOUTHERN MESOPOTAMIA",44.9,33.0]]){const q=project(lon,lat),g=svgEl("g",{transform:`translate(${q[0]} ${q[1]})`,"pointer-events":"none"}),body=svgEl("g",{class:"wf-marker-body"}),t=svgEl("text",{x:0,y:0,"text-anchor":"middle",class:"ancient-map-label"});t.textContent=text;body.appendChild(t);g.appendChild(body);layer.appendChild(g)}
  /* Other sites of the Lagash state (not separate city-states in the game): shown only at province zoom. */
@@ -871,6 +896,7 @@ selectTerritory=function(id){if(wfAncientMode()&&gameState.provinces[id]){gameSt
 renderMapSelection=function(){if(wfAncientMode()){wfAncientRenderMapLayer();return}return WFAncientBaseRenderMapSelection()};
 renderLedger=function(){
  if(!wfAncientMode())return WFAncientBaseRenderLedger();
+ wfAncientSyncAICoin();wfAncientSyncDatePill();
  wfAncientEnsureEconomy(gameState);
  const n=gameState.nations[gameState.playerNation],s=n.stats,e=n.economy,f=wfAncientForecast(gameState,n.id);
  $("hudDate").textContent=dateLabel();$("hudFlag").textContent=wfAncientFlag(n.id);$("hudNation").textContent=n.name;$("hudLeader").textContent=n.government.leader;$("hudGovernment").textContent=n.government.name;$("hudTreasury").textContent=wfFmt(e.grain,0)+" · "+wfFmt(f.cover)+" mo";if($("hudTreasury").previousElementSibling)$("hudTreasury").previousElementSibling.textContent="GRAIN STORES";$("hudTension").textContent=gameState.worldTension;$("hudStatus").textContent="TURN "+gameState.date.turn;
@@ -2053,6 +2079,11 @@ function wfAncientCreativeClause(q,F,ctx){
  if(has(/\b(feast|banquet)\b/)){if(t&&!C(t).atWar)return add({title:"Feast for the envoys of "+sh(t),category:"diplomacy",targetNation:t,scale:scale||"small"});return add({title:"Feast for the people",category:"internal",scale:scale||"small"})}
  if(has(/\b(drill|drills|exercises|war games|weapons practice)\b/))return add({title:"Drill the levy",category:"military",scale:scale||"small"});
  if(has(/\b(market day|market|fair|bazaar)\b/)&&!has(/\btrade (deal|agreement|pact)\b/))return add({title:"Market day",category:"economy",scale:scale||"small"});
+ /* M26: more everyday creative orders. Steles and inscriptions are well attested for Early Dynastic Lagash (Ur-Nanshe's plaques, the Stele of the Vultures). */
+ if(has(/\b(caravans?|merchants?|traders?|trading (expedition|mission|party)|expedition for (tin|copper|timber|wood|stone|lapis))\b/)&&!has(/\btrade (deal|agreement|pact)\b/)){if(t&&!C(t).atWar)return add({title:"Merchant caravan to "+sh(t),category:"diplomacy",targetNation:t,scale:scale||"small"});return add({title:"Trading expedition",category:"economy",scale:scale||"small"})}
+ if(has(/\b(granar(y|ies)|storehouses?|store ?rooms?|silos?)\b/)&&has(/\b(build|make|raise|construct|dig|new|more|add)\b/))return add({title:"New storehouses",category:"economy"});
+ if(has(/\b(stele|stelae|steles|monument|inscriptions?|inscribe|scribes?|record (our |my |the )?(deeds|victories|reign)|victory (monument|stele))\b/))return add({title:has(/\bscribes?\b/)?"Scribes record the ruler's deeds":"A stele recording the ruler's deeds",category:"internal"});
+ if(has(/\b(taxe?s?|levies on the people|debts?|remit|relief for (the )?(people|households|poor)|help the poor|feed the poor)\b/)&&!has(/\blevy\b/))return add({title:"Relief for the households",category:"internal"});
  if(has(/\b(call|convene|hold|gather)\s+(an?\s+|the\s+)?(assembly|council)\b|\bcensus\b|\bnew laws?\b|\breforms?\b/))return add({title:has(/\bcensus\b/)?"Census of households":has(/\blaws?|reforms?\b/)?"New ordinances":"Assembly of the city",category:"internal"});
  return null}
 
@@ -2163,8 +2194,8 @@ async function wfAncientChronicle(events,opts={}){
 async function wfAncientRemoteTask(task,payload,cfg){
  if(!/^https:\/\//i.test(cfg.url)&&!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(cfg.url))throw new Error("no proxy address");
  const ctl=typeof AbortController!=="undefined"?new AbortController():null,timer=setTimeout(()=>ctl&&ctl.abort(),WF_ANCIENT_AI_TIMEOUT);
- try{const res=await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"application/json","X-WorldForge-Passphrase":cfg.passphrase||""},body:JSON.stringify({task,model:cfg.model,...payload}),signal:ctl?.signal,cache:"no-store",credentials:"omit"});
-  if(!res.ok){let why="";try{const j=JSON.parse((await res.text()).slice(0,2000));why=[j.error,j.detail].filter(Boolean).join(": ")}catch(e){}throw new Error("proxy answered "+res.status+(why?" ("+String(why).slice(0,220)+")":""))}const body=await res.text();if(body.length>20000)throw new Error("reply too large");return body}
+ try{const sent=JSON.stringify({task,model:cfg.model,...payload}),res=await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"application/json","X-WorldForge-Passphrase":cfg.passphrase||""},body:sent,signal:ctl?.signal,cache:"no-store",credentials:"omit"});
+  if(!res.ok){let why="";try{const j=JSON.parse((await res.text()).slice(0,2000));why=[j.error,j.detail].filter(Boolean).join(": ")}catch(e){}throw new Error("proxy answered "+res.status+(why?" ("+String(why).slice(0,220)+")":""))}const body=await res.text();wfAncientAIUsageAdd(res,cfg.model,sent.length,body.length);if(body.length>20000)throw new Error("reply too large");return body}
  finally{clearTimeout(timer)}}
 /* After time advances: the chronicler rewords in the background; the fixed wording stays wherever a rewording fails its check. */
 function wfAncientChronicleAfter(events){const cfg=wfAncientAISettings();if(!cfg.enabled||!cfg.chronicler)return;
@@ -2217,10 +2248,16 @@ function wfAncientAmbitionsHtml(){const s=gameState,A=s.ambitions||{};
 /* ----- Map: approximate area of control, playback tokens along routes, battle and siege icons where they happened.
    A token's move lasts 1.4 s from the first time it is drawn; a redraw during that time picks the animation up where it was. ----- */
 let WFAncientMoveKey=null,WFAncientMoveT0=0;
+/* M25: distinct map colours for the areas of control, so each city reads at a glance (as in Pax). Colours are a game choice, not heraldry. */
+const WF_ANCIENT_MAP_COLOURS={LAG:"#e0b04a",UMM:"#d0574a",URK:"#9a78e0",UR:"#3fb3aa",KIS:"#e0823a",NIP:"#efe6c6",ADA:"#d06fb0",SHU:"#6fa0ea",ERI:"#86cc6c"};
 function wfAncientControlLayer(layer){const g=svgEl("g",{class:"wf-control-layer","pointer-events":"none","aria-hidden":"true"}),pts=WFAncientIds.filter(id=>gameState.nations[id]).map(id=>[id,wfAncientCityPoint(id)]);
- for(const [id,[x,y]] of pts){const n=gameState.nations[id],near=Math.min(...pts.filter(q=>q[0]!==id).map(q=>Math.hypot(q[1][0]-x,q[1][1]-y))),pop=Number(n.economy?.population)||30;
-  const r=near*Math.max(0.25,Math.min(0.48,0.2+0.1*Math.sqrt(pop/30))),lord=n.overlord||n.governedBy||null,owner=lord||gameState.provinces[wfHome(id)]?.controller||id,col=gameState.nations[owner]?.color||"#999";
-  const c=svgEl("circle",{cx:x,cy:y,r,class:"wf-control"+(lord?" wf-control-tributary":""),fill:col,stroke:col,"data-control":id,"data-colour-of":owner});const t=svgEl("title");t.textContent="Approximate area of control of "+wfShort(id)+(lord?", a tributary of "+wfShort(lord):"")+" (a game estimate, not a border)";c.appendChild(t);g.appendChild(c)}
+ /* Each area is a circle sized by population, cut where it meets a neighbour's (halfway between the two cities), so areas touch instead of overlapping. Still a game estimate, not a border. */
+ const nearest=pts.map(([id,[x,y]])=>Math.min(...pts.filter(q=>q[0]!==id).map(q=>Math.hypot(q[1][0]-x,q[1][1]-y)))).sort((a,b)=>a-b),base=nearest[Math.floor(nearest.length/2)]||1;
+ const clip=(poly,[ax,ay],[bx,by])=>{const mx=(ax+bx)/2,my=(ay+by)/2,nx=bx-ax,ny=by-ay,side=([x,y])=>(x-mx)*nx+(y-my)*ny,out=[];for(let k=0;k<poly.length;k++){const P=poly[k],Q=poly[(k+1)%poly.length],sp=side(P),sq=side(Q);if(sp<=0)out.push(P);if((sp<0&&sq>0)||(sp>0&&sq<0)){const t=sp/(sp-sq);out.push([P[0]+(Q[0]-P[0])*t,P[1]+(Q[1]-P[1])*t])}}return out};
+ for(const [id,[x,y]] of pts){const n=gameState.nations[id],pop=Number(n.economy?.population)||30,R=base*0.75*Math.max(0.7,Math.min(1.5,Math.sqrt(pop/30)));
+  const lord=n.overlord||n.governedBy||null,owner=lord||gameState.provinces[wfHome(id)]?.controller||id,col=WF_ANCIENT_MAP_COLOURS[owner]||gameState.nations[owner]?.color||"#999";
+  let poly=Array.from({length:40},(_,k)=>[x+R*Math.cos(k/40*2*Math.PI),y+R*Math.sin(k/40*2*Math.PI)]);for(const [oid,q] of pts)if(oid!==id&&poly.length)poly=clip(poly,[x,y],q);if(poly.length<3)continue;
+  const c=svgEl("path",{d:"M"+poly.map(q=>q[0].toFixed(3)+" "+q[1].toFixed(3)).join("L")+"Z",class:"wf-control"+(lord?" wf-control-tributary":""),fill:col,stroke:col,"data-control":id,"data-colour-of":owner});const t=svgEl("title");t.textContent="Approximate area of control of "+wfShort(id)+(lord?", a tributary of "+wfShort(lord):"")+" (a game estimate, not a border)";c.appendChild(t);g.appendChild(c)}
  layer.appendChild(g)}
 /* Milestone 7: who is at war with whom (red dashed line, crossed spears) and who pays tribute to whom (dotted line in the overlord's colour, arrow towards the overlord).
    Drawn from gameState only, so the map changes the moment a war starts, a city submits or a peace is made. */
@@ -2478,18 +2515,54 @@ function wfAncientRulesInterpret(text,F){
  const better=fixed.orders.length>base.orders.length||(!base.orders.length&&!base.question&&!!fixed.question)||(fixed.orders.length===base.orders.length&&fixed.notUnderstood.length<base.notUnderstood.length);
  return wfAncientNoNothing(better?{...fixed,fixes:read}:base,F,text)}
 function wfAncientNoNothing(r,F,text){
- if(r.orders.length||r.question||!String(text||"").trim())return r;const q=wfAncientNorm(text),C=F.cities,best=Object.keys(C).filter(id=>!C[id].atWar).sort((a,b)=>C[b].relations-C[a].relations)[0],sh=id=>C[id].name.replace(/ (City-State|Polity)$/,"");
+ if(r.orders.length||r.question||!String(text||"").trim())return r;const q=wfAncientNorm(text),C=F.cities;
+ /* In a chat, a question or a greeting is conversation: the ruler answers it, nothing is drafted. */
+ if(F.chatWith&&(/\?\s*$/.test(String(text))||/^\s*(how|what|why|who|when|where|is|are|do|does|did|can|could|will|would|have|has|hello|hail|greetings|good (morning|day|evening)|hi|hey|thank|thanks)\b/.test(q)))return {...r,notUnderstood:[],talk:true,reply:""};
+ const best=F.chatWith&&C[F.chatWith]&&!C[F.chatWith].atWar?F.chatWith:Object.keys(C).filter(id=>!C[id].atWar).sort((a,b)=>C[b].relations-C[a].relations)[0];const sh=id=>C[id].name.replace(/ (City-State|Polity)$/,"");
  const ch=[];if(/\b(grain|food|hungry|hunger|famine|stores?|eat|bread|barley)\b/.test(q))ch.push({label:"Increase grain stores",text:"Increase grain stores"});
  if(/\b(war|fight|army|enemy|enemies|attack|soldiers|battle|danger|threat)\b/.test(q)||F.atWar.length)ch.push(F.atWar.length?{label:"Win the war",text:"Win the war"}:{label:"Get ready to defend the city",text:"Get ready to defend the city"});
  if(best)ch.push({label:"Make friends with "+sh(best),text:"Make friends with "+sh(best)});ch.push({label:"Grow the economy",text:"Grow the economy"});
  if(!F.atWar.length&&!ch.some(c=>/defend/.test(c.text)))ch.push({label:"Get ready to defend the city",text:"Get ready to defend the city"});
  return {...r,question:"I couldn't turn that into an order. Did you mean one of these?",choices:ch.slice(0,3),reply:r.reply}}
+function wfAncientChatRephrase(cl,F){
+ const q=wfAncientNorm(cl),t=wfAncientFindTargetF(q,F),nm=t?" with "+F.cities[t].name:"";
+ if(!t&&/\b(prepare|get ready|be ready|ready ourselves|make ready)\b.*\b(war|fight|battle|attack)\b|^\s*(prepare|ready) for war\s*$/.test(q))return "get ready to defend the city";
+ if(/\b(grow|increase|boost|raise|expand)\b.*\b(population|people|numbers|city size)\b|\bmore people\b|\bbigger city\b/.test(q))return "grow the economy";
+ if(/\b(war|attack|march|peace|truce)\b/.test(q)&&!/\bor\b/.test(q))return cl;
+ if(/\b(will|would|could|can) you (be|become) (my|our) all(y|ies)\b|\b(let us|shall we|we should|we must) (be|become) allies\b|\bbe (my|our) all(y|ies)\b|\b(ally|allied) with (me|us)\b|\bstand with (me|us)\b|\bform an alliance\b/.test(q))return "propose an alliance"+nm;
+ if(/\b(let us|shall we|we should|i want to|we want to|we wish to|i wish to|will you|would you)\s+(trade|exchange goods|open trade)\b|\btrade with (me|us)\b|\btrade (grain|silver|goods)\b/.test(q)&&!/\bpropose\b/.test(q))return "propose a trade agreement"+nm;
+ const m=cl.match(/^\s*(?:now\s+|so\s+)?(?:give|send|pay|hand over|bring)\s+(?:me|us)\b(.*)$/i);
+ if(m){const rest=m[1].replace(/\s*,?\s*\b(or|otherwise)\b.*$/i,"").trim();return "demand "+(rest||"tribute")+(t&&!new RegExp(F.cities[t].name.split(" ")[0],"i").test(rest)?nm.replace(" with "," from "):"")}
+ return cl}
+/* M26: orders aimed at every city at once, the disputed fields, and making a city a tributary. */
+function wfAncientSpecialClause(cl,F){const q=wfAncientNorm(cl),C=F.cities,sh=id=>(C[id]?.name||id).replace(/ (City-State|Polity|Settlement)$/,""),ids=Object.keys(C);
+ if(/\b(all|every|each)\b[^.]*\b(cit(y|ies)|neighbou?rs?|states|rulers)\b|\b(everyone|everybody|all of them)\b/.test(q)){
+  const free=ids.filter(id=>!C[id].atWar).sort((a,b)=>C[b].relations-C[a].relations);
+  if(/\btrade\b/.test(q)){const list=free.filter(id=>!C[id].trade&&C[id].relations>=-10).slice(0,4);return list.length?{orders:list.map(id=>({type:"propose_treaty",treatyType:"trade",targetNation:id})),advice:list.length<free.length?["Trade proposals go to the "+list.length+" friendliest cities without a trade agreement; cities at war or with bad relations are left out."]:[]}:{question:"Every city you could trade with already has an agreement with you, or is hostile. What should we do instead?",choices:[{label:"Grow the economy",text:"Grow the economy"}]}}
+  if(/\b(relations|friends?|friendship|envoys?|gifts?|goodwill|peace with)\b/.test(q)){const list=free.slice(0,3);if(list.length)return {orders:list.map(id=>({type:"improve_relations",targetNation:id})),advice:["Envoys go to the three friendliest cities first ("+list.map(sh).join(", ")+"); send more next month if you can spare the silver."]}}}
+ const fld=Object.values(WF_ANCIENT_FIELDS).find(f=>new RegExp(f.name.toLowerCase().replace("'","'?")).test(q));
+ if(fld&&/\b(take|seize|occupy|reclaim|retake|recover|capture|conquer|claim|win|get)\b/.test(q)){const holder=gameState.borderFields?.[fld.id]?.holder,P=F.player.id;
+  if(holder===P)return {question:"You already hold the "+fld.title+". Keep them safe?",choices:[{label:"Keep 2 levy units at home",text:"Keep at least 2 levy units at home"},{label:"Fortify the city",text:"Fortify the city"}]};
+  if(holder&&C[holder])return {question:"The "+fld.title+" are held by "+sh(holder)+". Taking them means war, or terms after a war. What should we do?",choices:[{label:"Declare war on "+sh(holder)+" and march the levy",text:"Declare war on "+sh(holder)+" and march the levy on "+sh(holder)},{label:"Raise the levy first",text:"Raise the levy"},{label:"Demand 8 grain tribute from "+sh(holder),text:"Demand 8 grain from "+sh(holder)}]}}
+ const tgt=wfAncientFindTargetF(q,F);
+ if(tgt&&/\b(vassals?|tributar(y|ies)|submit|submission|bow to us|kneel|our subjects?|subject city)\b/.test(q)){const def=C[tgt].defence;
+  return {question:"A city becomes a tributary when it is defeated or overawed. "+sh(tgt)+"'s city defence is "+wfFmt(def)+". What should we do?",choices:[{label:"Demand 8 grain tribute from "+sh(tgt),text:"Demand 8 grain from "+sh(tgt)},{label:"Declare war on "+sh(tgt)+" and march the levy",text:"Declare war on "+sh(tgt)+" and march the levy on "+sh(tgt)},{label:"Raise the levy first",text:"Raise the levy"}]}}
+ return null}
+function wfAncientChatCallToArms(cl,F,defTarget){
+ if(!defTarget)return null;const q=wfAncientNorm(cl);
+ if(!/\b(join (me|us)|help (me|us)|fight (with|beside|alongside) (me|us)|march with (me|us)|come to (my|our) aid|stand with (me|us))\b.*\b(against|on|in the war)\b/.test(q))return null;
+ const rest=q.replace(new RegExp("(^|[^a-z-])("+(F.cities[defTarget]?.aliases||[]).join("|")+")(?![a-z-])","g")," ");const e=wfAncientFindTargetF(rest,F);
+ return e&&e!==defTarget?{type:"call_to_arms",targetNation:e,ally:defTarget}:null}
 function wfAncientRulesInterpretRaw(text,F){
  const defTarget=F.chatWith||null,orders=[],understood=[],notUnderstood=[],advice=[],offers=[];let question=null,choices=null;
  const words=s=>(wfAncientNorm(s).match(/[a-z][a-z'-]*|\d+(?:\.\d+)?/g)||[]);
  for(let cl of wfAncientSplitClauses(text)){
   /* In a chat, "No, …" refuses what that city is waiting on you to answer, and the rest is read on its own. */
   if(defTarget){const m=cl.match(/^\s*(no|never|we refuse|not a chance|absolutely not)\b[\s,.!]*/i),tr=m&&F.awaitingAnswer.find(t=>t.from===defTarget);if(tr){if(!orders.some(o=>o.treatyId===tr.treatyId)){const o={type:"respond_treaty",treatyId:tr.treatyId,decision:"reject"};orders.push(o);understood.push({clause:cl,order:o})}cl=cl.slice(m[0].length);if(!cl.trim())continue}}
+  /* M21: everyday diplomatic phrasing ("will you be my ally?", "let us trade", "give me 5 silver or face war", "join us against Umma"). */
+  {const ca=wfAncientChatCallToArms(cl,F,defTarget);if(ca){if(!orders.some(o=>o.type==="call_to_arms"&&o.targetNation===ca.targetNation)){orders.push(ca);understood.push({clause:cl,order:ca})}continue}
+   const sp=wfAncientSpecialClause(cl,F);if(sp){if(sp.question){if(!question){question=sp.question;choices=sp.choices}continue}for(const o of sp.orders)if(!orders.some(x=>x.type===o.type&&x.targetNation===o.targetNation&&x.treatyType===o.treatyType)){orders.push(o);understood.push({clause:cl,order:o})}if(sp.advice)advice.push(...sp.advice);continue}
+   cl=wfAncientChatRephrase(cl,F)}
   const r=wfAncientRulesClause(cl,F,defTarget);let got=r.orders;if(r.advice)advice.push(...r.advice);if(r.offers)for(const x of r.offers)if(!offers.some(y=>y.text===x.text))offers.push(x);
   if(r.question){if(!question){question=r.question;choices=r.choices}else if(r.question!==question)notUnderstood.push("“"+cl+"” (answer the question above first)");continue}
   const ws=words(cl);let left=r.goal?[]:ws.filter(w=>!wfAncientWordUsed(w,got,F));
@@ -2539,13 +2612,42 @@ function wfAncientAISettings(){let o={};try{o=JSON.parse(localStorage.getItem(WF
 function wfAncientSaveAISettings(v){const o={enabled:!!v.enabled,engine:v.engine==="mock"?"mock":"remote",url:String(v.url||"").trim(),model:String(v.model||"").trim(),modelChosen:!!String(v.model||"").trim(),remember:!!v.remember,chronicler:!!v.chronicler,voices:!!v.voices};
  try{localStorage.setItem(WF_ANCIENT_AI_KEY,JSON.stringify(o))}catch(e){}WFAncientAIPass=String(v.passphrase||"");
  try{if(o.remember&&WFAncientAIPass)localStorage.setItem(WF_ANCIENT_AI_PASS_KEY,WFAncientAIPass);else localStorage.removeItem(WF_ANCIENT_AI_PASS_KEY)}catch(e){}}
+
+/* ----- M22: AI spending counter (like Pax's coin balance). Kept on this device apart from saves; never sent anywhere. ----- */
+const WF_ANCIENT_AI_USAGE_KEY="worldforge-ai-usage";
+/* US dollars per million tokens [input, output], from OpenAI's pricing page, checked December 2026. Cached input is counted at the full input price, so the counter errs on the high side. */
+const WF_ANCIENT_AI_PRICES={"gpt-5.4-mini":[0.75,4.5],"gpt-5-mini":[0.25,2],"gpt-5-nano":[0.05,0.4]};
+function wfAncientAIUsageGet(){let u={};try{u=JSON.parse(localStorage.getItem(WF_ANCIENT_AI_USAGE_KEY)||"{}")||{}}catch(e){}const n=k=>Math.max(0,Number(u[k])||0);
+ return {budget:n("budget"),spent:n("spent"),inTok:n("inTok"),outTok:n("outTok"),calls:n("calls"),estimated:n("estimated"),unpriced:n("unpriced"),unpricedModel:String(u.unpricedModel||""),since:String(u.since||new Date().toISOString().slice(0,10))}}
+function wfAncientAIUsageSave(u){try{localStorage.setItem(WF_ANCIENT_AI_USAGE_KEY,JSON.stringify(u))}catch(e){}wfAncientSyncAICoin()}
+function wfAncientAIUsageAdd(res,model,sentChars,gotChars){
+ const h=res&&res.headers&&typeof res.headers.get==="function"?res.headers.get("X-WorldForge-Usage"):null,m=/^(\d+),(\d+)/.exec(h||"");let i,o,est=false;
+ /* An older proxy sends no token counts: estimate from the text sizes plus the fixed instructions and schema (~2,500 tokens) and some reasoning (~600). */
+ if(m){i=+m[1];o=+m[2]}else{i=Math.round(sentChars/3.5)+2500;o=Math.round(gotChars/3.5)+600;est=true}
+ const u=wfAncientAIUsageGet(),pr=WF_ANCIENT_AI_PRICES[model];u.calls++;u.inTok+=i;u.outTok+=o;if(est)u.estimated++;
+ if(pr)u.spent+=i/1e6*pr[0]+o/1e6*pr[1];else{u.unpriced++;u.unpricedModel=String(model||"").slice(0,40)}wfAncientAIUsageSave(u);return {i,o,est}}
+function wfAncientMoney(x){return "$"+(x<10?x.toFixed(3):x.toFixed(2))}
+function wfAncientAIUsageText(){const u=wfAncientAIUsageGet(),c=wfAncientAISettings(),pr=WF_ANCIENT_AI_PRICES[c.model],d=new Date(u.since+"T12:00:00Z");
+ const since=isNaN(d)?u.since:d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}),f=x=>Math.round(x).toLocaleString("en-GB");
+ return "Since "+since+": "+f(u.calls)+" AI call"+(u.calls===1?"":"s")+" · "+f(u.inTok)+" tokens in · "+f(u.outTok)+" out ≈ "+wfAncientMoney(u.spent)+(u.budget?" of "+wfAncientMoney(u.budget)+" ("+wfAncientMoney(Math.max(0,u.budget-u.spent))+" left)":"")+". "+
+  (pr?"Prices used for "+c.model+": $"+pr[0]+" in / $"+pr[1]+" out per million tokens (checked December 2026). ":c.model?"This game has no price for “"+c.model+"”: its tokens are counted, its dollars are not. ":"")+
+  (u.estimated?f(u.estimated)+" call"+(u.estimated===1?" was":"s were")+" estimated because your proxy sends no token counts: paste the new worker.js into Cloudflare for exact counts. ":"")+
+  "This is an estimate. Your real balance is on platform.openai.com under Settings → Billing."}
+/* M24: like Pax's date pill, the date in the top bar takes you back one step (the rewind kept in World settings). */
+function wfAncientSyncDatePill(){const d=$("hudDate")?.parentElement;if(!d)return;const n=wfAncientMode()?wfAncientRewindList().length:0;d.classList.toggle("wf-can-rewind",n>0);d.setAttribute("role","button");d.setAttribute("aria-label",n?"Date. Tap to go back one step ("+n+" kept).":"Date");
+ if(!d.dataset.wfPill){d.dataset.wfPill="1";d.addEventListener("click",()=>{if(!wfAncientMode())return;if(wfAncientRewindList().length){openContextPanel("ancientSettings");wfAncientAskRewind()}else wfAncientToast("Nothing to go back to yet: a step is kept each time you advance time.")})}}
+function wfAncientSyncAICoin(){const gs=$("gameScreen");if(!gs)return;let b=$("wfAICoin");const c=wfAncientAISettings(),on=wfAncientMode()&&c.enabled&&c.engine==="remote"&&gameState.ui?.screen!=="menu";
+ if(!b){b=document.createElement("button");b.id="wfAICoin";b.type="button";b.className="wf-ai-coin";b.addEventListener("click",()=>{openContextPanel("ancientSettings");setTimeout(()=>$("wfAIBudget")?.scrollIntoView({block:"center"}),60)});gs.appendChild(b)}
+ const u=wfAncientAIUsageGet(),left=u.budget-u.spent;b.hidden=!on;b.classList.toggle("low",!!u.budget&&left<=u.budget*0.1);
+ b.textContent=u.budget?"🪙 "+wfAncientMoney(Math.max(0,left)):"🪙 "+wfAncientMoney(u.spent)+" used";
+ b.title=u.budget?"Estimated AI credit left. Tap for details.":"Estimated AI spending. Tap to enter the credit you added.";b.setAttribute("aria-label",b.title+" "+b.textContent.replace("🪙 ",""))}
 const WF_ANCIENT_AI_TIMEOUT=15000;
 /* Calls the player's proxy. Sends only the player's text and the facts summary. Resolves to the raw answer text, or throws. */
 async function wfAncientRemoteCall(text,F,cfg){
  if(!/^https:\/\//i.test(cfg.url)&&!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(cfg.url))throw new Error("no proxy address");
  const ctl=typeof AbortController!=="undefined"?new AbortController():null,timer=setTimeout(()=>ctl&&ctl.abort(),WF_ANCIENT_AI_TIMEOUT);
- try{const res=await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"application/json","X-WorldForge-Passphrase":cfg.passphrase||""},body:JSON.stringify({model:cfg.model,text:String(text).slice(0,600),facts:F}),signal:ctl?.signal,cache:"no-store",credentials:"omit"});
-  if(!res.ok){let why="";try{const j=JSON.parse((await res.text()).slice(0,2000));why=[j.error,j.detail].filter(Boolean).join(": ")}catch(e){}throw new Error("proxy answered "+res.status+(why?" ("+String(why).slice(0,220)+")":""))}const body=await res.text();if(body.length>20000)throw new Error("reply too large");return body}
+ try{const sent=JSON.stringify({model:cfg.model,text:String(text).slice(0,600),facts:F}),res=await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"application/json","X-WorldForge-Passphrase":cfg.passphrase||""},body:sent,signal:ctl?.signal,cache:"no-store",credentials:"omit"});
+  if(!res.ok){let why="";try{const j=JSON.parse((await res.text()).slice(0,2000));why=[j.error,j.detail].filter(Boolean).join(": ")}catch(e){}throw new Error("proxy answered "+res.status+(why?" ("+String(why).slice(0,220)+")":""))}const body=await res.text();wfAncientAIUsageAdd(res,cfg.model,sent.length,body.length);if(body.length>20000)throw new Error("reply too large");return body}
  finally{clearTimeout(timer)}}
 /* The one entry point. Returns {engine, offline, note, orders (bare), notUnderstood, question, choices, reply, rejected}. Never throws. */
 async function wfAncientInterpret(text,opts={}){
@@ -2620,7 +2722,7 @@ function wfAncientOrderEffect(order,prior=gameState.pendingOrders){
   if(B.nations[P].overlord===t)warn.push("Breaking the tribute costs 20 relations with "+wfShort(t)+" and 8 with each of its allies. Risk: your strength "+wfFmt(mine)+" against "+wfFmt(theirs)+(mine<theirs?" — "+wfShort(t)+" is stronger.":"."));
   else if(mine<theirs)warn.push(wfShort(t)+" is stronger on its own ground ("+wfFmt(theirs)+" against "+wfFmt(mine)+").")}
  if(order.type==="assault_city"&&t){const atk=wfAncientFieldPower(B,P,{}),def=wfAncientCityDefence(B,t);lines.push("Attack "+wfFmt(atk)+" against defence "+wfFmt(def)+", each multiplied by luck between 0.8 and 1.2. A failed assault costs 30% of the levy, a successful one 18%.")}
- if(order.type==="propose_treaty"&&t){const need=order.treatyType==="alliance"?25:0,r=wfRel(B,t,P);lines.push(wfShort(t)+"'s relations with you: "+Math.round(r)+" (a "+order.treatyType+" needs "+need+" or more).")}
+ if(order.type==="propose_treaty"&&t){const need=order.treatyType==="alliance"?25:0,r=wfRel(B,t,P);lines.push(wfShort(t)+"'s relations with you: "+Math.round(r)+" ("+(order.treatyType==="alliance"?"an alliance":"a "+order.treatyType+" agreement")+" needs "+need+" or more).")}
  if(order.type==="ask_relief"&&t){const fv=wfAncientForecast(B,P),cut=fv.grossHarvest*wfR.tributeShare*(1-wfR.reliefShare),d=wfAncientReliefDecision(B,t,P);lines.push("Tribute on the next harvest: "+Math.round(wfR.tributeShare*100)+"% → "+Math.round(wfR.tributeShare*wfR.reliefShare*100)+"% (about "+wfFmt(cut)+" grain kept).");lines.push(wfShort(t)+" would probably "+(d.accept?"agree":"refuse")+": "+d.why.join("; ")+".")}
  if(order.type==="respond_treaty"){const tr=B.treaties.find(x=>x.id===order.treatyId);if(tr?.type==="demand"){const p=tr.proposedBy;if(order.decision==="accept")lines.push("If you accept: "+wfAncientDemandEffect(B,tr.terms,P)+".");else warn.push(wfShort(p)+" may declare war next month: its strength "+wfFmt(wfAncientFieldPower(B,p,{}))+" against your city defence "+wfFmt(wfAncientCityDefence(B,P))+".")}
   if(tr?.type==="call_to_arms"&&order.decision==="reject")warn.push("Refusing your ally costs 15 relations with "+wfShort(tr.proposedBy)+", 5 with the rest of its side, and leaves a grievance for 12 months.");
@@ -2962,9 +3064,69 @@ function wfAncientAISettingsHtml(){const c=wfAncientAISettings();return `<h4>AI 
 <p class="muted tiny">Suggestions (small, low-cost OpenAI models as of late 2026): ${WF_ANCIENT_MODEL_SUGGESTIONS.join(", ")}. Model names and prices change: check current prices on OpenAI's pricing page before choosing, and add the same name to ALLOWED_MODELS on your proxy. With AI on and no model chosen, the built-in parser is used.</p>
 <label class="wf-switch tiny"><input type="checkbox" id="wfAIChron" ${c.chronicler?"checked":""}> AI chronicler: rewords the Chronicle after each step. Every rewording is checked against the record (same numbers and names, no new events); any that fails keeps the fixed wording.</label>
 <label class="wf-switch tiny"><input type="checkbox" id="wfAIVoices" ${c.voices?"checked":""}> Rival voices: rival rulers answer in Chats in their own words, from their figures, the ledger and their game persona only. A voice cannot promise anything or change anything; one that fails the check is replaced by the scripted words.</label>
-<div class="actiongrid"><button id="wfAISave" class="primary">Save interpreter settings</button><button id="wfAITest">Test connection</button></div><p id="wfAIStatus" class="muted tiny"></p>`}
+<div class="actiongrid"><button id="wfAISave" class="primary">Save interpreter settings</button><button id="wfAITest">Test connection</button></div><p id="wfAIStatus" class="muted tiny"></p>
+<label class="tiny">AI CREDIT COUNTER: YOUR OPENAI BALANCE NOW ($)<input id="wfAIBudget" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 5.00" value="${wfAncientAIUsageGet().budget?wfAncientAIUsageGet().budget:""}"></label>
+<div class="actiongrid"><button id="wfAIBudgetSave">Count down from this</button><button id="wfAIUsageReset">Reset counter</button></div><p id="wfAIUsage" class="muted tiny">${escapeText(wfAncientAIUsageText())}</p>`}
 function wfAncientAIFill(){const c=wfAncientAISettings();if($("wfAIUrl"))$("wfAIUrl").value=c.url;if($("wfAIModel"))$("wfAIModel").value=c.model}
 function wfAncientAIRead(){const c=wfAncientAISettings(),p=$("wfAIPass")?.value||"";return {enabled:!!$("wfAIOn")?.checked,engine:$("wfAIEngine")?.value||"remote",url:$("wfAIUrl")?.value||"",model:$("wfAIModel")?.value||"",remember:!!$("wfAIRemember")?.checked,chronicler:!!$("wfAIChron")?.checked,voices:!!$("wfAIVoices")?.checked,passphrase:p||c.passphrase}}
+/* ----- M23: Ask your advisor (Pax-style quick buttons). Answers come from the game's own figures; with the AI on, free questions also get its reading. Nothing is queued from here. ----- */
+function wfAncientAdvisorAnswer(kind,s=gameState){const P=s.playerNation,n=s.nations[P],e=n.economy,f=wfAncientForecast(s,P),sh=wfShort,L=[];
+ if(kind==="summary"){
+  L.push(dateLabel()+": "+n.name+" under "+n.government.leader+".");
+  L.push("Storehouses: "+wfFmt(e.grain)+" grain, about "+wfFmt(f.cover)+" months. Next harvest in "+f.monthsToHarvest+" month"+(f.monthsToHarvest===1?"":"s")+", about "+wfFmt(f.expectedHarvest,0)+" grain expected.");
+  L.push("Population "+wfFmt(e.population)+" · levy "+wfFmt(e.levy)+" units · stability "+Math.round(n.stats.stability)+" · irrigation "+wfFmt(e.irrigation)+" · temple works "+wfFmt(e.temples||0)+" · silver "+wfFmt(e.silver)+".");
+  const others=WFAncientIds.filter(id=>id!==P&&s.nations[id]),friends=others.filter(id=>wfAllied(s,P,id)||wfRel(s,P,id)>=20),rivals=others.filter(id=>wfRel(s,P,id)<0).sort((a,b)=>wfRel(s,P,a)-wfRel(s,P,b));
+  L.push((friends.length?"Friends: "+friends.map(id=>sh(id)+" ("+Math.round(wfRel(s,P,id))+(wfAllied(s,P,id)?", allied":"")+")").join(", ")+". ":"No close friends yet. ")+(rivals.length?"Unfriendly: "+rivals.map(id=>sh(id)+" ("+Math.round(wfRel(s,P,id))+")").join(", ")+".":"No city is unfriendly."));
+  const tp=wfAncientActiveTradePartners(s,P);L.push(tp.length?"Trade agreements with "+tp.map(sh).join(", ")+".":"No trade agreement.");
+  const wars=wfAncientWarsOf(s,P);L.push(wars.length?wars.map(w=>"At war with "+w.sides[wfAncientSide(w,P)==="A"?"B":"A"].map(sh).join(", ")+" (war score "+Math.round(wfAncientWarScore(w,P))+")").join(". ")+".":"At peace.");
+  const tribs=WFAncientIds.filter(id=>s.nations[id]?.overlord===P);if(n.overlord)L.push("You pay tribute to "+sh(n.overlord)+".");if(tribs.length)L.push(tribs.map(sh).join(", ")+(tribs.length>1?" pay":" pays")+" you tribute.");
+  for(const k of (s.ambitions?.chosen||[])){const g=wfAncientAmbitionProgress(s,k);L.push("Goal “"+WF_ANCIENT_AMBITIONS[k].short+"”: "+g.pct+"% ("+g.text+").")}
+  return {title:"Game summary",lines:L}}
+ if(kind==="threats"){
+  for(const d of s.treaties.filter(t=>t.type==="demand"&&t.status==="proposed"&&t.proposedTo===P))L.push("⚠ "+sh(d.proposedBy)+" demands "+wfAncientDemandText(s,d.terms)+" and threatens war. Answer in Chats.");
+  for(const w of wfAncientWarsOf(s,P)){const sc=Math.round(wfAncientWarScore(w,P));L.push("⚠ War with "+w.sides[wfAncientSide(w,P)==="A"?"B":"A"].map(sh).join(", ")+": war score "+(sc>0?"+":"")+sc+".")}
+  const def=wfAncientCityDefence(s,P);for(const t of wfAncientThreats(s,P).slice(0,3))L.push(wfAncientPolityName(t.id)+": levy strength "+wfFmt(t.strength)+" against your city defence "+wfFmt(def)+" (relations "+Math.round(t.rel)+(t.atWar?", at war":"")+")."+(t.strength>def?" It could beat you at your walls.":""));
+  if(f.beforeHarvest<0)L.push("⚠ Grain runs out about "+Math.max(0,Math.floor(f.cover))+" months from now, before the harvest.");
+  if(n.overlord)L.push("You are a tributary of "+sh(n.overlord)+": "+Math.round(wfR.tributeShare*100)+"% of each harvest goes to it.");
+  if(e.blockaded)L.push("⚠ "+sh(e.blockadedBy)+" is blockading the city.");
+  if(!L.length)L.push("No neighbour is hostile now, and the storehouses will last to the harvest. Your city defence is "+wfFmt(def)+".");
+  return {title:"Threats",lines:L}}
+ return {title:"Strategic advice",lines:wfAncientAdvisorNotes(s).slice(0,4)}}
+/* For a question that names an order ("Should I build canals?"), say what it costs and whether the game's rules allow it now. */
+function wfAncientAdvisorJudge(entry,orders,text){const fin=[];for(const o of orders.slice(0,4)){try{fin.push(wfAncientFinishOrder(o))}catch(e){}}if(!fin.length)return;
+ const checked=wfAncientPrepare(fin);entry.title=fin.length===1?fin[0].label:"Your question";entry.lines=checked.map(x=>x.order.label+": "+wfAncientCostText(WF_ANCIENT_ORDERS[x.order.type]||{})+". "+(x.err?"Not possible now: "+x.err:"The rules allow it now."));
+ const adv=wfAncientMilitaryAdvice(fin,gameState);if(adv.length)entry.lines.push(...adv.slice(0,2));entry.lines.push(...wfAncientAdvisorNotes(gameState).slice(0,1));
+ if(checked.some(x=>!x.err)){entry.suggest=checked.filter(x=>!x.err).map(x=>x.order.label);entry.text=text}}
+function wfAncientAdvisorPush(entry){const u=gameState.ui;u.advisorLog=(Array.isArray(u.advisorLog)?u.advisorLog:[]).concat(entry).slice(-6);persist();renderActivePanel();setTimeout(()=>{const l=document.querySelector(".wf-adv-log");if(l)l.scrollTop=l.scrollHeight},30)}
+async function wfAncientAdvisorAsk(text){text=String(text||"").trim().slice(0,400);if(!text)return;const q=wfAncientNorm(text);
+ const kind=/\b(threats?|danger|dangers|enemy|enemies|attack|safe|worried|fear)\b/.test(q)?"threats":/\b(advice|advise|should|strategy|plan|next|what to do|help)\b/.test(q)?"advice":/\b(summary|summarise|summarize|how are we|state|lay of the land|overview|status)\b/.test(q)?"summary":null;
+ const c=wfAncientAISettings();let entry={q:text,...wfAncientAdvisorAnswer(kind||"summary")};
+ if(c.enabled){gameState.ui.advisorBusy=true;renderActivePanel();try{const r=await wfAncientInterpret(text);if(!r.offline){const extra=[...(r.reply?[r.reply]:[]),...(r.advice||[])];entry.ai=extra.slice(0,3);entry.byAI=true}
+  wfAncientAdvisorJudge(entry,r.orders||[],text)}catch(e){}gameState.ui.advisorBusy=false}
+ else wfAncientAdvisorJudge(entry,wfAncientRulesInterpret(text,wfAncientFacts(gameState)).orders,text);
+ wfAncientAdvisorPush(entry)}
+function wfAncientAdvisorAskHtml(){const log=Array.isArray(gameState.ui.advisorLog)?gameState.ui.advisorLog:[];
+ return `<div class="wf-adv-ask"><div class="wf-adv-log">${log.length?log.map((m,i)=>`<div class="wf-adv-q">${escapeText(m.q)}</div><div class="wf-adv-a"><b>${escapeText(m.title)}</b>${m.lines.map(x=>`<p>${escapeText(x)}</p>`).join("")}${m.ai&&m.ai.length?`<p class="wf-adv-ai"><span class="wf-al-ai">✨ AI</span> ${escapeText(m.ai.join(" "))}</p>`:""}${m.suggest?`<p class="tiny">Could be ordered: ${escapeText(m.suggest.join("; "))}</p><button data-adv-do="${i}">Put this in my actions</button>`:""}</div>`).join(""):`<p class="muted tiny">Ask about your realm. Answers come from the game's own figures and never change anything.</p>`}${gameState.ui.advisorBusy?'<p class="muted tiny">The advisor is thinking…</p>':""}</div>
+<div class="wf-adv-chips"><button data-adv-ask="summary">Game summary</button><button data-adv-ask="advice">Strategic advice</button><button data-adv-ask="threats">Threats</button></div>
+<div class="wf-adv-row"><input id="wfAdvText" type="text" enterkeyhint="send" autocomplete="off" placeholder="Ask your advisor…" maxlength="400"><button id="wfAdvSend" class="primary" aria-label="Ask">Ask</button></div></div>`}
+function wfAncientAdvisorNotes(s=gameState){
+ const P=s.playerNation,player=s.nations[P],pe=player.economy,pf=wfAncientForecast(s,P);
+  const notes=[],a=wfAncientArmy(s,P);
+  for(const d of s.treaties.filter(t=>t.type==="demand"&&t.status==="proposed"&&t.proposedTo===P))notes.push(`${wfAncientPolityName(d.proposedBy)} demands ${wfAncientDemandText(s,d.terms)} and threatens war. Its strength ${wfFmt(wfAncientFieldPower(s,d.proposedBy,{}))} against your city defence ${wfFmt(wfAncientCityDefence(s,P))}. Answer in Chats before ${monthNames[(d.expiresTurn-s.date.turn+s.date.month+12)%12]}; no answer counts as a refusal.`);
+  {const th=wfAncientThreats(s,P)[0],def=wfAncientCityDefence(s,P);if(th&&(pe.levy<=1e-9||pe.levy<0.5*th.strength))notes.push(`${pe.levy<=1e-9?"Your levy is 0":"Your levy ("+wfFmt(pe.levy)+") is below half of "+wfShort(th.id)+"'s strength"}: city defence ${wfFmt(def)} against ${wfAncientPolityName(th.id)}'s levy strength ${wfFmt(th.strength)} (relations ${Math.round(th.rel)}). A rival that sees a weak neighbour may send a demand and then go to war. Raising the levy by 2 units costs ${wfAncientCostText(WF_ANCIENT_ORDERS.raise_levy)}.`)}
+  if(pf.beforeHarvest<0)notes.push(`Grain will run out about ${Math.max(0,Math.floor(pf.cover))} months from now, before the ${monthNames[wfR.harvestMonth]} harvest. Release levy units, seek a trade agreement with a city that has surplus, or organise field work.${pe.rations==="lean"?" The city is already on lean rations.":" Lean rations would stretch the stores: people eat "+Math.round(wfR.leanRationCut*100)+"% less and temple offerings pause (stability −"+wfR.leanStability+" a month). Type “Put the city on lean rations” in the command box."}${(s.policies||[]).some(p=>p.kind==="grain_reserve")?"":" A standing order such as “Keep 3 months of grain” would do this by itself every month."}`);
+  else if(pf.cover<3)notes.push("Storehouse reserves are thin. A poor harvest would mean hunger."+((s.policies||[]).some(p=>p.kind==="grain_reserve")?"":" A standing order such as “Keep 3 months of grain” would put the city on lean rations by itself when the stores run low."));
+  if(pf.balance<1)notes.push(`The expected harvest (${wfFmt(pf.expectedHarvest)}) is below a year's needs (${wfFmt(pf.annualNeed)}). More canals or fewer men under arms would close the gap.`);
+  if(pf.canalsShort)notes.push("Monthly labour no longer covers canal upkeep; irrigation is silting up.");
+  if(player.stats.stability<50)notes.push("Civic stability is fragile; temple works would help.");
+  if(pe.blockaded)notes.push(wfAncientPolityName(pe.blockadedBy)+" is blockading the city: no field work, stores draining and canals damaged. Sally out if your levy is strong enough, offer peace terms, or wait for an ally.");
+  if(a&&a.provinceId!==a.homeId&&pf.monthsToHarvest<=3)notes.push(`The levy is away and the harvest is ${pf.monthsToHarvest} month${pf.monthsToHarvest===1?"":"s"} off. Men away at harvest time cost up to 40% of the crop.`);
+  for(const w of wfAncientWarsOf(s,P)){const sc=wfAncientWarScore(w,P);notes.push(`War with ${w.sides[wfAncientSide(w,P)==="A"?"B":"A"].map(wfShort).join(", ")}: war score ${sc>0?"+":""}${Math.round(sc)}. ${sc>=30?"You could demand tribute or the border fields.":sc<=-30?"Offering tribute may buy peace.":"An even war: a white peace may be possible."}`)}
+  if(player.overlord){const o=player.overlord,mine=wfAncientFieldPower(s,P,{}),theirs=wfAncientFieldPower(s,o,{home:true,walls:wfAncientWalls(s,o)});notes.push(`You pay ${Math.round(wfR.tributeShare*100)}% of each harvest to ${wfAncientPolityName(o)}. You can ask it for reduced tribute in a hungry year (Diplomacy or your city panel), or refuse the tribute and rise against it: your strength ${wfFmt(mine)} against its ${wfFmt(theirs)} at home.`)}
+  const fld=Object.values(WF_ANCIENT_FIELDS).find(f=>f.claimants.includes(P));if(fld&&s.borderFields[fld.id].holder!==P)notes.push(`${wfAncientPolityName(s.borderFields[fld.id].holder)} holds the ${fld.title}, worth about ${wfR.fieldsYield} grain a year.`);
+  if(!wfAncientActiveTradePartners(s,P).length)notes.push("You have no active trade agreement. Trade is the main source of silver and can supply grain in a shortage.");
+  if(!notes.length)notes.push("The storehouses and canals are in good order. Consider expanding irrigation or temple works while labour is available.");
+ return notes}
 function wfAncientPanelContent(key){
  const s=gameState,P=s.playerNation,player=s.nations[P],pe=player.economy,pf=wfAncientForecast(s,P),units=`<p class="muted tiny">All figures are game units, not historical measurements.</p>`;
  if(key==="country"){
@@ -3009,25 +3171,12 @@ function wfAncientPanelContent(key){
  if(key==="chats"){
   const targetIds=WFAncientIds.filter(id=>id!==P),chosen=s.ui.chatTarget&&targetIds.includes(s.ui.chatTarget)?s.ui.chatTarget:targetIds[0];s.ui.chatTarget=chosen;if(s.ui.chatUnread?.[chosen]){delete s.ui.chatUnread[chosen];setTimeout(wfAncientSyncChatBadge,0)}
   const msgs=s.chats?.[chosen]||[],incoming=s.treaties.filter(t=>t.status==="proposed"&&t.proposedTo===P&&t.proposedBy===chosen),atWar=player.diplomacy.atWarWith.includes(chosen),draft=s.ui.chatDraft&&s.ui.chatDraft.target===chosen?s.ui.chatDraft:null;
-  return {title:"Diplomatic chats",html:`<p class="muted tiny">${(()=>{const c=wfAncientAISettings();return c.enabled&&c.voices?"Rival voices are on: a ruler may answer in words written by the AI from the city's figures, the ledger and its game persona only. Each such line is checked (no new numbers or names, no promises) and marked; any that fails is replaced by the scripted words.":"Local diplomatic simulation: the rulers' replies are scripted from the game's figures, not written by an AI."})()} Your words go through the same interpreter as the command box; a proposal only happens if you confirm it as an order. Words alone never change the game.</p><label class="tiny">SPEAK WITH<select id="ancientChatTarget">${targetIds.map(id=>`<option value="${id}" ${id===chosen?"selected":""}>${escapeText(wfAncientPolityName(id))}${s.treaties.some(t=>t.status==="proposed"&&t.proposedTo===P&&t.proposedBy===id)?" •":""}${s.ui.chatUnread?.[id]?" ✉":""}</option>`).join("")}</select></label>${Object.keys(s.ui.chatUnread||{}).filter(id=>id!==chosen&&targetIds.includes(id)).map(id=>`<button class="small" data-chat-go="${id}">✉ ${escapeText(wfShort(id))} wrote to you</button>`).join(" ")}${incoming.map(wfAncientOfferCardHtml).join("")}<div class="ancient-chat-log">${msgs.map(m=>`<div class="eventrow"><small>${m.speaker==="player"?"Your envoy":escapeText(wfAncientPolityName(m.speaker))}${m.voice==="ai"?' · <span class="wf-told" title="Worded by the AI voice and checked against the facts; words only">AI voice, checked</span>':""}</small><p>${escapeText(m.text)}</p></div>`).join("")||'<p class="muted">No audience has taken place yet.</p>'}</div>${draft&&wfAncientPlanFor("chat:"+chosen)?`<div class="advisor-note wf-chat-draft"><b>Draft from your message</b>${wfAncientPlanHtml(WFAncientPlan)}<div class="actiongrid">${WFAncientPlan.checked.some(x=>!x.err)?'<button id="ancientChatConfirm" class="primary">Confirm plan</button>':""}<button id="ancientChatDiscard">Discard</button></div></div>`:""}<div class="ancient-chat-compose"><textarea id="ancientChatText" placeholder="Write to the ruler or council… e.g. I propose an alliance"></textarea><button id="ancientSendChat" class="primary">Send message</button>${atWar?`<button class="primary" data-ancient-dip="make_peace" data-target="${chosen}">Peace terms…</button>`:`<button id="ancientProposeTrade">Propose trade agreement</button><button id="ancientProposeAlliance">Propose alliance</button>`}</div>`};
+  return {title:"Diplomatic chats",html:`<p class="muted tiny">${(()=>{const c=wfAncientAISettings();return c.enabled&&c.voices?"Rival voices are on: a ruler may answer in words written by the AI from the city's figures, the ledger and its game persona only. Each such line is checked (no new numbers or names, no promises) and marked; any that fails is replaced by the scripted words.":"Local diplomatic simulation: the rulers' replies are scripted from the game's figures, not written by an AI."})()} Your words go through the same interpreter as the command box; a proposal only happens if you confirm it as an order. Words alone never change the game.</p><label class="tiny">SPEAK WITH<select id="ancientChatTarget">${targetIds.map(id=>`<option value="${id}" ${id===chosen?"selected":""}>${escapeText(wfAncientPolityName(id))}${s.treaties.some(t=>t.status==="proposed"&&t.proposedTo===P&&t.proposedBy===id)?" •":""}${s.ui.chatUnread?.[id]?" ✉":""}</option>`).join("")}</select></label>${Object.keys(s.ui.chatUnread||{}).filter(id=>id!==chosen&&targetIds.includes(id)).map(id=>`<button class="small" data-chat-go="${id}">✉ ${escapeText(wfShort(id))} wrote to you</button>`).join(" ")}${incoming.map(wfAncientOfferCardHtml).join("")}<div class="ancient-chat-log">${msgs.map(m=>`<div class="eventrow"><small>${m.speaker==="player"?"Your envoy":escapeText(wfAncientPolityName(m.speaker))}${m.voice==="ai"?' · <span class="wf-told" title="Worded by the AI voice and checked against the facts; words only">AI voice, checked</span>':""}</small><p>${escapeText(m.text)}</p></div>`).join("")||'<p class="muted">No audience has taken place yet.</p>'}</div>${draft&&wfAncientPlanFor("chat:"+chosen)&&!WFAncientPlan.talk?`<div class="advisor-note wf-chat-draft"><b>Draft from your message</b>${wfAncientPlanHtml(WFAncientPlan)}<div class="actiongrid">${WFAncientPlan.checked.some(x=>!x.err)?'<button id="ancientChatConfirm" class="primary">Confirm plan</button>':""}<button id="ancientChatDiscard">Discard</button></div></div>`:""}<div class="ancient-chat-compose"><textarea id="ancientChatText" placeholder="Write to the ruler or council… e.g. I propose an alliance"></textarea><button id="ancientSendChat" class="primary">Send message</button>${atWar?`<button class="primary" data-ancient-dip="make_peace" data-target="${chosen}">Peace terms…</button>`:`<button id="ancientProposeTrade">Propose trade agreement</button><button id="ancientProposeAlliance">Propose alliance</button>`}</div>`};
  }
  if(key==="advisor"){
-  const notes=[],a=wfAncientArmy(s,P);
-  for(const d of s.treaties.filter(t=>t.type==="demand"&&t.status==="proposed"&&t.proposedTo===P))notes.push(`${wfAncientPolityName(d.proposedBy)} demands ${wfAncientDemandText(s,d.terms)} and threatens war. Its strength ${wfFmt(wfAncientFieldPower(s,d.proposedBy,{}))} against your city defence ${wfFmt(wfAncientCityDefence(s,P))}. Answer in Chats before ${monthNames[(d.expiresTurn-s.date.turn+s.date.month+12)%12]}; no answer counts as a refusal.`);
-  {const th=wfAncientThreats(s,P)[0],def=wfAncientCityDefence(s,P);if(th&&(pe.levy<=1e-9||pe.levy<0.5*th.strength))notes.push(`${pe.levy<=1e-9?"Your levy is 0":"Your levy ("+wfFmt(pe.levy)+") is below half of "+wfShort(th.id)+"'s strength"}: city defence ${wfFmt(def)} against ${wfAncientPolityName(th.id)}'s levy strength ${wfFmt(th.strength)} (relations ${Math.round(th.rel)}). A rival that sees a weak neighbour may send a demand and then go to war. Raising the levy by 2 units costs ${wfAncientCostText(WF_ANCIENT_ORDERS.raise_levy)}.`)}
-  if(pf.beforeHarvest<0)notes.push(`Grain will run out about ${Math.max(0,Math.floor(pf.cover))} months from now, before the ${monthNames[wfR.harvestMonth]} harvest. Release levy units, seek a trade agreement with a city that has surplus, or organise field work.${pe.rations==="lean"?" The city is already on lean rations.":" Lean rations would stretch the stores: people eat "+Math.round(wfR.leanRationCut*100)+"% less and temple offerings pause (stability −"+wfR.leanStability+" a month). Type “Put the city on lean rations” in the command box."}${(s.policies||[]).some(p=>p.kind==="grain_reserve")?"":" A standing order such as “Keep 3 months of grain” would do this by itself every month."}`);
-  else if(pf.cover<3)notes.push("Storehouse reserves are thin. A poor harvest would mean hunger."+((s.policies||[]).some(p=>p.kind==="grain_reserve")?"":" A standing order such as “Keep 3 months of grain” would put the city on lean rations by itself when the stores run low."));
-  if(pf.balance<1)notes.push(`The expected harvest (${wfFmt(pf.expectedHarvest)}) is below a year's needs (${wfFmt(pf.annualNeed)}). More canals or fewer men under arms would close the gap.`);
-  if(pf.canalsShort)notes.push("Monthly labour no longer covers canal upkeep; irrigation is silting up.");
-  if(player.stats.stability<50)notes.push("Civic stability is fragile; temple works would help.");
-  if(pe.blockaded)notes.push(wfAncientPolityName(pe.blockadedBy)+" is blockading the city: no field work, stores draining and canals damaged. Sally out if your levy is strong enough, offer peace terms, or wait for an ally.");
-  if(a&&a.provinceId!==a.homeId&&pf.monthsToHarvest<=3)notes.push(`The levy is away and the harvest is ${pf.monthsToHarvest} month${pf.monthsToHarvest===1?"":"s"} off. Men away at harvest time cost up to 40% of the crop.`);
-  for(const w of wfAncientWarsOf(s,P)){const sc=wfAncientWarScore(w,P);notes.push(`War with ${w.sides[wfAncientSide(w,P)==="A"?"B":"A"].map(wfShort).join(", ")}: war score ${sc>0?"+":""}${Math.round(sc)}. ${sc>=30?"You could demand tribute or the border fields.":sc<=-30?"Offering tribute may buy peace.":"An even war: a white peace may be possible."}`)}
-  if(player.overlord){const o=player.overlord,mine=wfAncientFieldPower(s,P,{}),theirs=wfAncientFieldPower(s,o,{home:true,walls:wfAncientWalls(s,o)});notes.push(`You pay ${Math.round(wfR.tributeShare*100)}% of each harvest to ${wfAncientPolityName(o)}. You can ask it for reduced tribute in a hungry year (Diplomacy or your city panel), or refuse the tribute and rise against it: your strength ${wfFmt(mine)} against its ${wfFmt(theirs)} at home.`)}
-  const fld=Object.values(WF_ANCIENT_FIELDS).find(f=>f.claimants.includes(P));if(fld&&s.borderFields[fld.id].holder!==P)notes.push(`${wfAncientPolityName(s.borderFields[fld.id].holder)} holds the ${fld.title}, worth about ${wfR.fieldsYield} grain a year.`);
-  if(!wfAncientActiveTradePartners(s,P).length)notes.push("You have no active trade agreement. Trade is the main source of silver and can supply grain in a shortage.");
-  if(!notes.length)notes.push("The storehouses and canals are in good order. Consider expanding irrigation or temple works while labour is available.");
-  return {title:"Royal and temple advisor",html:`<p class="muted tiny">Advice is calculated from the same forecast the rival cities use.</p>${wfAncientAmbitionsHtml()}${notes.map(x=>`<div class="advisor-note"><p>${escapeText(x)}</p></div>`).join("")}${wfAncientWarOptionsHtml()}<h4>Suggested actions</h4><div class="actiongrid">${wfAncientOrderButton("build_irrigation")}${wfAncientOrderButton("improve_harvest")}${wfAncientOrderButton("release_levy")}${wfAncientOrderButton("build_temple")}</div>`};
+  const notes=wfAncientAdvisorNotes(s);
+
+  return {title:"Royal and temple advisor",html:`${wfAncientAdvisorAskHtml()}<h4>Full report</h4><p class="muted tiny">Advice is calculated from the same forecast the rival cities use.</p>${wfAncientAmbitionsHtml()}${notes.map(x=>`<div class="advisor-note"><p>${escapeText(x)}</p></div>`).join("")}${wfAncientWarOptionsHtml()}<h4>Suggested actions</h4><div class="actiongrid">${wfAncientOrderButton("build_irrigation")}${wfAncientOrderButton("improve_harvest")}${wfAncientOrderButton("release_levy")}${wfAncientOrderButton("build_temple")}</div>`};
  }
  if(key==="ancientSettings"){
   return {title:"World settings",html:`<div class="actiongrid"><button id="ancientSave">Save campaign</button><button id="ancientSlots">Save slots</button><button id="ancientExport">Export campaign save</button><button id="ancientImport">Import campaign save</button><button id="ancientExportHtml">Export playable HTML</button><button id="ancientExit">Return to main menu</button><button id="wfRewind">Go back one step<small>${wfAncientRewindList().length} kept (up to 3) · a jump counts as one</small></button></div><p class="muted tiny">The campaign is saved as one unified gameState. If Safari restricts local storage for a downloaded HTML file, use campaign export/import to keep a backup. No API credentials are stored here.</p><p class="muted tiny">Campaign seed: ${escapeText(String(wfSeed(s)))}. The same seed and the same orders always give the same campaign.${s.campaign?.rewinds?" Turns rewound so far: "+s.campaign.rewinds+".":""}</p><p id="saveFeedback" class="muted tiny"></p>${wfAncientAISettingsHtml()}`};
@@ -3075,12 +3224,13 @@ function wfAncientPlanCheck(plan){
 /* Runs the interpreter and builds a plan. where: "actions" or "chat:<city>". */
 async function wfAncientMakePlan(text,where){
  const chatWith=where.startsWith("chat:")?where.slice(5):null,res=await wfAncientInterpret(text,{chatWith});
- const plan={where,text,engine:res.engine,offline:res.offline,note:res.note,question:res.question,choices:res.choices||null,offers:(res.offers||[]).slice(),notUnderstood:res.notUnderstood||[],reply:res.reply||"",rejected:res.rejected||[],orders:[],removed:[],fixes:res.fixes||[],advice:(res.advice||[]).slice()};
+ const plan={where,text,talk:!!res.talk||(!!chatWith&&!res.orders.length&&!res.question&&res.engine!=="rules"),engine:res.engine,offline:res.offline,note:res.note,question:res.question,choices:res.choices||null,offers:(res.offers||[]).slice(),notUnderstood:res.notUnderstood||[],reply:res.reply||"",rejected:res.rejected||[],orders:[],removed:[],fixes:res.fixes||[],advice:(res.advice||[]).slice()};
  for(const o of res.orders){try{plan.orders.push(wfAncientFinishOrder(o))}catch(e){plan.notUnderstood.push("“"+o.type+"” (could not be read)")}}
  /* In a chat, only matters to settle with that city are drafted there; the rest belong in Actions. */
  if(chatWith){const keep=[],away=[];for(const o of plan.orders)((WF_ANCIENT_TARGETED.includes(o.type)&&o.targetNation===chatWith&&!["take_control","send_demand","march_levy","assault_city","sally_out"].includes(o.type))||(o.type==="respond_treaty"&&gameState.treaties.find(t=>t.id===o.treatyId)?.proposedBy===chatWith)?keep:away).push(o);
   if(away.length){plan.notUnderstood.push(away.map(o=>o.label).join("; ")+" (not something to settle with "+wfShort(chatWith)+": use the command box or Actions)");plan.movedText=text}plan.orders=keep}
- if(!plan.advice.length)plan.advice.push(...wfAncientMilitaryAdvice(plan.orders,gameState,plan.offers));
+ /* The game's own odds and march offers come first, even when the AI wrote advice of its own. */
+ {const mine=wfAncientMilitaryAdvice(plan.orders,gameState,plan.offers);if(mine.length)plan.advice=[...mine,...plan.advice]}
  return wfAncientPlanCheck(plan);
 }
 /* Odds for attacks typed plainly ("Attack Umma"): a weak or hopeless attack is never drafted silently. */
@@ -3252,6 +3402,15 @@ function wfAncientChatReply(id,plan){
   if(ok.length>1)r+=" ("+ok.length+" orders drafted from your message.)";const pv=wfAncientPersonaVoice(S,id,P);return r+(pv?" "+pv:"")}
  if(bad.length)return "The council listens, but cannot take that up: "+bad[0].err;
  const war=n.diplomacy.atWarWith.includes(P),w=war?wfAncientWarOf(S,id,P):null;
+ if(plan.talk&&!ok.length&&!bad.length){const q=wfAncientNorm(plan.text||""),e=n.economy,f=wfAncientForecast(S,id),who=wfAncientCap(wfAncientRulerName(id,S));let a;
+  if(/\b(grain|harvests?|food|stores?|storehouses?|fields?|barley|famine|hungry|crops?)\b/.test(q))a="our storehouses hold "+wfFmt(e.grain)+" grain, enough for about "+wfFmt(f.cover)+" months.";
+  else if(/\b(army|levy|soldiers?|men|war|wars|fear|afraid|strong|strength|attack|enemy|enemies|walls?)\b/.test(q))a="our levy stands at "+wfFmt(e.levy)+" units (strength "+wfFmt(wfAncientFieldPower(S,id,{home:true,walls:wfAncientWalls(S,id)}))+" behind our walls)"+(war?", and we are at war with you.":n.diplomacy.atWarWith.length?", and we are at war with "+n.diplomacy.atWarWith.map(wfShort).join(" and ")+".":", and we are at war with no one.");
+  else if(/\b(gods?|temples?|priests?|ningirsu|enlil|inanna|nanna|shara|enki|offerings?|pray)\b/.test(q))a="our temple works stand at level "+wfFmt(e.temples||0)+", and the city honours "+(WF_ANCIENT_GODS[id]||"its god")+".";
+  else if(/\b(silver|trade|merchants?|wealth|rich)\b/.test(q))a="our storehouses hold "+wfFmt(e.silver)+" silver.";
+  else if(/\b(thank|thanks)\b/.test(q))a="your thanks are received.";
+  else if(/\b(hello|hail|greetings|good|hi|hey)\b/.test(q))a="the envoys of "+wfShort(id)+" greet you.";
+  else a="the council has heard your question, but its envoys speak only of grain, levy, gods and silver.";
+  return who+" answers: "+a+" Relations stand at "+rel+"."+(rel>=20?" The council is open to proposals.":rel<=-10?" The council remains guarded.":"")}
  if(plan.question)return "The envoys ask: "+plan.question;
  const pv=wfAncientPersonaVoice(S,id,P);
  return (war?"The council receives your envoy coldly. The war score stands at "+Math.round(wfAncientWarScore(w,id))+" in our favour by our reckoning; propose terms if you want peace.":rel>=20?"The council receives your words favourably (relations "+rel+") and is willing to continue discussions.":rel<=-10?"The council hears your message but remains guarded over its interests (relations "+rel+").":"The envoys acknowledge your message (relations "+rel+") and ask for concrete proposals: trade, alliance, peace terms, a gift.")+(pv?" "+pv:"");
@@ -3318,6 +3477,9 @@ $("contextContent").addEventListener("click",e=>{
  if(b.id==="ancientChatDiscard"){WFAncientPlan=null;gameState.ui.chatDraft=null;renderActivePanel();return}
  if(b.dataset.planRemove!==undefined){wfAncientPlanRemove(Number(b.dataset.planRemove));return}
  if(b.dataset.planChoice!==undefined){wfAncientPlanChoice(Number(b.dataset.planChoice));return}  if(b.dataset.planOffer!==undefined){wfAncientPlanChoice(Number(b.dataset.planOffer),"offers");return}
+ if(b.dataset.advAsk){const k=b.dataset.advAsk,a=wfAncientAdvisorAnswer(k);wfAncientAdvisorPush({q:a.title,...a});return}
+ if(b.id==="wfAdvSend"){const t=$("wfAdvText")?.value||"";if(t.trim())wfAncientAdvisorAsk(t);return}
+ if(b.dataset.advDo!==undefined){const m=(gameState.ui.advisorLog||[])[Number(b.dataset.advDo)];if(m?.text){closeContextPanel();wfAncientDoIt(m.text)}return}
  if(b.dataset.chatGo){gameState.ui.chatTarget=b.dataset.chatGo;renderActivePanel();return}
  if(b.dataset.ancientSay){const t=$("ancientPrompt");if(t)t.value=b.dataset.ancientSay;wfAncientTranslatePanelInput(b.dataset.ancientSay);return}
  if(b.dataset.ancientExample!==undefined){const t=$("ancientPrompt");if(t){t.value=WF_ANCIENT_EXAMPLES[Number(b.dataset.ancientExample)]||"";t.focus()}return}
@@ -3328,7 +3490,9 @@ $("contextContent").addEventListener("click",e=>{
  if(b.id==="ancientExport"){const blob=new Blob([JSON.stringify(gameState,null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="WorldForge_Ancient_Campaign.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1200);return}
  if(b.id==="ancientImport"){$("saveFileInput").click();return}
  if(b.id==="ancientExportHtml"){exportPlayableHtml();return}
- if(b.id==="wfAISave"){const v=wfAncientAIRead();if(v.enabled&&v.engine==="remote"&&!/^https:\/\//i.test(v.url.trim())){$("wfAIStatus").textContent="The proxy address must start with https://.";return}wfAncientSaveAISettings(v);if($("wfAIPass"))$("wfAIPass").value="";$("wfAIStatus").textContent=v.enabled?"Saved. The command box and Chats now use the "+(v.engine==="mock"?"mock AI (test mode)":"AI interpreter, with the built-in parser as fallback")+".":"Saved. The AI interpreter is off; the built-in parser is used.";return}
+ if(b.id==="wfAIBudgetSave"){const v=Math.max(0,Number(String($("wfAIBudget")?.value||"").replace(/[$,\s]/g,""))||0);wfAncientAIUsageSave({budget:v,spent:0,inTok:0,outTok:0,calls:0,estimated:0,unpriced:0,since:new Date().toISOString().slice(0,10)});$("wfAIUsage").textContent=(v?"Counting down from "+wfAncientMoney(v)+". ":"No balance set: the counter shows spending only. ")+wfAncientAIUsageText();return}
+ if(b.id==="wfAIUsageReset"){const u=wfAncientAIUsageGet();wfAncientAIUsageSave({budget:u.budget,spent:0,inTok:0,outTok:0,calls:0,estimated:0,unpriced:0,since:new Date().toISOString().slice(0,10)});$("wfAIUsage").textContent="Counter reset. "+wfAncientAIUsageText();return}
+ if(b.id==="wfAISave"){const v=wfAncientAIRead();if(v.enabled&&v.engine==="remote"&&!/^https:\/\//i.test(v.url.trim())){$("wfAIStatus").textContent="The proxy address must start with https://.";return}wfAncientSaveAISettings(v);wfAncientSyncAICoin();if($("wfAIPass"))$("wfAIPass").value="";$("wfAIStatus").textContent=v.enabled?"Saved. The command box and Chats now use the "+(v.engine==="mock"?"mock AI (test mode)":"AI interpreter, with the built-in parser as fallback")+".":"Saved. The AI interpreter is off; the built-in parser is used.";return}
  if(b.id==="wfAITest"){const v=wfAncientAIRead(),st=$("wfAIStatus");st.textContent="Testing…";wfAncientSaveAISettings({...v,enabled:true});const t0=Date.now();
   wfAncientInterpret("Fix the canals and propose trade with Ur",{}).then(r=>{st.textContent=(r.offline?"No: "+r.note:"Yes: "+String(r.note||r.engine).replace(/\.$/,"")+" answered in "+(Date.now()-t0)+" ms with "+r.orders.length+" order"+(r.orders.length===1?"":"s")+".")+" (Nothing was queued.)"}).finally(()=>wfAncientSaveAISettings(v));return}
  if(b.id==="ancientExit"){closeContextPanel();setSimulationSpeed(0);showMainMenu();return}
@@ -3346,8 +3510,12 @@ function wfAncientFlyHome(){wfAncientMapView();applyMapView();persist()}
 $("wfRecentre")?.addEventListener("click",()=>{if(wfAncientMode())wfAncientFlyHome()});
 $("eventSequence").addEventListener("keydown",e=>{if(e.key==="ArrowRight")$("eventNext").click();if(e.key==="ArrowLeft")$("eventPrevious").click()});
 const WFAncientBaseSetScreen=setScreen;
-function wfAncientShowHint(){const h=document.querySelector("#gameScreen .map-hint");if(!h)return;h.classList.remove("faded");clearTimeout(wfAncientShowHint.timer);wfAncientShowHint.timer=setTimeout(()=>h.classList.add("faded"),8000)}
-$("worldMap").addEventListener("pointerdown",()=>{if(wfAncientMode())document.querySelector("#gameScreen .map-hint")?.classList.add("faded");if(WFAncientPlaybackTimer){wfAncientStopAuto()}if(WFAncientFlight){cancelAnimationFrame(WFAncientFlight.raf);WFAncientFlight=null;wfAncientPlaceNews();$("worldMap")?.classList.remove("wf-flying")}});
+function wfAncientShowHint(){wfAncientMapKey()}
+/* M20: the map's key is a small "ⓘ Map key" pill; a tap opens the full key. */
+function wfAncientMapKey(open){const h=document.querySelector("#gameScreen .map-hint");if(!h)return;if(open!=null)h.classList.toggle("open",!!open);h.classList.remove("faded");h.classList.add("wf-key");h.setAttribute("role","button");h.setAttribute("aria-expanded",h.classList.contains("open")?"true":"false");
+ h.innerHTML=h.classList.contains("open")?'<b>Map key</b><span><i class="k-site"></i>Sites: approximate locations</span><span><i class="k-river"></i>Rivers (dashed: debated course)</span><span><i class="k-ctrl"></i>Shading: area of control, a game estimate</span><span><i class="k-war"></i>Red dashes: at war</span><span><i class="k-trib"></i>Dotted arrow: pays tribute</span><span>Ruler’s character: ⚔ ambitious · ⛨ cautious · ✶ pious · ⚖ greedy · ♛ proud</span><small>No borders are claimed. Pinch to zoom, drag to move.</small>':'ⓘ Map key';
+ if(!h.dataset.wfKey){h.dataset.wfKey="1";h.addEventListener("click",e=>{e.stopPropagation();wfAncientMapKey(!h.classList.contains("open"))});h.addEventListener("pointerdown",e=>e.stopPropagation())}}
+$("worldMap").addEventListener("pointerdown",()=>{if(wfAncientMode()&&document.querySelector("#gameScreen .map-hint.open"))wfAncientMapKey(false);if(WFAncientPlaybackTimer){wfAncientStopAuto()}if(WFAncientFlight){cancelAnimationFrame(WFAncientFlight.raf);WFAncientFlight=null;wfAncientPlaceNews();$("worldMap")?.classList.remove("wf-flying")}});
 /* Milestone 5: in the ancient map a drag starts after 6 screen pixels. The shared map code counts 4 map units, which at Sumer's zoom is about 180 pixels
    of finger travel (more when zoomed in), so short drags did nothing and longer ones jumped. Runs in the capture phase, before the shared handler. */
 ($("worldMap").parentElement||document).addEventListener("pointermove",e=>{if(wfAncientMode()&&drag&&pointers.size===1&&!didDrag&&pointers.has(e.pointerId)&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)didDrag=true},true);

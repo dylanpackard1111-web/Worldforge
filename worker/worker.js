@@ -130,6 +130,7 @@ function cors(origin, env) {
     "Access-Control-Allow-Origin": ok ? (allowed.length ? origin : "*") : "null",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, X-WorldForge-Passphrase",
+    "Access-Control-Expose-Headers": "X-WorldForge-Usage",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin"
   };
@@ -237,7 +238,10 @@ export default {
     if (refusal) return reply(502, { error: "the model refused", detail: refusal.slice(0, 300) }, h);
     if (!text) return reply(502, { error: "empty answer" }, h);
     try { JSON.parse(text); } catch (e) { return reply(502, { error: "answer was not JSON" }, h); }
-    return reply(200, text, h);
+    // Token counts from OpenAI's own usage report, so the game can show what the AI has cost (input, output, cached input).
+    const u = out.data?.usage || {};
+    const usage = [u.input_tokens, u.output_tokens, u.input_tokens_details?.cached_tokens].map((x) => Math.max(0, Math.round(Number(x) || 0))).join(",");
+    return reply(200, text, { ...h, "X-WorldForge-Usage": usage });
   }
 };
 

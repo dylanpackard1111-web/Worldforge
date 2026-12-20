@@ -65,5 +65,26 @@ env.PASSPHRASE='changed';await pg.evaluate(()=>{gameState.pendingOrders=[];rende
 st=await pg.evaluate(()=>({q:gameState.pendingOrders.map(o=>o.type),note:WFAncientPlan?.note||''}));ok(st.q.join()==='build_irrigation','with the proxy refusing (401) the built-in parser still queues the order',JSON.stringify(st));
 ok(await pg.evaluate(()=>/wrong passphrase/.test($('wfToast')?.textContent||'')),'the fallback note gives the proxy\'s reason (here: wrong passphrase)');
 ok(await pg.evaluate(()=>/Offline: used the built-in parser/.test($('wfToast')?.textContent||'')&&!/✨ AI/.test($('wfActionLog').innerText)),'when the proxy fails, a toast says the built-in parser was used and the entry has no AI mark');
+/* M19: an AI-read war declaration still gets the game's odds and march offers, and confirming it keeps the ✨ AI mark. */
+env.PASSPHRASE='copper-reed';const WAR=JSON.parse(ORDERS);WAR.orders=[{...WAR.orders[0],type:'declare_war',targetNation:'UMM'}];WAR.advice=['The gods will judge.'];WAR.reply='The heralds go to the gate.';
+answer=b=>b.text.format.name==='worldforge_orders'?msg(JSON.stringify(WAR)):msg(JSON.stringify({reply:'So be it.'}));
+await pg.evaluate(()=>{gameState.pendingOrders=[];renderLedger()});await pg.fill('#wfCommandText','War with umma');await pg.click('#wfCommandSend');await pg.waitForTimeout(1500);
+st=await pg.evaluate(()=>({adv:(WFAncientPlan?.advice||[]).join(' | '),offers:(WFAncientPlan?.offers||[]).map(o=>o.label).join(' | '),panel:$('contextPanel')?.innerText||''}));
+ok(/does not move your levy/.test(st.adv)&&/gods will judge/.test(st.adv),'AI war plan shows the game\'s odds first and keeps the AI\'s line',st.adv);
+ok(/March the levy on Umma/.test(st.offers)&&/March the levy on Umma/.test(st.panel),'AI war plan still offers the march',st.offers);
+await pg.evaluate(()=>wfAncientPlanConfirm());st=await pg.evaluate(()=>({q:gameState.pendingOrders.map(o=>o.type+':'+o.via),log:(gameState.ui.activePanel&&closeContextPanel&&closeContextPanel(),renderLedger(),$('wfActionLog').innerHTML)}));
+ok(st.q.join()==='declare_war:ai','confirming an AI plan from the card queues it marked as read by the AI',JSON.stringify(st.q));
+/* M22: AI credit counter from the proxy's token report */
+calls=[];answer=b=>({...msg(JSON.stringify({...JSON.parse(ORDERS),orders:[JSON.parse(ORDERS).orders[0]]})),usage:{input_tokens:4000,output_tokens:1000,input_tokens_details:{cached_tokens:0}}});
+let rr=await worker.fetch(req({model:'gpt-5.4-mini',text:'Dig canals',facts:{}}),env);ok(rr.headers.get('X-WorldForge-Usage')==='4000,1000,0'&&/X-WorldForge-Usage/.test(rr.headers.get('Access-Control-Expose-Headers')||''),'worker passes OpenAI token counts in a readable header',rr.headers.get('X-WorldForge-Usage'));
+await pg.evaluate(()=>{localStorage.removeItem('worldforge-ai-usage');gameState.pendingOrders=[];renderLedger()});
+let coin=await pg.evaluate(()=>({vis:!$('wfAICoin').hidden,t:$('wfAICoin').textContent}));ok(coin.vis&&/\$0\.000 used/.test(coin.t),'with the AI on, a coin chip shows spending',JSON.stringify(coin));
+await pg.evaluate(()=>{openContextPanel('ancientSettings')});await pg.waitForTimeout(200);await pg.fill('#wfAIBudget','5');await pg.click('#wfAIBudgetSave');await pg.evaluate(()=>closeContextPanel());
+await pg.fill('#wfCommandText','Dig canals');await pg.click('#wfCommandSend');await pg.waitForTimeout(1200);
+coin=await pg.evaluate(()=>({t:$('wfAICoin').textContent,u:JSON.parse(localStorage.getItem('worldforge-ai-usage')),save:localStorage.getItem('worldforge-country-1914')||''}));
+ok(coin.u.calls===1&&coin.u.inTok===4000&&coin.u.outTok===1000&&Math.abs(coin.u.spent-0.0075)<1e-9&&/🪙 \$4\.99[23]/.test(coin.t),'one AI call at 4,000 in + 1,000 out on gpt-5.4-mini takes $0.0075 off a $5 balance',coin.t);
+ok(!coin.save.includes('worldforge-ai-usage')&&!coin.save.includes('"budget"'),'the counter is kept apart from the save');
+await pg.evaluate(()=>{openContextPanel('ancientSettings')});await pg.waitForTimeout(200);ok(/1 AI call · 4,000 tokens in · 1,000 out ≈ \$0\.008 of \$5\.000/.test(await pg.evaluate(()=>$('wfAIUsage').textContent)),'settings explain the count, the prices and that it is an estimate',await pg.evaluate(()=>$('wfAIUsage').textContent));
+await pg.evaluate(()=>{closeContextPanel();wfAncientSaveAISettings({...wfAncientAISettings(),enabled:false})});await pg.evaluate(()=>renderLedger());ok(await pg.evaluate(()=>$('wfAICoin').hidden),'with the AI off the chip is hidden');
 ok(errs.length===0,'no page errors '+errs.join(' | '));
 srv.close();await b.close();console.log(`\nWorker checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0);
