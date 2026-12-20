@@ -342,6 +342,7 @@ html.wf-in-game,body.wf-in-game{overflow:hidden;overscroll-behavior:none;height:
 .wf-al-btns{display:flex;gap:4px;flex:0 0 auto}.wf-al-btns button{min-width:34px;min-height:34px;padding:0;border-radius:9px;border:1px solid #6d7b70;background:#0e2029;color:#f2ecd9;font-size:15px}
 .wf-al-lock{flex:0 0 auto;font-size:13px;padding:6px 4px}
 .wf-al-sub{margin:2px 2px 0;font-size:11px;color:#a9b3a8}
+.wf-al-ideas{display:flex;flex-wrap:wrap;gap:6px}.wf-al-ideas .wf-al-sub{flex-basis:100%}.wf-al-ideas button{min-height:34px;padding:0 10px;border-radius:17px;border:1px solid #c9a76588;background:#1d3644;color:#f2ecd9;font-size:13px}
 .wf-direct-note{border-left:3px solid #d9b25f;padding-left:8px;color:#f6d88e}
 </style></head>
 <body>
@@ -1817,7 +1818,7 @@ function wfAncientFacts(s,opts={}){
   cities,atWar:me.diplomacy.atWarWith.slice(),allies:(me.diplomacy.allies||[]).slice(),besiegers:wfAncientBesiegers(s,P),
   awaitingAnswer:s.treaties.filter(t=>t.status==="proposed"&&t.proposedTo===P).map(t=>({treatyId:t.id,type:t.type,from:t.proposedBy,what:t.type==="demand"?wfAncientDemandText(s,t.terms):t.type==="peace"?wfAncientTermsText(s,t.terms):t.type==="call_to_arms"?"join its war against "+wfAncientPolityName(t.enemy):t.type})),
   policies:(s.policies||[]).map(p=>({id:p.id,kind:p.kind,value:p.value,text:wfAncientPolicyLabel(p)})),
-  chatWith:opts.chatWith||null,orderTypes:WF_ANCIENT_PLAYER_ORDER_TYPES.slice(),policyKinds:Object.keys(WF_ANCIENT_POLICIES),...wfAncientMilitaryFacts(s,cities)};
+  recent:(s.chronicle||[]).filter(x=>String(x.text||"").includes(wfShort(P))||/\b(war|peace|battle|siege|storm|tribute|alliance|demand|blockade)/i.test(String(x.text||""))).slice(-8).map(x=>monthNames[x.date?.month]+" "+Math.abs(Number(x.date?.year)||0)+" BCE: "+String(wfAncientTold(x)).slice(0,220)),chatWith:opts.chatWith||null,orderTypes:WF_ANCIENT_PLAYER_ORDER_TYPES.slice(),policyKinds:Object.keys(WF_ANCIENT_POLICIES),...wfAncientMilitaryFacts(s,cities)};
 }
 /* Milestone 5: strengths and odds (game estimates) for the goal recipes, the war options and any AI interpreter. Figures only. */
 function wfAncientMilitaryFacts(s,cities){
@@ -2252,7 +2253,7 @@ function wfAncientVoiceFacts(s,id){const P=s.playerNation,n=s.nations[id],e=n.ec
  return {city:{id,name:n.name,short:wfShort(id),ruler:wfAncientRulerName(id,s),persona:wfAncientPersonaKey(s,id)||"none",personaLine:wfAncientPersona(s,id).line,god:WF_ANCIENT_GODS[id]||null},
   player:{id:P,name:s.nations[P].name,short:wfShort(P),strength:r1(wfAncientFieldPower(s,P,{}))},
   figures:{relations:Math.round(wfRel(s,id,P)),levy:r1(e.levy),strength:r1(wfAncientFieldPower(s,id,{})),cityDefence:r1(wfAncientCityDefence(s,id)),grain:r1(e.grain),storeMonths:r1(f.cover),silver:r1(e.silver),temples:r1(e.temples||0),stability:Math.round(n.stats.stability),walls:r1(wfAncientWalls(s,id)),atWarWithYou:!!w,warScore:w?Math.round(wfAncientWarScore(w,id)):null,allies:(n.diplomacy.allies||[]).filter(x=>s.nations[x]).map(wfShort),overlord:n.overlord?wfShort(n.overlord):null},
-  ledger:(s.ledger||[]).filter(x=>x.parties?.includes(id)&&x.parties?.includes(P)).slice(-8).map(x=>x.text+" ("+x.status+")")}}
+  ledger:(s.ledger||[]).filter(x=>x.parties?.includes(id)&&x.parties?.includes(P)).slice(-8).map(x=>x.text+" ("+x.status+")"),recent:(s.chronicle||[]).filter(x=>(x.nations||x.parties||[]).includes?.(id)||String(x.text||"").includes(wfShort(id))).slice(-5).map(x=>String(wfAncientTold(x)).slice(0,200))}}
 const WF_ANCIENT_PROMISE=/\b(we|i)\s+(will|shall|promise|swear|agree|accept|guarantee|pledge|vow|commit)\b|\b(we'll|i'll)\b|\b(you have|on) (our|my) word\b|\b(it is|we are) agreed\b|\bdeal\b/i;
 function wfAncientVoiceCheck(text,facts,base=""){
  if(typeof text!=="string"||!text.trim())return "the voice was empty";
@@ -3135,17 +3136,32 @@ function wfAncientUndoDirect(quiet){const d=WFAncientLastDirect;return d?wfAncie
 function wfAncientEditEntry(key){const g=wfAncientActionGroups().find(x=>x.key===key);if(!g)return;const text=g.said||g.orders.map(o=>o.label).join(" and ");wfAncientRemoveEntry(key,true);const inp=$("wfCommandText");if(inp){inp.value=text;inp.focus();try{inp.setSelectionRange(text.length,text.length)}catch(e){}}wfAncientToast("Change the words and tap Do it. Until then it is out of this turn.")}
 /* Called as time advances: what was sent is kept, locked, for the log. */
 function wfAncientLockActions(){const g=wfAncientActionGroups();gameState.ui.sentActions=g.length?{date:wfAncientDateText(gameState.date),items:g.map(x=>({said:x.said,labels:x.orders.map(o=>o.label)}))}:null;WFAncientLastDirect=null;gameState.ui.actionLogOpen=false}
+/* Milestone 16: ideas for this month (like Pax's brainstormed actions), from the same forecast the advisor uses. Each idea is a plain instruction
+   the parser reads, and only ideas whose order passes the rules now are shown. Tapping one adds it to the turn. */
+let WFAncientIdeasOpen=false;
+function wfAncientIdeas(s=gameState){const P=s.playerNation,n=s.nations[P];if(!n)return [];const e=n.economy,f=wfAncientForecast(s,P),r=wfAncientQueuedReserved(),out=[],mk=(text,o)=>{if(out.length>=4||out.some(x=>x.text===text))return;if(o&&wfAncientCheckOrder(s,P,{nationId:P,...o},r))return;if(gameState.pendingOrders.some(q=>q.type===o?.type&&(q.targetNation||null)===(o?.targetNation||null)))return;out.push({text})};
+ const others=WFAncientIds.filter(id=>id!==P&&s.nations[id]),wars=n.diplomacy.atWarWith.filter(x=>s.nations[x]),besiegers=wfAncientBesiegers(s,P)||[];
+ for(const t of besiegers){const od=wfAncientOdds(s,P,"sally",t);if(od&&od.p>=0.45)mk("Sally out against "+wfShort(t),{type:"sally_out",targetNation:t})}
+ for(const t of wars){const od=wfAncientOdds(s,P,"march",t);if(od&&od.p>=0.55)mk("March on "+wfShort(t),{type:"march_levy",targetNation:t});else if(od&&wfAncientOdds(s,P,"march",t,2)?.p>od.p+0.1)mk("Raise the levy",{type:"raise_levy"});mk("Make peace with "+wfShort(t),{type:"make_peace",targetNation:t,terms:{captives:"return"}})}
+ if(f.cover<3)mk("Put the city on lean rations",{type:"set_rations",mode:"lean"});
+ if(f.canalsShort||e.irrigation<4)mk("Dig new canals",{type:"build_irrigation"});
+ if(f.monthsToHarvest<=4)mk("Organise field work",{type:"improve_harvest"});
+ if(n.stats.stability<55)mk("Build temple works",{type:"build_temple"});
+ if(!wars.length){const trade=wfAncientActiveTradePartners(s,P),cand=others.filter(id=>!trade.includes(id)&&!wfAtWar(s,P,id)&&!s.nations[id].governedBy).sort((a,b)=>wfRel(s,P,b)-wfRel(s,P,a));if(cand[0])mk("Propose trade with "+wfShort(cand[0]),{type:"propose_treaty",targetNation:cand[0],treatyType:"trade"});
+  const cool=others.filter(id=>!wfAtWar(s,P,id)&&wfRel(s,P,id)<0).sort((a,b)=>wfRel(s,P,a)-wfRel(s,P,b));if(cool[0])mk("Send gifts to "+wfShort(cool[0]),{type:"improve_relations",targetNation:cool[0]})}
+ mk("Strengthen the city walls",{type:"fortify_city"});mk("Dig new canals",{type:"build_irrigation"});mk("Build temple works",{type:"build_temple"});
+ return out}
 function wfAncientActionHeader(){const P=gameState.playerNation;return "Your actions for "+wfShort(P)+" · "+wfAncientDateText(gameState.date)}
 function wfAncientRenderActionLog(){const gs=$("gameScreen"),bar=$("wfCommandBar");if(!gs||!wfAncientMode()||!gameState.nations?.[gameState.playerNation])return;let el=$("wfActionLog");
  const inp=$("wfCommandText");
- if(!el){el=document.createElement("div");el.id="wfActionLog";gs.appendChild(el);
-  el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.alToggle!==undefined){gameState.ui.actionLogOpen=!gameState.ui.actionLogOpen;wfAncientRenderActionLog();return}if(b.dataset.alX)wfAncientRemoveEntry(b.dataset.alX);else if(b.dataset.alEdit)wfAncientEditEntry(b.dataset.alEdit);else if(b.dataset.alEnhance){const g=wfAncientActionGroups().find(x=>x.key===b.dataset.alEnhance);if(g){wfAncientRemoveEntry(g.key,true);wfAncientTranslatePanelInput(g.said)}}})}
+ if(!el){el=document.createElement("div");el.id="wfActionLog";gs.appendChild(el);el.addEventListener("pointerdown",e=>{if(e.target.closest("[data-al-idea]"))e.preventDefault()});
+  el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.alToggle!==undefined){gameState.ui.actionLogOpen=!gameState.ui.actionLogOpen;wfAncientRenderActionLog();return}if(b.dataset.alX)wfAncientRemoveEntry(b.dataset.alX);else if(b.dataset.alEdit)wfAncientEditEntry(b.dataset.alEdit);else if(b.dataset.alIdea){WFAncientIdeasOpen=false;const inp=$("wfCommandText");if(inp)inp.blur();wfAncientDoIt(b.dataset.alIdea)}else if(b.dataset.alEnhance){const g=wfAncientActionGroups().find(x=>x.key===b.dataset.alEnhance);if(g){wfAncientRemoveEntry(g.key,true);wfAncientTranslatePanelInput(g.said)}}})}
  const groups=wfAncientActionGroups(),sent=gameState.ui.sentActions,open=gameState.ui.actionLogOpen!==false;
- const on=!!(bar&&!bar.hidden)&&!$("contextPanel")?.classList.contains("open")&&!!$("eventSequence")?.hidden&&!$("wfStepMenu")?.classList.contains("open")&&(groups.length>0||!!sent);if(!on){el.hidden=true;return}
+ const ideas=WFAncientIdeasOpen?wfAncientIdeas():[];const on=!!(bar&&!bar.hidden)&&!$("contextPanel")?.classList.contains("open")&&!!$("eventSequence")?.hidden&&!$("wfStepMenu")?.classList.contains("open")&&(groups.length>0||!!sent||ideas.length>0);if(!on){el.hidden=true;el.innerHTML="";return}
  const item=g=>`<div class="wf-al-item" data-al-key="${escapeText(g.key)}"><div class="wf-al-text">${g.said?`<p class="wf-al-said">“${escapeText(g.said)}”</p>`:""}<ul class="wf-al-orders">${g.orders.map(o=>`<li>${escapeText(o.label+wfAncientPlanCostText(o))}</li>`).join("")}</ul></div><div class="wf-al-btns">${g.said?`<button data-al-edit="${escapeText(g.key)}" aria-label="Edit">✎</button>`:""}<button data-al-x="${escapeText(g.key)}" aria-label="Remove">×</button></div></div>`;
  const locked=sent?`<p class="wf-al-sub">Sent for ${escapeText(sent.date)}: carried out, now locked.</p>${sent.items.map(x=>`<div class="wf-al-item wf-locked"><div class="wf-al-text">${x.said?`<p class="wf-al-said">“${escapeText(x.said)}”</p>`:""}<ul class="wf-al-orders">${x.labels.map(l=>`<li>${escapeText(l)}</li>`).join("")}</ul></div><span class="wf-al-lock" aria-label="Locked">🔒</span></div>`).join("")}`:"";
- el.classList.toggle("wf-collapsed",!open);
- const nOrd=groups.reduce((n,g)=>n+g.orders.length,0);el.innerHTML=`<button class="wf-al-head" data-al-toggle aria-expanded="${open}"><span>${open?escapeText(wfAncientActionHeader()):(nOrd?"📜 Actions ("+nOrd+")":"📜 Sent 🔒")}</span><i>${open?(nOrd?nOrd+" order"+(nOrd===1?"":"s"):"none yet")+" ▾":"▸"}</i></button><div class="wf-al-body">${locked}${groups.map(item).join("")}${groups.length?`<p class="wf-al-sub">Carried out when you advance time. ✎ edit · × remove</p>`:""}</div>`;
+ el.classList.toggle("wf-collapsed",!open&&!ideas.length);
+ const nOrd=groups.reduce((n,g)=>n+g.orders.length,0);el.innerHTML=`<button class="wf-al-head" data-al-toggle aria-expanded="${open}"><span>${open||ideas.length?escapeText(wfAncientActionHeader()):(nOrd?"📜 Actions ("+nOrd+")":"📜 Sent 🔒")}</span><i>${open||ideas.length?(nOrd?nOrd+" order"+(nOrd===1?"":"s"):"none yet")+" ▾":"▸"}</i></button><div class="wf-al-body">${locked}${groups.map(item).join("")}${groups.length?`<p class="wf-al-sub">Carried out when you advance time. ✎ edit · × remove</p>`:""}${ideas.length?`<div class="wf-al-ideas"><p class="wf-al-sub">💡 Ideas for this month (tap to add):</p>${ideas.map(x=>`<button type="button" data-al-idea="${escapeText(x.text)}">${escapeText(x.text)}</button>`).join("")}</div>`:""}</div>`;
  el.hidden=false;wfAncientPlaceActionLog();const body=el.querySelector(".wf-al-body");if(body)body.scrollTop=body.scrollHeight}
 function wfAncientPlaceActionLog(){const el=$("wfActionLog"),bar=$("wfCommandBar"),gs=$("gameScreen");if(!el||el.hidden||!gs)return;const g=gs.getBoundingClientRect(),b=bar&&!bar.hidden&&bar.offsetParent?bar.getBoundingClientRect():null;
  if(!b){el.hidden=true;return}const w=$("wfDockWarn"),top=w&&!w.hidden?Math.min(b.top,w.getBoundingClientRect().top):b.top;const folded=el.classList.contains("wf-collapsed"),wd=folded?Math.min(150,b.width*0.45):Math.min(Math.max(b.width,320),g.width-16),right=Math.min(b.right-g.left,g.width-8);el.style.left=Math.max(8,right-wd)+"px";el.style.width=wd+"px";el.style.bottom=(g.bottom-top+6)+"px";el.style.maxHeight=Math.max(90,Math.min(g.height*(g.width>g.height?.62:.34),top-g.top-(g.width>g.height?56:70)))+"px";
@@ -3156,6 +3172,7 @@ function wfAncientEnsureCommandBar(){
  bar=document.createElement("form");bar.id="wfCommandBar";bar.setAttribute("autocomplete","off");bar.setAttribute("role","search");
  bar.innerHTML=`<input id="wfCommandText" type="text" enterkeyhint="send" autocapitalize="sentences" placeholder="Tell your government… e.g. fix the canals" aria-label="Instructions to your government"><button type="button" id="wfCommandEnhance" aria-label="Enhance: turn this into a fuller plan to review" title="Enhance: a fuller plan to review">✨</button><button type="submit" id="wfCommandSend" aria-label="Do it: add this order to the turn">Do it</button>`;
  gs.appendChild(bar);
+ const box=$("wfCommandText"),ideas=on=>{if(!!WFAncientIdeasOpen===on)return;WFAncientIdeasOpen=on;wfAncientRenderActionLog()};box.addEventListener("focus",()=>ideas(!box.value.trim()));box.addEventListener("input",()=>ideas(!box.value.trim()));box.addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement!==box)ideas(false)},150));
  bar.addEventListener("submit",e=>{e.preventDefault();const inp=$("wfCommandText"),text=inp.value.trim();if(!text){inp.focus();return}inp.blur();inp.value="";gameState.ui.commandText=text;wfAncientDoIt(text)});
  $("wfCommandEnhance").addEventListener("click",()=>{const inp=$("wfCommandText"),text=inp.value.trim()||WFAncientLastDirect?.text||"";if(!text){inp.focus();wfAncientToast("Type an instruction first, then tap ✨ to turn it into a fuller plan.");return}inp.blur();inp.value="";wfAncientEnhance(text)});
  return bar;
