@@ -3080,7 +3080,8 @@ async function wfAncientMakePlan(text,where){
  /* In a chat, only matters to settle with that city are drafted there; the rest belong in Actions. */
  if(chatWith){const keep=[],away=[];for(const o of plan.orders)((WF_ANCIENT_TARGETED.includes(o.type)&&o.targetNation===chatWith&&!["take_control","send_demand","march_levy","assault_city","sally_out"].includes(o.type))||(o.type==="respond_treaty"&&gameState.treaties.find(t=>t.id===o.treatyId)?.proposedBy===chatWith)?keep:away).push(o);
   if(away.length){plan.notUnderstood.push(away.map(o=>o.label).join("; ")+" (not something to settle with "+wfShort(chatWith)+": use the command box or Actions)");plan.movedText=text}plan.orders=keep}
- if(!plan.advice.length)plan.advice.push(...wfAncientMilitaryAdvice(plan.orders,gameState,plan.offers));
+ /* The game's own odds and march offers come first, even when the AI wrote advice of its own. */
+ {const mine=wfAncientMilitaryAdvice(plan.orders,gameState,plan.offers);if(mine.length)plan.advice=[...mine,...plan.advice]}
  return wfAncientPlanCheck(plan);
 }
 /* Odds for attacks typed plainly ("Attack Umma"): a weak or hopeless attack is never drafted silently. */
