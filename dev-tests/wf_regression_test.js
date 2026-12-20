@@ -630,7 +630,7 @@ const ok=(c,m,detail='')=>{results.push([!!c,m,detail]);if(c){pass++;console.log
  ok(three.length===3&&three.includes('build_irrigation')&&three.includes('fortify_city')&&three.includes('raise_levy'),'C11 three orders in one sentence are all drafted',JSON.stringify(three));
  /* ---------- C12: every confirm step shows cost and effect in numbers ---------- */
  const fx=await re(()=>{gameState.pendingOrders=[];return wfAncientOrderEffect({type:'raise_levy',nationId:'LAG'}).lines.join(' ')});
- ok(/Costs 2 grain and 1 silver/.test(fx)&&/Levy 3\.0 → 5\.0/.test(fx)&&/Defence of the city \d+\.\d → \d+\.\d/.test(fx),'C12 the confirm step shows cost, levy and defence before → after',fx.slice(0,200));
+ ok(/Costs 2 grain, 1 silver and 0.5 copper/.test(fx)&&/Levy 3\.0 → 5\.0/.test(fx)&&/Defence of the city \d+\.\d → \d+\.\d/.test(fx),'C12 the confirm step shows cost, levy and defence before → after',fx.slice(0,200));
  ok(/cost/i.test(two.txt)&&/Your levy strength \d+\.\d against Umma's \d+\.\d/.test(two.txt)&&/relations with you: -?\d+/.test(two.txt),'C12 the Actions draft shows costs and effects for each order');
  await re(()=>{closeContextPanel()});await rPanel('economy');await r.click('#contextContent [data-ancient-quick="build_irrigation"]');await r.waitForTimeout(80);
  const irr=await re(()=>$('wfConfirmCard')?.textContent||'');ok(/Irrigation 3\.0 → 4\.0/.test(irr)&&/Expected harvest \d+ → \d+ grain/.test(irr)&&/Confirm order/.test(irr),'C12 a panel button shows a confirm card with numbers (irrigation, expected harvest)',irr.slice(0,160));
