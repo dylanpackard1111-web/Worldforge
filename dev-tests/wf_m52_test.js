@@ -19,7 +19,7 @@ r=await ask("Can we borrow some grain?","UR");ok(/grain/.test(r.reply)&&/not as 
 r=await ask("Join us against Umma","UR");ok(r.orders.join()==='call_to_arms!'&&/you are not at war with Umma/.test(r.reply)&&/would likely (march with you|stay out)/.test(r.reply),'"join us against Umma" outside a war gets the ally rule\'s answer',r.reply);
 r=await ask("Lend us your levy","UR");ok(/against whom/.test(r.reply),'"lend us your levy" with no war asks against whom',r.reply);
 r=await ask("Sorry for the insult","UMM");ok(r.orders.join()==='improve_relations','an apology drafts envoys with gifts',JSON.stringify(r));
-r=await ask("Let us have peace forever","UMM");ok(r.orders.join()==='improve_relations','a wish for lasting peace with a city you are not fighting drafts envoys',JSON.stringify(r));
+r=await ask("Let us have peace forever","UMM");ok(r.orders.join()==='propose_pact','a wish for lasting peace with a city you are not fighting drafts an oath of peace (M56)',JSON.stringify(r));
 r=await ask("We are friends, aren't we?","UR");ok(/we see you as/.test(r.reply),'"we are friends, aren\'t we?" is answered with the attitude',r.reply);
 ok(!errs.length,'no page errors',errs.join(' | '));
 await b.close();console.log(`\nM52 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
