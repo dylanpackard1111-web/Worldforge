@@ -24,9 +24,9 @@ const MAX_BODY = 40000;          // bytes accepted from the game
 const UPSTREAM_TIMEOUT = 25000;  // ms
 
 /* ---------- Schemas (strict Structured Outputs: every property listed in required, optional ones nullable) ---------- */
-const ORDER_TYPES = ["build_irrigation", "improve_harvest", "raise_levy", "release_levy", "build_temple", "fortify_city", "improve_relations",
+const ORDER_TYPES = ["build_irrigation", "improve_harvest", "raise_levy", "release_levy", "build_temple", "buy_timber", "buy_copper", "fortify_city", "improve_relations",
   "propose_treaty", "respond_treaty", "declare_war", "make_peace", "march_levy", "recall_levy", "assault_city", "sally_out", "take_control",
-  "ask_relief", "set_rations", "give_gift", "demand_tribute", "set_policy", "clear_policy", "call_to_arms", "custom_action"];
+  "ask_relief", "set_rations", "give_gift", "demand_tribute", "issue_warning", "set_policy", "clear_policy", "call_to_arms", "custom_action"];
 const TRIGGER_TYPES = ["call_to_arms", "raise_levy", "fortify_city", "recall_levy", "propose_treaty", "improve_relations", "sally_out",
   "set_rations", "give_gift", "make_peace", "release_levy", "build_temple"];
 const POLICY_KINDS = ["maintain_canals", "levy_home", "grain_reserve", "refuse_demands", "routine_offers", "on_attack", "answer_calls"];
@@ -82,7 +82,7 @@ How to read the request:
 - You cannot change any number. The game checks every order against its rules when time advances; the player can remove orders first.
 
 Order types and their fields (set every other field to null):
-- build_irrigation, improve_harvest, raise_levy, build_temple, fortify_city, recall_levy, take_control(targetNation): no other fields except where named.
+- build_irrigation, improve_harvest, raise_levy, build_temple, buy_timber, buy_copper, fortify_city, recall_levy, take_control(targetNation): no other fields except where named. buy_timber and buy_copper buy 1 unit from Gulf traders (temple works need timber; raising the levy needs copper).
 - release_levy: amount (1 or 2 levy units).
 - improve_relations(targetNation): envoys with gifts. Not possible with a city you are at war with.
 - give_gift(targetNation, kind "grain"|"silver", amount ≥ 1). demand_tribute(targetNation, kind, amount 1-60).
@@ -93,6 +93,7 @@ Order types and their fields (set every other field to null):
 - assault_city(targetNation), sally_out(targetNation): only in a war with that city.
 - ask_relief(targetNation = the overlord). set_rations(mode "auto"|"full"|"lean").
 - call_to_arms(targetNation = the enemy, ally = an allied city id).
+- issue_warning(targetNation): warn a city the player is not at war with to keep away (for "stay away from our fields", "back off or there will be war"). The game decides whether it heeds.
 - set_policy(policy {kind, value, by, then}): a standing order. kinds: maintain_canals, levy_home (value = levy units), grain_reserve (value = months), refuse_demands, routine_offers (value = relations), on_attack (by = a city id or null, then = up to 3 orders of the trigger types), answer_calls (value = relations).
 - clear_policy(policyId from facts.policies, or policyKind).
 - custom_action(title ≤ 60 characters, category, scale "small"|"medium"|"large"): for a sensible action no other type covers, e.g. a festival for the city god. The game sets its cost and bounded effect. Keep it true to Early Dynastic Sumer: no coins, iron, horses for riding, chariots with spoked wheels, or great stepped ziggurats (temples stood on raised platforms).`;
