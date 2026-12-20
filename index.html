@@ -371,6 +371,12 @@ html.wf-in-game,body.wf-in-game{overflow:hidden;overscroll-behavior:none;height:
 
 .ancient-campaign #worldMap .wf-control{fill-opacity:.26;stroke-opacity:.85;stroke-width:1.5}
 .ancient-campaign #worldMap .wf-control-tributary{fill-opacity:.34;stroke-dasharray:3 2.5}
+
+/* M28: a clean icon dock, as in Pax: one emoji per menu, names kept for screen readers. */
+.ancient-campaign #ancientDock button{min-height:46px;padding:4px 2px;font-size:10px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ancient-campaign #ancientDock button span{font-size:22px!important;line-height:1;margin:0!important}
+.ancient-campaign #ancientDock #ancientAdvance{flex:1.25}.ancient-campaign #ancientDock #ancientAdvance .wf-step-tag{font-size:10px;margin-top:2px}
+@media (orientation:landscape) and (max-height:500px){.ancient-campaign #ancientDock button{min-height:40px}.ancient-campaign #ancientDock button span{font-size:20px!important}.ancient-campaign #ancientDock{width:min(330px,42vw)!important}}
 </style></head>
 <body>
 <section id="mainMenu" class="wf-screen active">
@@ -415,11 +421,11 @@ html.wf-in-game,body.wf-in-game{overflow:hidden;overscroll-behavior:none;height:
  <div class="command-dock"><div class="dock-top"><div><span class="eyebrow">COMMAND</span><b>What are your orders?</b></div></div><div class="command-compose"><textarea id="playerPrompt" rows="1" placeholder="Describe an order… e.g. Expand irrigation canals, raise the city levy, improve relations with Umma."></textarea><button class="primary" id="translatePrompt">Prepare order</button></div><div id="draftPreview" class="draft-preview"></div><div class="draft-controls"><span id="promptStatus">Commands are interpreted by the local rules engine. Orders require confirmation.</span><button id="cancelDraft" hidden>Cancel</button><button class="primary" id="confirmDraft" disabled>Confirm order</button></div><div class="pending-dock"><div><small>PENDING ORDERS</small><div id="pendingOrders">No orders queued.</div></div><button id="clearOrders">Clear queue</button></div><div id="saveFeedback" class="save-feedback"></div></div>
  
  <div id="ancientDock" aria-label="Ancient World controls">
-  <button type="button" data-ancient-panel="actions"><span>✦</span>ACTIONS</button>
-  <button type="button" data-ancient-panel="chats"><span>☷</span>CHATS</button>
-  <button type="button" data-ancient-panel="advisor"><span>◈</span>ADVISOR</button>
-  <button type="button" class="primary" id="ancientAdvance"><span>⌛</span>ADVANCE TIME</button>
-  <button type="button" data-ancient-panel="ancientSettings"><span>⚙</span>SETTINGS</button>
+  <button type="button" data-ancient-panel="actions" aria-label="Actions" title="Actions"><span aria-hidden="true">⚡</span></button>
+  <button type="button" data-ancient-panel="chats" aria-label="Chats" title="Chats"><span aria-hidden="true">💬</span></button>
+  <button type="button" data-ancient-panel="advisor" aria-label="Advisor" title="Advisor"><span aria-hidden="true">🧭</span></button>
+  <button type="button" class="primary" id="ancientAdvance" aria-label="Advance time" title="Advance time"><span aria-hidden="true">⏳</span></button>
+  <button type="button" data-ancient-panel="ancientSettings" aria-label="Settings" title="Settings"><span aria-hidden="true">⚙️</span></button>
  </div>
  <button type="button" id="wfRecentre" aria-label="Re-centre the map on Sumer" title="Re-centre on Sumer">◎</button>
  <div id="eventSequence" hidden aria-live="polite">
