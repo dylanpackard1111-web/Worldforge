@@ -24,7 +24,7 @@ const MAX_BODY = 40000;          // bytes accepted from the game
 const UPSTREAM_TIMEOUT = 25000;  // ms
 
 /* ---------- Schemas (strict Structured Outputs: every property listed in required, optional ones nullable) ---------- */
-const ORDER_TYPES = ["build_irrigation", "improve_harvest", "raise_levy", "release_levy", "build_temple", "buy_timber", "buy_copper", "fortify_city", "improve_relations",
+const ORDER_TYPES = ["build_irrigation", "improve_harvest", "raise_levy", "release_levy", "build_temple", "buy_timber", "buy_copper", "sell_grain", "fortify_city", "improve_relations",
   "propose_treaty", "respond_treaty", "declare_war", "make_peace", "march_levy", "recall_levy", "assault_city", "sally_out", "take_control",
   "ask_relief", "set_rations", "give_gift", "demand_tribute", "issue_warning", "propose_pact", "raid_fields", "set_policy", "clear_policy", "call_to_arms", "custom_action"];
 const TRIGGER_TYPES = ["call_to_arms", "raise_levy", "fortify_city", "recall_levy", "propose_treaty", "improve_relations", "sally_out",
@@ -85,7 +85,7 @@ How to read the request:
 - Paying a city off ("bribe Kish", "pay Umma to leave us alone") is give_gift, never issue_warning. "Stop" or "cancel" about this month's orders is not a new order.
 
 Order types and their fields (set every other field to null):
-- build_irrigation, improve_harvest, raise_levy, build_temple, buy_timber, buy_copper, fortify_city, recall_levy, take_control(targetNation): no other fields except where named. buy_timber and buy_copper buy 1 unit from Gulf traders (temple works need timber; raising the levy needs copper).
+- build_irrigation, improve_harvest, raise_levy, build_temple, buy_timber, buy_copper, sell_grain, fortify_city, recall_levy, take_control(targetNation): no other fields except where named. buy_timber and buy_copper buy 1 unit from Gulf traders (temple works need timber; raising the levy needs copper). sell_grain sells 8 grain to Gulf traders for 1 silver ("sell grain", "trade our surplus for silver").
 - release_levy: amount (1 or 2 levy units).
 - improve_relations(targetNation): envoys with gifts. Not possible with a city you are at war with.
 - give_gift(targetNation, kind "grain"|"silver", amount ≥ 1). demand_tribute(targetNation, kind, amount 1-60).

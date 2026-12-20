@@ -17,7 +17,7 @@ await p.evaluate(()=>{wfAncientStartWar(gameState,'LAG','KIS','test',()=>{})});
 r=await ask("Stop the war");ok(r.orders.join()==='make_peaceKIS','"stop the war" makes peace in your only war',JSON.stringify(r));
 r=await ask("Make Ur our ally");ok(r.orders.join()==='propose_treatyUR:alliance','"make Ur our ally" proposes an alliance',JSON.stringify(r));
 r=await ask("Form a league against Umma");ok(r.orders.length>=1&&r.orders.every(o=>/propose_treaty.*:alliance/.test(o)&&!/UMM/.test(o))&&/think worst of Umma/.test(r.advice),'"form a league against Umma" proposes alliances to Umma\'s rivals',JSON.stringify(r));
-r=await ask("Sell grain to Eridu");ok(r.orders.join()==='propose_treatyERI:trade'&&/no one-off sale/.test(r.advice),'"sell grain to Eridu" proposes trade and explains',JSON.stringify(r));
+r=await ask("Sell grain to Eridu");ok(r.orders.join()==='propose_treatyERI:trade'&&/through a trade agreement/.test(r.advice)&&/Gulf traders/.test(r.advice),'"sell grain to Eridu" proposes trade and explains',JSON.stringify(r));
 r=await ask("Ask Eridu for grain");ok(/part with grain/.test(r.q),'"ask Eridu for grain" explains the ways and offers them',JSON.stringify(r));
 r=await ask("Feed the people");ok(r.orders.join()==='set_rations:full','"feed the people" sets full rations',JSON.stringify(r));
 r=await ask("Do nothing this month");ok(!r.orders.length&&!r.q&&/no orders/.test(r.advice),'"do nothing this month" is understood',JSON.stringify(r));
