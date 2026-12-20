@@ -1198,6 +1198,8 @@ function wfAncientStartWar(s,att,def,reason,record,goal){
 function wfAncientAllyDecision(s,ally,caller,enemy,defensive){
  const n=s.nations[ally],f=wfAncientForecast(s,ally),why=[];let join=true;
  if(wfAtWar(s,ally,enemy)){return {join:false,why:["it is already at war with "+wfShort(enemy)]}}
+ /* M55: a city that warned the enemy away from its ally keeps its word. */
+ if(defensive&&(s.warnings||[]).some(w=>w.from===ally&&w.to===enemy&&w.protects===caller&&w.untilTurn>=s.date.turn)&&!n.governedBy&&n.overlord!==enemy)return {join:true,why:["it warned "+wfShort(enemy)+" to keep away from "+wfShort(caller)+" and keeps its word"]};
  if(wfRel(s,ally,caller)<25){join=false;why.push("its relations with "+wfShort(caller)+" are too weak ("+wfRel(s,ally,caller)+")")}
  if(wfAllied(s,ally,enemy)){join=false;why.push("it is also allied with "+wfShort(enemy))}
  if(f.cover<2){join=false;why.push("its storehouses are too low for a campaign ("+wfFmt(f.cover)+" months)")}
@@ -1469,6 +1471,9 @@ function wfAncientApplyOrder(s,actorId,o,record,reserved){
  if(o.type==="issue_warning"){const d=wfAncientWarningDecision(s,actorId,t.id),W=WF_ANCIENT_WARNING,dr=d.heed?W.relHeed:W.relScoff;n.lastWarning=n.lastWarning||{};n.lastWarning[t.id]=s.date.turn;
   t.diplomacy.relations[actorId]=clamp(wfRel(s,t.id,actorId)+dr,-100,100);n.diplomacy.relations[t.id]=clamp(wfRel(s,actorId,t.id)+dr,-100,100);
   const why="your levy strength "+wfFmt(d.mine)+" against its "+wfFmt(d.theirs)+" (it gives way at "+wfFmt(d.need,2)+" times its own; the ratio is "+wfFmt(d.R,2)+")";
+  /* M55: a rival city warning YOU away from its ally does not force your hand: it pledges to march if you attack that ally within 12 months. */
+  if(o.protects&&t.id===s.playerNation){const B=o.protects;s.warnings=(s.warnings||[]).filter(w=>w.untilTurn>=s.date.turn&&!(w.from===actorId&&w.to===t.id&&w.protects===B));s.warnings.push({from:actorId,to:t.id,protects:B,pledge:true,sinceTurn:s.date.turn,untilTurn:s.date.turn+W.months,heeded:false});
+   record(n.name+" warns you to keep away from its ally "+s.nations[B].name+": if you attack "+wfShort(B)+" in the next "+W.months+" months, "+wfShort(actorId)+" has pledged to march against you (its levy strength "+wfFmt(d.mine)+" against your "+wfFmt(d.theirs)+"). Relations fall by "+(-dr)+".",actorId,null,"diplomacy",[actorId,t.id],{headline:wfShort(actorId)+" warns you away from "+wfShort(B)});return true}
   if(o.protects&&d.heed){const B=o.protects;s.warnings=(s.warnings||[]).filter(w=>w.untilTurn>=s.date.turn);s.warnings.push({from:actorId,to:t.id,protects:B,sinceTurn:s.date.turn,untilTurn:s.date.turn+W.months,heeded:true});
    record(n.name+" warns "+t.name+" to keep away from its ally "+s.nations[B].name+", weighing "+(actorId===s.playerNation?why:why.replace(/^your/,"its"))+". "+t.name+" backs down and will not move against "+wfShort(B)+" for "+W.months+" months (game rule). Relations fall by "+(-dr)+".",actorId,null,"diplomacy",[actorId,t.id],{headline:wfShort(actorId)+" warns "+wfShort(t.id)+" away from "+wfShort(B)});return true}
   if(d.heed){s.warnings=(s.warnings||[]).filter(w=>w.untilTurn>=s.date.turn&&!(w.from===actorId&&w.to===t.id));s.warnings.push({from:actorId,to:t.id,sinceTurn:s.date.turn,untilTurn:s.date.turn+W.months,heeded:true});
@@ -1585,7 +1590,7 @@ function wfAncientWarned(s,id,t){return (s.warnings||[]).some(w=>w.to===id&&(w.f
 function wfAncientAIGuardOrder(s,id){const n=s.nations[id];if(n.governedBy||n.diplomacy.atWarWith.length)return null;const last=n.lastWarning||{};
  for(const B of (n.diplomacy.allies||[]).filter(x=>s.nations[x]&&!s.nations[x].governedBy).sort()){
   const near=[...new Set([...wfAncientNeighbours(s,B),...Object.values(WF_ANCIENT_FIELDS).filter(f=>f.claimants.includes(B)).flatMap(f=>f.claimants)])].filter(A=>A!==id&&A!==B&&s.nations[A]&&!s.nations[A].governedBy&&!wfAllied(s,id,A)&&!wfAtWar(s,id,A)&&!wfAtWar(s,A,B)&&!(Number.isFinite(last[A])&&s.date.turn-last[A]<WF_ANCIENT_WARNING.aiGap)).sort();
-  const c=near.filter(A=>A!==s.playerNation).map(A=>({A,m:wfAncientWarMotive(s,A,B)})).filter(x=>x.m&&wfAncientWarningDecision(s,id,x.A).heed).sort((x,y)=>y.m.score-x.m.score||x.A.localeCompare(y.A))[0];
+  const c=near.map(A=>({A,m:wfAncientWarMotive(s,A,B)})).filter(x=>x.m&&wfAncientWarningDecision(s,id,x.A).heed).sort((x,y)=>y.m.score-x.m.score||x.A.localeCompare(y.A))[0];
   if(c)return {type:"issue_warning",nationId:id,targetNation:c.A,protects:B,label:"Warn "+wfShort(c.A)+" away from "+wfShort(B)}}
  return null}
 function wfAncientProtected(s,id,t){const T=s.nations[t];if(!T)return "";if(wfAncientWarned(s,id,t))return "warned";if(wfAncientTruce(s,id,t))return "truce";if(T.overlord&&T.overlord!==id&&!wfAtWar(s,id,T.overlord))return "tributary";if((T.diplomacy.atWarWith||[]).some(e=>e!==id))return "at war";return ""}
@@ -3078,6 +3083,7 @@ function wfAncientRivalMessages(events,t0,s=gameState){const P=s.playerNation,ou
   else if(tr.type==="call_to_arms")add(id,ruler(id)+" calls on "+wfShort(P)+" to join its war against "+wfShort(tr.enemy)+".");
   else if(tr.type==="trade")add(id,ruler(id)+" proposes a trade agreement between "+wfShort(id)+" and "+wfShort(P)+".");
   else if(tr.type==="alliance")add(id,ruler(id)+" proposes an alliance between "+wfShort(id)+" and "+wfShort(P)+".")}
+ for(const w of (s.warnings||[]))if(w.to===P&&w.pledge&&w.sinceTurn>=t0&&s.nations[w.protects])add(w.from,ruler(w.from)+" sends word: keep away from our ally "+wfShort(w.protects)+". If "+wfShort(P)+" attacks "+wfShort(w.protects)+" within a year, "+wfShort(w.from)+" will march against you.");
  const pn=s.nations[P].name;for(const e of events||[])if(/sends envoys with gifts to /.test(e.text||"")&&String(e.text).includes("gifts to "+pn)){const id=(e.actors||[]).find(x=>x!==P)||e.nationId;const lastGift=(s.chats?.[id]||[]).filter(m=>m.opener&&m.gift).pop(),ago=lastGift?(s.date.year-lastGift.date.year)*12+s.date.month-lastGift.date.month:99;if(id&&ago>=6)add(id,ruler(id)+" sends envoys with gifts to "+wfShort(P)+". Relations improve by 8 points.");if(out.length&&out[out.length-1].id===id)out[out.length-1].gift=true}
  /* M31: a friendly city struck by a flood, sickness or raiders asks you for grain. Helping is a normal gift order; nothing is sent until you confirm. */
  for(const e of events||[]){const t=String(e.text||"");if(!/a game event\)/.test(t))continue;const id=(e.actors||[])[0];if(!id||id===P||!s.nations[id]||wfAtWar(s,id,P)||wfRel(s,id,P)<0)continue;
