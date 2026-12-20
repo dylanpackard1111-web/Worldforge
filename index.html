@@ -342,6 +342,7 @@ html.wf-in-game,body.wf-in-game{overflow:hidden;overscroll-behavior:none;height:
 .wf-al-btns{display:flex;gap:4px;flex:0 0 auto}.wf-al-btns button{min-width:34px;min-height:34px;padding:0;border-radius:9px;border:1px solid #6d7b70;background:#0e2029;color:#f2ecd9;font-size:15px}
 .wf-al-lock{flex:0 0 auto;font-size:13px;padding:6px 4px}
 .wf-al-sub{margin:2px 2px 0;font-size:11px;color:#a9b3a8}
+.wf-al-ai{font-size:10px;font-weight:700;color:#e7cf95;border:1px solid #c9a76588;border-radius:6px;padding:0 4px;vertical-align:1px}.wf-al-reply{margin:0 0 2px;font-size:12px;font-style:italic;color:#d9cfae}
 .wf-al-ideas{display:flex;flex-wrap:wrap;gap:6px}.wf-al-ideas .wf-al-sub{flex-basis:100%}.wf-al-ideas button{min-height:34px;padding:0 10px;border-radius:17px;border:1px solid #c9a76588;background:#1d3644;color:#f2ecd9;font-size:13px}
 .wf-direct-note{border-left:3px solid #d9b25f;padding-left:8px;color:#f6d88e}
 </style></head>
@@ -2770,7 +2771,7 @@ function wfAncientAdvance(opts={}){
  WFAncientBusy=true;
  try{
   wfAncientSnapshot();
-  const start=wfAncientFigures(gameState),orders=gameState.pendingOrders.map(o=>{const c={...o};delete c.explanation;delete c.said;delete c.entry;return c});wfAncientLockActions();gameState.pendingOrders=[];const goals0=wfAncientGoalSnapshot(gameState);
+  const start=wfAncientFigures(gameState),orders=gameState.pendingOrders.map(o=>{const c={...o};delete c.explanation;delete c.said;delete c.entry;delete c.via;delete c.reply;return c});wfAncientLockActions();gameState.pendingOrders=[];const goals0=wfAncientGoalSnapshot(gameState);
   let all=[],done=0,stop=null;
   for(let i=0;i<plan.count;i++){const prev=wfAncientWatch(gameState);all=all.concat(wfAncientOneStep(plan.unit,i===0?orders:[]));done++;
    if(plan.count>1||plan.until){stop=wfAncientStopReason(prev,gameState);if(stop)break}}
@@ -3095,7 +3096,8 @@ function wfAncientPlanRemove(idx){const p=WFAncientPlan;if(!p)return;const x=p.c
 function wfAncientPlanConfirm(){
  const p=WFAncientPlan;if(!p)return 0;let added=0;const labels=[];
  const eid=p.where==="actions"&&p.text?wfAncientNewEntryId():null;
- for(const x of p.checked)if(!x.err&&wfAncientQueue(eid?{...x.order,said:p.text,entry:eid}:x.order)){added++;labels.push(x.order.label)}
+ const via=p.engine&&p.engine!=="rules"&&!p.offline?"ai":"rules";
+ for(const x of p.checked)if(!x.err&&wfAncientQueue(eid?{...x.order,said:p.text,entry:eid,via}:x.order)){added++;labels.push(x.order.label)}
  WFAncientPlan=null;gameState.ui.draftOrders=[];gameState.ui.draftSuggest=[];gameState.ui.chatDraft=null;persist();renderLedger();renderActivePanel();
  if(added)wfAncientToast("Plan confirmed: "+added+" order"+(added===1?"":"s")+" queued ("+labels.join("; ")+"). Advance time to carry "+(added===1?"it":"them")+" out.");
  if($("ancientPromptStatus"))$("ancientPromptStatus").textContent=added?"Plan confirmed and queued. Advance time to carry it out.":"No order was added.";
@@ -3126,9 +3128,9 @@ function wfAncientActionGroups(){const g=[],by={};gameState.pendingOrders.forEac
 function wfAncientNewEntryId(){gameState.ui.entrySeq=(Number(gameState.ui.entrySeq)||0)+1;return "e"+gameState.ui.entrySeq}
 async function wfAncientDoIt(text){if(wfAncientAISettings().enabled)wfAncientToast("Reading your order…");const plan=await wfAncientMakePlan(text,"actions"),ok=plan.checked.filter(x=>!x.err),bad=plan.checked.filter(x=>x.err),warn=(plan.advice||[]).some(a=>/^⚠/.test(a)),war=ok.some(x=>x.order.type==="declare_war");
  if(!ok.length||bad.length||plan.question||plan.notUnderstood?.length||warn||war){WFAncientPlan=plan;plan.directNote=!ok.length&&!plan.question?"":"This needs a look before it goes into the turn"+(plan.question?": answer the question below.":bad.length?": some of it cannot be done as it stands.":warn?": read the warning first.":war?": war is a big step, so check the odds first.":".");if(gameState.ui.activePanel!=="actions")openContextPanel("actions");else renderActivePanel();return {direct:false,plan}}
- const id=wfAncientNewEntryId(),before=gameState.pendingOrders.length;let added=0;for(const x of ok){if(wfAncientQueue({...x.order,said:text,entry:id}))added++}
+ const id=wfAncientNewEntryId(),before=gameState.pendingOrders.length;let added=0;const via=plan.engine&&plan.engine!=="rules"&&!plan.offline?"ai":"rules";let first=true;for(const x of ok){if(wfAncientQueue({...x.order,said:text,entry:id,via,...(first&&via==="ai"&&plan.reply?{reply:String(plan.reply).slice(0,200)}:{})})){added++;first=false}}
  WFAncientLastDirect={text,entry:id};gameState.ui.actionLogOpen=true;const tt=$("wfToast");if(tt){tt.classList.remove("show");clearTimeout(wfAncientToast.timer)}
- wfAncientRenderActionLog();return {direct:true,added,before}}
+ wfAncientRenderActionLog();if(plan.offline&&plan.note)wfAncientToast(plan.note);return {direct:true,added,before}}
 function wfAncientEnhance(text){const d=WFAncientLastDirect;if(d&&d.text===text)wfAncientRemoveEntry(d.entry,true);return wfAncientTranslatePanelInput(text)}
 function wfAncientRemoveEntry(key,quiet){const before=gameState.pendingOrders.length;const g=wfAncientActionGroups().find(x=>x.key===key);if(!g)return 0;gameState.pendingOrders=gameState.pendingOrders.filter(o=>!g.orders.includes(o));const n=before-gameState.pendingOrders.length;
  if(WFAncientLastDirect?.entry===key)WFAncientLastDirect=null;persist();renderLedger();wfAncientSyncDockWarning();if(gameState.ui.activePanel==="actions")renderActivePanel();if(!quiet&&n)wfAncientToast("Taken out of this turn: "+g.orders.map(o=>o.label).join("; ")+".");return n}
@@ -3158,7 +3160,7 @@ function wfAncientRenderActionLog(){const gs=$("gameScreen"),bar=$("wfCommandBar
   el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.alToggle!==undefined){gameState.ui.actionLogOpen=!gameState.ui.actionLogOpen;wfAncientRenderActionLog();return}if(b.dataset.alX)wfAncientRemoveEntry(b.dataset.alX);else if(b.dataset.alEdit)wfAncientEditEntry(b.dataset.alEdit);else if(b.dataset.alIdea){WFAncientIdeasOpen=false;const inp=$("wfCommandText");if(inp)inp.blur();wfAncientDoIt(b.dataset.alIdea)}else if(b.dataset.alEnhance){const g=wfAncientActionGroups().find(x=>x.key===b.dataset.alEnhance);if(g){wfAncientRemoveEntry(g.key,true);wfAncientTranslatePanelInput(g.said)}}})}
  const groups=wfAncientActionGroups(),sent=gameState.ui.sentActions,open=gameState.ui.actionLogOpen!==false;
  const ideas=WFAncientIdeasOpen?wfAncientIdeas():[];const on=!!(bar&&!bar.hidden)&&!$("contextPanel")?.classList.contains("open")&&!!$("eventSequence")?.hidden&&!$("wfStepMenu")?.classList.contains("open")&&(groups.length>0||!!sent||ideas.length>0);if(!on){el.hidden=true;el.innerHTML="";return}
- const item=g=>`<div class="wf-al-item" data-al-key="${escapeText(g.key)}"><div class="wf-al-text">${g.said?`<p class="wf-al-said">“${escapeText(g.said)}”</p>`:""}<ul class="wf-al-orders">${g.orders.map(o=>`<li>${escapeText(o.label+wfAncientPlanCostText(o))}</li>`).join("")}</ul></div><div class="wf-al-btns">${g.said?`<button data-al-edit="${escapeText(g.key)}" aria-label="Edit">✎</button>`:""}<button data-al-x="${escapeText(g.key)}" aria-label="Remove">×</button></div></div>`;
+ const item=g=>`<div class="wf-al-item" data-al-key="${escapeText(g.key)}"><div class="wf-al-text">${g.said?`<p class="wf-al-said">“${escapeText(g.said)}”${g.orders[0]?.via==="ai"?' <span class="wf-al-ai" title="Read by the AI; every order is still checked by the game\'s rules">✨ AI</span>':""}</p>`:""}${g.orders[0]?.reply?`<p class="wf-al-reply">${escapeText(g.orders[0].reply)}</p>`:""}<ul class="wf-al-orders">${g.orders.map(o=>`<li>${escapeText(o.label+wfAncientPlanCostText(o))}</li>`).join("")}</ul></div><div class="wf-al-btns">${g.said?`<button data-al-edit="${escapeText(g.key)}" aria-label="Edit">✎</button>`:""}<button data-al-x="${escapeText(g.key)}" aria-label="Remove">×</button></div></div>`;
  const locked=sent?`<p class="wf-al-sub">Sent for ${escapeText(sent.date)}: carried out, now locked.</p>${sent.items.map(x=>`<div class="wf-al-item wf-locked"><div class="wf-al-text">${x.said?`<p class="wf-al-said">“${escapeText(x.said)}”</p>`:""}<ul class="wf-al-orders">${x.labels.map(l=>`<li>${escapeText(l)}</li>`).join("")}</ul></div><span class="wf-al-lock" aria-label="Locked">🔒</span></div>`).join("")}`:"";
  el.classList.toggle("wf-collapsed",!open&&!ideas.length);
  const nOrd=groups.reduce((n,g)=>n+g.orders.length,0);el.innerHTML=`<button class="wf-al-head" data-al-toggle aria-expanded="${open}"><span>${open||ideas.length?escapeText(wfAncientActionHeader()):(nOrd?"📜 Actions ("+nOrd+")":"📜 Sent 🔒")}</span><i>${open||ideas.length?(nOrd?nOrd+" order"+(nOrd===1?"":"s"):"none yet")+" ▾":"▸"}</i></button><div class="wf-al-body">${locked}${groups.map(item).join("")}${groups.length?`<p class="wf-al-sub">Carried out when you advance time. ✎ edit · × remove</p>`:""}${ideas.length?`<div class="wf-al-ideas"><p class="wf-al-sub">💡 Ideas for this month (tap to add):</p>${ideas.map(x=>`<button type="button" data-al-idea="${escapeText(x.text)}">${escapeText(x.text)}</button>`).join("")}</div>`:""}</div>`;
