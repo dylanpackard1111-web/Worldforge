@@ -14,5 +14,8 @@ ok(!/hegemony/.test(m.friendly||''),'not against a friendly city (relations 10 o
 const wars=await p.evaluate(()=>{let total=0;for(const seed of [250001,11,22,33,44,55]){gameState.settings={difficulty:'standard'};wfAncientCreateCampaign('LAG');gameState.worldState.randomSeed=seed;let s=structuredClone(gameState);
  for(let t=0;t<120;t++){s=resolveTurn(s,wfAncientAIOrders(s,'LAG'));total+=s.lastTurnEvents.filter(e=>e.type==='war'&&/declares war/.test(e.text)).length}}return total/6});
 ok(wars>=1.5&&wars<=6,'over six ten-year runs there are a few wars a decade on average (not one, not dozens)',wars);
+/* M30: wars for hegemony hold out for tributary status, so they can change the map */
+const trib=await p.evaluate(()=>{const ends=[];for(const seed of [11,44,55]){gameState.settings={difficulty:'standard'};wfAncientCreateCampaign('LAG');gameState.worldState.randomSeed=seed;let s=structuredClone(gameState);for(let t=0;t<120;t++)s=resolveTurn(s,wfAncientAIOrders(s,'LAG'));ends.push(WFAncientIds.filter(id=>s.nations[id].overlord).length)}return ends});
+ok(trib.some(n=>n>0),'over ten years some hegemony wars end with a tributary city',JSON.stringify(trib));
 ok(errs.length===0,'no page errors '+errs.join(' | '));
 await b.close();console.log(`\nM29 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
