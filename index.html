@@ -2693,6 +2693,29 @@ function wfAncientChatRephrase(cl,F){
 function wfAncientSpecialClause(cl,F){const q=wfAncientNorm(cl),C=F.cities,sh=id=>(C[id]?.name||id).replace(/ (City-State|Polity|Settlement)$/,""),ids=Object.keys(C);
  if(/\b(buy|import|order|get|purchase|trade for|bring in)\b[^.]*\b(timber|wood|cedar|beams?|logs?)\b/.test(q)&&!/\b(temple|shrine|build)\b/.test(q))return {orders:[{type:"buy_timber"}]};
  if(/\b(buy|import|order|get|purchase|trade for|bring in)\b[^.]*\b(copper|bronze|metal|ingots?)\b/.test(q))return {orders:[{type:"buy_copper"}]};
+ /* M58: everyday phrases. Cities in the order they are named. */
+ const named=ids.map(id=>{let at=-1;for(const a of (C[id].aliases||[])){const m=new RegExp("(^|[^a-z-])"+a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![a-z-])").exec(q);if(m&&(at<0||m.index<at))at=m.index}return {id,at}}).filter(x=>x.at>=0).sort((a,b)=>a.at-b.at).map(x=>x.id);
+ /* "join Ur's war against Umma", "help Ur against Umma": your side is Ur's, so the war is on Umma. */
+ if(/\b(join|help|support|aid|back|side with|fight for|fight beside|stand with)\b/.test(q)&&/\b(against|war on|war with|fight)\b/.test(q)&&named.length>=2&&!/\b(us|me)\b/.test(q)){const X=named[0],am=q.match(/\bagainst\s+(.*)$/),Y=(am&&named.find(id=>id!==X&&new RegExp((C[id].aliases||[]).join("|")).test(am[1])))||named[1];
+  if(X&&Y&&X!==Y){if(C[Y].atWar)return {orders:[{type:"march_levy",targetNation:Y}],advice:["You are already at war with "+sh(Y)+"; the levy marches on it."]};
+   if(gameState.nations[X]&&wfAtWar(gameState,X,Y))return {orders:[{type:"declare_war",targetNation:Y}],advice:[sh(X)+" is at war with "+sh(Y)+"; declaring war on "+sh(Y)+" puts you on "+sh(X)+"'s side."]};
+   return {question:sh(X)+" is not at war with "+sh(Y)+". What should we do?",choices:[{label:"Propose an alliance to "+sh(X),text:"Propose an alliance to "+sh(X)},{label:"Send envoys with gifts to "+sh(X),text:"Send envoys with gifts to "+sh(X)},{label:"Declare war on "+sh(Y),text:"Declare war on "+sh(Y)}]}}}
+ /* "stop the war", "end the war": peace with the only war; none, nothing to do. */
+ if(/^\s*(please\s+)?(stop|end|finish|halt)\s+(the|this|our|all)?\s*(war|wars|fighting)\s*$/.test(q)){if(F.atWar.length===1)return {orders:[{type:"make_peace",targetNation:F.atWar[0],terms:{captives:"return"}}]};
+  if(F.atWar.length>1)return {question:"You are at war with "+F.atWar.map(sh).join(" and ")+". With which city should we make peace?",choices:F.atWar.map(id=>({label:"Make peace with "+sh(id),text:"Make peace with "+sh(id)}))};return {orders:[],advice:["Understood: you are at war with no one, so there is no war to stop."]}}
+ /* "make Ur our ally" */
+ if(/\bmake\b[^.]*\b(our|my) (ally|allies|friend)\b|\b(ally|alliance) with\b/.test(q)&&named.length===1&&!C[named[0]].atWar)return {orders:[{type:"propose_treaty",treatyType:"alliance",targetNation:named[0]}]};
+ /* "form a league against Umma": alliances with the cities that think worst of Umma. */
+ if(/\b(league|coalition|alliance|allies)\b[^.]*\bagainst\b/.test(q)&&named.length===1){const Y=named[0],list=ids.filter(id=>id!==Y&&!C[id].atWar&&!C[id].allied&&gameState.nations[id]&&!wfAllied(gameState,id,Y)).sort((a,b)=>wfRel(gameState,a,Y)-wfRel(gameState,b,Y)||a.localeCompare(b)).slice(0,2);
+  if(list.length)return {orders:list.map(id=>({type:"propose_treaty",treatyType:"alliance",targetNation:id})),advice:["Alliance proposals go to the cities that think worst of "+sh(Y)+" ("+list.map(id=>sh(id)+", relations with "+sh(Y)+" "+Math.round(wfRel(gameState,id,Y))).join("; ")+"). Each accepts only at relations of 25 or more with you."]}}
+ /* buying or selling grain: grain moves through trade agreements in this game. */
+ if(/\b(sell|buy|purchase|trade|exchange)\b[^.]*\b(grain|barley|food)\b/.test(q)&&named.length===1&&!C[named[0]].atWar&&!C[named[0]].trade)return {orders:[{type:"propose_treaty",treatyType:"trade",targetNation:named[0]}],advice:["Grain moves between partners through a trade agreement (up to "+wfFmt(wfR.tradeCap||4)+" a month between partners). There is no one-off sale in this game."]};
+ /* "ask Ur for grain" */
+ if(/\b(ask|beg|request)\b[^.]*\b(for )?(grain|food|barley|help with grain)\b/.test(q)&&named.length===1&&!C[named[0]].atWar){const X=named[0];return {question:"Cities part with grain by trade, as gifts to friends in need, or as tribute. What should we do?",choices:[{label:"Propose a trade agreement to "+sh(X),text:"Propose a trade agreement to "+sh(X)},{label:"Send envoys with gifts to "+sh(X),text:"Send envoys with gifts to "+sh(X)},{label:"Demand 5 grain from "+sh(X),text:"Demand 5 grain from "+sh(X)}]}}
+ /* "feed the people" */
+ if(/\b(feed|full rations|more food for) (the |our )?(people|city|workers|households)\b/.test(q))return {orders:[{type:"set_rations",mode:"full"}]};
+ /* "wait", "do nothing" */
+ if(/^\s*(wait|do nothing|nothing|pass|skip|rest|hold)(\s+(this|for a|a|one)\s+(month|turn|week|year|while))?\s*$/.test(q))return {orders:[],advice:["Understood: no orders. Advance time when you are ready."]};
  /* M56: an oath of peace ("let us swear not to attack each other", "non-aggression pact"). At war, peace goes through peace terms instead. */
  if(/\b(non ?-?aggression|pact|swear (an )?oaths?|oaths? of peace|(promise|agree|vow|swear|pledge)s? (never|not) to (attack|fight|make war)|swear not to|never (attack|fight) each other|not (to )?(attack|fight|make war on) (each other|one another)|swear peace|sworn peace|peace forever|everlasting peace|eternal peace|lasting peace)\b/.test(q)&&!/\b(declare|break|give|pay|tribute)\b/.test(q)){const pt=wfAncientFindTargetF(q,F)||F.chatWith||null;
   if(pt&&C[pt]&&!C[pt].atWar)return {orders:[{type:"propose_pact",targetNation:pt}]};
