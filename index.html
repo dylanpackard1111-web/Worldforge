@@ -1158,6 +1158,7 @@ function wfAncientForecast(s,id){
 /* Creates the economy and armies for new campaigns, and migrates Milestone 1 and 2 saves. */
 function wfAncientEnsureEconomy(s){
  if(!s?.nations)return s;
+ try{s.campaign=s.campaign||{};s.campaign.scenarioKey=WF_SCENARIOS[s.campaign.scenarioKey]?s.campaign.scenarioKey:"sumer";wfAncientUseScenario(s.campaign.scenarioKey)}catch(e){/* scenarios not defined yet while the page script loads: Sumer is already in place */}
  const firstWarfare=!s.campaign?.warfareModel;
  s.divisions=Array.isArray(s.divisions)?s.divisions:[];s.treaties=Array.isArray(s.treaties)?s.treaties:[];
  for(const id of WFAncientIds){const n=s.nations[id];if(!n)continue;n.stats=n.stats||{stability:60,prestige:40};
@@ -2483,6 +2484,15 @@ function wfAncientAmbitionsHtml(){const s=gameState,A=s.ambitions||{};
 let WFAncientMoveKey=null,WFAncientMoveT0=0;
 /* M25: distinct map colours for the areas of control, so each city reads at a glance (as in Pax). Colours are a game choice, not heraldry. */
 const WF_ANCIENT_MAP_COLOURS={LAG:"#e0b04a",UMM:"#d0574a",URK:"#9a78e0",UR:"#3fb3aa",KIS:"#e0823a",NIP:"#efe6c6",ADA:"#d06fb0",SHU:"#6fa0ea",ERI:"#86cc6c"};
+/* G1: scenarios. Each scenario's data is swapped into the same objects the game already uses (they are const bindings, so their contents are
+   replaced in place). The first swap keeps a copy of the built-in Sumer data. A save records its scenario in gameState.campaign.scenarioKey. */
+const WF_SCENARIOS={sumer:{key:"sumer",title:"Early Dynastic IIIa · c.2500 BCE",blurb:"Nine Sumerian city-states on the Tigris and Euphrates.",status:"playable"}};
+let WFScenarioKey="sumer",WFScenarioBase=null;
+function wfScenarioTargets(){return {WF_ANCIENT,WFAncientIds,WFAncientOffsets,WFAncientLabels,WF_ANCIENT_SITES,WF_ANCIENT_START,WF_ANCIENT_FIELDS,WF_ANCIENT_SUCCESSION,WF_ANCIENT_GODS,WF_ANCIENT_MAP_COLOURS,WF_SUMER_2500_GEO,WF_SUMER_RELIEF,WF_ANCIENT_CAMERA,WF_ANCIENT_TIMBER,WF_ANCIENT_COPPER}}
+function wfAncientUseScenario(key){key=WF_SCENARIOS[key]?key:"sumer";if(key===WFScenarioKey)return false;const T=wfScenarioTargets();if(!WFScenarioBase)WFScenarioBase=structuredClone(T);
+ const data=key==="sumer"?WFScenarioBase:WF_SCENARIOS[key].data;if(!data)return false;
+ for(const [name,obj] of Object.entries(T)){const src=data[name]??WFScenarioBase[name];if(Array.isArray(obj)){obj.length=0;obj.push(...structuredClone(src))}else{for(const k of Object.keys(obj))delete obj[k];Object.assign(obj,structuredClone(src))}}
+ WFScenarioKey=key;return true}
 function wfAncientControlLayer(layer){const g=svgEl("g",{class:"wf-control-layer","pointer-events":"none","aria-hidden":"true"}),pts=WFAncientIds.filter(id=>gameState.nations[id]).map(id=>[id,wfAncientCityPoint(id)]);
  /* Each area is a circle sized by population, cut where it meets a neighbour's (halfway between the two cities), so areas touch instead of overlapping. Still a game estimate, not a border. */
  const nearest=pts.map(([id,[x,y]])=>Math.min(...pts.filter(q=>q[0]!==id).map(q=>Math.hypot(q[1][0]-x,q[1][1]-y)))).sort((a,b)=>a-b),base=nearest[Math.floor(nearest.length/2)]||1;
