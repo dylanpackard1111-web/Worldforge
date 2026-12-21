@@ -954,8 +954,17 @@ function wfAncientRenderMapLayer(){
   layer.appendChild(g)
  }
  /* Levies in the field: a shield marker in the city's colour with its strength (game units), and a line towards the next step of its march. */
- const at={};
- for(const id of WFAncientIds){const a=wfAncientArmy(gameState,id),n=gameState.nations[id];if(!a||!n||n.economy.levy<0.5||a.provinceId===a.homeId)continue;const here=wfCityOf(a.provinceId);if(!here)continue;const [x,y]=wfAncientCityPoint(here),k=at[here]=(at[here]||0)+1;
+ const at={},P0=gameState.playerNation,grp={};
+ /* G20: several rival levies at one city share one shield (colour stripes for each city, their total on it), so a coalition at the gates does not bury the labels. Your own levy keeps its own shield. */
+ for(const id of WFAncientIds){if(id===P0)continue;const a=wfAncientArmy(gameState,id),n=gameState.nations[id];if(!a||!n||n.economy.levy<0.5||a.provinceId===a.homeId)continue;const here=wfCityOf(a.provinceId);if(here)(grp[here]??=[]).push(id)}
+ for(const [here,ids] of Object.entries(grp)){if(ids.length<2)continue;const [x,y]=wfAncientCityPoint(here),k=at[here]=(at[here]||0)+1,ox=-20-(k-1)*22,oy=-18,tot=ids.reduce((t,id)=>t+gameState.nations[id].economy.levy,0);
+  for(const id of ids){const a=wfAncientArmy(gameState,id),n=gameState.nations[id];if(!a.destination)continue;const path=wfAncientPath(gameState,a.provinceId,a.destination),nxt=path&&path[1]?wfCityOf(path[1]):null;if(nxt){const [x2,y2]=wfAncientCityPoint(nxt);layer.appendChild(svgEl("path",{d:`M${x} ${y}L${x2} ${y2}`,class:"wf-march-line",stroke:n.color}))}}
+  const g=svgEl("g",{class:"wf-army wf-army-group","data-army":ids.join(","),transform:`translate(${x} ${y})`,tabindex:0,role:"button","aria-label":ids.length+" levies at "+wfShort(here)+": "+ids.map(id=>wfShort(id)+" "+wfFmt(gameState.nations[id].economy.levy)).join(", ")}),body=svgEl("g",{class:"wf-marker-body"});
+  body.appendChild(svgEl("path",{d:`M${ox-10} ${oy-9}h20v8c0,6 -5,10 -10,13c-5,-3 -10,-7 -10,-13z`,class:"wf-army-shield",fill:gameState.nations[ids[0]].color}));
+  ids.forEach((id,i)=>body.appendChild(svgEl("rect",{x:ox-10+i*20/ids.length,y:oy-9,width:20/ids.length,height:4,fill:gameState.nations[id].color,class:"wf-army-stripe"})));
+  const t=svgEl("text",{x:ox,y:oy+4,"text-anchor":"middle",class:"wf-army-label"});t.textContent=wfFmt(tot,0);body.appendChild(t);g.appendChild(body);
+  g.addEventListener("click",e=>{if(didDrag)return;e.stopPropagation();selectTerritory(wfHome(here))});layer.appendChild(g)}
+ for(const id of WFAncientIds){const a=wfAncientArmy(gameState,id),n=gameState.nations[id];if(!a||!n||n.economy.levy<0.5||a.provinceId===a.homeId)continue;const here=wfCityOf(a.provinceId);if(!here)continue;if(id!==P0&&(grp[here]||[]).length>1)continue;const [x,y]=wfAncientCityPoint(here),k=at[here]=(at[here]||0)+1;
   if(a.destination){const path=wfAncientPath(gameState,a.provinceId,a.destination);const nxt=path&&path[1]?wfCityOf(path[1]):null;if(nxt){const [x2,y2]=wfAncientCityPoint(nxt);layer.appendChild(svgEl("path",{d:`M${x} ${y}L${x2} ${y2}`,class:"wf-march-line",stroke:n.color}))}}
   const g=svgEl("g",{class:"wf-army"+(id===gameState.playerNation?" player-army":""),"data-army":id,transform:`translate(${x} ${y})`,tabindex:0,role:"button","aria-label":n.name+" levy, "+wfFmt(n.economy.levy)+" units, "+wfAncientArmyText(gameState,id)}),body=svgEl("g",{class:"wf-marker-body"}),ox=-20-(k-1)*22,oy=-18;
   body.appendChild(svgEl("path",{d:`M${ox-9} ${oy-8}h18v7c0,6 -5,10 -9,12c-4,-2 -9,-6 -9,-12z`,class:"wf-army-shield",fill:n.color}));const t=svgEl("text",{x:ox,y:oy+3,"text-anchor":"middle",class:"wf-army-label"});t.textContent=wfFmt(n.economy.levy,0);body.appendChild(t);g.appendChild(body);
