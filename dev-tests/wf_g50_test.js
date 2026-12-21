@@ -22,34 +22,29 @@ const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('F
     wfAncientUseScenario('greece');wfAncientCreateCampaign('ATH');
     gameState.worldState.randomSeed=seed;
     let s=structuredClone(gameState);
-    const months=[],treatySeen=new Map(),eventCounts={},pairTypes={},armyStates={home:0,away:0,siege:0},errors=[];
+    const months=[],eventCounts={},armyStates={home:0,away:0,siege:0},errors=[];
     for(let i=0;i<24;i++){
      s=resolveTurn(s,[]);
      const ev=s.lastTurnEvents||[],date={year:s.date.year,month:s.date.month,turn:s.date.turn};
      for(const e of ev)eventCounts[e.type||'unknown']=(eventCounts[e.type||'unknown']||0)+1;
      const active=(s.treaties||[]).filter(t=>t.status==='accepted'&&t.type!=='peace');
-     for(const t of active){
-      const pair=[...(t.parties||[])].sort().join('/');
-      const key=(t.type||'unknown')+':'+pair;
-      treatySeen.set(key,(treatySeen.get(key)||0)+1);
-      pairTypes[t.type||'unknown']=(pairTypes[t.type||'unknown']||0)+1;
-     }
+     const armies=WFAncientIds.map(id=>({id,a:wfAncientArmy(s,id)})).filter(x=>x.a).map(({id,a})=>({id,provinceId:a.provinceId,homeId:a.homeId,destination:a.destination,status:a.status,levy:Number(s.nations[id]?.economy?.levy)||0}));
+     for(const a of armies){const k=a.status==='besieging'?'siege':a.provinceId!==a.homeId?'away':'home';armyStates[k]++;}
      const activeWars=(s.wars||[]).filter(w=>!w.ended);
-     const armies=Object.entries(s.armies||{}).map(([id,a])=>({id,provinceId:a.provinceId,homeId:a.homeId,destination:a.destination,status:a.status,levy:Number(s.nations[id]?.economy?.levy)||0}));
-     for(const a of armies){const k=a.status==='besieging'?'siege':a.provinceId!==a.homeId?'away':'home';armyStates[k]++}
      const monthlyTypes={};for(const e of ev)monthlyTypes[e.type||'unknown']=(monthlyTypes[e.type||'unknown']||0)+1;
      months.push({date,events:ev.length,eventTypes:monthlyTypes,activeWars:activeWars.length,battles:(s.wars||[]).reduce((n,w)=>n+(Number(w.battles)||0),0),acceptedTreaties:active.length,proposedTreaties:(s.treaties||[]).filter(t=>t.status==='proposed').length,armies});
      for(const n of Object.values(s.nations||{}))for(const other of n.diplomacy?.atWarWith||[])if(!s.nations[other]?.diplomacy?.atWarWith?.includes(n.id))errors.push('asymmetric war '+n.id+'/'+other);
     }
     const accepted=(s.treaties||[]).filter(t=>t.status==='accepted'&&t.type!=='peace');
     const counts={};for(const t of accepted){const key=(t.type||'unknown')+':'+[...(t.parties||[])].sort().join('/');counts[key]=(counts[key]||0)+1}
+    const pairTypes={};for(const t of accepted)pairTypes[t.type||'unknown']=(pairTypes[t.type||'unknown']||0)+1;
     const duplicateActive=Object.entries(counts).filter(([k,v])=>v>1).map(([key,count])=>({key,count}));
     const proposals=(s.chronicle||[]).filter(e=>/propos(es|ed) (a )?(trade|alliance)|propose (trade|alliance)/i.test((e.text||'')+' '+(e.headline||''))).length;
     const treatyEvents=(s.chronicle||[]).filter(e=>e.type==='diplomacy'&&/agreement|alliance|treaty|trade/i.test((e.text||'')+' '+(e.headline||''))).length;
     const battleEvents=(s.chronicle||[]).filter(e=>e.type==='battle').length;
     const marchEvents=(s.chronicle||[]).filter(e=>/march|besieg|assault|sally|recall/i.test((e.text||'')+' '+(e.headline||''))).length;
     const endWars=(s.wars||[]).map(w=>({id:w.id,ended:!!w.ended,A:w.sides?.A,B:w.sides?.B,battles:Number(w.battles)||0}));
-    return {seed,end:s.date,months,invalid:errors,acceptedTreaties:accepted.length,uniqueTreatyPairs:Object.keys(counts).length,duplicateActive,proposalMentions:proposals,treatyEventMentions:treatyEvents,battleEvents,marchEvents,eventCounts,pairTypes,armyStates,wars:endWars,chronicle:(s.chronicle||[]).slice(-120).map(e=>({date:e.date,type:e.type,headline:e.headline,text:e.text}))};
+    return {seed,end:s.date,months,invalid:errors,acceptedTreaties:accepted.length,uniqueTreatyPairs:Object.keys(counts).length,duplicateActive,proposalMentions:proposals,treatyEventMentions:treatyEvents,battleEvents,marchEvents,eventCounts,pairTypes,armyStates,pairTypes,wars:endWars,chronicle:(s.chronicle||[]).slice(-120).map(e=>({date:e.date,type:e.type,headline:e.headline,text:e.text}))};
    };
    return seeds.map(seed=>run(seed));
   });
