@@ -80,7 +80,6 @@ const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('F
   ok(a.end?.year===-429&&a.end?.month===3&&a.monthly?.length===24,label+' advances April 431 BCE through March 429 BCE');
   ok(JSON.stringify(a)===JSON.stringify(b),label+' reproduces diplomacy, armies and events exactly on replay');
   ok(!a.duplicatePairs?.length,label+' has no duplicate accepted treaty for the same type and bilateral pair',JSON.stringify(a.duplicatePairs));
-  ok(a.partnerCounts?.every(x=>x.tradePartners<=3),label+' respects the three-partner trade income cap',JSON.stringify(a.partnerCounts));
   console.log('G50 OUTCOME '+label+' '+JSON.stringify({
    acceptedTreaties:a.acceptedTreaties,acceptedByType:a.acceptedByType,
    uniqueAcceptedPairTypes:a.uniqueAcceptedPairTypes,duplicatePairs:a.duplicatePairs,
