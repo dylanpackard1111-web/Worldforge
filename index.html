@@ -4572,7 +4572,7 @@ window.WorldForge=window.WorldForge||{};
 restore=function(){if(wfAncientSaveRestore())return true;return WFAncientBaseRestore()};
 Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOrders,validateOrders,advance,restore,persist,ancientScenario:WF_ANCIENT,ancientCreateCampaign:wfAncientCreateCampaign,restoreAncientCampaign:wfAncientSaveRestore,renderMap,renderActivePanel,aiAdapter:window.WorldForgeAI});
 
-</script>function wfAncientHarvestQuality(s,badYear,variation){const greekDryYear=s?.campaign?.scenarioKey==="greece";return badYear?(greekDryYear?" A poor dry year: rainfall was insufficient for the fields (a seeded game event).":" A poor flood year: the river did not water the fields well (a seeded game event)."):variation>=1.05?" A good year on the fields.":variation<=0.95?" A poor year on the fields.":""}
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#0b1420"><title>WorldForge Advanced — Ancient World</title><style>
 :root{color-scheme:dark;--bg:#09121e;--panel:#111f30;--panel2:#17283b;--line:#2a4057;--text:#e9f0f7;--muted:#9aadc1;--gold:#dfb663;--blue:#6ca9d4;--red:#d87979;--green:#69bd98}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -9146,4 +9146,5 @@ window.WorldForge=window.WorldForge||{};
 restore=function(){if(wfAncientSaveRestore())return true;return WFAncientBaseRestore()};
 Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOrders,validateOrders,advance,restore,persist,ancientScenario:WF_ANCIENT,ancientCreateCampaign:wfAncientCreateCampaign,restoreAncientCampaign:wfAncientSaveRestore,renderMap,renderActivePanel,aiAdapter:window.WorldForgeAI});
 
+function wfAncientHarvestQuality(s,badYear,variation){const greekDryYear=s?.campaign?.scenarioKey==="greece";return badYear?(greekDryYear?" A poor dry year: rainfall was insufficient for the fields (a seeded game event).":" A poor flood year: the river did not water the fields well (a seeded game event)."):variation>=1.05?" A good year on the fields.":variation<=0.95?" A poor year on the fields.":""}
 </script>
