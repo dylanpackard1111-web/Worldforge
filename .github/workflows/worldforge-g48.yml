@@ -1,0 +1,30 @@
+name: WorldForge G48 Greek first-year simulation audit
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'dev-tests/wf_g48_test.js'
+      - '.github/workflows/worldforge-g48.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'dev-tests/wf_g48_test.js'
+      - '.github/workflows/worldforge-g48.yml'
+permissions:
+  contents: read
+jobs:
+  g48:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright@1.57.0
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run G48 Greek first-year simulation
+        run: node dev-tests/wf_g48_test.js ../index.html "iPhone 13"
