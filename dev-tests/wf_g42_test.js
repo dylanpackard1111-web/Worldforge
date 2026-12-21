@@ -17,8 +17,9 @@ ok(r.se,'Sumer has no separate quarrel list');
 ok(r.edges.length===5&&r.missing.length===0,'the Greek scenario defines five direct land-frontier pairs',JSON.stringify(r.edges));
 ok(r.pairs.length>0&&r.bad.length===0,'border quarrels happen only between real neighbours',JSON.stringify(r));
 ok(!r.pairs.includes('MAC-THE'),'no Thebes–Macedon border quarrel',JSON.stringify(r.pairs));
-r=await p.evaluate(async()=>{enterGameplay();wfAncientSetStep({kind:'month'});wfAncientAdvance({force:true});wfAncientStopAuto();await new Promise(r=>setTimeout(r,200));
- const pb=gameState.ui.eventPlayback,i=pb.events.findIndex(e=>!["brief","review","before","summary"].includes(e.type)&&(e.provinceId||e.nationId));if(i<0)return {none:true};const e=pb.events[i];wfAncientShowEvent(i);
+r=await p.evaluate(async()=>{enterGameplay();wfAncientSetStep({kind:'month'});let pb,i=-1;
+ for(let k=0;k<4&&i<0;k++){wfAncientAdvance({force:true});wfAncientStopAuto();await new Promise(r=>setTimeout(r,200));pb=gameState.ui.eventPlayback;i=pb.events.findIndex(e=>!["brief","review","before","summary"].includes(e.type)&&(e.provinceId||e.nationId));if(i<0)wfAncientDismissEvents()}
+ if(i<0)return {none:true};const e=pb.events[i];wfAncientShowEvent(i);
  const focused=wfAncientEventPlaces(e).length>0,highlight=gameState.ui.highlightedProvinceId===(e.provinceId||null),tags=!!document.querySelector("#eventDate .wf-ev-tags");
  wfAncientShowEvent(pb.events.length-1);const summaryClear=gameState.ui.highlightedProvinceId==null;wfAncientDismissEvents();return {focused,highlight,tags,summaryClear,hidden:document.getElementById("eventSequence").hidden}});
 ok(r.focused&&r.highlight&&r.tags,'an event card identifies its actors/place and focuses the map on the event',JSON.stringify(r));
