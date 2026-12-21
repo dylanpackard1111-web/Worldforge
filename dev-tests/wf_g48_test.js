@@ -11,7 +11,7 @@ const nations=ids.map(id=>({id,exists:!!s.nations[id],economy:s.nations[id]?.eco
 const badEconomies=nations.filter(n=>!n.exists||['population','grain','silver','levy'].some(k=>!Number.isFinite(Number(n.economy[k]))));
 const invalidWars=(s.wars||[]).filter(w=>['A','B'].some(side=>(w.sides?.[side]||[]).some(id=>!s.nations[id])));
 const provinceOwners=Object.entries(s.provinces||{}).filter(([id,p])=>p.owner&&!s.nations[p.owner]).map(([id,p])=>({id,owner:p.owner}));
-return {start,end:s.date,months,nationCount:Object.keys(s.nations).length,ids,badEconomies,invalidWars:invalidWars.map(w=>w.id),provinceOwners,warCount:(s.wars||[]).length,eventCount:(s.chronicle||[]).length,player:s.playerNation,campaign:s.campaign,errors:errs};});}catch(e){r={fatal:String(e),errors:errs}}
+return {start,end:s.date,months,nationCount:Object.keys(s.nations).length,ids,badEconomies,invalidWars:invalidWars.map(w=>w.id),provinceOwners,warCount:(s.wars||[]).length,eventCount:(s.chronicle||[]).length,player:s.playerNation,campaign:s.campaign};});}catch(e){r={fatal:String(e),errors:errs}}
 ok(!r.fatal,'the Greek campaign resolves twelve monthly turns without throwing',r.fatal);
 ok(r.start?.year===-431&&r.start?.month===3,'the simulation begins in April 431 BCE',JSON.stringify(r.start));
 ok(r.end?.year===-430&&r.end?.month===3,'twelve turns advance exactly one year',JSON.stringify({start:r.start,end:r.end}));
