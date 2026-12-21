@@ -2250,7 +2250,7 @@ function wfAncientFacts(s,opts={}){
  return {game:"WorldForge: Sumer c. 2500 BCE",note:"All figures are game units.",date:monthNames[s.date.month]+" "+Math.abs(s.date.year)+" BCE",
   player:{id:P,name:me.name,grain:r1(e.grain),silver:r1(e.silver),labour:r1(e.labour),population:r1(e.population),levy:r1(e.levy),irrigation:r1(e.irrigation),walls:r1(wfAncientWalls(s,P)),stability:Math.round(me.stats.stability),monthsOfGrain:r1(f.cover),monthsToHarvest:f.monthsToHarvest,rations:e.rations||"full",overlord:me.overlord||null,
    army:a?{status:a.status,at:wfCityOf(a.provinceId),home:a.provinceId===a.homeId&&!a.destination,destination:a.destination?wfCityOf(a.destination):null}:null},
-  cities,atWar:me.diplomacy.atWarWith.slice(),allies:(me.diplomacy.allies||[]).slice(),besiegers:wfAncientBesiegers(s,P),
+  cities,atWar:me.diplomacy.atWarWith.slice(),mainFoe:(()=>{/* G55: the leader of the other side in your oldest war (Sparta in 431), so "call our allies" knows whom against */const w=(s.wars||[]).filter(w=>!w.ended&&wfAncientSide(w,P)).sort((a,b)=>(a.startTurn??0)-(b.startTurn??0))[0];if(!w)return null;const o=wfAncientSide(w,P)==="A"?"B":"A";return w.leaders?.[o]||w.sides[o][0]||null})(),allies:(me.diplomacy.allies||[]).slice(),besiegers:wfAncientBesiegers(s,P),
   awaitingAnswer:s.treaties.filter(t=>t.status==="proposed"&&t.proposedTo===P).map(t=>({treatyId:t.id,type:t.type,from:t.proposedBy,...(t.type==="demand"&&t.terms?.kind==="grain"?{grainAsked:Number(t.terms.amount)||0}:{}),what:t.type==="demand"?wfAncientDemandText(s,t.terms):t.type==="peace"?wfAncientTermsText(s,t.terms):t.type==="call_to_arms"?"join its war against "+wfAncientPolityName(t.enemy):t.type})),
   policies:(s.policies||[]).map(p=>({id:p.id,kind:p.kind,value:p.value,text:wfAncientPolicyLabel(p)})),
   recent:(s.chronicle||[]).filter(x=>String(x.text||"").includes(wfShort(P))||/\b(war|peace|battle|siege|storm|tribute|alliance|demand|blockade)/i.test(String(x.text||""))).slice(-8).map(x=>monthNames[x.date?.month]+" "+Math.abs(Number(x.date?.year)||0)+" BCE: "+String(wfAncientTold(x)).slice(0,220)),chatWith:opts.chatWith||null,orderTypes:WF_ANCIENT_PLAYER_ORDER_TYPES.slice(),policyKinds:Object.keys(WF_ANCIENT_POLICIES),...wfAncientMilitaryFacts(s,cities)};
@@ -2328,10 +2328,10 @@ function wfAncientRulesClause(text,F,defTarget){
   if(list.length===1)return add({type:"respond_treaty",treatyId:list[0].treatyId,decision:acc?"accept":"reject"});
   if(list.length>1)return ask("Which proposal do you mean?",list.map(t=>({label:nm(t.from)+": "+t.what,text:(acc?"Accept ":"Refuse ")+C(t.from).aliases[0]+"'s "+(t.type==="call_to_arms"?"call":t.type==="peace"?"terms":t.type)})))}
  /* 4. Peace: explicit, or a conditional payment to a city at war with you ("we'll pay 5 grain if they leave the fields"). */
- const peaceWords=has(/\b(make|seek|offer|sue for|negotiate|agree|conclude|propose)\s+(a\s+|an\s+|for\s+)?(white\s+)?peace\b|\bend\s+(the\s+|our\s+|this\s+)?war\b|\bpeace\s+(with|treaty|terms)\b|^\s*(let us make\s+)?peace\b|\bwe want peace\b|\bsurrender\b|\bfor peace\b|\bmake peace\b/);
+ const peaceWords=has(/\b(make|seek|offer|sue for|negotiate|agree|conclude|propose)\s+(a\s+|an\s+|for\s+)?(white\s+)?peace\b|\bend\s+(the\s+|our\s+|this\s+)?war\b|\bpeace\s+(with|treaty|terms)\b|^\s*(let us make\s+)?peace\b|\bwe want peace\b|\bsurrender\b|\bfor peace\b|\bmake peace\b|\b(offer|propose)\s+[a-z']+\s+(a\s+)?peace\b/);
  const conditional=has(/\b(pay|give|offer|send|cede|hand over|return)\b[^.]*\bif\s+(they|you)\b|\bif\s+(they|you)\b[^.]*\b(leave|withdraw|cede|give up|return|pull back|abandon|pay|go home|make peace|stop)\b/)&&(target||wars.length>0);
  if(peaceWords||conditional){
-  const t=target||(wars.length===1?wars[0]:null);
+  const t=target||(wars.length===1?wars[0]:(F.mainFoe&&wars.includes(F.mainFoe)?F.mainFoe:null));
   if(!t){if(has(/\b(everyone|everybody|all (of )?(them|our enemies|enemies|sides|cities|the cities|wars)|every (city|enemy|war)|all at once)\b/)&&wars.length){for(const w of wars)add({type:"make_peace",targetNation:w,terms:{captives:"return"}});return out}
    if(wars.length>1)return ask("Peace with which city?",wfAncientCityChoices(F,wars,id=>"Make peace with "+C(id).aliases[0]));return add({type:"make_peace",targetNation:null,terms:{captives:"return"}})}
   const terms=wfAncientParseTermsF(q,F,t);if(has(/\bsurrender\b/)&&!terms.fields&&!terms.tributary&&!terms.release)terms.tributary={vassal:P,overlord:t};
@@ -2345,8 +2345,8 @@ function wfAncientRulesClause(text,F,defTarget){
   if(C(t).atWar)return add({type:"make_peace",targetNation:t,terms:{captives:"return",tribute:{from:t,to:P,kind:amt?.kind||"grain",amount:amt?.amount||10}}});
   if(!amt)return ask("How much tribute should I demand from "+nm(t)+"?",[{label:"5 grain",text:"Demand 5 grain from "+C(t).aliases[0]},{label:"10 grain",text:"Demand 10 grain from "+C(t).aliases[0]},{label:"2 silver",text:"Demand 2 silver from "+C(t).aliases[0]}]);
   return add({type:"demand_tribute",targetNation:t,kind:amt.kind,amount:amt.amount})}
- /* 6. Gifts of grain or silver. */
- {const amt=wfAncientAmount(q);
+ /* 6. Gifts of grain or silver. G55: "send grain to Corcyra" with no amount sends a modest gift (5 grain or 1 silver); the plan card shows it before anything happens. */
+ {const amt=wfAncientAmount(q)||(named&&!has(/\b(ask|request|beg|demand|buy|sell|trade|for (money|gold|silver|grain))\b/)&&has(/\b(send|give|ship|gift|donate)\b[^.]*\b(grain|barley|wheat|food|corn)\b/)?{kind:"grain",amount:5}:named&&!has(/\b(ask|request|beg|demand|buy|sell|trade)\b/)&&has(/\b(send|give|gift|donate)\b[^.]*\b(silver|money|gold|coins?)\b/)?{kind:"silver",amount:1}:null);
   if(amt&&has(/\b(send|give|gift|offer|present|ship|donate|pay)\b|\bas a gift\b/)){
    let t=named||tellTarget;const toAllies=has(/\b(our\s+)?(allies|ally|friends)\b/)&&!named;
    const what=amt.amount+" "+amt.kind;
@@ -2393,7 +2393,7 @@ function wfAncientRulesClause(text,F,defTarget){
  /* 11. Building and field work: a verb and an object are both needed. */
  if(has(/\b(expand|extend|build|dig|fix|repair|improve|restore|clear|dredge|deepen|widen|irrigate|more|new|mend)\b[^.]*\b(irrigat\w*|canals?|watercourses?|ditch\w*)\b|\birrigate\b/))return add({type:"build_irrigation"});
  if(has(/\b(organi[sz]e|improve|boost|increase|tend|work|sow|plough|plow|weed|gather|raise|better)\b[^.]*\b(harvest\w*|field\s*work|fields|crops?|farm\w*|yields?)\b|\bfield\s*work\b/))return add({type:"improve_harvest"});
- if(has(/\b(raise|call up|levy|mobili[sz]e|conscript|muster|recruit|strengthen|build up|grow|expand|enlarge|increase|reinforce|train|more)\b[^.]*\b(levy|levies|army|troops|soldiers|forces|military)\b|\bmobili[sz]e\b|\braise (the )?levy\b/))return add({type:"raise_levy"});
+ if(has(/\b(raise|call up|levy|mobili[sz]e|conscript|muster|recruit|strengthen|build up|grow|expand|enlarge|increase|reinforce|train|more)\b[^.]*\b(levy|levies|army|troops|soldiers|forces|military|hoplites?|spearmen|infantry|phalanx|warriors|fighting men)\b|\bmobili[sz]e\b|\braise (the )?levy\b/))return add({type:"raise_levy"});
  if(has(/\b(build|fund|endow|expand|restore|repair|honou?r|raise|more|new)\b[^.]*\b(temples?|shrines?|ziggurats?|religious precinct)\b|\btemple works\b/))return add(has(/\bziggurats?\b/)?{type:"build_temple",platform:true}:{type:"build_temple"});
  if(has(/\b(build|fortify|strengthen|repair|raise|improve|reinforce|thicken|heighten|more|mend)\b[^.]*\b(walls?|fortifications?|defen[cs]es?|ramparts?)\b|\bfortify\b/))return add({type:"fortify_city"});
  /* 11b. Milestone 5: other goals ("expand our borders", "increase grain stores", "make friends with Uruk"). */
@@ -2802,7 +2802,7 @@ WF_SCENARIOS.greece={key:"greece",title:"Peloponnesian War · 431 BCE",blurb:"At
  WFAncientLabels:{ARG:["end",4.5],COR:["end",4.5],CAR:["end",4.5],CRC:["end",4.5],VEI:["end",4.5]},
  WFAncientEdges:[["ATH","THE"],["ATH","COR"],["COR","SPA"],["COR","ARG"],["SPA","ARG"],["COR","THE"],["THE","MAC"],["MAC","ODR"],
   ["ATH","SPA"],["ATH","CRC"],["ATH","MAC"],["ATH","PER"],["ATH","ODR"],["COR","CRC"],["COR","SYR"],["CRC","SYR"],["SYR","CAR"],["PER","ODR"],["ROM","VEI"],["ROM","CAR"],["VEI","SYR"],["SCY","ODR"],["SCY","ATH"]],
- WF_ANCIENT_ALIASES:{ATH:["athens","athenians","athenian","attica","piraeus"],SPA:["sparta","spartans","spartan","lacedaemon","lacedaemonians","laconia"],COR:["corinth","corinthians","corinthian"],
+ WF_ANCIENT_ALIASES:{ATH:["athens","athenians","athenian","attica","piraeus"],SPA:["sparta","spartans","spartan","lacedaemon","lacedaemonians","laconia","peloponnese","peloponnesians","peloponnesian"],COR:["corinth","corinthians","corinthian"],
   THE:["thebes","thebans","theban","boeotia","boeotians"],ARG:["argos","argives"],CRC:["corcyra","corcyraeans","kerkyra","corfu"],MAC:["macedon","macedonia","macedonians","aigai"],
   ODR:["odrysians","odrysian","thrace","thracians","sitalces"],PER:["persia","persians","persian","sardis","great king"],SYR:["syracuse","syracusans"],CAR:["carthage","carthaginians","carthaginian"],ROM:["rome","romans","roman"],VEI:["veii","veientes","etruscans","etruscan","etruria"],SCY:["scythia","scythians","scythian"]},
  WF_ANCIENT_SITES:[
@@ -3011,7 +3011,7 @@ function wfAncientGoalClause(q,raw,F,ctx){
  /* Calling allies (alone or with a war goal). */
  if(kinds.includes("allies")){
   const askM=q.match(/\bask ([a-z'-]+) (?:for help|to help|to join|for aid)\b/),askId=askM?wfAncientFindTargetF(" "+askM[1]+" ",F):null;
-  let enemy=t&&C(t).atWar?t:(wars.length===1?wars[0]:bes[0]||null);if(askId&&enemy===askId)enemy=wars.find(x=>x!==askId)||null;
+  let enemy=t&&C(t).atWar?t:(wars.length===1?wars[0]:(F.mainFoe&&wars.includes(F.mainFoe)?F.mainFoe:bes[0]||null));if(askId&&enemy===askId)enemy=wars.find(x=>x!==askId)||null;
   if(askId&&!C(askId).atWar&&enemy){add({type:"call_to_arms",targetNation:enemy,ally:askId});note("Asking "+sh(askId)+" for help against "+sh(enemy)+": "+((F.callForecast[enemy]||{})[askId]||"it decides when time advances")+".")}
   else if(enemy){if(!F.allies.length&&!askId&&kinds.includes("win")){const fr=Object.keys(F.cities).filter(id=>!C(id).atWar&&C(id).relations>=25).sort((a,b)=>C(b).relations-C(a).relations)[0];note("You have no allies to call against "+sh(enemy)+"."+(fr?" "+sh(fr)+" (relations "+C(fr).relations+") might accept an alliance, or you could ask it for help (“Ask "+sh(fr)+" for help”).":""))}
    else if(!F.allies.length&&!askId)ask("You have no allies to call against "+sh(enemy)+". What should we do?",[...Object.keys(F.cities).filter(id=>!C(id).atWar&&C(id).relations>=25).sort((a,b)=>C(b).relations-C(a).relations).slice(0,2).map(id=>({label:"Propose an alliance to "+sh(id)+" (relations "+C(id).relations+")",text:"Propose an alliance to "+al(id)})),{label:"Ask the best-placed city for help",text:"Ask "+al(Object.keys(F.cities).filter(id=>!C(id).atWar&&id!==enemy).sort((a,b)=>C(b).relations-C(a).relations)[0]||"ur")+" for help"}]);
@@ -3108,7 +3108,7 @@ const WF_ANCIENT_KW={
  release_levy:/^(release|disband|demobili[sz]e|dismiss|stand|down|send|home|reduce|levy|levies|troops|army|soldiers|men|units?|\d+(\.\d+)?)$/,
  build_irrigation:/^(irrigat\w*|canals?|watercourses?|ditch\w*|build|dig|expand|extend|new|repair|fix|restore|clear|dredge|deepen|widen|more|mend)$/,
  improve_harvest:/^(harvest\w*|field|work|fields|farm\w*|crops?|yields?|sow\w*|plough\w*|plow|weed|organi[sz]e|improve|boost|increase|tend|gather|raise|better)$/,
- raise_levy:/^(levy|levies|mobili[sz]\w*|conscript\w*|raise|army|troops|soldiers|forces|military|call|up|strengthen|build|grow|expand|enlarge|increase|reinforce|train|more|muster|recruit)$/,
+ raise_levy:/^(levy|levies|mobili[sz]\w*|conscript\w*|raise|army|troops|soldiers|forces|military|hoplites?|spearmen|infantry|phalanx|warriors|fighting|men|call|up|strengthen|build|grow|expand|enlarge|increase|reinforce|train|more|muster|recruit)$/,
  build_temple:/^(temples?|religious|precinct|shrines?|ziggurats?|great|grand|stepped|platform|build|fund|endow|works?|restore|repair|honou?r|raise|more|new|expand)$/,
  fortify_city:/^(fortif\w*|defen[cs]\w*|walls?|ramparts?|strengthen|build|repair|raise|improve|reinforce|thicken|heighten|more|mend)$/,
  ask_relief:/^(ask|request|reduce|reduced|reduction|lower|less|lighter|relief|lessen|cut|ease|tribute)$/,
@@ -3128,7 +3128,7 @@ const WF_ANCIENT_STOP=/^(the|a|an|our|my|we|i|me|please|with|to|of|and|then|also
 /* M51: "I'll give you 5 grain if you sign a trade deal" is two orders: the gift and the proposal. Only when a payment comes first, so standing orders with "if" are left alone. */
 function wfAncientSplitBargain(t){return String(t||"").replace(/(\b(give|send|pay|offer|gift)\b[^.;!?]*?\d[^.;!?]*?)\s*,?\s*\b(in return for|in exchange for)\b\s*/gi,"$1. propose ").replace(/(\b(give|send|pay|offer|gift)\b[^.;!?]*?\d[^.;!?]*?)\s*,?\s*\b(if you|if your city|and in return|so that you)\b\s*/gi,"$1. ").replace(/\s*,?\s*\band (i|we)('ll| will| shall)\s+(?=(give|send|pay|offer|gift)\b)/gi,". ")}
 function wfAncientSplitClauses(text){const out=[];for(const seg of wfAncientSplitBargain(String(text||"").replace(/[’‘]/g,"'")).split(/[.;!?]+|\band then\b|\bthen\b|\band also\b/i)){const parts=seg.split(/(\s*,\s*|\s+and\s+)/i);let cur=parts[0]||"";for(let i=1;i<parts.length;i+=2){const nx=parts[i+1]||"";if(WF_ANCIENT_VERB_RE.test(nx.trim().toLowerCase())&&!/^\s*(if|when|whenever|should|in case|the moment)\b/i.test(cur)){if(cur.trim())out.push(cur.trim().replace(/,\s*$/,""));cur=nx}else cur+=parts[i]+nx}if(cur.trim())out.push(cur.trim().replace(/,\s*$/,""))}return out}
-function wfAncientWordUsed(w,orders,F){if(WF_ANCIENT_STOP.test(w))return true;for(const o of orders){if(WF_ANCIENT_KW[o.type]?.test(w))return true;if(o.targetNation&&(F.cities[o.targetNation]?.aliases||[]).some(a=>a===w||a.split(/\s+/).includes(w)))return true;if(/^\d+(\.\d+)?$/.test(w)&&(o.terms||o.amount!=null||o.policy))return true;if(o.type==="propose_treaty"&&w===o.treatyType)return true}return false}
+function wfAncientWordUsed(w,orders,F){if(WF_ANCIENT_STOP.test(w))return true;/* G55: your own city's names (Piraeus) and the gods of the scenario (Athena) never count as words left over */{const own=WF_ANCIENT_ALIASES[F.player?.id]||[];if(own.some(a=>a===w||a.split(/\s+/).includes(w)))return true;if(Object.values(WF_ANCIENT_GODS||{}).some(g=>String(g).toLowerCase().split(/[^a-z]+/).includes(w)))return true}for(const o of orders){if(WF_ANCIENT_KW[o.type]?.test(w))return true;if(o.targetNation&&(F.cities[o.targetNation]?.aliases||[]).some(a=>a===w||a.split(/\s+/).includes(w)))return true;if(/^\d+(\.\d+)?$/.test(w)&&(o.terms||o.amount!=null||o.policy))return true;if(o.type==="propose_treaty"&&w===o.treatyType)return true}return false}
 /* The built-in rules engine. Same contract as the AI engines: text + facts in, {orders, notUnderstood, question, reply} out. */
 /* Milestone 5: typos are corrected first ("boarders" → "borders"); a correction that would produce a war or diplomacy order is asked
    about instead; and a message with no order gets a question with one-tap choices instead of "Nothing". */
@@ -3170,7 +3170,19 @@ function wfAncientChatRephrase(cl,F){
  if(m){const rest=m[1].replace(/\s*,?\s*\b(or|otherwise)\b.*$/i,"").trim();return "demand "+(rest||"tribute")+(t&&!new RegExp(F.cities[t].name.split(" ")[0],"i").test(rest)?nm.replace(" with "," from "):"")}
  return cl}
 /* M26: orders aimed at every city at once, the disputed fields, and making a city a tributary. */
+/* G55 (Athens phrase play-test): everyday Greek-war phrases that used to give "I couldn't turn that into an order". Rules only; each answer is an order the
+   resolver checks, or plain advice. Asking a ruler for silver sends envoys (rulers give silver only as gifts they choose); "stay behind the walls" brings the levy
+   home or confirms it stays inside; a town that is only a map marker (Megara, Potidaea) points to the nearest power you can act on. */
+function wfAncientGreekPhrases(q,F,C,sh){const P=F.player?.id,t=wfAncientFindTargetF(q,F);
+ if(/\b(ask|request|beg|seek|petition|plead)\b[^.]*\b(money|gold|silver|funds|subsid(y|ies)|darics?|talents|coin)\b/.test(q)&&t&&C[t]&&!C[t].atWar)return {orders:[{type:"improve_relations",targetNation:t}],advice:["Rulers here give silver only as gifts they choose. Envoys to "+sh(t)+" raise relations first; a friendly ruler may answer a request for help in Chats 💬."]};
+ if(/\b(stay|keep|remain|hold|shelter|withdraw|retreat)\b[^.]*\b(behind|inside|within|to|into)\b[^.]*\b(the |our |long )*walls?\b/.test(q)){const a=F.player?.army;if(a&&!a.home)return {orders:[{type:"recall_levy"}],advice:["The levy comes home and stays inside the walls."]};return {orders:[],advice:["Understood: your levy stays inside the walls"+((WF_ANCIENT.longWalls||[]).includes(P)?" while the fleet brings grain by sea":"")+". It fights in the open only if you order a sally."]}}
+ if(/\b(raise|increase|double|demand more)\b[^.]*\btribute\b/.test(q)&&WF_ANCIENT.imperialIncome?.[P]&&!t)return {orders:[],advice:["Understood: the allies' tribute is set by the assessment in this game (Athens doubled it in 425, a historical event). What keeps it coming in full is the fleet: with fewer than "+WF_ANCIENT_FLEET.tributeShips+" ship units (about "+WF_ANCIENT_FLEET.tributeShips*10+" triremes) the allies pay less. “Build more ships” keeps them in line."]};
+ if(!t&&/\b(march|invade|attack|besiege|siege|storm|take|capture|seize|conquer|relieve)\b/.test(q)&&Array.isArray(WF_ANCIENT_SITES)){const site=WF_ANCIENT_SITES.find(st=>{const n=String(st.name||"").toLowerCase().replace(/\s*\(.*\)\s*/,"").trim();return n.length>2&&new RegExp("\\b"+n.replace(/[^a-z ]/g,"")+"\\b").test(q)});
+  if(site){const d=id=>{const p=WF_ANCIENT.polities[id];return p?Math.hypot(p.lon-site.lon,(p.lat-site.lat)*1.2):99},cand=Object.keys(C).filter(id=>id!==P&&WF_ANCIENT.polities[id]).sort((a,b)=>d(a)-d(b)),foes=cand.filter(id=>C[id].atWar),near=foes[0]&&d(foes[0])<4?foes[0]:cand[0];
+   const nm=String(site.name).replace(/\s*\(.*\)\s*$/,"");return {question:nm+" is a place on the map, not a separate power in this game ("+String(site.note||"").replace(/\.$/,"")+"). The nearest power you can act on is "+sh(near)+". What should we do?",choices:[C[near]?.atWar?{label:"March the levy on "+sh(near),text:"March the levy on "+sh(near)}:{label:"Send envoys to "+sh(near),text:"Improve relations with "+sh(near)},...(C[near]?.atWar&&wfAncientFleets()?[{label:"Send the fleet to raid "+sh(near),text:"Send the fleet to raid "+sh(near)}]:[]),{label:"Ask the advisor",text:"What should we do about "+nm+"?"}]}}}
+ return null}
 function wfAncientSpecialClause(cl,F){const q=wfAncientNorm(cl),C=F.cities,sh=id=>(C[id]?.name||id).replace(/ (City-State|Polity|Settlement)$/,""),ids=Object.keys(C);
+ {const g=wfAncientGreekPhrases(q,F,C,sh);if(g)return g}
  /* G21: "appoint Phormio as our general", "make Agis my heir". The name is taken from the words as typed. */
  {const raw=String(cl).trim(),take=m=>m?wfAncientCleanName(m.replace(/^(?:a |an |the |our |my |lord |general |commander )+/i,"")):"";
   const gen=raw.match(/^(?:please\s+)?(?:appoint|make|name|choose|promote|put)\s+(.+?)\s+(?:as\s+)?(?:(?:our|my|the)\s+)?(?:new\s+)?(?:general|commander|war ?leader|strategos)\b/i)||raw.match(/^(?:let\s+)?(.+?)\s+(?:will\s+|shall\s+|is to\s+)?(?:lead|command)s?\s+(?:our|the|my)\s+(?:army|levy|troops|men|soldiers)\b/i)||raw.match(/^(?:our|my|the)\s+(?:new\s+)?(?:general|commander)\s+(?:is|will be|shall be)\s+(.+)$/i);
@@ -3186,9 +3198,9 @@ function wfAncientSpecialClause(cl,F){const q=wfAncientNorm(cl),C=F.cities,sh=id
  /* M62: taxes. There is no tax rate: grain comes from the harvest and from tribute. */
  if(/\b(raise|increase|higher|more|collect|levy|impose|new)\b[^.]*\b(taxe?s|tax|tithes?)\b/.test(q)&&!/\b(lower|cut|reduce|remit|relief)\b/.test(q))return {question:"There is no tax rate in this game: grain comes from the harvest, trade and tribute. To bring in more:",choices:[{label:"Organise field work",text:"Improve the harvest"},{label:"Expand irrigation canals",text:"Dig more canals"},{label:"Send the levy back to the fields",text:"Send the levy home"}]};
  /* M61: war words. "Their"/"them"/"the enemy" mean the only city you are at war with. */
- {const foe1=F.atWar.length===1?F.atWar[0]:null,tgt1=wfAncientFindTargetF(q,F)||(/\b(their|them|they|the enemy|enemy's|the foe)\b/.test(q)?foe1:null)||(F.chatWith&&C[F.chatWith]?.atWar?F.chatWith:null);
+ {const foe1=F.atWar.length===1?F.atWar[0]:(F.mainFoe&&F.atWar.includes(F.mainFoe)?F.mainFoe:null),tgt1=wfAncientFindTargetF(q,F)||(/\b(their|them|they|the enemy|enemy's|the foe)\b/.test(q)?foe1:null)||(F.chatWith&&C[F.chatWith]?.atWar?F.chatWith:null);
   /* G4: war fleets (Greece). "Build triremes", "send the fleet to raid Sparta", "ravage their coast". */
-  if(wfAncientFleets()){const naval=/\b(fleet|navy|ships?|triremes?|warships?|by sea|from the sea|naval|coasts?|coastline|shore)\b/.test(q);
+  if(wfAncientFleets()){const naval=/\b(fleet|navy|ships?|triremes?|warships?|by sea|from the sea|naval|coasts?|coastline|shore|sail|sails|sailing|row)\b/.test(q);
    if(naval&&/\b(build|construct|lay down|commission|launch|expand|grow|enlarge|more|new|bigger|larger|stronger|need|want)\b/.test(q)&&!/\b(raid|ravage|attack|strike|burn|plunder|sail against|send)\b/.test(q))return {orders:[{type:"build_ships"}]};
    if(naval&&/\b(raid|ravage|attack|strike|send|sail|burn|plunder|pillage|harry|land)\b/.test(q)&&!/\b(our|my) (coast|shore)/.test(q)){if(tgt1&&C[tgt1]?.atWar)return {orders:[{type:"sea_raid",targetNation:tgt1}]};
     if(tgt1&&C[tgt1])return {question:"You are not at war with "+sh(tgt1)+". Raiding its coast means war. What should we do?",choices:[{label:"Declare war on "+sh(tgt1),text:"Declare war on "+sh(tgt1)},{label:"Warn "+sh(tgt1)+" to keep away",text:"Warn "+sh(tgt1)+" to keep away"}]};
