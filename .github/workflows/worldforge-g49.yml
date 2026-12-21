@@ -25,6 +25,6 @@ jobs:
       - name: Install Playwright
         run: npm install --no-save playwright@1.57.0
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
       - name: Run G49 Greek deterministic outcome audit
         run: node dev-tests/wf_g49_test.js ../index.html "iPhone 13"
