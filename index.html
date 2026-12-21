@@ -1439,7 +1439,7 @@ function wfAncientMilitaryPhase(s,record){
   if(a.provinceId===a.destination){a.destination=null;continue}
   if(a.status==="garrison")continue;
   const path=wfAncientPath(s,a.provinceId,a.destination);if(!path||path.length<2){a.destination=null;continue}
-  const next=path[1],foe=ids.find(o=>o!==id&&wfAtWar(s,id,o)&&wfAncientArmy(s,o)?.provinceId===next&&L(o)>=0.5&&wfAncientArmy(s,o).status!=="garrison");
+  const next=path[1],foe=ids.find(o=>o!==id&&wfAtWar(s,id,o)&&wfAncientArmy(s,o)?.provinceId===next&&L(o)>=0.5&&wfAncientArmy(s,o).status!=="garrison"&&!wfAncientStaysInside(s,o,id,next,record));
   if(a.status==="besieging"){a.status="marching";a.siegeMonths=0}
   if(foe){const r=wfAncientBattle(s,id,foe,next,record);if(r.winner!==id)continue}
   s.lastMoves.push({id,from:a.provinceId,to:next});a.provinceId=next;const arrived=next===a.destination;if(arrived)a.destination=null;a.status=next===a.homeId?"home":arrived?"stationed":"marching";
@@ -1449,7 +1449,7 @@ function wfAncientMilitaryPhase(s,record){
   if(a.provinceId===a.homeId){a.siegeMonths=0;a.status=a.status==="garrison"&&wfAncientBesiegers(s,id).length?"garrison":"home";continue}
   const t=wfCityOf(a.provinceId);
   if(t&&t!==id&&wfAtWar(s,id,t)&&L(id)>=0.5){
-   const ta=wfAncientArmy(s,t);if(ta&&ta.provinceId===ta.homeId&&ta.status!=="garrison"&&L(t)>=0.5){const r=wfAncientBattle(s,id,t,a.provinceId,record);if(r.winner!==id)continue}
+   const ta=wfAncientArmy(s,t);if(ta&&ta.provinceId===ta.homeId&&ta.status!=="garrison"&&L(t)>=0.5&&!wfAncientStaysInside(s,t,id,a.provinceId,record)){const r=wfAncientBattle(s,id,t,a.provinceId,record);if(r.winner!==id)continue}
    if(a.status!=="besieging"){a.status="besieging";a.siegeMonths=0;record(s.nations[id].name+"'s levy lays siege to "+s.provinces[a.provinceId].name+", cutting "+s.nations[t].name+" off from its fields and outlying stores.",id,a.provinceId,"siege",[id,t],{headline:wfShort(id)+" besieges "+wfShort(t)})}
    a.siegeMonths++;const te=s.nations[t].economy;if(!te.blockaded){te.blockaded=true;te.blockadedBy=id}wfAncientAddScore(wfAncientWarOf(s,id,t),id,3);
    if(a.assault){a.assault=false;wfAncientAssault(s,id,t,record)}
@@ -1698,6 +1698,11 @@ const WF_ANCIENT_SALE={grain:8,silver:1,keepMonths:2};
    A trireme crew cost about a talent a month at sea (a drachma a day for some 200 men: Thucydides 3.17); upkeep in harbour and the cost of each raid are game estimates. */
 const WF_ANCIENT_FLEET={tributeShips:20,seaGrain:8,build:1,cap:40,upkeep:0.02,minRaid:3,gap:2,burnShare:0.08,burnMin:2,burnMax:6,harvest:0.04,score:4,rel:4,intercept:0.8,lossShare:0.2,aiRaid:0.4,aiBuild:0.12};
 function wfAncientFleets(){return !!WF_ANCIENT.fleets}
+/* G15: Pericles' strategy (Thuc. 1.143, 2.13): a city behind long walls and fed by its fleet does not march out to meet a stronger invader.
+   Its levy stays inside the walls (it can still sally out by order), and the invader is left to ravage the land. */
+function wfAncientStaysInside(s,def,att,provId,record){const a=wfAncientArmy(s,def);if(!a||provId!==a.homeId||!wfAncientFedBySea(s,def))return false;
+ if(wfAncientFieldPower(s,def,{home:true,walls:wfAncientWalls(s,def)})>=wfAncientFieldPower(s,att,{}))return false;
+ a.status="garrison";if(typeof record==="function")record(s.nations[def].name+" keeps its levy behind its Long Walls rather than meet "+s.nations[att].name+" in the field, and is fed from the sea by its fleet. "+wfShort(att)+" is left to ravage the land around the city.",def,provId,"military",[def,att],{headline:wfShort(def)+" stays behind its Long Walls"});return true}
 function wfAncientFedBySea(s,id){const e=s.nations[id]?.economy;return !!(e&&(WF_ANCIENT.longWalls||[]).includes(id)&&(Number(e.ships)||0)>=WF_ANCIENT_FLEET.minRaid&&wfShips(s,e.blockadedBy)<(Number(e.ships)||0))}
 function wfShips(s,id){return Number(s.nations[id]?.economy?.ships)||0}
 /* Each month: the fleet's upkeep is paid in silver, and an unpaid fleet loses ships as crews go home. Athens also receives the tribute of its allied cities. */
@@ -3431,7 +3436,9 @@ function wfAncientDateText(d){return monthNames[d.month]+" "+Math.abs(d.year)+" 
    it rewords, it never adds a happening. The list stays available under "As a list". */
 const WF_ANCIENT_STORY_MINE=["war","peace","surrender","peace-refused","demand","call","battle","assault","siege","march","shortage","revolt","harvest","tribute","ambition","custom","diplomacy","trade","politics","military","economy"];
 const WF_ANCIENT_STORY_WORLD=["war","peace","surrender","battle","assault","siege","revolt","tribute","diplomacy","trade"];
-function wfAncientMidSentence(h){const w=String(h).split(/[ ']/)[0],names=WFAncientIds.map(id=>wfShort(id)).concat(["Ur-Nanshe","Akurgal","Eannatum","Enannatum","Entemena","Enentarzi","Lugalanda","Urukagina","Girsu","Gu'edena","Ningirsu","Enlil","Inanna","Sumer"]);return names.includes(w)||/^[A-Z]{2}/.test(w)?h:h.charAt(0).toLowerCase()+h.slice(1)}
+function wfAncientMidSentence(h){const w=String(h).split(/[ ']/)[0],names=WFAncientIds.map(id=>wfShort(id)).concat(["Ur-Nanshe","Akurgal","Eannatum","Enannatum","Entemena","Enentarzi","Lugalanda","Urukagina","Girsu","Gu'edena","Ningirsu","Enlil","Inanna","Sumer"]);if(names.includes(w)||/^[A-Z]{2}/.test(w))return h;
+ /* G15: only common words are lowered ("The flood…" → "the flood…"); a capitalised word we do not know is a name (Potidaea, Mytilene) and keeps its capital. */
+ return /^(a|an|the|no|your|our|its|their|this|that|standing|terms|sickness|sea|plague|hunger|highland|flood|end|conditional|civil|ambition|alliance|peace|war|trade|battle|siege|envoys|grain|harvest|raiders|tribute|levy|famine|gifts|news|word|storm|unrest|revolt|drought|ships|fleet|one|two|three|all|some|every|new|spring|winter|summer|autumn)$/i.test(w)||!/^[A-Z]/.test(w)?h.charAt(0).toLowerCase()+h.slice(1):h}
 /* G14 (Pax "Summarizing rounds…"): the Chronicle opens with the story so far, one paragraph a year, told by the same rules as the jump story from the year's own events. */
 function wfAncientAnnalsAdd(s,events){const keep=new Set([...WF_ANCIENT_STORY_MINE,...WF_ANCIENT_STORY_WORLD]);s.annalEvents??=[];
  for(const e of events||[]){if(!e?.date||!keep.has(e.type))continue;const h=wfAncientHeadline(e);if(!h)continue;s.annalEvents.push({date:{year:e.date.year,month:e.date.month},type:e.type,actors:(e.actors||[]).slice(0,4),nationId:e.nationId||null,headline:h})}
