@@ -12,6 +12,7 @@ let r=await p.evaluate(()=>{localStorage.clear();wfAncientUseScenario('greece');
  const log=s.chats[m?.id]||[];return {first,id:m?.id,text:m?.text,q:m?.ask?.q,opts:m?.ask?.opts.map(o=>o.label),stored:!!log.at(-1)?.ask,again,ahead:wfAncientDecisionsAhead(s)}});
 ok(r.first===0,'no question in the month the war begins');
 ok(['COR','THE'].includes(r.id)&&/levy stands against Athens, and yours is still at home\. Will Sparta march on Athens with us, or keep your levy home/.test(r.text),'an ally at war asks Sparta to march on Athens or stay home',r.text);
+ok(/^(Corinth|Thebes) sends word: /.test(r.text),'a city run by its leaders speaks as the city, not "the leaders of Corinth of Corinth"',r.text);
 ok(JSON.stringify(r.opts)==='["March on Athens","Keep the levy home"]'&&r.stored,'two answers are stored on the chat message',JSON.stringify(r.opts));
 ok(r.again===0,'the same war does not ask again within six months');
 ok(r.ahead.some(x=>/asks: march on Athens with them, or keep the levy home\? Answer in Chats/.test(x)),'Decisions ahead points to the question',JSON.stringify(r.ahead));
