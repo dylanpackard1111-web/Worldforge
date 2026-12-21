@@ -1,0 +1,30 @@
+name: WorldForge G49 Greek deterministic outcome audit
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'dev-tests/wf_g49_test.js'
+      - '.github/workflows/worldforge-g49.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'dev-tests/wf_g49_test.js'
+      - '.github/workflows/worldforge-g49.yml'
+permissions:
+  contents: read
+jobs:
+  g49:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright@1.57.0
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run G49 Greek deterministic outcome audit
+        run: node dev-tests/wf_g49_test.js ../index.html "iPhone 13"
