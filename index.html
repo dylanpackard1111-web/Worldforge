@@ -3115,11 +3115,11 @@ const WF_ANCIENT_KW={
  march_levy:/^(against|on|march|advance|send|levy|levies|army|troops|besiege|lay|siege|blockade|attack|invade)$/,
  declare_war:/^(declare|go|make|war|attack|invade|march|besiege|lay|siege|refuse|stop|withhold|tribute|rise|rising|rebel|revolt|throw|off|paying|pay|against|up)$/,
  improve_relations:/^(improve|strengthen|better|repair|build|warm|mend|relations?|ties|diplomatic|outreach|send|envoys?|gifts?|embassy|emissar\w*)$/,
- propose_treaty:/^(propose|negotiate|seek|offer|sign|agree|open|establish|trade|market|exchange|commerce|form|make|want|alliance|ally|agreement|treaty|pact|deal)$/,
+ propose_treaty:/^(propose|negotiate|seek|offer|sign|agree|open|establish|trade|market|exchange|commerce|form|make|want|alliance|ally|agreement|treaty|pact|deal|switch|change|sides?|join|marriage|sell|timber|wood|logs?|oars?|pitch|export)$/,
  release_levy:/^(release|disband|demobili[sz]e|dismiss|stand|down|send|home|reduce|levy|levies|troops|army|soldiers|men|units?|\d+(\.\d+)?)$/,
  build_irrigation:/^(irrigat\w*|canals?|watercourses?|ditch\w*|build|dig|expand|extend|new|repair|fix|restore|clear|dredge|deepen|widen|more|mend|drain|plant|replant|terrace|break|improve|farmlands?|orchards?|olives?|groves?|trees|vineyards?|vines|terraces?|marsh(es|land)?|land)$/,
  improve_harvest:/^(harvest\w*|field|work|fields|farm\w*|crops?|yields?|sow\w*|plough\w*|plow|weed|organi[sz]e|improve|boost|increase|tend|gather|raise|better)$/,
- raise_levy:/^(levy|levies|mobili[sz]\w*|conscript\w*|raise|army|troops|soldiers|forces|military|hoplites?|cavalry|horsemen|peltasts|archers|slingers|helots|perioeci|spearmen|infantry|phalanx|warriors|fighting|men|call|up|strengthen|build|grow|expand|enlarge|increase|reinforce|train|more|muster|recruit)$/,
+ raise_levy:/^(\d[\d,]*|units?|thousands?|levy|levies|mobili[sz]\w*|conscript\w*|raise|army|troops|soldiers|forces|military|hoplites?|cavalry|horsemen|peltasts|archers|slingers|helots|perioeci|spearmen|infantry|phalanx|warriors|fighting|men|call|up|strengthen|build|grow|expand|enlarge|increase|reinforce|train|more|muster|recruit)$/,
  build_temple:/^(temples?|religious|precinct|shrines?|ziggurats?|great|grand|stepped|platform|build|fund|endow|works?|restore|repair|honou?r|raise|more|new|expand)$/,
  fortify_city:/^(fortif\w*|defen[cs]\w*|walls?|ramparts?|strengthen|build|repair|raise|improve|reinforce|thicken|heighten|more|mend)$/,
  ask_relief:/^(ask|request|reduce|reduced|reduction|lower|less|lighter|relief|lessen|cut|ease|tribute)$/,
@@ -3201,6 +3201,23 @@ function wfAncientGreekPhrases(q,F,C,sh){const P=F.player?.id,t=wfAncientFindTar
   if(foe&&F.atWar.includes(foe))return {orders:[{type:"call_to_arms",targetNation:foe,ally:t}]};
   if(foe)return {question:"You are not at war with "+sh(foe)+". Asking "+sh(t)+" to attack it means starting that war. What should we do?",choices:[{label:"Declare war on "+sh(foe),text:"Declare war on "+sh(foe)},{label:"Send envoys to "+sh(t),text:"Improve relations with "+sh(t)}]};
   return {orders:[],advice:["Understood: you are at war with no one, so there is no war to call "+sh(t)+" into."]}}
+ /* G60: "raise 150000 men": the levy is called up 2 units at a time; a head count cannot be ordered. */
+ {const m=q.trim().match(/^(?:please\s+)?(?:raise|recruit|muster|levy|call up|gather|assemble)\s+(?:an army of\s+)?(\d[\d,]*)\s+(?:men|troops|soldiers|hoplites|warriors|horsemen|cavalry|spearmen|infantry|fighters)\b/);
+  if(m)return {orders:[{type:"raise_levy"}],advice:["Each order calls up 2 levy units; the game does not set a number of men directly."+(P==="ODR"?" (Thucydides 2.98 says Sitalces led about 150,000 men into Macedon in 429.)":"")]}}
+ /* G60: "switch sides and join Sparta", "join Athens": an alliance (or peace first, if at war). */
+ if(t&&t!==P&&C[t]&&/\b(switch|change) sides\b|\bjoin (?:the )?(?:side of )?\b|\bside with\b/.test(q)&&!/\b(war|fight|attack|march|against)\b|\bjoin (us|me|our|my)\b/.test(q)){
+  if(C[t].allied)return {orders:[],advice:["Understood: "+sh(t)+" is already your ally."]};
+  if(C[t].atWar)return {orders:[{type:"make_peace",targetNation:t}],advice:["You are at war with "+sh(t)+": peace comes first, then an alliance can be proposed."]};
+  return {orders:[{type:"propose_treaty",targetNation:t,treatyType:"alliance"}],advice:Object.keys(C).some(id=>C[id].allied)?["Your present allies will not like it."]:[]}}
+ if(!t&&/^\s*(switch|change) sides\s*$/.test(q))return {orders:[],advice:["Understood: switching sides means peace with your enemies and an alliance with one of them (\u201cjoin Sparta\u201d)."]};
+ /* G60: "sell timber to Athens": Macedon sold ship timber to Athens (IG I3 89), but timber sales are not modelled; trade agreements are. */
+ if(t&&t!==P&&C[t]&&/\b(sell|export|ship)\b[^.]*\b(timber|wood|logs?|oars?|pitch)\b/.test(q)){
+  if(C[t].atWar)return {orders:[],advice:["Understood: you are at war with "+sh(t)+", so nothing is sold to it."]};
+  return {orders:[{type:"propose_treaty",targetNation:t,treatyType:"trade"}],advice:["Timber sales are not modelled on their own in this game; a trade agreement with "+sh(t)+" is the nearest order."]}}
+ /* G60: "ask Corinth for help against Athens" when Corinth is not your ally: never a war on its own. */
+ if(t&&t!==P&&C[t]&&!C[t].allied&&!C[t].atWar&&/\b(ask|request|beg|call on|appeal to|urge)\b/.test(q)&&/\bfor (help|aid|support|troops)\b/.test(q)&&!/\b(money|gold|silver|grain|food|ships?|fleet)\b/.test(q)){
+  const y=wfAncientFindTargetF(q.replace(new RegExp("(^|[^a-z-])("+(C[t].aliases||[]).join("|")+")(?![a-z-])","g")," "),F),yy=y&&y!==P&&y!==t&&C[y]?y:null;
+  return {question:sh(t)+" is not your ally, so it owes you no help"+(yy&&!C[yy].atWar?", and you are not at war with "+sh(yy):"")+". What should we do?",choices:[{label:"Propose an alliance with "+sh(t),text:"Propose an alliance with "+sh(t)},...(yy&&!C[yy].atWar?[{label:"Declare war on "+sh(yy),text:"Declare war on "+sh(yy)}]:[]),{label:"Send envoys to "+sh(t),text:"Improve relations with "+sh(t)},{label:"Ask the advisor",text:"Who might help us?"}]}}
  /* G59: "ask Athens for an alliance", "seek an alliance with Argos". */
  if(t&&t!==P&&C[t]&&!C[t].atWar&&!C[t].allied&&/\b(ask|request|seek|propose|offer|want|make)\b[^.]*\b(an? )?(alliance|symmachy)\b/.test(q)&&!/\b(break|end|leave|cancel)\b/.test(q))return {orders:[{type:"propose_treaty",targetNation:t,treatyType:"alliance"}]};
  /* G59: "fund the Spartans", "subsidise Sparta's fleet": money goes as a gift of silver. */
