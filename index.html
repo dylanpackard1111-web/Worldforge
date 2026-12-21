@@ -1981,6 +1981,7 @@ function wfAncientTradeExchange(s,record){
 /* Monthly economy for one city-state: labour, upkeep, eating, shortages, population, silver and the spring harvest. */
 /* One month of the shared economy, or one game week of it (o.frac = 0.25): per-month amounts (labour, upkeep, decay, eating, spoilage,
    offerings, silver, blockade drain, growth) are applied as that share; the harvest and tribute come once, at the end of the harvest month. */
+function wfAncientHarvestQuality(s,badYear,variation){const greekDryYear=s?.campaign?.scenarioKey==="greece";return badYear?(greekDryYear?" A poor dry year: rainfall was insufficient for the fields (a seeded game event).":" A poor flood year: the river did not water the fields well (a seeded game event)."):variation>=1.05?" A good year on the fields.":variation<=0.95?" A poor year on the fields.":""}
 function wfAncientMonthlyEconomy(s,id,record,o={}){
  const f=Number.isFinite(o.frac)?o.frac:1,wk=o.wk||0,end=o.end!==false,word=f<1?"this week":"this month";
  const n=s.nations[id],e=n.economy,home=wfHome(id),me=wfShort(id),p=s.provinces[home];
@@ -2025,7 +2026,6 @@ function wfAncientMonthlyEconomy(s,id,record,o={}){
   if(e.blockaded&&e.blockadedBy&&s.nations[e.blockadedBy]){const seized=amount*wfR.seizedShare;amount-=seized;s.nations[e.blockadedBy].economy.grain+=seized;notes.push(wfShort(e.blockadedBy)+"'s besiegers carry off "+wfFmt(seized)+" grain from the fields")}
   for(const fid of Object.keys(s.borderFields||{}))if(wfAncientFieldController(s,fid)===id){const fy=wfR.fieldsYield*(1+wfR.harvestVariation*(2*wfAncientRand(wfSeed(s),s.date.year,fid,"fields")-1));amount+=fy;notes.push("the "+WF_ANCIENT_FIELDS[fid].title+" add "+wfFmt(fy))}
   e.grain+=amount;e.lastHarvest={year:s.date.year,amount:Math.round(amount*10)/10,variation:Math.round(variation*1000)/1000};e.fieldWork=0;e.fieldMonths=0;e.harvestBonus=0;
-function wfAncientHarvestQuality(s,badYear,variation){const greekDryYear=s?.campaign?.scenarioKey==="greece";return badYear?(greekDryYear?" A poor dry year: rainfall was insufficient for the fields (a seeded game event).":" A poor flood year: the river did not water the fields well (a seeded game event)."):variation>=1.05?" A good year on the fields.":variation<=0.95?" A poor year on the fields.":""}
   const quality=wfAncientHarvestQuality(s,badYear,variation);
   record("The spring barley harvest brings "+wfFmt(amount)+" grain into "+n.name+"'s storehouses ("+Math.round(variation*100)+"% of an average year)."+quality+(notes.length?" "+notes.join("; ")+".":""),id,home,"harvest",null,{headline:me+"'s harvest: "+wfFmt(amount,0)+" grain"});
   for(const [lord,share,label] of [[n.overlord,wfR.tributeShare,"tribute"],[n.governedBy,wfR.governedShare,"its share under direct rule"]]){if(!lord||!s.nations[lord]||wfAtWar(s,id,lord))continue;
