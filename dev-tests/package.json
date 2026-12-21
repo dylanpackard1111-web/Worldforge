@@ -1,0 +1,20 @@
+{
+  "name": "worldforge-dev-tests",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Zero-API-cost browser, simulation and fake-OpenAI tests for WorldForge",
+  "scripts": {
+    "test": "npm run test:all",
+    "test:all": "npm run test:regression && npm run test:worker && npm run test:milestones",
+    "test:regression": "node wf_regression_test.js ../index.html \"iPhone 13\" ci",
+    "test:worker": "node wf_worker_test.mjs ../index.html \"iPhone 13\"",
+    "test:milestones": "npm run test:g40 && npm run test:g41 && npm run test:g42 && npm run test:g43",
+    "test:g40": "node wf_g40_test.js ../index.html \"iPhone 13\"",
+    "test:g41": "node wf_g41_test.js ../index.html \"iPhone 13\"",
+    "test:g42": "node wf_g42_test.js ../index.html \"iPhone 13\"",
+    "test:g43": "node wf_g43_test.js ../index.html \"iPhone 13\""
+  },
+  "devDependencies": {
+    "playwright": "1.57.0"
+  }
+}

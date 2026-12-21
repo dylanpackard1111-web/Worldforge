@@ -1,0 +1,34 @@
+name: WorldForge zero-cost tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worldforge-tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-and-simulation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install test dependencies
+        working-directory: dev-tests
+        run: npm install
+      - name: Install Chromium
+        working-directory: dev-tests
+        run: npx playwright install chromium
+      - name: Run regression, fake-AI and feature tests
+        working-directory: dev-tests
+        run: npm test
