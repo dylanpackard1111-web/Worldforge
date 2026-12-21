@@ -1138,7 +1138,7 @@ function wfAncientMonthsToHarvest(month){return ((wfR.harvestMonth-month+12)%12)
 function wfAncientIrrigationFactor(e){return 0.7+0.1*e.irrigation}
 function wfAncientStabilityFactor(n){return 0.8+0.4*clamp(Number(n.stats?.stability)||0,0,100)/100}
 function wfAncientDifficultyFactor(s){return s.campaign?.difficulty==="challenging"?wfR.challengingYield:1}
-function wfAncientHarvestAmount(s,n,avgHands,variation=1){const e=n.economy;return avgHands*wfR.yieldPerHand*wfAncientIrrigationFactor(e)*wfAncientStabilityFactor(n)*(1+(e.harvestBonus||0))*wfAncientDifficultyFactor(s)*variation}
+function wfAncientHarvestAmount(s,n,avgHands,variation=1){const e=n.economy;return avgHands*wfR.yieldPerHand*(Number(WF_ANCIENT.fertility?.[n.id])||1)*wfAncientIrrigationFactor(e)*wfAncientStabilityFactor(n)*(1+(e.harvestBonus||0))*wfAncientDifficultyFactor(s)*variation}
 function wfAtWar(s,a,b){return !!s.nations[a]?.diplomacy.atWarWith.includes(b)}
 function wfAllied(s,a,b){return !!s.nations[a]?.diplomacy.allies?.includes(b)}
 function wfRel(s,a,b){return Number(s.nations[a]?.diplomacy.relations[b]||0)}
@@ -1276,6 +1276,8 @@ function wfAncientAllyDecision(s,ally,caller,enemy,defensive){
  if(defensive&&(s.warnings||[]).some(w=>w.from===ally&&w.to===enemy&&w.protects===caller&&w.untilTurn>=s.date.turn)&&!n.governedBy&&n.overlord!==enemy)return {join:true,why:["it warned "+wfShort(enemy)+" to keep away from "+wfShort(caller)+" and keeps its word"]};
  if(wfRel(s,ally,caller)<25){join=false;why.push("its relations with "+wfShort(caller)+" are too weak ("+wfRel(s,ally,caller)+")")}
  if(wfAllied(s,ally,enemy)){join=false;why.push("it is also allied with "+wfShort(enemy))}
+ /* G18: an ally does not break a sworn oath of peace to join someone else's war. */
+ {const tc=wfAncientTruce(s,ally,enemy);if(tc?.pact){join=false;why.push("it has sworn an oath of peace with "+wfShort(enemy))}}
  if(f.cover<2){join=false;why.push("its storehouses are too low for a campaign ("+wfFmt(f.cover)+" months)")}
  if(n.stats.stability<40){join=false;why.push("its own city is unsettled (stability "+Math.round(n.stats.stability)+")")}
  if(!defensive&&wfAncientPersona(s,ally).offensiveJoin==="never"){join=false;why.push(wfAncientPersonaWhy(s,ally)+" and will not join a war of attack")}
@@ -2615,7 +2617,10 @@ WF_SCENARIOS.greece={key:"greece",title:"Peloponnesian War · 431 BCE",blurb:"At
   imperialIncome:{ATH:0.5},longWalls:["ATH"],
   /* G16: Spartan hoplites were the best-drilled foot soldiers in Greece (Thucydides 5.66, 5.72; Herodotus 7.104), and no one met them willingly in the field.
      The 1.4 strength factor is a game estimate, not a figure from the sources. */
-  quality:{SPA:1.4},invasions:[{from:"SPA",with:["COR","THE"],to:"ATH",months:[4,5]}],
+  quality:{SPA:1.4},
+  /* G18: how well each land feeds its people, against the Sumerian baseline (game estimates). Sicily and the Scythian steppe sold grain abroad (Thuc. 6.20, 3.86; Herodotus 4.17);
+     Boeotia and Laconia with Messenia, worked by helots (Thuc. 1.101, 4.80), fed themselves; Athens and Corinth relied on imports by sea, which their own rules model. */
+  fertility:{SPA:1.35,THE:1.3,ARG:1.3,COR:1.1,CRC:1.3,MAC:1.1,ODR:1.15,SYR:1.4,CAR:1.1,ROM:1.35,VEI:1.3,SCY:1.6},invasions:[{from:"SPA",with:["COR","THE"],to:"ATH",months:[4,5]}],
   history:[
    {id:"plague430",year:-430,month:4,target:"ATH",kind:"plague",loss:0.08,months:18,stability:8,headline:"Plague breaks out in Athens",
     text:"Early in the summer of 430, soon after the Peloponnesians invade Attica again, a plague breaks out in Athens, crowded with country people behind the walls (Thucydides 2.47–54)."},
