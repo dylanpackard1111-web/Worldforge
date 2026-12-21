@@ -14,5 +14,7 @@ r=await p.evaluate(()=>{const s=structuredClone(gameState),w=s.wars.find(x=>!x.e
 ok(r.late.score>r.early.score,'a long, costly war wears you down',JSON.stringify(r));
 r=await p.evaluate(()=>{wfAncientSetStep({kind:'year'});gameState.chats={};wfAncientAdvance({force:true});wfAncientStopAuto();const ev=gameState.ui.eventPlayback.events,card=ev[ev.length-1];return {master:JSON.stringify(card.master||[]),html:document.querySelector('#eventCopy')?.textContent||''}});
 ok(/War weariness \d+\/10/.test(r.master)&&/'s weariness \d+\/10/.test(r.master),'the report lists your weariness and your main enemy\'s',r.master.slice(0,600));
+r=await p.evaluate(()=>{const ev=gameState.ui.eventPlayback.events;wfAncientShowEvent(ev.length-1);return {meters:[...document.querySelectorAll('#eventCopy .wf-master .wf-meter')].map(m=>m.getAttribute('aria-label')),rows:document.querySelectorAll('#eventCopy .wf-master-l li').length}});
+ok(r.meters.length===2&&r.meters.every(x=>/^\d+ out of 10$/.test(x))&&r.rows>=6,'the report is a list, with a meter for each weariness',JSON.stringify(r));
 ok(!errs.length,'no page errors',errs.join(' | '));
 await b.close();console.log(`\nG31 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();

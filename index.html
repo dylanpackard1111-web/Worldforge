@@ -412,7 +412,7 @@ body:not(.wf-no-buttons) .wf-typed-hint{display:none}
 .wf-annals{margin:6px 0 10px;padding:6px 10px;border-left:3px solid #c9a24a;background:rgba(19,41,58,.45);border-radius:6px}
 .wf-annals summary{font-weight:700;cursor:pointer}
 .wf-annal{margin:6px 0;font-size:.86rem;line-height:1.4}
-.wf-master{margin:8px 0;padding:6px 10px;border:1px solid #3a4f63;border-radius:10px;background:rgba(19,41,58,.55)}
+.wf-master{margin:8px 0;padding:6px 10px;border:1px solid #3a4f63;border-radius:10px;background:#13293a}
 .wf-master-h{margin:6px 0 1px;font-size:.78rem;font-weight:700;letter-spacing:.02em;color:#e8c57a}
 .wf-master-p{margin:0;font-size:.8rem;line-height:1.35}
 .wf-ask{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -422,6 +422,8 @@ body:not(.wf-no-buttons) .wf-typed-hint{display:none}
 body.wf-map-then #eventSequence,body.wf-map-then #ancientDock,body.wf-map-then #contextPanel,body.wf-map-then #wfCommandBar,body.wf-map-then #wfGoalChip,body.wf-map-then #wfDockWarn{visibility:hidden;pointer-events:none}
 body.wf-map-then #worldMap{filter:sepia(.35)}
 .wf-map-then-pick{display:block;margin:0 0 10px}.wf-map-then-pick select{margin-top:4px;width:100%}
+.wf-master-l{list-style:none;margin:2px 0 8px;padding:0}.wf-master-l li{font-size:13px;line-height:1.38;padding:3px 0;border-bottom:1px solid #ffffff12}.wf-master-l li:last-child{border-bottom:0}
+.wf-meter{display:block;width:100%;max-width:180px;height:6px;border-radius:3px;background:#ffffff1a;margin:2px 0 3px;overflow:hidden}.wf-meter i{display:block;height:100%;border-radius:3px;background:#6fae6a}.wf-meter i.mid{background:#d6aa55}.wf-meter i.hi{background:#d0563f}
 .ancient-chat-log .wf-bubble{position:relative}.ancient-chat-log .wf-react{position:absolute;left:-8px;bottom:-9px;font-size:13px;line-height:18px;padding:0 4px;border-radius:10px;background:#13293a;border:1px solid #30485d}.ancient-chat-log .wf-bubble.me:has(.wf-react){margin-bottom:8px}
 .ancient-chat-log .eventrow.wf-bubble.me{align-self:flex-end;background:#3a2f17;border-color:#8a6a2f;border-radius:15px 15px 4px 15px}
 .ancient-chat-log .wf-bubble small{display:block;font-size:11px;opacity:.72;margin:0}.ancient-chat-log .wf-bubble p{margin:2px 0 0;font-size:14px;line-height:1.38}
@@ -3517,7 +3519,7 @@ function wfAncientStanding(s,P){const ids=WFAncientIds.filter(id=>id!==P&&s.nati
  return {avg,label:avg>=25?"well liked":avg>=8?"respected":avg>-8?"watched warily":avg>-25?"distrusted":"feared and hated"}}
 function wfAncientMasterReport(start,end,s=gameState){const P=s.playerNation,n=s.nations[P],e=n.economy,d=(a,b,k=1)=>{const x=(Number(b)||0)-(Number(a)||0);return Math.abs(x)<(k?0.05:0.5)?"no change":(x>0?"+":"−")+wfFmt(Math.abs(x),k)},a=wfAncientArmy(s,P);
  const ec=["Grain "+wfFmt(end.grain)+" ("+d(start.grain,end.grain)+"), stores for "+wfFmt(end.cover)+" months","Silver "+wfFmt(end.silver)+" ("+d(start.silver,end.silver)+")"];
- if(Number.isFinite(e.timber))ec.push("Timber "+wfFmt(e.timber));if(Number.isFinite(e.copper))ec.push("Copper "+wfFmt(e.copper));ec.push("Trade partners: "+(n.diplomacy.tradePartners||[]).filter(id=>s.nations[id]).length);
+ {const x=[];if(Number.isFinite(e.timber))x.push("Timber "+wfFmt(e.timber));if(Number.isFinite(e.copper))x.push("Copper "+wfFmt(e.copper));x.push("Trade partners: "+(n.diplomacy.tradePartners||[]).filter(id=>s.nations[id]).length);ec.push(x.join(" · "))}
  const foes=(n.diplomacy.atWarWith||[]).filter(id=>s.nations[id]),span=Math.max(1,end.turn-start.turn);let warM=0;
  for(let t=start.turn;t<end.turn;t++)if((s.wars||[]).some(w=>(w.sides?.A?.includes(P)||w.sides?.B?.includes(P))&&(w.startTurn??0)<=t&&(w.ended==null||w.ended===false||w.ended>t)))warM++;
  const away=a&&e.levy>=0.5&&(a.destination||a.provinceId!==wfHome(P));
@@ -3534,7 +3536,7 @@ function wfAncientWeariness(s,X,only){const foes=(s.nations[X]?.diplomacy.atWarW
  for(const f of foes){let d;try{d=wfAncientPeaceDesire(s,X,f)}catch(e){continue}if(!d||d.value<=-99)continue;if(!best||d.value>best.value)best=d}if(!best)return null;
  const you=X===s.playerNation,tr=w=>you?w.replace(/\bit has\b/g,"you have").replace(/\bit is\b/g,"you are").replace(/\bits\b/g,"your").replace(/\bit\b/g,"you"):w;
  return {score:clamp(Math.round((best.value+30)/8),0,10),value:best.value,why:best.why.filter(w=>!/game persona/.test(w)).slice(0,3).map(tr)}}
-function wfAncientMasterHtml(e){return e.master?`<div class="wf-master"><p class="wf-review-h">📜 Report of ${escapeText(wfShort(gameState.playerNation))}</p>${e.master.map(([i,h,l])=>`<p class="wf-master-h">${i} ${escapeText(h)}</p><p class="wf-master-p">${l.map(escapeText).join(" · ")}</p>`).join("")}</div>`:""}
+function wfAncientMasterHtml(e){return e.master?`<div class="wf-master"><p class="wf-review-h">📜 Report of ${escapeText(wfShort(gameState.playerNation))}</p>${e.master.map(([i,h,l])=>`<p class="wf-master-h">${i} ${escapeText(h)}</p><ul class="wf-master-l">${l.map(x=>{const m=/weariness (\d+)\/10/.exec(x);return `<li>${m?`<span class="wf-meter" role="img" aria-label="${m[1]} out of 10"><i style="width:${Number(m[1])*10}%" class="${Number(m[1])>=7?"hi":Number(m[1])>=4?"mid":"lo"}"></i></span>`:""}${escapeText(x)}</li>`}).join("")}</ul>`).join("")}</div>`:""}
 function wfAncientFigures(s){const P=s.playerNation,n=s.nations[P],e=n.economy,f=wfAncientForecast(s,P);return {date:{...s.date},grain:e.grain,cover:f.cover,pop:e.population,irr:e.irrigation,stab:n.stats.stability,silver:e.silver,levy:e.levy,turn:s.date.turn,ships:Number(e.ships)||0,rel:wfAncientStanding(s,P).avg,ledger:(s.ledger||[]).length,policy:Object.fromEntries((s.policies||[]).map(p=>[p.id,p.actions||0]))}}
 function wfAncientDateText(d){return monthNames[d.month]+" "+Math.abs(d.year)+" BCE"+((Number(d.week)||0)?" (game week "+((Number(d.week)||0)+1)+"/4)":"")}
 /* The summary card shown first after every advance: a short brief for a week or a month, a "Year in review" for longer jumps. */
