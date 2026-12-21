@@ -1754,7 +1754,7 @@ function wfAncientStaysInside(s,def,att,provId,record){const a=wfAncientArmy(s,d
 function wfAncientFedBySea(s,id){const e=s.nations[id]?.economy;return !!(e&&(WF_ANCIENT.longWalls||[]).includes(id)&&(Number(e.ships)||0)>=WF_ANCIENT_FLEET.minRaid&&wfShips(s,e.blockadedBy)<(Number(e.ships)||0))}
 function wfShips(s,id){return Number(s.nations[id]?.economy?.ships)||0}
 /* Each month: the fleet's upkeep is paid in silver, and an unpaid fleet loses ships as crews go home. Athens also receives the tribute of its allied cities. */
-function wfAncientFleetMonth(s,record,f){if(!wfAncientFleets())return;const F=WF_ANCIENT_FLEET;for(const id of WFAncientIds){const n=s.nations[id];if(!n?.economy||n.governedBy)continue;const e=n.economy;
+function wfAncientFleetMonth(s,record,f){if(!wfAncientFleets())return;const F=WF_ANCIENT_FLEET;for(const id of WFAncientIds){const n=s.nations[id];if(!n?.economy||n.governedBy)continue;const e=n.economy;{const pi=Number(WF_ANCIENT.portIncome?.[id])||0;if(pi&&!e.blockaded)e.silver+=pi*f}
   {const T=wfAncientTribute(s,id);if(T){e.silver+=T.now*f;s.tributeLow=s.tributeLow||{};const low=T.share<1;if(low!==!!s.tributeLow[id]&&(f>=1||!s.date.week)){s.tributeLow[id]=low;
    record(low?n.name+"'s allies hold back part of their tribute: "+T.why+". Tribute this month: "+wfFmt(T.now,2)+" silver of "+wfFmt(T.full,2)+". (Game rule: the allies pay in full only while the fleet commands the sea"+(/revolt/.test(T.why)?" and they are not in revolt":"")+".)":n.name+"'s allies pay their tribute in full again ("+wfFmt(T.full,2)+" silver a month).",id,wfHome(id),"economy",[id],{headline:low?wfShort(id)+"'s allies hold back tribute":wfShort(id)+"'s tribute is paid in full"})}}}
   /* The long walls joined Athens to the Piraeus, so a besieged Athens with a fleet bought grain by sea (Thucydides 1.107, 2.13; Athens imported grain from the Black Sea and Euboea).
@@ -2682,7 +2682,9 @@ WF_SCENARIOS.greece={key:"greece",title:"Peloponnesian War · 431 BCE",blurb:"At
  WF_ANCIENT:{era:"ancient",scenarioId:"peloponnesian_war_431_bce",scenarioName:"Outbreak of the Peloponnesian War",startYear:-431,startMonth:3,minZoom:4,
   dateLabel:"431 BCE",region:"Greece and the Mediterranean",defaultCity:"ATH",fleets:true,
   /* Athens' allies paid about 600 talents a year (Thucydides 2.13); with 1 silver unit standing for about 100 talents, that is 0.5 a month. Athens' 6,000-talent reserve is its 60 silver. */
-  imperialIncome:{ATH:0.5},longWalls:["ATH"],
+  imperialIncome:{ATH:0.5},
+  /* G38: Corinth was "wealthy" from the trade across the Isthmus and its two harbours, Lechaeum and Cenchreae (Strabo 8.6.20). Game value: 0.15 silver a month while the city is not blockaded. */
+  portIncome:{COR:0.15},longWalls:["ATH"],
   /* G16: Spartan hoplites were the best-drilled foot soldiers in Greece (Thucydides 5.66, 5.72; Herodotus 7.104), and no one met them willingly in the field.
      The 1.4 strength factor is a game estimate, not a figure from the sources. */
   quality:{SPA:1.4},
@@ -3716,14 +3718,16 @@ function wfAncientRivalMessages(events,t0,s=gameState){const P=s.playerNation,ou
  if(s.ui.activePanel!=="chats")s.ui.chatTarget=out[0].id;persist();wfAncientSyncChatBadge();return out.slice(0,3)}
 /* G12 (Pax clips): an ally or an enemy opens a chat with a two-way question at the end of a jump.
    Each answer is either words only, or an ordinary order that goes through the confirm card and the rules check. */
+/* G38 (play-test as Corinth): half the stops of a long war were the same two questions. An ally asks you to march once a year, in the campaigning season (March to August); an enemy asks about peace at most every 18 months. */
+const WF_ANCIENT_ASK_SEASON=[2,3,4,5,6,7];
 function wfAncientAsks(s,out,add,ruler){const P=s.playerNation,T=s.date.turn,a=wfAncientArmy(s,P),lv=Number(s.nations[P]?.economy.levy)||0,home=a&&!a.destination&&a.provinceId===wfHome(P);if(out.length>=3)return;
  for(const w of s.wars||[]){if(w.ended||!w.sides)continue;const k=w.sides.A?.includes(P)?"A":w.sides.B?.includes(P)?"B":null;if(!k)continue;const foes=(w.sides[k==="A"?"B":"A"]||[]).filter(id=>s.nations[id]&&!s.nations[id].governedBy&&wfAtWar(s,id,P));const E=foes[0];if(!E)continue;
   const pals=(w.sides[k]||[]).filter(id=>id!==P&&s.nations[id]&&!s.nations[id].governedBy&&(Number(s.nations[id].economy.levy)||0)>=1).sort((x,y)=>wfRel(s,y,P)-wfRel(s,x,P));const Q=pals[0];
-  if(Q&&home&&lv>=1&&T>(w.startTurn??-1)&&!(Number.isFinite(w.askTurn)&&T-w.askTurn<6)&&!out.some(x=>x.id===Q)){
+  if(Q&&home&&lv>=1&&T>(w.startTurn??-1)&&!(Number.isFinite(w.askTurn)&&T-w.askTurn<12)&&WF_ANCIENT_ASK_SEASON.includes(s.date.month)&&!out.some(x=>x.id===Q)){
    add(Q,ruler(Q)+" sends word: "+wfShort(Q)+"'s levy stands against "+wfShort(E)+", and yours is still at home. Will "+wfShort(P)+" march on "+wfShort(E)+" with us, or keep your levy home to guard the walls?");const m=out.at(-1);
    if(m?.id===Q){w.askTurn=T;m.ask={turn:T,q:"march on "+wfShort(E)+" with them, or keep the levy home?",opts:[{label:"March on "+wfShort(E),say:"We march on "+wfShort(E)+".",order:{type:"march_levy",targetNation:E,label:"March the levy on "+wfAncientPolityName(E)}},{label:"Keep the levy home",say:"We keep our levy home to guard the walls for now.",answer:"Then "+wfShort(Q)+" holds the line alone this season."}]};return}}
   const months=T-(w.startTurn??T),pend=(s.treaties||[]).some(t=>t.status==="proposed"&&t.type==="peace"&&[t.proposedBy,t.proposedTo].includes(P)&&[t.proposedBy,t.proposedTo].includes(E)),ef=wfAncientForecast(s,E);
-  if(months>=8&&!pend&&!(Number.isFinite(w.peaceAskTurn)&&T-w.peaceAskTurn<12)&&(months>=12||ef.cover<6||s.nations[E].stats.stability<50)&&!out.some(x=>x.id===E)&&(()=>{try{return wfAncientPeaceDesire(s,E,P).value>=-10}catch(e){return true}})()){/* G32: a council set on fighting on does not ask you to talk peace */
+  if(months>=8&&!pend&&!(Number.isFinite(w.peaceAskTurn)&&T-w.peaceAskTurn<18)&&(months>=12||ef.cover<6||s.nations[E].stats.stability<50)&&!out.some(x=>x.id===E)&&(()=>{try{return wfAncientPeaceDesire(s,E,P).value>=-10}catch(e){return true}})()){/* G32: a council set on fighting on does not ask you to talk peace */
    add(E,ruler(E)+" sends word: "+months+" months of war have cost both cities dearly. Will "+wfShort(P)+" talk peace, or fight on?");const m=out.at(-1);
    if(m?.id===E){w.peaceAskTurn=T;m.ask={turn:T,q:"talk peace with "+wfShort(E)+", or fight on?",opts:[{label:"Talk peace",say:"We will hear your terms, and offer ours.",peace:E},{label:"Fight on",say:"We fight on.",answer:"So be it. The war goes on."}]};return}}}}
 /* G23 (Pax: a ruler who writes to you stops the clock): during a long jump, time stops in the month an ally or enemy would put a question to you. The question itself is written after the jump, as before. */
