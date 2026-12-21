@@ -1,0 +1,30 @@
+name: WorldForge G50 Greek diplomacy and military tempo audit
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'dev-tests/wf_g50_test.js'
+      - '.github/workflows/worldforge-g50.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'dev-tests/wf_g50_test.js'
+      - '.github/workflows/worldforge-g50.yml'
+permissions:
+  contents: read
+jobs:
+  g50:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright@1.57.0
+      - name: Install Chromium
+        run: npx playwright install chromium
+      - name: Run G50 Greek diplomacy and military tempo audit
+        run: node dev-tests/wf_g50_test.js ../index.html "iPhone 13"
