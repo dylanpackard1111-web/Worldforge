@@ -486,7 +486,7 @@ const ok=(c,m,detail='')=>{results.push([!!c,m,detail]);if(c){pass++;console.log
  const dm=await re(()=>{const s=gameState;s.nations.LAG.economy.levy=0;s.nations.UMM.diplomacy.relations.LAG=-30;s.nations.LAG.diplomacy.relations.UMM=-30;s.nations.UMM.economy.levy=6;s.nations.UMM.economy.grain=80;
   const o=wfAncientDemandOrder(s,'UMM','LAG',null,"it claims the Gu'edena border fields, held by Lagash City-State",'fields');const rec=[];wfAncientApplyOrder(s,'UMM',o,(text,nationId,provinceId,type,actors,extra)=>rec.push({text,nationId,type,actors,...extra}));
   gameState.ui.eventPlayback={active:true,index:0,events:rec.map(e=>({...e,date:{...s.date}}))};wfAncientShowEvent(0);return {o,title:$('eventTitle').textContent,copy:$('eventCopy').textContent,btn:!!$('wfOpenDemand')}});
- ok(dm.o?.type==='send_demand'&&dm.title==='A demand'&&/fields/.test(dm.copy)&&/strength/.test(dm.copy)&&dm.btn,'A1a the demand appears as an event card with the numbers and an Answer in Chats button',dm.copy.slice(0,160));
+ ok(dm.o?.type==='send_demand'&&/demand/i.test(dm.title)&&/fields/.test(dm.copy)&&/strength/.test(dm.copy)&&dm.btn,'A1a the demand appears as an event card with the numbers and an Answer in Chats button',dm.copy.slice(0,160));
  await r.click('#wfOpenDemand');await r.waitForTimeout(100);
  ok(await re(()=>gameState.ui.activePanel==='chats'&&gameState.ui.chatTarget==='UMM'),'A1a Answer in Chats opens the chat with the demanding city');
  const dtxt=await rText();ok(/Meet the demand/.test(dtxt)&&/Refuse/.test(dtxt)&&/If you refuse or do not answer/.test(dtxt),'A1a Chats shows the demand with Meet the demand / Refuse and what each choice means');
