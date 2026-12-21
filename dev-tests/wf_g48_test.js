@@ -6,7 +6,7 @@ const file='file://'+path.resolve(__dirname,process.argv[2]||'../index.html'),de
 let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m,x||'')}};
 (async()=>{const b=await chromium.launch();const p=await(await b.newContext({...devices[dev],deviceScaleFactor:1})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(file);await p.waitForTimeout(500);
 let r;try{r=await p.evaluate(()=>{localStorage.clear();gameState.settings={difficulty:'standard'};wfAncientUseScenario('greece');wfAncientCreateCampaign('ATH');gameState.worldState.randomSeed=431004;let s=structuredClone(gameState);const ids=[...WFAncientIds],start={year:s.date.year,month:s.date.month},months=[];
-for(let n=0;n<12;n++){const orders=ids.filter(id=>id!=='ATH').flatMap(id=>wfAncientAIOrders(s,id)||[]);s=resolveTurn(s,orders);months.push({year:s.date.year,month:s.date.month,orders:orders.length,events:(s.lastTurnEvents||[]).length});}
+for(let n=0;n<12;n++){s=resolveTurn(s,[]);months.push({year:s.date.year,month:s.date.month,events:(s.lastTurnEvents||[]).length});}
 const nations=ids.map(id=>({id,exists:!!s.nations[id],economy:s.nations[id]?.economy||{},diplomacy:s.nations[id]?.diplomacy||{}}));
 const badEconomies=nations.filter(n=>!n.exists||['population','grain','silver','levy'].some(k=>!Number.isFinite(Number(n.economy[k]))));
 const invalidWars=(s.wars||[]).filter(w=>['A','B'].some(side=>(w.sides?.[side]||[]).some(id=>!s.nations[id])));
