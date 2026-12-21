@@ -27,4 +27,4 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run G44 historical polity checks
-        run: node dev-tests/wf_g44_test.js index.html "iPhone 13"
+        run: node dev-tests/wf_g44_test.js ../index.html "iPhone 13"
