@@ -2087,7 +2087,7 @@ function wfAncientPolitics(s,record,o={}){const f=Number.isFinite(o.frac)?o.frac
  for(const g of s.grievances){const [a,b]=g.pair;if(!s.nations[a]||!s.nations[b])continue;for(const [x,y] of [[a,b],[b,a]])if(wfRel(s,x,y)>-45)s.nations[x].diplomacy.relations[y]=Math.max(-45,wfRel(s,x,y)-wfR.grievanceDrift*f)}
  for(const id of WFAncientIds){const n=s.nations[id];if(!n?.overlord||!s.nations[n.overlord])continue;const o=n.overlord;if(wfRel(s,id,o)>-50)n.diplomacy.relations[o]=Math.max(-50,wfRel(s,id,o)-wfR.overlordResentment*f)}
  for(const id of WFAncientIds){const n=s.nations[id];if(!n)continue;for(const z of WFAncientIds){if(z===id||!s.nations[z]||wfRel(s,id,z)>=-20)continue;for(const x of wfAncientActiveTradePartners(s,z))if(x!==id&&!wfAllied(s,id,x)&&wfRel(s,id,x)>-30)n.diplomacy.relations[x]=Math.max(-30,wfRel(s,id,x)-wfR.rivalTradeFriction*f)}}
- if(fires(wfAncientRand(wfSeed(s),s.date.turn,"dispute"),wfR.disputeChance)){const edges=WFAncientEdges.filter(([a,b])=>s.nations[a]&&s.nations[b]&&!wfAncientSharedField(s,a,b)&&!wfAllied(s,a,b)&&!wfAtWar(s,a,b));
+ if(fires(wfAncientRand(wfSeed(s),s.date.turn,"dispute"),wfR.disputeChance)){const edges=(WF_ANCIENT.disputeEdges||WFAncientEdges).filter(([a,b])=>s.nations[a]&&s.nations[b]&&!wfAncientSharedField(s,a,b)&&!wfAllied(s,a,b)&&!wfAtWar(s,a,b));
   if(edges.length){const [a,b]=edges[Math.floor(wfAncientRand(wfSeed(s),s.date.turn,"disputePair")*edges.length)%edges.length];for(const [x,y] of [[a,b],[b,a]])s.nations[x].diplomacy.relations[y]=clamp(wfRel(s,x,y)-wfR.disputeHit,-100,100);wfAncientAddGrievance(s,a,b,"a quarrel over "+wfW("dispute"));
    record("A quarrel over "+wfW("dispute")+" sours relations between "+s.nations[a].name+" and "+s.nations[b].name+" (relations −"+wfR.disputeHit+" on both sides, and a grievance that sours them for "+wfR.grievanceMonths+" months; a game event).",a,null,"politics",[a,b],{headline:wfShort(a)+" and "+wfShort(b)+" quarrel "+wfW("disputeShort")})}}
  for(const id of WFAncientIds){const n=s.nations[id];if(!n?.governedBy)continue;const lord=n.governedBy,st=n.stats.stability;if(st>=45)continue;
@@ -2689,7 +2689,10 @@ WF_SCENARIOS.greece={key:"greece",title:"Peloponnesian War · 431 BCE",blurb:"At
   /* Athens' allies paid about 600 talents a year (Thucydides 2.13); with 1 silver unit standing for about 100 talents, that is 0.5 a month. Athens' 6,000-talent reserve is its 60 silver. */
   imperialIncome:{ATH:0.5},
   /* G38: Corinth was "wealthy" from the trade across the Isthmus and its two harbours, Lechaeum and Cenchreae (Strabo 8.6.20). Game value: 0.15 silver a month while the city is not blockaded. */
-  portIncome:{COR:0.15},longWalls:["ATH"],
+  portIncome:{COR:0.15},
+  /* G42: border quarrels use only powers with a direct land frontier. Sea links, alliances and distant neighbours are not border disputes. */
+  disputeEdges:[["ATH","THE"],["SPA","ARG"],["COR","ARG"],["MAC","ODR"],["ROM","VEI"],["SYR","CAR"]],
+  longWalls:["ATH"],
   /* G16: Spartan hoplites were the best-drilled foot soldiers in Greece (Thucydides 5.66, 5.72; Herodotus 7.104), and no one met them willingly in the field.
      The 1.4 strength factor is a game estimate, not a figure from the sources. */
   quality:{SPA:1.4},
