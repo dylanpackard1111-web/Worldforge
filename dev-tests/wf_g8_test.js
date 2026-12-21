@@ -1,0 +1,30 @@
+// G8: Athens' tribute depends on its fleet; Athens imports grain by sea; Corinth and Thebes join the Spartan summer invasions and go home after.
+// Run: node dev-tests/wf_g8_test.js ../index.html "iPhone 13"
+const {chromium,devices}=require('playwright');const path=require('path');
+const file='file://'+path.resolve(__dirname,process.argv[2]||'../index.html'),dev=process.argv[3]||'iPhone 13';
+let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m,x||'')}};
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({...devices[dev],deviceScaleFactor:1})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto(file);await p.waitForTimeout(500);
+let r=await p.evaluate(()=>{localStorage.clear();wfAncientUseScenario('greece');gameState.settings={difficulty:'standard',stewards:false};wfAncientCreateCampaign('ATH');const S=gameState,e=S.nations.ATH.economy;
+ const full=wfAncientTribute(S,'ATH');e.ships=10;const half=wfAncientTribute(S,'ATH');e.ships=30;e.blockaded=true;e.blockadedBy='SPA';const fed=wfAncientTribute(S,'ATH');e.ships=0;const cut=wfAncientTribute(S,'ATH');e.ships=30;e.blockaded=false;e.blockadedBy=null;
+ return {full:full.now,half:half.now,hw:half.why,fed:fed.now,cut:cut.now,spa:wfAncientTribute(S,'SPA')}});
+ok(r.full===0.5,'with 30 ship units Athens collects its full tribute (0.5 a month)',r.full);
+ok(Math.abs(r.half-0.25)<1e-9&&/10(\.0)? ship units/.test(r.hw),'with 10 ship units the allies pay half',r.half+' '+r.hw);
+ok(r.fed===0.5&&r.cut===0,'besieged but fed by sea it still collects; cut off by land and sea it gets none',r.fed+' '+r.cut);
+ok(r.spa===null,'Sparta has no tribute from allies');
+r=await p.evaluate(()=>{let S=structuredClone(gameState);S.nations.ATH.economy.ships=10;const s0=S.nations.ATH.economy.silver;S=resolveTurn(S,[]);const ev=(S.lastTurnEvents||[]).find(x=>/hold back tribute/.test(x.headline||''));let T=structuredClone(S);T.nations.ATH.economy.ships=25;T=resolveTurn(T,[]);const ev2=(T.lastTurnEvents||[]).find(x=>/tribute is paid in full/.test(x.headline||''));let U=structuredClone(T);U=resolveTurn(U,[]);const again=(U.lastTurnEvents||[]).some(x=>/tribute/.test(x.headline||'')&&/Athens/.test(x.headline||''));return {ev:ev?.text||'',ev2:!!ev2,again}});
+ok(/fleet is down to 10/.test(r.ev)&&/Game rule/.test(r.ev),'the report says the allies hold back tribute because the fleet is small',r.ev.slice(0,160));
+ok(r.ev2&&!r.again,'a report when full tribute returns, and no repeat the next month');
+r=await p.evaluate(()=>{let hits=0;for(let t=0;t<40;t++){const S=structuredClone(gameState);S.date.turn+=t;S.nations.ATH.economy.ships=12;S.nations.ATH.economy.silver=40;S.nations.ATH.economy.timber=5;S.nations.ATH.diplomacy.atWarWith=[];if(wfAncientAINavalOrder(S,'ATH')?.type==='build_ships')hits++}return hits});
+ok(r>0,'at peace with 12 ship units, AI Athens still builds ships to keep its tribute',r);
+r=await p.evaluate(()=>{let S=structuredClone(gameState);let minG=1e9,short=0,note='';const pos={};for(let m=0;m<36;m++){S=resolveTurn(S,[]);const e=S.nations.ATH.economy;minG=Math.min(minG,e.grain);if(e.shortageMonths>0)short++;for(const x of S.lastTurnEvents||[])if(/imports grain by sea/.test(x.headline||''))note=x.text;if(S.date.year===-431&&S.date.month===8)for(const id of ['COR','THE','SPA'])pos[id]=wfAncientArmy(S,id).provinceId}return {minG,short,note,pop:S.nations.ATH.economy.population,silver:S.nations.ATH.economy.silver,pos}});
+ok(r.short===0&&r.minG>5,'over three years of war Athens never runs out of grain',JSON.stringify({minG:r.minG,short:r.short}));
+ok(/imports grain by sea/.test(r.note)&&/Game rate/.test(r.note),'a report explains the grain bought by sea',r.note.slice(0,140));
+ok(r.pop>50&&r.silver>15,'Athens comes through the plague years with people and silver left',r.pop.toFixed(1)+' pop, '+r.silver.toFixed(1)+' silver');
+ok(r.pos.COR==='ancient:cor'&&r.pos.THE==='ancient:the'&&r.pos.SPA==='ancient:spa','by September 431 Corinth, Thebes and Sparta have all gone home',JSON.stringify(r.pos));
+r=await p.evaluate(()=>{gameState.ui.guideOff=true;enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents();openContextPanel('actions');return document.querySelector('.wf-tribute-chip')?.textContent||''});
+ok(/tribute\/mo/.test(r),'the Actions panel shows a tribute chip for Athens',r);
+r=await p.evaluate(()=>{wfAncientUseScenario('sumer');wfAncientCreateCampaign('LAG');let S=structuredClone(gameState);for(let m=0;m<3;m++)S=resolveTurn(S,[]);return {t:wfAncientTribute(S,'LAG'),imp:!!S.seaImports}});
+ok(r.t===null&&!r.imp,'Sumer has no tribute or sea imports',JSON.stringify(r));
+ok(!errs.length,'no page errors',errs.join(' | '));
+await b.close();console.log(`\nG8 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
