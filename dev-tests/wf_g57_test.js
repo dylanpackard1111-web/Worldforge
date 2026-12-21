@@ -14,6 +14,8 @@ await p.goto(file);await p.waitForTimeout(500);
 const r=await p.evaluate(async([os,as])=>{localStorage.clear();wfAncientUseScenario('greece');gameState.settings={difficulty:'standard',stewards:false};wfAncientCreateCampaign('SPA');gameState.ui.guideOff=true;
  const out={};for(const t of [...os.map(x=>x[0]),...as.map(x=>x[0]),'ask Corinth for ships']){const pl=await wfAncientMakePlan(t,'actions');out[t]={o:pl.checked.map(x=>x.order.type+(x.order.targetNation?':'+x.order.targetNation:'')).join(','),not:(pl.notUnderstood||[]).length,
   q:String(pl.question?.text||pl.question||''),c:(pl.choices||pl.question?.choices||[]).map(c=>c.label).join(' / '),adv:(pl.advice||[]).join(' '),gen:pl.checked.find(x=>x.order.type==='appoint_general')?.order?.title||''}}
+ wfAncientUseScenario('sumer');wfAncientUseScenario('greece');gameState.settings={difficulty:'standard',stewards:false};wfAncientCreateCampaign('THE');gameState.ui.guideOff=true;
+ for(const t of ['ask Sparta to invade Attica','ask Sparta for help','send horsemen to harass the Athenians','build more cavalry','ask Sparta for help against Argos']){const pl=await wfAncientMakePlan(t,'actions');out['T:'+t]={o:pl.checked.map(x=>x.order.type+(x.order.targetNation?':'+x.order.targetNation:'')).join(','),not:(pl.notUnderstood||[]).length,q:String(pl.question?.text||pl.question||''),adv:(pl.advice||[]).join(' ')}}
  localStorage.clear();wfAncientUseScenario('sumer');gameState.settings={difficulty:'standard',stewards:false};wfAncientCreateCampaign('LAG');gameState.ui.guideOff=true;
  for(const t of ['send envoys to Umma','send 10 grain to Umma','demand grain from Umma']){const pl=await wfAncientMakePlan(t,'actions');out['S:'+t]={o:pl.checked.map(x=>x.order.type+(x.order.targetNation?':'+x.order.targetNation:'')).join(','),q:String(pl.question?.text||pl.question||'')}}
  return out},[orders,asks]);
@@ -23,5 +25,10 @@ for(const [t,qre,cre] of asks)ok(qre.test(r[t].q)&&cre.test(r[t].c),`“${t}” 
 ok(/already fights Athens/.test(r['ask Corinth for ships'].adv)&&!r['ask Corinth for ships'].q,'asking a warring ally for ships explains its fleet already fights',JSON.stringify(r['ask Corinth for ships']));
 ok(r['S:send envoys to Umma'].o==='improve_relations:UMM'&&r['S:send 10 grain to Umma'].o==='give_gift:UMM','Sumer “send” orders are unchanged',JSON.stringify([r['S:send envoys to Umma'],r['S:send 10 grain to Umma']]));
 ok(/How much tribute/.test(r['S:demand grain from Umma'].q),'a grain demand with no amount asks how much',JSON.stringify(r['S:demand grain from Umma']));
+ok(r['T:ask Sparta to invade Attica'].o==='call_to_arms:ATH','Thebes: asking Sparta to invade never marches on Sparta',JSON.stringify(r['T:ask Sparta to invade Attica']));
+ok(r['T:ask Sparta for help'].o==='call_to_arms:ATH','Thebes: “ask Sparta for help” is a call for help, not a march',JSON.stringify(r['T:ask Sparta for help']));
+ok(r['T:send horsemen to harass the Athenians'].o==='march_levy:ATH','Thebes: horsemen are troops, not a commander’s name',JSON.stringify(r['T:send horsemen to harass the Athenians']));
+ok(r['T:build more cavalry'].o==='raise_levy'&&!r['T:build more cavalry'].not,'Thebes: cavalry words raise the levy',JSON.stringify(r['T:build more cavalry']));
+ok(/not at war with Argos/.test(r['T:ask Sparta for help against Argos'].q),'asking an ally to fight a power you are at peace with asks first',JSON.stringify(r['T:ask Sparta for help against Argos']));
 ok(!errs.length,'no page errors',errs.join(' | '));
 await b.close();console.log(`\nG57 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
