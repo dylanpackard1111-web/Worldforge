@@ -1863,6 +1863,8 @@ function wfAncientAIPeaceOrder(s,id){
   /* G26: a side that went to war expecting a long fight (scenario resolve, e.g. Sparta in 431) does not settle for a little grain while that resolve lasts: it holds out for submission, unless it badly wants peace itself. Sparta refused Athens' envoys in 430 (Thuc. 2.59). */
   {const r=(Number(w.resolve?.[id])||0)*Math.max(0,1-(s.date.turn-(w.startTurn??s.date.turn))/120);if(r>=10&&!terms.tributary&&d.value<20&&score>=0)continue}
   if(target!==s.playerNation&&!wfAncientPeaceEvaluate(s,target,id,terms).accept){if(d.value>=20&&wfAncientPeaceEvaluate(s,target,id,white).accept)terms=white;else continue}
+  /* G32: the same kind of terms (submission, land) is not put to you again within a year of your last answer; a long jump no longer stops every three months for one demand. */
+  if(target===s.playerNation){const sig=[!!terms.tributary,!!terms.fields,!!terms.release,terms.tribute?.from===target].join(""),L=(w.playerTerms??={})[id];if(L&&L.sig===sig&&s.date.turn-L.turn<12)continue;w.playerTerms[id]={sig,turn:s.date.turn}}
   if(wfAncientCheckOrder(s,id,{type:"make_peace",nationId:id,targetNation:target,terms}))continue;
   return {type:"make_peace",nationId:id,targetNation:target,terms,label:"Propose peace to "+wfShort(target)};
  }
@@ -3700,7 +3702,7 @@ function wfAncientAsks(s,out,add,ruler){const P=s.playerNation,T=s.date.turn,a=w
    add(Q,ruler(Q)+" sends word: "+wfShort(Q)+"'s levy stands against "+wfShort(E)+", and yours is still at home. Will "+wfShort(P)+" march on "+wfShort(E)+" with us, or keep your levy home to guard the walls?");const m=out.at(-1);
    if(m?.id===Q){w.askTurn=T;m.ask={turn:T,q:"march on "+wfShort(E)+" with them, or keep the levy home?",opts:[{label:"March on "+wfShort(E),say:"We march on "+wfShort(E)+".",order:{type:"march_levy",targetNation:E,label:"March the levy on "+wfAncientPolityName(E)}},{label:"Keep the levy home",say:"We keep our levy home to guard the walls for now.",answer:"Then "+wfShort(Q)+" holds the line alone this season."}]};return}}
   const months=T-(w.startTurn??T),pend=(s.treaties||[]).some(t=>t.status==="proposed"&&t.type==="peace"&&[t.proposedBy,t.proposedTo].includes(P)&&[t.proposedBy,t.proposedTo].includes(E)),ef=wfAncientForecast(s,E);
-  if(months>=8&&!pend&&!(Number.isFinite(w.peaceAskTurn)&&T-w.peaceAskTurn<12)&&(months>=12||ef.cover<6||s.nations[E].stats.stability<50)&&!out.some(x=>x.id===E)){
+  if(months>=8&&!pend&&!(Number.isFinite(w.peaceAskTurn)&&T-w.peaceAskTurn<12)&&(months>=12||ef.cover<6||s.nations[E].stats.stability<50)&&!out.some(x=>x.id===E)&&(()=>{try{return wfAncientPeaceDesire(s,E,P).value>=-10}catch(e){return true}})()){/* G32: a council set on fighting on does not ask you to talk peace */
    add(E,ruler(E)+" sends word: "+months+" months of war have cost both cities dearly. Will "+wfShort(P)+" talk peace, or fight on?");const m=out.at(-1);
    if(m?.id===E){w.peaceAskTurn=T;m.ask={turn:T,q:"talk peace with "+wfShort(E)+", or fight on?",opts:[{label:"Talk peace",say:"We will hear your terms, and offer ours.",peace:E},{label:"Fight on",say:"We fight on.",answer:"So be it. The war goes on."}]};return}}}}
 /* G23 (Pax: a ruler who writes to you stops the clock): during a long jump, time stops in the month an ally or enemy would put a question to you. The question itself is written after the jump, as before. */
