@@ -1371,7 +1371,7 @@ function wfAncientClearBlockades(s){for(const id of WFAncientIds){const e=s.nati
 /* ----- Armies, battles and sieges ----- */
 function wfAncientPath(s,from,to){if(from===to)return [from];const adj=s.map.provinceAdjacency||{},prev={[from]:null},q=[from];while(q.length){const c=q.shift();for(const nb of (adj[c]||[]).slice().sort()){if(nb in prev)continue;prev[nb]=c;if(nb===to){const path=[to];let x=c;while(x){path.unshift(x);x=prev[x]}return path}q.push(nb)}}return null}
 function wfAncientSupply(s,id){const e=s.nations[id].economy,a=wfAncientArmy(s,id);let f=1;if(e.shortageMonths>0)f=0.75;else if(e.grain<wfAncientConsumption(e))f=0.85;if(a&&a.provinceId!==a.homeId){const p=wfAncientPath(s,a.homeId,a.provinceId);if(p&&p.length-1>=3)f*=0.9;if(a.status==="besieging")f*=Math.max(0.8,1-0.03*(a.siegeMonths||0))}return f}
-function wfAncientFieldPower(s,id,o={}){const n=s.nations[id];return n.economy.levy*wfAncientStabilityFactor(n)*wfAncientSupply(s,id)*(o.home?1.15:1)*(1+0.08*(o.walls||0))}
+function wfAncientFieldPower(s,id,o={}){const n=s.nations[id];return n.economy.levy*(Number(WF_ANCIENT.quality?.[id])||1)*wfAncientStabilityFactor(n)*wfAncientSupply(s,id)*(o.home?1.15:1)*(1+0.08*(o.walls||0))}
 /* What an attacker faces at the walls: the levy if it is at home, townspeople, and the walls themselves. */
 function wfAncientCityDefence(s,id){return wfAncientDefenceParts(s,id).total}
 function wfAncientLosses(s,id,amount){const e=s.nations[id].economy,k=Math.max(0,Math.min(amount,e.levy));e.levy-=k;e.population=Math.max(1,e.population-k);e.labour=Math.max(0,e.labour-k*0.5);return k}
@@ -1792,7 +1792,10 @@ function wfAncientAIWarOrder(s,id){
 function wfAncientAIPeaceOrder(s,id){
  for(const w of wfAncientWarsOf(s,id)){const side=wfAncientSide(w,id),other=side==="A"?"B":"A",target=w.leaders[other];if(!s.nations[target]||target===id||!wfAtWar(s,id,target))continue;
   if(s.date.turn-(w.lastOffer[id]??-99)<3)continue;
-  const d=wfAncientPeaceDesire(s,id,target),score=wfAncientWarScore(w,id),te=s.nations[target].economy,me=s.nations[id].economy,fld=wfAncientSharedField(s,id,target),besieging=te.blockaded&&te.blockadedBy===id;
+  const d=wfAncientPeaceDesire(s,id,target),score=wfAncientWarScore(w,id);
+  /* G16: an ally does not make a separate peace while its side's leader fights on, unless it is desperate or losing badly (the Peloponnesian League held together for ten years). */
+  {const L=w.leaders[side];if(L&&L!==id&&s.nations[L]&&!s.nations[L].governedBy&&wfAtWar(s,L,target)&&d.value<20&&score>-30)continue}
+  const te=s.nations[target].economy,me=s.nations[id].economy,fld=wfAncientSharedField(s,id,target),besieging=te.blockaded&&te.blockadedBy===id;
   const white={captives:"return"};let terms=null;
   if(score>=30||besieging){terms={captives:"return"};const amt=Math.min(Math.round((4+Math.max(0,score)/5)*wfAncientPersona(s,id).peaceTribute),Math.floor(Math.max(0,te.grain)*0.5));if(amt>=1)terms.tribute={from:target,to:id,kind:"grain",amount:amt};if(fld&&s.borderFields[fld.id].holder===target)terms.fields={id:fld.id,to:id};if((score>=70||(besieging&&(wfAncientArmy(s,id)?.siegeMonths||0)>=2))&&!s.nations[target].governedBy&&s.nations[target].overlord!==id&&w.leaders[side]===id&&!(s.nations[target].overlord&&wfAncientSide(w,s.nations[target].overlord)===side))terms.tributary={vassal:target,overlord:id};if(s.nations[id].overlord===target){delete terms.tributary;terms.release=id}}
   else if(d.value>=5){if(score<=-30){terms={captives:"return"};const amt=Math.min(Math.round(4+Math.abs(score)/6),Math.floor(Math.max(0,me.grain)*0.4));if(amt>=1)terms.tribute={from:id,to:target,kind:"grain",amount:amt};if(fld&&s.borderFields[fld.id].holder===id)terms.fields={id:fld.id,to:target}}else terms=white}
@@ -1811,7 +1814,9 @@ function wfAncientAIMilitaryOrder(s,id){
  if(!enemies.length)return away&&a.destination!==a.homeId?mk("recall_levy"):null;
  /* G6: seasonal invasions a scenario lists (Greece: the Peloponnesians invaded Attica each early summer "when the corn was ripe", stayed some weeks
     burning the land, and went home: Thucydides 2.19–23, 2.47, 2.57). The months are a game reading of those passages. */
- {const inv=(WF_ANCIENT.invasions||[]).find(v=>(v.from===id||(v.with||[]).includes(id))&&enemies.includes(v.to));if(inv&&e.levy>=1&&f.cover>=1.5){const on=inv.months.includes(s.date.month),tgt=inv.to,atT=wfCityOf(a.provinceId)===tgt;
+ /* G16: the allies march with the leader. If the leader is the player and its levy stays home, they do not invade alone. */
+ {const leadGoes=v=>{if(v.from===id||v.from!==s.playerNation)return true;const la=wfAncientArmy(s,v.from);return !!la&&(s.nations[v.from]?.economy.levy||0)>=1&&(la.destination===wfHome(v.to)||wfCityOf(la.provinceId)===v.to)};
+  const inv=(WF_ANCIENT.invasions||[]).find(v=>(v.from===id||(v.with||[]).includes(id))&&enemies.includes(v.to)&&leadGoes(v));if(inv&&e.levy>=1&&f.cover>=1.5){const on=inv.months.includes(s.date.month),tgt=inv.to,atT=wfCityOf(a.provinceId)===tgt;
   if(on&&!away&&a.destination!==wfHome(tgt))return mk("march_levy",tgt);
   if(on&&atT&&a.status==="besieging"){const o={...mk("raid_fields",tgt),mode:"burn"};if(!wfAncientCheckOrder(s,id,o))return o;return null}
   if(!on&&away&&atT&&a.destination!==a.homeId)return mk("recall_levy");
@@ -1829,7 +1834,9 @@ function wfAncientAIMilitaryOrder(s,id){
  const mine=wfAncientFieldPower(s,id,{});
  const targets=enemies.map(t=>{const p=wfAncientPath(s,a.homeId,wfHome(t));return {t,dist:p?p.length-1:99}}).filter(x=>x.dist<99).sort((x,y)=>x.dist-y.dist||x.t.localeCompare(y.t));
  for(const {t,dist} of targets){const ta=wfAncientArmy(s,t),tHome=ta&&ta.provinceId===ta.homeId&&s.nations[t].economy.levy>=0.5,theirs=tHome?wfAncientFieldPower(s,t,{home:true,walls:wfAncientWalls(s,t)}):wfAncientCityDefence(s,t)*0.5;
-  if(mine>=1.15*theirs&&f.cover>=2+dist&&f.monthsToHarvest>dist+1)return mk("march_levy",t)}
+  /* G16: a sea power behind long walls (Athens) risks its levy on land only when it clearly outmatches the target and all its land enemies together; otherwise it fights the war by sea (Thuc. 1.143). */
+  if((WF_ANCIENT.longWalls||[]).includes(id)&&mine<1.6*enemies.reduce((t,x)=>t+(s.nations[x].economy.levy>=0.5?wfAncientFieldPower(s,x,{}):0),0))continue;
+  if(mine>=((WF_ANCIENT.longWalls||[]).includes(id)?1.6:1.15)*theirs&&f.cover>=2+dist&&f.monthsToHarvest>dist+1)return mk("march_levy",t)}
  return null;
 }
 /* At most one domestic, one diplomatic and one military order a month. */
@@ -2601,7 +2608,10 @@ WF_SCENARIOS.greece={key:"greece",title:"Peloponnesian War · 431 BCE",blurb:"At
  WF_ANCIENT:{era:"ancient",scenarioId:"peloponnesian_war_431_bce",scenarioName:"Outbreak of the Peloponnesian War",startYear:-431,startMonth:3,minZoom:4,
   dateLabel:"431 BCE",region:"Greece and the Mediterranean",defaultCity:"ATH",fleets:true,
   /* Athens' allies paid about 600 talents a year (Thucydides 2.13); with 1 silver unit standing for about 100 talents, that is 0.5 a month. Athens' 6,000-talent reserve is its 60 silver. */
-  imperialIncome:{ATH:0.5},longWalls:["ATH"],invasions:[{from:"SPA",with:["COR","THE"],to:"ATH",months:[4,5]}],
+  imperialIncome:{ATH:0.5},longWalls:["ATH"],
+  /* G16: Spartan hoplites were the best-drilled foot soldiers in Greece (Thucydides 5.66, 5.72; Herodotus 7.104), and no one met them willingly in the field.
+     The 1.4 strength factor is a game estimate, not a figure from the sources. */
+  quality:{SPA:1.4},invasions:[{from:"SPA",with:["COR","THE"],to:"ATH",months:[4,5]}],
   history:[
    {id:"plague430",year:-430,month:4,target:"ATH",kind:"plague",loss:0.08,months:18,stability:8,headline:"Plague breaks out in Athens",
     text:"Early in the summer of 430, soon after the Peloponnesians invade Attica again, a plague breaks out in Athens, crowded with country people behind the walls (Thucydides 2.47–54)."},
