@@ -3522,10 +3522,16 @@ function wfAncientMasterReport(start,end,s=gameState){const P=s.playerNation,n=s
  const mil=["Levy "+wfFmt(e.levy)+" ("+d(start.levy,end.levy)+"), "+(e.levy<0.5?"none under arms":away?"in the field":"at home")];
  if(WF_ANCIENT.fleets)mil.push("Ships "+wfFmt(end.ships,0)+" (about "+wfFmt(end.ships*10,0)+" triremes; "+d(start.ships*10,end.ships*10,0)+")");
  mil.push(foes.length?"At war with "+foes.map(wfShort).join(", "):"At peace");mil.push("Months at war: "+warM+" of "+span);
+ /* G31 (Pax "War Exhaustion 6/10"): war weariness read from the same peace rules the rival councils use, for you and for your main enemy. */
+ {const ww=wfAncientWeariness(s,P);if(ww){mil.push("War weariness "+ww.score+"/10"+(ww.why.length?" ("+ww.why.join("; ")+")":""));const fw=foes.map(f=>({f,w:wfAncientWeariness(s,f,P)})).filter(x=>x.w).sort((a,b)=>b.w.score-a.w.score)[0];if(fw)mil.push(wfShort(fw.f)+"'s weariness "+fw.w.score+"/10"+(fw.w.score>=7?": its council is ready to talk peace":fw.w.score<=2?": it means to fight on":""))}}
  const st=wfAncientStanding(s,P),tribs=WFAncientIds.filter(id=>s.nations[id]?.overlord===P);
  const ins=["Stability "+wfFmt(end.stab,0)+" ("+d(start.stab,end.stab,0)+")","Population "+wfFmt(end.pop)+" ("+d(start.pop,end.pop)+")","Standing abroad: "+st.label+" (average relations "+(st.avg>=0?"+":"−")+wfFmt(Math.abs(st.avg),0)+", "+d(start.rel,st.avg,0)+")"];
  const allies=(n.diplomacy.allies||[]).filter(id=>s.nations[id]);if(allies.length)ins.push("Allies: "+allies.map(wfShort).join(", "));if(tribs.length)ins.push("Tributaries: "+tribs.map(wfShort).join(", "));if(n.overlord&&s.nations[n.overlord])ins.push("Pays tribute to "+wfShort(n.overlord));
  return [["💰","Treasury and stores",ec],["⚔","Arms",mil],["🏛","The state",ins]]}
+function wfAncientWeariness(s,X,only){const foes=(s.nations[X]?.diplomacy.atWarWith||[]).filter(id=>s.nations[id]&&(!only||id===only));if(!foes.length)return null;let best=null;
+ for(const f of foes){let d;try{d=wfAncientPeaceDesire(s,X,f)}catch(e){continue}if(!d||d.value<=-99)continue;if(!best||d.value>best.value)best=d}if(!best)return null;
+ const you=X===s.playerNation,tr=w=>you?w.replace(/\bit has\b/g,"you have").replace(/\bit is\b/g,"you are").replace(/\bits\b/g,"your").replace(/\bit\b/g,"you"):w;
+ return {score:clamp(Math.round((best.value+30)/8),0,10),value:best.value,why:best.why.filter(w=>!/game persona/.test(w)).slice(0,3).map(tr)}}
 function wfAncientMasterHtml(e){return e.master?`<div class="wf-master"><p class="wf-review-h">📜 Report of ${escapeText(wfShort(gameState.playerNation))}</p>${e.master.map(([i,h,l])=>`<p class="wf-master-h">${i} ${escapeText(h)}</p><p class="wf-master-p">${l.map(escapeText).join(" · ")}</p>`).join("")}</div>`:""}
 function wfAncientFigures(s){const P=s.playerNation,n=s.nations[P],e=n.economy,f=wfAncientForecast(s,P);return {date:{...s.date},grain:e.grain,cover:f.cover,pop:e.population,irr:e.irrigation,stab:n.stats.stability,silver:e.silver,levy:e.levy,turn:s.date.turn,ships:Number(e.ships)||0,rel:wfAncientStanding(s,P).avg,ledger:(s.ledger||[]).length,policy:Object.fromEntries((s.policies||[]).map(p=>[p.id,p.actions||0]))}}
 function wfAncientDateText(d){return monthNames[d.month]+" "+Math.abs(d.year)+" BCE"+((Number(d.week)||0)?" (game week "+((Number(d.week)||0)+1)+"/4)":"")}
