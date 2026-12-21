@@ -1,0 +1,30 @@
+name: WorldForge G44 Greek polity audit
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'dev-tests/wf_g44_test.js'
+      - '.github/workflows/worldforge-g44.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'dev-tests/wf_g44_test.js'
+      - '.github/workflows/worldforge-g44.yml'
+permissions:
+  contents: read
+jobs:
+  g44:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright@1.57.0
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run G44 historical polity checks
+        run: node dev-tests/wf_g44_test.js index.html "iPhone 13"
