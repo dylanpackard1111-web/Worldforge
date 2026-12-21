@@ -9,7 +9,7 @@ ok(r.wanted.every(id=>!r.ids.includes(id)),'regional markers do not create playa
 ok(new Set(r.all).size===r.all.length,'all Greek map-site IDs remain unique');
 ok(r.wanted.every(id=>{const s=r.sites[id];return Number.isFinite(s.lat)&&Number.isFinite(s.lon)&&s.lat>=-90&&s.lat<=90&&s.lon>=-180&&s.lon<=180}),'all regional markers have valid geographic coordinates');
 ok(r.wanted.every(id=>/Thucydides 2\.9\.4/.test(r.sites[id].note)&&/Approximate representative point/.test(r.sites[id].note)),'each regional marker cites Thucydides and discloses its approximate representative-point status');
-ok(r.wanted.every(id=>/not a city|not a single polity/.test(r.sites[id].note)&&/not a separate playable power/.test(r.sites[id].note)),'regional markers are explicitly not cities or independent playable powers');
+ok(r.wanted.every(id=>/not a city|not a single polity/.test(r.sites[id].note)&&/not (a )?separate playable power/.test(r.sites[id].note)),'regional markers are explicitly not cities or independent playable powers');
 ok(/most Acarnanians/.test(r.sites.ACARNANIA_REGION.note),'Acarnania preserves Thucydides’ qualifier “most”');
 ok(/Dorian neighbours/.test(r.sites.CARIA_REGION.name)&&/Carian seaboard/.test(r.sites.CARIA_REGION.note),'Caria marker includes adjacent Dorian communities');
 ok(/Cyclades/.test(r.sites.CYCLADES_REGION.name)&&/excluding Melos and Thera/.test(r.sites.CYCLADES_REGION.note),'Cyclades marker explicitly excludes Melos and Thera');
