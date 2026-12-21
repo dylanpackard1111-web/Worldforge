@@ -1775,6 +1775,13 @@ function wfAncientAIMilitaryOrder(s,id){
  const n=s.nations[id],e=n.economy,a=wfAncientArmy(s,id),f=wfAncientForecast(s,id),mk=(type,t)=>({type,nationId:id,targetNation:t,label:WF_ANCIENT_ORDERS[type].label});if(!a)return null;
  const enemies=n.diplomacy.atWarWith.filter(x=>s.nations[x]),away=a.provinceId!==a.homeId;
  if(!enemies.length)return away&&a.destination!==a.homeId?mk("recall_levy"):null;
+ /* G6: seasonal invasions a scenario lists (Greece: the Peloponnesians invaded Attica each early summer "when the corn was ripe", stayed some weeks
+    burning the land, and went home: Thucydides 2.19–23, 2.47, 2.57). The months are a game reading of those passages. */
+ {const inv=(WF_ANCIENT.invasions||[]).find(v=>v.from===id&&enemies.includes(v.to));if(inv&&e.levy>=1&&f.cover>=1.5){const on=inv.months.includes(s.date.month),tgt=inv.to,atT=wfCityOf(a.provinceId)===tgt;
+  if(on&&!away&&a.destination!==wfHome(tgt))return mk("march_levy",tgt);
+  if(on&&atT&&a.status==="besieging"){const o={...mk("raid_fields",tgt),mode:"burn"};if(!wfAncientCheckOrder(s,id,o))return o;return null}
+  if(!on&&away&&atT&&a.destination!==a.homeId)return mk("recall_levy");
+  /* out of season the army stays home: the levy farms its own land (unless its home is threatened, handled below) */if(!on&&!away&&!enemies.some(x=>{const ea=wfAncientArmy(s,x);return ea&&(ea.provinceId===a.homeId||ea.destination===a.homeId)}))return null}}
  if(e.levy<0.5)return null;
  if(a.status==="garrison"){const b=wfAncientBesiegers(s,id)[0];if(b&&wfAncientFieldPower(s,id,{home:true})>=1.2*wfAncientFieldPower(s,b,{}))return mk("sally_out",b);return null}
  const threat=enemies.find(x=>{const ea=wfAncientArmy(s,x);if(!ea||s.nations[x].economy.levy<0.5)return false;if(ea.provinceId===a.homeId)return true;const p=wfAncientPath(s,ea.provinceId,a.homeId);return ea.destination===a.homeId&&p&&p.length-1<=2});
@@ -2560,7 +2567,7 @@ WF_SCENARIOS.greece={key:"greece",title:"Peloponnesian War · 431 BCE",blurb:"At
  WF_ANCIENT:{era:"ancient",scenarioId:"peloponnesian_war_431_bce",scenarioName:"Outbreak of the Peloponnesian War",startYear:-431,startMonth:3,minZoom:4,
   dateLabel:"431 BCE",region:"Greece and the Mediterranean",defaultCity:"ATH",fleets:true,
   /* Athens' allies paid about 600 talents a year (Thucydides 2.13); with 1 silver unit standing for about 100 talents, that is 0.5 a month. Athens' 6,000-talent reserve is its 60 silver. */
-  imperialIncome:{ATH:0.5},longWalls:["ATH"],
+  imperialIncome:{ATH:0.5},longWalls:["ATH"],invasions:[{from:"SPA",to:"ATH",months:[4,5]}],
   history:[
    {id:"plague430",year:-430,month:4,target:"ATH",kind:"plague",loss:0.08,months:18,stability:8,headline:"Plague breaks out in Athens",
     text:"Early in the summer of 430, soon after the Peloponnesians invade Attica again, a plague breaks out in Athens, crowded with country people behind the walls (Thucydides 2.47–54)."},
