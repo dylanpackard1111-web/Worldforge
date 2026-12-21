@@ -425,6 +425,7 @@ body.wf-map-then #worldMap{filter:sepia(.35)}
 .wf-master-l{list-style:none;margin:2px 0 8px;padding:0}.wf-master-l li{font-size:13px;line-height:1.38;padding:3px 0;border-bottom:1px solid #ffffff12}.wf-master-l li:last-child{border-bottom:0}
 #eventCopy b.wf-name{font-weight:700;color:#f3e2b8}
 .wf-typing{display:flex;align-items:center;gap:7px;align-self:flex-start;font-size:12px;color:#c9d3cf;padding:4px 2px}.wf-dots{display:inline-flex;gap:3px}.wf-dots i{width:5px;height:5px;border-radius:50%;background:#c4a66a;animation:wfDot 1s infinite}.wf-dots i:nth-child(2){animation-delay:.15s}.wf-dots i:nth-child(3){animation-delay:.3s}@keyframes wfDot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+#wfPlaceTitle{position:absolute;left:0;right:0;top:17%;text-align:center;font:600 30px Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:#f6e7c1;text-shadow:0 2px 14px #000d,0 0 3px #000;pointer-events:none;opacity:0;z-index:55;padding:0 12px}#wfPlaceTitle.show{animation:wfPlace 2.4s ease forwards}@keyframes wfPlace{0%{opacity:0;transform:translateY(8px)}15%{opacity:.82;transform:none}65%{opacity:.75}100%{opacity:0}}@media (prefers-reduced-motion:reduce){#wfPlaceTitle.show{animation-duration:1.6s}}
 .wf-ev-tag.wf-ev-map{background:#3a2e12;border-color:#b49a60;color:#f0dfb8}.wf-maps{margin:0 0 6px}
 .wf-meter{display:block;width:100%;max-width:180px;height:6px;border-radius:3px;background:#ffffff1a;margin:2px 0 3px;overflow:hidden}.wf-meter i{display:block;height:100%;border-radius:3px;background:#6fae6a}.wf-meter i.mid{background:#d6aa55}.wf-meter i.hi{background:#d0563f}
 .ancient-chat-log .wf-bubble{position:relative}.ancient-chat-log .wf-react{position:absolute;left:-8px;bottom:-9px;font-size:13px;line-height:18px;padding:0 4px;border-radius:10px;background:#13293a;border:1px solid #30485d}.ancient-chat-log .wf-bubble.me:has(.wf-react){margin-bottom:8px}
@@ -1519,7 +1520,7 @@ function wfAncientCheckOrder(s,actorId,o,reserved){
  if(needsTarget&&(!t||t.id===actorId||!WFAncientIds.includes(t.id)))return "Choose another existing city-state as the target.";
  const atWar=t?wars.includes(t.id):false,a=wfAncientArmy(s,actorId),levy=e.levy+r.levy;
  if(n.governedBy&&["declare_war","make_peace","propose_treaty"].includes(o.type))return n.name+" is under the direct rule of "+wfAncientPolityName(n.governedBy)+" and has no foreign policy of its own.";
- if(o.type==="propose_treaty"){if(!["trade","alliance"].includes(o.treatyType))return "Choose a trade or alliance agreement.";if(atWar)return "No agreement can be proposed while at war with "+t.name+".";if((r.proposals||[]).includes(o.treatyType+":"+t.id))return (o.treatyType==="alliance"?"An ":"A ")+o.treatyType+" proposal to "+t.name+" is already in this month's queue.";if(o.treatyType==="alliance"){const c=wfAncientAllianceConflict(s,actorId,t.id);if(c)return c}if(s.treaties.some(x=>x.type===o.treatyType&&["proposed","accepted"].includes(x.status)&&x.parties.includes(actorId)&&x.parties.includes(t.id)))return (o.treatyType==="alliance"?"An ":"A ")+o.treatyType+" agreement with "+t.name+" already exists or awaits a reply."}
+ if(o.type==="propose_treaty"){if(!["trade","alliance"].includes(o.treatyType))return "Choose a trade or alliance agreement.";if(atWar)return "No agreement can be proposed while at war with "+t.name+".";if((r.proposals||[]).includes(o.treatyType+":"+t.id))return (o.treatyType==="alliance"?"An ":"A ")+o.treatyType+" proposal to "+t.name+" is already in this month's queue.";if(o.treatyType==="alliance"){const c=wfAncientAllianceConflict(s,actorId,t.id);if(c)return c}if(o.treatyType==="trade"&&!wfAncientTradeReach(s,actorId,t.id))return wfAncientTradeReachWhy(s,actorId,t.id);if(s.treaties.some(x=>x.type===o.treatyType&&["proposed","accepted"].includes(x.status)&&x.parties.includes(actorId)&&x.parties.includes(t.id)))return (o.treatyType==="alliance"?"An ":"A ")+o.treatyType+" agreement with "+t.name+" already exists or awaits a reply."}
  if(o.type==="improve_relations"&&Number(n.diplomacy.relations[t.id]||0)>=100)return "Relations with "+t.name+" are already at the maximum.";
  if(o.type==="improve_relations"&&atWar)return "You are at war with "+t.name+"; envoys bearing gifts would not be received. Propose peace instead.";
  if(o.type==="give_gift"){if(!["grain","silver"].includes(o.kind))return "A gift can be grain or silver.";const v=Number(o.amount);if(!Number.isFinite(v)||v<1)return "Say how much to send (at least 1 "+o.kind+").";if(v>200)return "That gift is larger than any store in "+wfW("region")+".";if(atWar)return "You are at war with "+t.name+": offer grain or silver in peace terms instead (for example “make peace with "+t.name.split(" ")[0]+", we pay 10 grain”).";}
@@ -1734,6 +1735,12 @@ function wfAncientDemandOrder(s,id,t,terms,reason,goal){
  return {type:"send_demand",nationId:id,targetNation:t,terms,reason,goal,label:"Send a demand to "+wfShort(t)};
 }
 /* ----- Rival governments: the same forecast and costs the player sees ----- */
+/* G52 (the G50 two-year audit: about 40 trade agreements in two years, among them Persia–Rome, Scythia–Veii and Argos–Rome): in a scenario with tradeReach,
+   a regular trade agreement needs a route of at most that many steps on the map's land and sea routes, and the route may not pass through a power at war with
+   either side (Athens' fleet held the Hellespont, so Sparta could not trade with Scythia through it). Game rule; existing agreements are kept. */
+function wfAncientTradeReach(s,a,b){const R=Number(WF_ANCIENT.tradeReach)||0;if(!R||a===b)return true;const foe=x=>wfAtWar(s,x,a)||wfAtWar(s,x,b),adj={};for(const [x,y] of WFAncientEdges){(adj[x]??=[]).push(y);(adj[y]??=[]).push(x)}
+ let front=[a];const seen=new Set([a]);for(let d=1;d<=R;d++){const next=[];for(const x of front)for(const y of adj[x]||[]){if(y===b)return true;if(seen.has(y)||!s.nations[y]||foe(y))continue;seen.add(y);next.push(y)}front=next}return false}
+function wfAncientTradeReachWhy(s,a,b){return wfAncientPolityName(b)+" is too far from "+wfAncientPolityName(a)+" for a regular trade agreement: no route of "+(Number(WF_ANCIENT.tradeReach)||0)+" steps or fewer by land or sea that avoids your enemies (game rule)."}
 function wfAncientNeighbours(s,id){return (s.map.provinceAdjacency[wfHome(id)]||[]).map(wfCityOf).filter(x=>x&&s.nations[x])}
 /* Milestone 8: no piling on. After a peace the two sides keep a truce; a city that pays tribute is under its overlord's protection;
    and a city already fighting someone else is not attacked by a third city (allies still join through a call to arms). Game rules. */
@@ -1747,13 +1754,15 @@ function wfAncientWarningDecision(s,from,to){const mine=wfAncientFieldPower(s,fr
 const WF_ANCIENT_SALE={grain:8,silver:1,keepMonths:2};
  /* G4: war fleets (only in scenarios with fleets:true). One ship unit stands for about ten triremes (Athens had 300 seaworthy triremes in 431: Thucydides 2.13).
    A trireme crew cost about a talent a month at sea (a drachma a day for some 200 men: Thucydides 3.17); upkeep in harbour and the cost of each raid are game estimates. */
-const WF_ANCIENT_FLEET={warTax:0.03,tributeShips:20,seaGrain:8,build:1,cap:40,upkeep:0.02,minRaid:3,gap:2,burnShare:0.08,burnMin:2,burnMax:6,harvest:0.04,score:4,rel:4,intercept:0.8,lossShare:0.2,aiRaid:0.4,aiBuild:0.12};
+const WF_ANCIENT_FLEET={raidSeason:[3,4,5,6,7,8,9],leaderRaid:0.6,warTax:0.03,tributeShips:20,seaGrain:8,build:1,cap:40,upkeep:0.02,minRaid:3,gap:2,burnShare:0.08,burnMin:2,burnMax:6,harvest:0.04,score:4,rel:4,intercept:0.8,lossShare:0.2,aiRaid:0.4,aiBuild:0.12};
 function wfAncientFleets(){return !!WF_ANCIENT.fleets}
 /* G15: Pericles' strategy (Thuc. 1.143, 2.13): a city behind long walls and fed by its fleet does not march out to meet a stronger invader.
    Its levy stays inside the walls (it can still sally out by order), and the invader is left to ravage the land. */
 function wfAncientStaysInside(s,def,att,provId,record){const a=wfAncientArmy(s,def);if(!a||provId!==a.homeId||!wfAncientFedBySea(s,def))return false;
  /* G26: a rival city behind long walls follows Pericles' rule (Thuc. 2.22, 2.65: no land battle against the invader) unless it clearly outmatches him in the open field. Your own city stays inside only when outmatched even with its walls; you can always order a sally. */
- const own=wfAncientFieldPower(s,def,{home:true,walls:wfAncientWalls(s,def)}),open=wfAncientFieldPower(s,def,{}),foe=wfAncientFieldPower(s,att,{});
+ /* G51: the invader's strength counts every enemy army at the city or marching on it (the Peloponnesian allies came as one army), so allies arriving a month apart are not met one by one. */
+ const own=wfAncientFieldPower(s,def,{home:true,walls:wfAncientWalls(s,def)}),open=wfAncientFieldPower(s,def,{});let foe=wfAncientFieldPower(s,att,{});
+ for(const x of (s.nations[def].diplomacy.atWarWith||[])){if(x===att||!s.nations[x]?.economy)continue;const xa=wfAncientArmy(s,x);if(xa&&(s.nations[x].economy.levy||0)>=0.5&&(xa.destination===a.homeId||xa.provinceId===a.homeId))foe+=wfAncientFieldPower(s,x,{})}
  if(def===s.playerNation?own>=foe:open>=1.5*foe)return false;
  a.status="garrison";if(typeof record==="function")record(s.nations[def].name+" keeps its levy behind its Long Walls rather than meet "+s.nations[att].name+" in the field, and is fed from the sea by its fleet. "+wfShort(att)+" is left to ravage the land around the city.",def,provId,"military",[def,att],{headline:wfShort(def)+" stays behind its Long Walls"});return true}
 function wfAncientFedBySea(s,id){const e=s.nations[id]?.economy;return !!(e&&(WF_ANCIENT.longWalls||[]).includes(id)&&(Number(e.ships)||0)>=WF_ANCIENT_FLEET.minRaid&&wfShips(s,e.blockadedBy)<(Number(e.ships)||0))}
@@ -1801,7 +1810,10 @@ function wfAncientHistoryEvents(s,record0){const record=(t,a,b,c,d,x)=>record0(t
 function wfAncientHistoryFits(s,ev){const r=ev.requires||{};for(const [a,b] of (r.atWar||[]))if(!wfAtWar(s,a,b))return false;for(const id of (r.exists||[]))if(!s.nations[id]?.economy||s.nations[id].governedBy)return false;return true}
 function wfAncientAINavalOrder(s,id){if(!wfAncientFleets())return null;const n=s.nations[id],e=n.economy,F=WF_ANCIENT_FLEET,ships=Number(e.ships)||0,mk=(type,t)=>({type,nationId:id,targetNation:t||null,label:WF_ANCIENT_ORDERS[type].label});
  const foes=n.diplomacy.atWarWith.filter(t=>s.nations[t]?.economy).sort((a,b)=>wfShips(s,a)-wfShips(s,b)||a.localeCompare(b));
- if(foes.length&&ships>=F.minRaid&&wfAncientRand(wfSeed(s),s.date.turn,id,"searaid")<F.aiRaid){const t=foes.find(x=>wfShips(s,x)<ships)||null;if(t)return mk("sea_raid",t)}
+ /* G51 (play-test): raids go mostly against the leader of the other side (Athens raided the coasts of the Peloponnese, Thucydides 2.25, 2.56), not always the foe with the fewest ships. */
+ /* G51: rival fleets raid only in the sailing season, April to October (triremes were hauled ashore for the winter). */
+ if(foes.length&&ships>=F.minRaid&&(!F.raidSeason||F.raidSeason.includes(s.date.month))&&wfAncientRand(wfSeed(s),s.date.turn,id,"searaid")<F.aiRaid){const can=foes.filter(x=>wfShips(s,x)<ships);if(can.length){const lead=(s.wars||[]).filter(w=>!w.ended&&(w.sides.A.includes(id)||w.sides.B.includes(id))).map(w=>(w.sides.A.includes(id)?w.sides.B:w.sides.A)[0]).find(x=>can.includes(x)),r=wfAncientRand(wfSeed(s),s.date.turn,id,"searaid-target");
+  return mk("sea_raid",lead&&r<(Number(F.leaderRaid)||0.6)?lead:can[Math.floor(r*can.length)%can.length])}}
  const doctrine=n.ai?.doctrine,want=Math.max(doctrine==="trade"?(foes.length?16:10):foes.length?6:0,WF_ANCIENT.imperialIncome?.[id]?F.tributeShips:0);
  if(ships<want&&e.silver>=12&&(Number(e.timber)||0)>=2&&wfAncientRand(wfSeed(s),s.date.turn,id,"ships")<F.aiBuild)return mk("build_ships");return null}
 const WF_ANCIENT_RAID={aiChance:0.35,gap:3,burnShare:0.1,burnMin:2,burnMax:8,burnHarvest:0.05,waterHarvest:0.1,floor:-0.3,score:5,rel:5,lossChance:0.25,loss:0.5};
@@ -1875,7 +1887,7 @@ function wfAncientAIPeaceOrder(s,id){
   /* M30: a war for hegemony holds out for tributary status while it is winning, for up to 8 months, unless the attacker itself badly wants peace. */
   if(w.goal==="hegemony"&&w.leaders.A===id&&score>=0&&!terms.tributary&&s.date.turn-(w.startTurn??s.date.turn)<8&&d.value<20)continue;
   /* G26: a side that went to war expecting a long fight (scenario resolve, e.g. Sparta in 431) does not settle for a little grain while that resolve lasts: it holds out for submission, unless it badly wants peace itself. Sparta refused Athens' envoys in 430 (Thuc. 2.59). */
-  {const r=(Number(w.resolve?.[id])||0)*Math.max(0,1-(s.date.turn-(w.resolveAt?.[id]??w.startTurn??s.date.turn))/120);if(r>=10&&!terms.tributary&&d.value<20&&score>=0)continue}
+  {const r=(Number(w.resolve?.[id])||0)*Math.max(0,1-(s.date.turn-(w.resolveAt?.[id]??w.startTurn??s.date.turn))/120);if(r>=10&&!terms.tributary&&d.value<20&&(score>=0||terms.tribute?.from===target))continue}
   if(target!==s.playerNation&&!wfAncientPeaceEvaluate(s,target,id,terms).accept){if(d.value>=20&&wfAncientPeaceEvaluate(s,target,id,white).accept)terms=white;else continue}
   /* G32: the same kind of terms (submission, land) is not put to you again within a year of your last answer; a long jump no longer stops every three months for one demand. */
   if(target===s.playerNation){const sig=[!!terms.tributary,!!terms.fields,!!terms.release,terms.tribute?.from===target].join(""),L=(w.playerTerms??={})[id];if(L&&L.sig===sig&&s.date.turn-L.turn<12)continue;w.playerTerms[id]={sig,turn:s.date.turn}}
@@ -1891,9 +1903,12 @@ function wfAncientAIMilitaryOrder(s,id){
  /* G6: seasonal invasions a scenario lists (Greece: the Peloponnesians invaded Attica each early summer "when the corn was ripe", stayed some weeks
     burning the land, and went home: Thucydides 2.19–23, 2.47, 2.57). The months are a game reading of those passages. */
  /* G16: the allies march with the leader. If the leader is the player and its levy stays home, they do not invade alone. */
- {const leadGoes=v=>{if(v.from===id||v.from!==s.playerNation)return true;const la=wfAncientArmy(s,v.from);return !!la&&(s.nations[v.from]?.economy.levy||0)>=1&&(la.destination===wfHome(v.to)||wfCityOf(la.provinceId)===v.to)};
-  const inv=(WF_ANCIENT.invasions||[]).find(v=>!(s.invasionsOff||{})[v.from+">"+v.to]&&(v.from===id||(v.with||[]).includes(id))&&enemies.includes(v.to)&&leadGoes(v));if(inv&&e.levy>=1&&f.cover>=1.5){const on=inv.months.includes(s.date.month),tgt=inv.to,atT=wfCityOf(a.provinceId)===tgt;
-  if(on&&!away&&a.destination!==wfHome(tgt))return mk("march_levy",tgt);
+ /* G51: the same for a rival leader: the allies set out once the leader's levy is on the march or there, so the League's army comes together. A scenario can list years
+    with no invasion (skip): in 429 Archidamus marched on Plataea instead (Thuc. 2.71), and in 426 earthquakes turned the army back at the Isthmus (Thuc. 3.89). */
+ {const leadGoes=v=>{if(v.from===id)return true;const la=wfAncientArmy(s,v.from);return !!la&&(s.nations[v.from]?.economy.levy||0)>=1&&(la.destination===wfHome(v.to)||wfCityOf(la.provinceId)===v.to)};
+  const inv=(WF_ANCIENT.invasions||[]).find(v=>!(s.invasionsOff||{})[v.from+">"+v.to]&&!(v.skip||[]).includes(s.date.year)&&(v.from===id||(v.with||[]).includes(id))&&enemies.includes(v.to));if(inv&&e.levy>=1&&f.cover>=1.5){const on=inv.months.includes(s.date.month),tgt=inv.to,atT=wfCityOf(a.provinceId)===tgt;
+  /* the leader check only holds back the march: an ally already in the field still comes home when the season ends */
+  if(on&&!away&&a.destination!==wfHome(tgt)&&leadGoes(inv))return mk("march_levy",tgt);
   if(on&&atT&&a.status==="besieging"){const o={...mk("raid_fields",tgt),mode:"burn"};if(!wfAncientCheckOrder(s,id,o))return o;return null}
   if(!on&&away&&atT&&a.destination!==a.homeId)return mk("recall_levy");
   /* out of season the army stays home: the levy farms its own land (unless its home is threatened, handled below) */if(!on&&!away&&!enemies.some(x=>{const ea=wfAncientArmy(s,x);return ea&&(ea.provinceId===a.homeId||ea.destination===a.homeId)}))return null}}
@@ -1944,7 +1959,9 @@ function wfAncientAIOrders(s,id){
  else if(n.stats.stability<wfAncientPersona(s,id).templeAt&&spare>=4&&ok(mk("build_temple")))dom=mk("build_temple");
  else if(n.stats.stability<wfAncientPersona(s,id).templeAt&&spare>=4&&(e.timber||0)<1&&e.silver>=WF_ANCIENT_ORDERS.buy_timber.silver+2&&ok(mk("buy_timber")))dom=mk("buy_timber");
  else if(e.irrigation<5&&spare>=6&&ok(mk("build_irrigation")))dom=mk("build_irrigation");
- else if(e.labour+f.labourIncome>f.labourCap&&n.stats.stability<75&&spare>=6&&e.silver>=6&&ok(mk("build_temple")))dom=mk("build_temple");
+ /* G53 (Macedon play-test): in a scenario that sets spareTempleMax (Greece: 4), spare labour builds temple works only up to that level; each level costs offerings
+    every month for good, and 8 levels ate a quarter of Macedon's harvest. Sumer keeps its tested balance (no limit). */
+ else if(e.labour+f.labourIncome>f.labourCap&&n.stats.stability<75&&!((e.temples||0)>=(Number(wfR.spareTempleMax)||Infinity))&&spare>=6&&e.silver>=6&&ok(mk("build_temple")))dom=mk("build_temple");
  /* Labour that would otherwise go to waste is put to field work. */
  else if(e.labour+f.labourIncome>f.labourCap&&ok(mk("improve_harvest")))dom=mk("improve_harvest");
  if(dom&&ok(dom))out.push(dom);
@@ -1957,7 +1974,7 @@ function wfAncientAIOrders(s,id){
  if(!dip&&!atWar){const pa=wfAncientAIPactOffer(s,id);if(pa&&ok(pa))dip=pa}
  if(!dip&&atWar){const bo=wfAncientAIBuyOff(s,id);if(bo&&ok(bo))dip=bo}
  if(!dip&&n.overlord&&f.beforeHarvest<0&&ok(mk("ask_relief",{targetNation:n.overlord})))dip=mk("ask_relief",{targetNation:n.overlord,label:"Ask for reduced tribute"});
- if(!dip&&f.beforeHarvest<f.consumption){const sellers=WFAncientIds.filter(pid=>pid!==id&&s.nations[pid]&&!n.diplomacy.atWarWith.includes(pid)&&!has(pid,"trade")&&rel(pid)>=0&&wfAncientForecast(s,pid).spareGrain>4).sort((a,b)=>wfAncientForecast(s,b).spareGrain-wfAncientForecast(s,a).spareGrain||a.localeCompare(b));if(sellers[0])dip=mk("propose_treaty",{targetNation:sellers[0],treatyType:"trade",label:"Propose trade agreement"})}
+ if(!dip&&f.beforeHarvest<f.consumption){const sellers=WFAncientIds.filter(pid=>pid!==id&&s.nations[pid]&&!n.diplomacy.atWarWith.includes(pid)&&!has(pid,"trade")&&rel(pid)>=0&&wfAncientTradeReach(s,id,pid)&&wfAncientForecast(s,pid).spareGrain>4).sort((a,b)=>wfAncientForecast(s,b).spareGrain-wfAncientForecast(s,a).spareGrain||a.localeCompare(b));if(sellers[0])dip=mk("propose_treaty",{targetNation:sellers[0],treatyType:"trade",label:"Propose trade agreement"})}
  /* A city with a hostile neighbour (relations below -20) looks for an ally among its usual partners: it courts them further and offers an alliance sooner. */
  const rival=WFAncientIds.some(pid=>pid!==id&&s.nations[pid]&&rel(pid)<-20),courtTo=rival?40:30,allyAt=rival?30:50;
  if(!dip&&e.silver>=3){const low=partners.find(pid=>rel(pid)<courtTo);if(low)dip=mk("improve_relations",{targetNation:low})}
@@ -1981,7 +1998,7 @@ function wfAncientTradeExchange(s,record){
 /* Monthly economy for one city-state: labour, upkeep, eating, shortages, population, silver and the spring harvest. */
 /* One month of the shared economy, or one game week of it (o.frac = 0.25): per-month amounts (labour, upkeep, decay, eating, spoilage,
    offerings, silver, blockade drain, growth) are applied as that share; the harvest and tribute come once, at the end of the harvest month. */
-function wfAncientHarvestQuality(s,badYear,variation){const greekDryYear=s?.campaign?.scenarioKey==="greece";return badYear?(greekDryYear?" A poor dry year: rainfall was insufficient for the fields (a seeded game event).":" A poor flood year: the river did not water the fields well (a seeded game event)."):variation>=1.05?" A good year on the fields.":variation<=0.95?" A poor year on the fields.":""}
+function wfAncientHarvestQuality(s,badYear,variation){const greekDryYear=s?.campaign?.scenarioKey==="greece";return badYear?(greekDryYear?" A poor dry year: rainfall was insufficient for the fields (a seeded game event).":" A poor flood year: the river did not water the fields well (a seeded game event)."):variation>=1.05?" A good year on the fields.":variation<0.945?" A poor year on the fields.":""}
 function wfAncientMonthlyEconomy(s,id,record,o={}){
  const f=Number.isFinite(o.frac)?o.frac:1,wk=o.wk||0,end=o.end!==false,word=f<1?"this week":"this month";
  const n=s.nations[id],e=n.economy,home=wfHome(id),me=wfShort(id),p=s.provinces[home];
@@ -2690,7 +2707,7 @@ WF_SCENARIOS.greece={key:"greece",title:"Peloponnesian War · 431 BCE",blurb:"At
   /* Athens' allies paid about 600 talents a year (Thucydides 2.13); with 1 silver unit standing for about 100 talents, that is 0.5 a month. Athens' 6,000-talent reserve is its 60 silver. */
   imperialIncome:{ATH:0.5},
   /* G38: Corinth was "wealthy" from the trade across the Isthmus and its two harbours, Lechaeum and Cenchreae (Strabo 8.6.20). Game value: 0.15 silver a month while the city is not blockaded. */
-  portIncome:{COR:0.15},
+  portIncome:{COR:0.15},tradeReach:2,
   /* G42: border quarrels use only powers with a direct land frontier. Sea links, alliances and distant neighbours are not border disputes. */
   disputeEdges:[["ATH","THE"],["SPA","ARG"],["COR","ARG"],["MAC","ODR"],["ROM","VEI"]],
   longWalls:["ATH"],
@@ -2699,7 +2716,7 @@ WF_SCENARIOS.greece={key:"greece",title:"Peloponnesian War · 431 BCE",blurb:"At
   quality:{SPA:1.4},
   /* G18: how well each land feeds its people, against the Sumerian baseline (game estimates). Sicily and the Scythian steppe sold grain abroad (Thuc. 6.20, 3.86; Herodotus 4.17);
      Boeotia and Laconia with Messenia, worked by helots (Thuc. 1.101, 4.80), fed themselves; Athens and Corinth relied on imports by sea, which their own rules model. */
-  fertility:{SPA:1.35,THE:1.3,ARG:1.3,COR:1.1,CRC:1.3,MAC:1.1,ODR:1.15,SYR:1.4,CAR:1.1,ROM:1.35,VEI:1.3,SCY:1.6},invasions:[{from:"SPA",with:["COR","THE"],to:"ATH",months:[4,5]}],
+  fertility:{SPA:1.35,THE:1.3,ARG:1.3,COR:1.1,CRC:1.3,MAC:1.1,ODR:1.15,SYR:1.4,CAR:1.1,ROM:1.35,VEI:1.3,SCY:1.6},invasions:[{from:"SPA",with:["COR","THE"],to:"ATH",months:[4,5],skip:[-429,-426]}],
   history:[
    {id:"plague430",year:-430,month:4,target:"ATH",kind:"plague",loss:0.08,months:18,stability:8,headline:"Plague breaks out in Athens",
     text:"Early in the summer of 430, soon after the Peloponnesians invade Attica again, a plague breaks out in Athens, crowded with country people behind the walls (Thucydides 2.47–54)."},
@@ -2773,7 +2790,7 @@ WF_SCENARIOS.greece={key:"greece",title:"Peloponnesian War · 431 BCE",blurb:"At
    SCY:{name:"Scythians",short:"Scythia",leader:"King not securely identified",government:"Kingdom of steppe peoples",site:"Steppe of the lower Dnieper (no fixed capital; label only)",lat:46.40,lon:32.80,icon:"🏹",colour:"#b8d050",treasury:10,production:15,stability:58,prestige:50,levy:60,army:40,grain:45,grainOutput:10,irrigation:1,partners:["ATH","ODR"]}
   }},
  /* Greek grain ripens in early summer: Thucydides (2.19) puts the first invasion of Attica about eighty days after Plataea, "when the corn was ripe". Harvest at the end of May (game choice). */
- rules:{harvestMonth:4},
+ rules:{harvestMonth:4,spareTempleMax:4},
  orderLabels:{build_irrigation:"Clear and drain new farmland",buy_timber:"Buy timber from sea traders",buy_copper:"Buy copper from sea traders",sell_grain:"Sell grain to sea traders"},
  WFAncientIds:["ATH","SPA","COR","THE","ARG","CRC","MAC","ODR","PER","SYR","CAR","ROM","VEI","SCY"],
  /* The five powers around the Isthmus sit closer together than their markers; small offsets (map units) with leader lines keep them apart. */
@@ -3866,6 +3883,7 @@ function wfAncientShowEvent(i){
  if($("hudDate"))$("hudDate").textContent=sumCard?dateLabel():(monthNames[e.date.month]||"")+" "+Math.abs(e.date.year)+" BCE";
  $("eventSequence").classList.toggle("wf-on-map",wfAncientMode());$("eventSequence").classList.toggle("wf-summary-card",sumCard);$("eventSequence").hidden=false;wfAncientSyncCommandBar();wfAncientPlaceEventCard();
  if(wfAncientMode())wfAncientFlyTo(wfAncientEventPlaces(e));
+ wfAncientPlaceTitle(sumCard||e.type==="summary"?null:e);
  if(WFAncientPlaybackTimer&&wfAncientNeedsMe(e))wfAncientStopAuto();
 }
 /* Milestone 7: events play out on the map. The card sits at the bottom, the camera flies to where each event happens,
@@ -3910,7 +3928,12 @@ $("eventCopy").addEventListener("click",e=>{{const mt=e.target.closest("[data-ma
 /* Milestone 4: terms the elders may accept if left unanswered: shown in the dock before the month ends, never silently. */
 function wfAncientEldersRisk(s){const P=s.playerNation;for(const t of s.treaties||[]){if(t.status!=="proposed"||t.type!=="peace"||t.proposedTo!==P)continue;const by=t.proposedBy,w=(s.wars||[]).find(x=>!x.ended&&wfAncientSide(x,P)&&wfAncientSide(x,by)&&wfAncientSide(x,P)!==wfAncientSide(x,by));if(!w)continue;const e=s.nations[P].economy;
   if(t.stormed||w.stormedBy===by||(e.blockaded&&e.blockadedBy===by)){const count=w.unansweredStorm||0,final=count>=1&&s.date.turn>=t.expiresTurn&&!(Number(s.date.week)||0);return {treaty:t,by,count,final,text:final?"If you advance without answering "+wfShort(by)+"'s terms, your elders will accept them this month ("+wfAncientTermsText(s,t.terms)+").":wfShort(by)+"'s terms await your answer in Chats. If "+(count>=1?"they go":"two sets go")+" unanswered, your elders will accept them."}}}return null}
-function wfAncientDismissEvents(){if(WFAncientStewardPending&&wfAncientMode()){const b=WFAncientStewardPending;setTimeout(()=>{if(gameState.ui.eventPlayback?.active)return;wfAncientOpenStewardPlan(b)},0)}if($("hudDate"))$("hudDate").textContent=dateLabel();if(document.activeElement?.id!=="wfCommandText")wfAncientViewportReset();const was=!$("eventSequence").hidden&&$("eventSequence").classList.contains("wf-on-map");wfAncientStopAuto();$("eventSequence").hidden=true;$("eventSequence").classList.remove("wf-on-map","wf-summary-card","wf-side");gameState.ui.highlightedProvinceId=null;gameState.ui.eventPlayback={active:false,index:0,events:[]};if(was&&wfAncientMode()){wfAncientSyncCommandBar();if(WFAncientFlight){cancelAnimationFrame(WFAncientFlight.raf);WFAncientFlight=null}const keep={...mapView};wfAncientMapView();const home={...mapView};mapView=keep;wfAncientTween(home);setTimeout(()=>{if($("eventSequence").hidden){wfAncientClampView(mapView);applyMapView();persist()}},720)}persist();renderMap();wfAncientSyncCommandBar()}
+/* G53 (Pax: the map names the place of each event in large lettering): the place's name rises over the map for a moment, then fades. Display only. */
+function wfAncientPlaceTitle(e){let el=$("wfPlaceTitle");if(!e||!wfAncientMode()){el?.classList.remove("show");return}
+ if(!el){const st=document.querySelector("#gameScreen .world-stage");if(!st)return;el=document.createElement("div");el.id="wfPlaceTitle";el.setAttribute("aria-hidden","true");st.appendChild(el)}
+ const prov=e.provinceId&&gameState.provinces?.[e.provinceId],nm=prov?.name?String(prov.name).replace(/\s*\(.*\)\s*$/,""):(e.nationId&&WF_ANCIENT.polities[e.nationId]?wfShort(e.nationId):"");
+ el.classList.remove("show");if(!nm)return;el.textContent=nm;void el.offsetWidth;el.classList.add("show")}
+function wfAncientDismissEvents(){wfAncientPlaceTitle(null);if(WFAncientStewardPending&&wfAncientMode()){const b=WFAncientStewardPending;setTimeout(()=>{if(gameState.ui.eventPlayback?.active)return;wfAncientOpenStewardPlan(b)},0)}if($("hudDate"))$("hudDate").textContent=dateLabel();if(document.activeElement?.id!=="wfCommandText")wfAncientViewportReset();const was=!$("eventSequence").hidden&&$("eventSequence").classList.contains("wf-on-map");wfAncientStopAuto();$("eventSequence").hidden=true;$("eventSequence").classList.remove("wf-on-map","wf-summary-card","wf-side");gameState.ui.highlightedProvinceId=null;gameState.ui.eventPlayback={active:false,index:0,events:[]};if(was&&wfAncientMode()){wfAncientSyncCommandBar();if(WFAncientFlight){cancelAnimationFrame(WFAncientFlight.raf);WFAncientFlight=null}const keep={...mapView};wfAncientMapView();const home={...mapView};mapView=keep;wfAncientTween(home);setTimeout(()=>{if($("eventSequence").hidden){wfAncientClampView(mapView);applyMapView();persist()}},720)}persist();renderMap();wfAncientSyncCommandBar()}
 $("eventAuto").onclick=()=>{if(WFAncientPlaybackTimer){wfAncientStopAuto();return}const p=gameState.ui.eventPlayback;if(p&&p.index>=p.events.length-1)return;if(wfAncientNeedsMe(p?.events?.[p.index])){wfAncientShowEvent(p.index+1)}wfAncientStartAuto()};
 function wfAncientQueueFromInput(){
  const text=$("playerPrompt").value,u=wfAncientUnderstand(text,gameState),orders=u.orders;
