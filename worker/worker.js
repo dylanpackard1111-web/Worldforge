@@ -26,7 +26,7 @@ const UPSTREAM_TIMEOUT = 25000;  // ms
 /* ---------- Schemas (strict Structured Outputs: every property listed in required, optional ones nullable) ---------- */
 const ORDER_TYPES = ["build_irrigation", "improve_harvest", "raise_levy", "release_levy", "build_temple", "buy_timber", "buy_copper", "sell_grain", "fortify_city", "improve_relations",
   "propose_treaty", "respond_treaty", "declare_war", "make_peace", "march_levy", "recall_levy", "assault_city", "sally_out", "take_control",
-  "ask_relief", "set_rations", "give_gift", "demand_tribute", "issue_warning", "propose_pact", "raid_fields", "build_ships", "sea_raid", "set_policy", "clear_policy", "call_to_arms", "custom_action"];
+  "ask_relief", "set_rations", "give_gift", "demand_tribute", "issue_warning", "propose_pact", "raid_fields", "build_ships", "sea_raid", "set_policy", "clear_policy", "call_to_arms", "custom_action", "appoint_general", "name_heir"];
 const TRIGGER_TYPES = ["call_to_arms", "raise_levy", "fortify_city", "recall_levy", "propose_treaty", "improve_relations", "sally_out",
   "set_rations", "give_gift", "make_peace", "release_levy", "build_temple"];
 const POLICY_KINDS = ["maintain_canals", "levy_home", "grain_reserve", "refuse_demands", "routine_offers", "on_attack", "answer_calls"];
@@ -98,6 +98,7 @@ Order types and their fields (set every other field to null):
 - call_to_arms(targetNation = the enemy, ally = an allied city id).
 - propose_pact(targetNation): an oath of peace for 24 months with a city the player is not at war with ("let us swear not to attack each other"). The game decides whether it swears.
 - raid_fields(targetNation, mode "burn"|"water"): only at war; burn crops and granaries, or cut the canals that water the enemy fields.
+- appoint_general(title = the person's name as the player typed it): "appoint Phormio as our general". name_heir(title = the name): "make Agis my heir". Use only names the player typed; never invent one.
 - build_ships: only in scenarios with war fleets (Greece); adds about ten triremes (one ship unit).
 - sea_raid(targetNation): only in scenarios with war fleets and only at war; the fleet raids the enemy coast (needs 3 ship units).
 - issue_warning(targetNation): warn a city the player is not at war with to keep away (for "stay away from our fields", "back off or there will be war"). The game decides whether it heeds.

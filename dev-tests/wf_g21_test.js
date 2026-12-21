@@ -1,0 +1,32 @@
+// G21 (Pax: player-named heroes): appoint a commander and name an heir by typing. A commander adds 10% in battle and can fall in a lost battle;
+// a named heir takes the throne when the ruler dies. Republics have no throne. Names are game characters.
+// Run: node dev-tests/wf_g21_test.js ../index.html "iPhone 13"
+const {chromium,devices}=require('playwright');const path=require('path');
+const file='file://'+path.resolve(__dirname,process.argv[2]||'../index.html'),dev=process.argv[3]||'iPhone 13';
+let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m,x||'')}};
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({...devices[dev],deviceScaleFactor:1})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto(file);await p.waitForTimeout(500);
+await p.evaluate(()=>{localStorage.clear();wfAncientUseScenario('sumer');gameState.settings={difficulty:'standard',stewards:false};wfAncientCreateCampaign('LAG');gameState.ui.guideOff=true});
+const plan=t=>p.evaluate(async t=>{const pl=await wfAncientMakePlan(t,'actions');return pl.checked.map(x=>x.order.type+':'+(x.order.title||'')+(x.err?' ERR '+x.err:''))},t);
+let r=await plan('appoint Eannatum as our commander');ok(JSON.stringify(r)==='["appoint_general:Eannatum"]','"appoint Eannatum as our commander" drafts the appointment',JSON.stringify(r));
+r=await plan('make shulgi-ur my general');ok(JSON.stringify(r)==='["appoint_general:Shulgi-ur"]','"make shulgi-ur my general" keeps the typed name, capitalised',JSON.stringify(r));
+r=await plan('Ninta will lead our army');ok(JSON.stringify(r)==='["appoint_general:Ninta"]','"Ninta will lead our army"',JSON.stringify(r));
+r=await plan('name my son Enannatum as heir');ok(JSON.stringify(r)==='["name_heir:Enannatum"]','"name my son Enannatum as heir"',JSON.stringify(r));
+r=await plan('our heir is Lugalanda');ok(JSON.stringify(r)==='["name_heir:Lugalanda"]','"our heir is Lugalanda"',JSON.stringify(r));
+r=await p.evaluate(()=>{let S=gameState;const before=wfAncientFieldPower(S,'LAG',{});S=resolveTurn(S,[{type:'appoint_general',title:'Eannatum',nationId:'LAG'},{type:'name_heir',title:'Enannatum',nationId:'LAG'}]);Object.keys(gameState).forEach(k=>delete gameState[k]);Object.assign(gameState,S);
+ return {g:S.nations.LAG.general,h:S.nations.LAG.heir,ratio:wfAncientFieldPower(S,'LAG',{})/before,ev:(S.lastTurnEvents||[]).filter(e=>/Eannatum|Enannatum/.test(e.text||'')).map(e=>e.headline)}});
+ok(r.g?.name==='Eannatum'&&r.h?.name==='Enannatum','both appointments are carried out when time advances',JSON.stringify(r));
+ok(Math.abs(r.ratio-1.1)<0.03,'a commander adds about 10% to the levy\'s strength',String(r.ratio));
+ok(r.ev.includes('Eannatum commands Lagash\'s levy')&&r.ev.includes('Enannatum is named heir of Lagash'),'each appointment is an event',JSON.stringify(r.ev));
+r=await p.evaluate(()=>{const s=gameState;const o={type:'appoint_general',title:'Eannatum',nationId:'LAG'};return [wfAncientCheckOrder(s,'LAG',o),wfAncientCheckOrder(s,'LAG',{type:'appoint_general',title:'x',nationId:'LAG'})]});
+ok(/already commands/.test(r[0])&&/Give the person a name/.test(r[1]),'the same commander twice, or a one-letter name, is refused',JSON.stringify(r));
+r=await p.evaluate(()=>{const s=gameState;let fell=0,won=0;for(let k=0;k<40;k++){const c=structuredClone(s);c.nations.LAG.general={name:'Eannatum',since:0,wins:0,losses:0};c.nations.UMM.economy.levy=30;wfAncientStartWar(c,'LAG','UMM','test',()=>{});c.date.turn+=k;const evs=[];wfAncientBattle(c,'LAG','UMM',wfHome('UMM'),(t,a,b,ty,ac,x)=>evs.push(x?.headline||t));if(!c.nations.LAG.general)fell++;if(evs.some(h=>/Eannatum falls at Umma/.test(h)))won++}return {fell,won}});
+ok(r.fell>=3&&r.fell<=16&&r.won===r.fell,'a commander on the losing side sometimes falls (about one battle in five), and the event says so',JSON.stringify(r));
+r=await p.evaluate(()=>{const s=gameState;s.nations.LAG.heir={name:'Enannatum',since:0};let rec=[];WF_ANCIENT_RULER.base=1;try{wfAncientSuccession(s,(t)=>rec.push(t),()=>true)}finally{}return {leader:s.nations.LAG.government.leader,heir:s.nations.LAG.heir,txt:rec.find(t=>/Enannatum/.test(t))||''}});
+ok(/^Enannatum \(named heir/.test(r.leader)&&r.heir===null&&/Enannatum, the heir named in the ruler's lifetime, succeeds/.test(r.txt),'when the ruler dies the named heir takes the throne',JSON.stringify(r));
+r=await p.evaluate(()=>{wfAncientUseScenario('greece');wfAncientCreateCampaign('ATH');const s=gameState;return [wfAncientCheckOrder(s,'ATH',{type:'name_heir',title:'Xanthippus',nationId:'ATH'}),wfAncientCheckOrder(s,'ATH',{type:'appoint_general',title:'Phormio',nationId:'ATH'}),wfAncientFinishOrder({type:'appoint_general',title:'Phormio'}).label]});
+ok(/has no throne to pass on/.test(r[0])&&r[1]===null&&r[2]==='Appoint Phormio to command the levy','Athens can appoint a general but has no throne for an heir',JSON.stringify(r));
+r=await p.evaluate(async()=>{enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents();gameState.nations.ATH.general={name:'Phormio',since:0,wins:2,losses:0};openContextPanel('military');await new Promise(r=>setTimeout(r,100));return document.querySelector('#contextPanel')?.textContent||document.body.textContent});
+ok(/General\s*Phormio \(2 won\)/.test(r)&&!/Named heir/.test(r),'the levy panel shows the general and the battles won (no heir line for a republic)',r.slice(0,300));
+ok(!errs.length,'no page errors',errs.join(' | '));
+await b.close();console.log(`\nG21 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
