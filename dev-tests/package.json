@@ -8,7 +8,7 @@
     "test:all": "npm run test:regression && npm run test:worker && npm run test:milestones",
     "test:regression": "node wf_regression_test.js ../index.html \"iPhone 13\" ci",
     "test:worker": "node wf_worker_test.mjs ../index.html \"iPhone 13\"",
-    "test:milestones": "npm run test:g40 && npm run test:g41 && npm run test:g42 && npm run test:g43 && npm run test:g51 && npm run test:g52 && npm run test:g53 && npm run test:g54 && npm run test:g55 && npm run test:g56",
+    "test:milestones": "npm run test:g40 && npm run test:g41 && npm run test:g42 && npm run test:g43 && npm run test:g51 && npm run test:g52 && npm run test:g53 && npm run test:g54 && npm run test:g55 && npm run test:g56 && npm run test:g57",
     "test:g40": "node wf_g40_test.js ../index.html \"iPhone 13\"",
     "test:g41": "node wf_g41_test.js ../index.html \"iPhone 13\"",
     "test:g42": "node wf_g42_test.js ../index.html \"iPhone 13\"",
@@ -18,7 +18,8 @@
     "test:g53": "node wf_g53_test.js ../index.html \"iPhone 13\"",
     "test:g54": "node wf_g54_test.js ../index.html \"iPhone 13\"",
     "test:g55": "node wf_g55_test.js ../index.html \"iPhone 13\"",
-    "test:g56": "node wf_g56_test.js ../index.html \"iPhone 13\""
+    "test:g56": "node wf_g56_test.js ../index.html \"iPhone 13\"",
+    "test:g57": "node wf_g57_test.js ../index.html \"iPhone 13\""
   },
   "devDependencies": {
     "playwright": "1.57.0"
