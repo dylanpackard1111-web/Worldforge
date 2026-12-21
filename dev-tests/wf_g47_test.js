@@ -18,6 +18,7 @@ const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('F
   const pair=(a,b)=>gameState.nations[a]?.diplomacy.allies?.includes(b)&&gameState.nations[b]?.diplomacy.allies?.includes(a);
   const war=gameState.wars.find(w=>w.sides?.A?.includes('SPA')&&w.sides?.B?.includes('ATH'));
   const regional=['ACARNANIA_REGION','CARIA_REGION','IONIA_REGION','HELLESPONT_REGION','THRACIAN_COAST_REGION','EASTERN_AEGEAN_ISLANDS_REGION','CYCLADES_REGION'];
+  const regionalNames=['Acarnania','Coastal Caria & Dorian neighbours','Ionia','Hellespont','Thracian coastal towns','Eastern Aegean islands','Cyclades (except Melos & Thera)'];
   const markers=[...document.querySelectorAll('.wf-site-marker')].map(x=>x.getAttribute('aria-label')||'');
   return {
    ids:[...WFAncientIds],nationIds:Object.keys(gameState.nations),provinceIds:Object.keys(gameState.provinces),
@@ -28,7 +29,7 @@ const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('F
    war:war?{A:war.sides.A,B:war.sides.B}:null,
    spartaArgosTruce:gameState.truces.find(t=>(t.a==='SPA'&&t.b==='ARG')||(t.a==='ARG'&&t.b==='SPA')),
    date:gameState.date,campaign:gameState.campaign,
-   regional,markers,sites:WF_ANCIENT_SITES.map(x=>x.id),
+   regional,regionalNames,markers,sites:WF_ANCIENT_SITES.map(x=>x.id),
    worldTension:gameState.worldTension
   };
  });
@@ -37,7 +38,7 @@ const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('F
  ok(r.ids.length===14&&r.nationIds.length===14,'the opening creates only the fourteen established playable powers',JSON.stringify({ids:r.ids,nations:r.nationIds}));
  ok(r.regional.every(id=>r.sites.includes(id)),'all seven G46 regional sites survive scenario activation');
  ok(r.regional.every(id=>!r.ids.includes(id)&&!r.nationIds.includes(id)&&!r.provinceIds.includes('ancient:'+id.toLowerCase())),'regional groups do not become playable states or owned provinces');
- ok(r.regional.every(id=>r.markers.some(label=>label.startsWith((r.sites.includes(id)?id:''))||label.includes(id.replace('_REGION','').replaceAll('_',' ')))),'regional site marker layer is rendered',JSON.stringify(r.markers));
+ ok(r.regionalNames.every(name=>r.markers.some(label=>label.toLowerCase().startsWith(name.toLowerCase()+':'))),'all seven regional marker labels are rendered on the map',JSON.stringify(r.markers));
  ok(r.alliancePairs.length===4&&r.alliancePairs.every(x=>x.ok),'all four formal opening alliance links are created symmetrically',JSON.stringify(r.alliancePairs));
  ok(!r.argosAllies?.length&&!r.argosWar?.length,'Argos remains outside opening alliances and the opening war',JSON.stringify({allies:r.argosAllies,war:r.argosWar}));
  ok(r.war&&JSON.stringify(r.war.A)===JSON.stringify(['SPA','COR','THE'])&&JSON.stringify(r.war.B)===JSON.stringify(['ATH']),'opening war has the configured belligerent sides',JSON.stringify(r.war));
