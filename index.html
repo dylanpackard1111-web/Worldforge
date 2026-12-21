@@ -3678,7 +3678,7 @@ function wfAncientStopReason(prev,s){
    if(t.type==="peace")return {text:nm(t.proposedBy)+(t.stormed?" has stormed your walls and demands terms":" offers peace terms")+more,target:t.proposedBy,kind:"peace",treatyId:t.id,treatyIds:ids};
    return {text:nm(t.proposedBy)+" calls you to arms against "+nm(t.enemy)+more,target:t.proposedBy,kind:"call",treatyId:t.id,treatyIds:ids}}}
  const nw=me.diplomacy.atWarWith.filter(x=>!prev.wars.includes(x));if(nw.length)return {text:"War with "+nw.map(nm).join(" and "),target:nw[0],kind:"war"};
- if(me.economy.blockaded&&!prev.blockaded)return {text:nm(me.economy.blockadedBy)+" blockades "+nm(P),target:me.economy.blockadedBy,kind:"siege"};
+ if(me.economy.blockaded&&!prev.blockaded)return {text:typeof wfAncientFedBySea==="function"&&wfAncientFedBySea(s,P)?nm(me.economy.blockadedBy)+"'s army camps before "+nm(P)+" (the city is still fed by sea)":nm(me.economy.blockadedBy)+" blockades "+nm(P),target:me.economy.blockadedBy,kind:"siege"};
  if(a?.status==="besieging"&&!prev.besieging)return {text:"Your levy lays siege to "+nm(wfCityOf(a.provinceId)),target:wfCityOf(a.provinceId),kind:"siege"};
  if((me.economy.shortageMonths||0)>0&&!prev.hungry)return {text:"Hunger in "+nm(P)+": the stores have run out",target:null,kind:"hunger"};
  const er=wfAncientEldersRisk(s);if(er?.final&&!wfAncientQueuedAnswer(er.treaty.id,s))return {text:"Your elders will accept "+nm(er.by)+"'s terms this month unless you answer",target:er.by,kind:"peace",treatyId:er.treaty.id};
@@ -4250,7 +4250,11 @@ let WFAncientPlan=null;
 function wfAncientWarOptions(s=gameState){
  const P=s.playerNation,F=wfAncientFacts(s),C=F.cities,M=F.military,out=[],sh=wfShort;if(!F.atWar.length)return out;
  const foes=[...new Set([...F.besiegers,...(M.besieging&&F.atWar.includes(M.besieging)?[M.besieging]:[]),...F.atWar])].slice(0,2),army=F.player.army;
+ /* G63: a city fed by sea (Athens behind the Long Walls) is offered Pericles' plan first, and a fleet is offered a raid. */
+ const seaFed=typeof wfAncientFedBySea==="function"&&(F.besiegers.length||s.nations[P].economy.blockaded)&&wfAncientFedBySea(s,P),ships=Number(s.nations[P].economy.ships)||0;
+ if(seaFed)out.push({label:"Stay inside the walls",text:"Stay behind the long walls",odds:null,cost:"grain comes by sea while the fleet holds",note:"Pericles' plan (Thucydides 1.143, 2.13)"});
  for(const id of foes){const o=C[id].odds||{};
+  if(wfAncientFleets()&&ships>=(WF_ANCIENT_FLEET.minRaid||3))out.push({label:"Raid "+sh(id)+"'s coast with the fleet",text:"Send the fleet to raid "+sh(id),odds:null,cost:"1 grain, 1 silver"});
   if(F.besiegers.includes(id)){if(army?.home&&F.player.levy>=0.5)out.push({label:"Sally out against "+sh(id),text:"Sally out against "+sh(id),odds:o.sally,cost:"no grain; a defeat costs levy units",note:o.sallyRaised!=null?"raise the levy first: about "+Math.round(o.sallyRaised*100)+"%":""})}
   else if(M.besieging===id)out.push({label:"Storm the walls of "+sh(id),text:"Storm the walls of "+sh(id),odds:o.assault,cost:"no grain; losses on both sides"});
   else if(!F.besiegers.length&&army&&F.player.levy>=0.5&&army.status!=="garrison"&&army.destination!==id)out.push({label:"March the levy on "+sh(id),text:"March the levy on "+sh(id),odds:o.march,cost:"no grain; men away at harvest cost crop",note:o.marchRaised!=null?"raise the levy first: about "+Math.round(o.marchRaised*100)+"%":""})}
