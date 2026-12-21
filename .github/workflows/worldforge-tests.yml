@@ -1,0 +1,36 @@
+name: WorldForge zero-cost tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worldforge-tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-and-simulation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: dev-tests/package-lock.json
+      - name: Install test dependencies
+        working-directory: dev-tests
+        run: npm ci
+      - name: Install Chromium
+        working-directory: dev-tests
+        run: npx playwright install --with-deps chromium
+      - name: Run regression, fake-AI and feature tests
+        working-directory: dev-tests
+        run: npm test
