@@ -1,0 +1,32 @@
+// G19 (Pax clips): rulers name a price for friendship in gifts, and walk out after a second insult (words only; formal orders still reach them).
+// Run: node dev-tests/wf_g19_test.js ../index.html "iPhone 13"
+const {chromium,devices}=require('playwright');const path=require('path');
+const file='file://'+path.resolve(__dirname,process.argv[2]||'../index.html'),dev=process.argv[3]||'iPhone 13';
+let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m,x||'')}};
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({...devices[dev],deviceScaleFactor:1})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto(file);await p.waitForTimeout(500);
+await p.evaluate(()=>{localStorage.clear();wfAncientUseScenario('sumer');gameState.settings={difficulty:'standard',stewards:false};wfAncientCreateCampaign('LAG');gameState.ui.guideOff=true});
+const ask=(id,t)=>p.evaluate(async([id,t])=>{const pl=await wfAncientMakePlan(t,'chat:'+id);return {orders:pl.checked.map(x=>x.order.type),q:pl.question||'',reply:wfAncientChatReply(id,pl)}},[id,t]);
+let r=await p.evaluate(()=>{const s=gameState;s.nations.UR.diplomacy.relations.LAG=10;s.nations.LAG.diplomacy.relations.UR=10;return wfAncientPersona(s,'UR').allyAt});
+const allyAt=r;
+r=await ask('UR','what would it take for an alliance');
+const m=r.reply.match(/a gift of (\d+) silver \(or (\d+) grain\) would bring our relations from (-?\d+) to the (\d+)/)||r.reply.match(/(\d+) gifts of about (\d+) silver each would bring our relations from (-?\d+) to the (\d+)/);
+ok(!!m,'the ruler names a price for friendship in silver',r.reply);
+ok(m&&+m[4]===allyAt&&!r.orders.length,'the price is measured against the council\'s alliance threshold, and nothing is drafted',JSON.stringify({allyAt,r}));
+r=await p.evaluate(()=>{const s=gameState;const rel=Math.round(wfRel(s,'UR','LAG')),gap=wfAncientPersona(s,'UR').allyAt-rel;return {rel,gap}});
+ok(m&&(r.gap>20||Math.min(20,+m[1]*6)>=r.gap),'one such gift is enough to close the gap (6 relations a silver, at most 20 a gift)',JSON.stringify({r,m:m&&m[0]}));
+r=await ask('UMM','may the gods strike you down');
+const before=await p.evaluate(()=>JSON.stringify(gameState.nations.UMM.diplomacy.relations)+JSON.stringify(gameState.nations.UMM.stats));
+ok(/words do not move the council/.test(r.reply)&&/Speak to us like that again and our envoys will leave/.test(r.reply)&&!r.orders.length,'a first insult gets a warning',r.reply);
+r=await ask('UMM','you are a barbarian and a fool');
+ok(/that is enough\. Our envoys are leaving\. Umma will hear no more words from you until \w+\. Words do not/.test(r.reply),'a second insult within three months sends the envoys home',r.reply);
+r=await ask('UMM','hello again, shall we talk');
+ok(/does not answer\. The envoys of Umma left after your insults/.test(r.reply)&&/Formal orders, such as peace terms or proposals, still reach the council/.test(r.reply),'later words get no answer, and the reply says formal orders still work',r.reply);
+const after=await p.evaluate(()=>JSON.stringify(gameState.nations.UMM.diplomacy.relations)+JSON.stringify(gameState.nations.UMM.stats));
+ok(before===after,'the walkout changes no figure');
+r=await ask('UR','hello');ok(!/does not answer/.test(r.reply),'other cities still talk',r.reply);
+r=await ask('UR','oh whatever u say buddy, may the gods strike u down');ok(/words do not move the council/.test(r.reply)&&!r.orders.length&&!r.q,'curses typed with "u" are treated as talk, not a failed order',JSON.stringify(r));
+await p.evaluate(()=>{gameState.date.turn+=3});
+r=await ask('UMM','hello');ok(!/does not answer/.test(r.reply),'after three months the envoys come back',r.reply);
+ok(!errs.length,'no page errors',errs.join(' | '));
+await b.close();console.log(`\nG19 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
