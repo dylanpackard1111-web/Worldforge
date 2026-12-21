@@ -21,5 +21,5 @@ ok(!r.badEconomies?.length,'all fourteen powers retain finite population, grain,
 ok(!r.invalidWars?.length,'all active war sides reference existing campaign powers',JSON.stringify(r.invalidWars));
 ok(!r.provinceOwners?.length,'province ownership does not point to missing powers',JSON.stringify(r.provinceOwners));
 ok(r.campaign?.scenarioKey==='greece'&&r.player==='ATH','the simulation remains an Athens-led Greek campaign',JSON.stringify({campaign:r.campaign,player:r.player}));
-ok(!r.errors?.length,'no browser page errors during the year-long simulation',JSON.stringify(r.errors));
+ok(!errs.length,'no browser page errors during the year-long simulation',JSON.stringify(errs));
 await b.close();console.log(`\\nG48 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
