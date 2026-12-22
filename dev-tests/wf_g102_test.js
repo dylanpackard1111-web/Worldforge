@@ -14,6 +14,7 @@ const q=await war('QIN','RON');
 ok(q.some(t=>/march on the Rong heartland \(approx\.\)/.test(t)),'Qin marches on the Rong heartland',q.filter(t=>/march/.test(t)).join(' | '));
 ok(q.some(t=>/cutting Rong and Di peoples off from their fields/.test(t))||!q.some(t=>/lays siege/.test(t)),'the Rong are cut off from their fields',q.filter(t=>/siege/.test(t)).join(' | '));
 ok(!q.some(t=>/(^|[^a-zA-Z'])heartland \(approx\.\)/.test(t.replace(/the [A-Z][\w ]*'? heartland \(approx\.\)/g,''))),'no bare "heartland" left',q.filter(t=>/heartland/.test(t)).join(' | '));
+const rm=await war('ROM','VEI');ok(rm.some(t=>/Reason: by decision of the council and assembly\./.test(t)),'a republic declares war by decision of the council and assembly',rm.filter(t=>/declare/.test(t)).join(' | '));
 const l=await war('LIG','CEL');
 ok(l.some(t=>/Reason: by decision of the chiefs\./.test(t)),'a people declares war by decision of the chiefs',l.filter(t=>/declare/.test(t)).join(' | '));
 ok(l.some(t=>/Ligurians order their levy to march on the Celts' heartland/.test(t)),'the Ligurians order their levy to the Celts\' heartland',l.filter(t=>/march/.test(t)).join(' | '));
