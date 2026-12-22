@@ -2610,7 +2610,7 @@ function wfAncientAssignPersonas(s){const keys=Object.keys(WF_ANCIENT_PERSONAS),
  order.forEach((id,i)=>{out[id]=i<keys.length?keys[(i+shift)%keys.length]:keys[Math.floor(wfAncientRand(seed,"persona",id)*keys.length)]});return out}
 function wfAncientPersonaKey(s,id){if(!s?.nations?.[id]||id===s.playerNation)return null;const k=s.personas?.[id];return WF_ANCIENT_PERSONAS[k]?k:null}
 function wfAncientPersona(s,id){const k=wfAncientPersonaKey(s,id);return k?WF_ANCIENT_PERSONAS[k]:WF_ANCIENT_PERSONA_NEUTRAL}
-function wfAncientRulerName(id,s=gameState){const l=String(s.nations[id]?.government?.leader||"");return /^no single ruler/i.test(l)?"the leaders of "+wfShort(id):l&&!/not securely identified/i.test(l)?l.replace(/\s*\(.*\)$/,"")+" of "+wfShort(id):"the ruler of "+wfShort(id)}
+function wfAncientRulerName(id,s=gameState){const l=String(s.nations[id]?.government?.leader||"");if(/^no single ruler/i.test(l))return "the leaders of "+wfShort(id);if(!l||/not securely identified/i.test(l))return "the ruler of "+wfShort(id);const nm=l.replace(/\s*\(.*\)$/,"");return new RegExp("\\bof "+wfShort(id).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"$").test(nm)?nm:nm+" of "+wfShort(id)}
 function wfAncientCap(t){t=String(t||"");return t.charAt(0).toUpperCase()+t.slice(1)}
 function wfAncientPersonaText(s,id){const k=wfAncientPersonaKey(s,id);return k?wfAncientRulerName(id,s)+" (game persona: "+k+")":""}
 /* G62: persona lines agree with plural subjects ("the leaders of Corinth put the temples first") and name the gods in Greece. */
@@ -4804,6 +4804,11 @@ function wfAncientChatReply(id,plan){
 }
 /* Every order from a panel button goes through a confirm card that shows its cost and effect in numbers. */
 let WFAncientConfirm=null;
+/* G74: chat grammar for peoples: "The leaders of the Etruscan cities answer", and a people with no single ruler says so plainly. */
+const wfAncientChatReplyBase=wfAncientChatReply;
+wfAncientChatReply=function(id,plan){let t=wfAncientChatReplyBase(id,plan);if(typeof t!=="string")return t;
+ t=t.replace(/^(The leaders of [^:]+?) answers( with|:)/,"$1 answer$2").replace(/(\. |^)(The leaders of [^.]+?) answers( with|:)/g,"$1$2 answer$3");
+ t=t.replace(/our ruler is No single ruler(?: \([^)]*\))?, who has reigned [^.]*\./i,"we have no single ruler: our chiefs and elders decide together.");return t};
 function wfAncientAskConfirm(order){const P=gameState.playerNation,c={...order,nationId:P,label:order.label||WF_ANCIENT_ORDERS[order.type]?.label||order.type},err=wfAncientCheckOrder(gameState,P,c,wfAncientQueuedReserved());WFAncientConfirm={order:c,err,effect:err?null:wfAncientOrderEffect(c),panel:gameState.ui.activePanel};renderActivePanel()}
 function wfAncientConfirmHtml(){const x=WFAncientConfirm;if(!x)return "";return `<div class="advisor-note wf-confirm-card" id="wfConfirmCard"><b>${x.err?"Cannot be queued":"Confirm"}: ${escapeText(x.order.label)}</b>${x.err?`<p class="wf-draft-error">${escapeText(x.err)}</p>`:wfAncientEffectHtml(x.effect)}<div class="actiongrid">${x.err?"":'<button id="wfConfirmQuick" class="primary">Confirm order</button>'}<button id="wfCancelQuick">${x.err?"Close":"Cancel"}</button></div></div>`}
 renderActivePanel=function(){wfAncientSyncButtons();
