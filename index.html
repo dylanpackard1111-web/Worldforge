@@ -838,7 +838,7 @@ function wfAncientFreeArea(){const gs=$("gameScreen"),g=gs?.getBoundingClientRec
 /* G85: playing a nation of the wider world, the home view is centred on it (as in Pax) and keeps it clear of the first-month guide card,
    instead of centring the box of its neighbours (Magadha sat under the re-centre button, Kush under the card). */
 function wfAncientWorldPlayer(){const P=typeof gameState!=="undefined"?gameState.playerNation:null;return P&&(WF_ANCIENT.polities?.[P]?.world||(typeof WF_CORE_START_REGIONS!=="undefined"&&WF_CORE_START_REGIONS[P]&&gameState.campaign?.worldRegions?.length))?P:null}
-function wfAncientHomeBox(){const f=wfAncientFocusBox(wfAncientHomeIds()),P=wfAncientWorldPlayer();if(!P)return f;const [px,py]=wfAncientCityPoint(P),hx=Math.max(px-f.x0,f.x1-px,4),hy=Math.max(py-f.y0,f.y1-py,3);return {x0:px-hx,y0:py-hy,x1:px+hx,y1:py+hy,cx:px,cy:py}}
+function wfAncientHomeBox(){const f=wfAncientFocusBox(wfAncientHomeIds()),P=wfAncientWorldPlayer();if(!P)return f;const [px,py]=wfAncientCityPoint(P),hx=Math.max(px-f.x0,f.x1-px,4)+3,hy=Math.max(py-f.y0,f.y1-py,3);return {x0:px-hx,y0:py-hy,x1:px+hx,y1:py+hy,cx:px,cy:py}}
 /* a world player's home view stays close enough for the names to show (namesPxPerUnit) */
 function wfAncientHomeMaxW(vp){const m=WF_ANCIENT_CAMERA.homeMaxW;if(!wfAncientWorldPlayer()||!WF_ANCIENT_CAMERA.namesPxPerUnit)return m;return Math.max(8,Math.min(m,(vp||wfAncientViewport()).w/(WF_ANCIENT_CAMERA.namesPxPerUnit*1.15)))}
 function wfAncientGuideTop(){if(!wfAncientWorldPlayer())return null;const el=$("wfActionLog"),gs=$("gameScreen")?.getBoundingClientRect();if(!el||el.hidden||!el.classList.contains("wf-first")||!gs?.height)return null;const r=el.getBoundingClientRect();return r.height&&r.top>gs.top+gs.height*0.3?(r.top-gs.top)/gs.height:null}
@@ -3043,7 +3043,24 @@ function wfWorldSmooth(ring){let L=0;for(let i=0;i<ring.length;i++){const a=ring
  let r=ring;for(let k=0;k<2;k++){const o=[];for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length];o.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}r=o}return r.map(([x,y])=>[Math.round(x*100)/100,Math.round(y*100)/100])}
 const WF_WORLD_RING_CACHE=new Map();
 function wfWorldRings(r){const key=String(r||"");if(WF_WORLD_RING_CACHE.has(key))return WF_WORLD_RING_CACHE.get(key);const out0=key.split("|").map(str=>{const v=str.split(",").map(Number),out=[];let x=0,y=0;for(let i=0;i+1<v.length;i+=2){x+=v[i];y+=v[i+1];out.push([x/10,y/10])}return out}).filter(r=>r.length>2).map(wfWorldSmooth);WF_WORLD_RING_CACHE.set(key,out0);return out0}
-function wfWorldColour(w){let h=0;for(const ch of w.id)h=(h*31+ch.charCodeAt(0))%360;return `hsl(${(h*7)%360} ${w.kind==="people"?32:42}% ${w.kind==="people"?62:52}%)`}
+/* G108: neighbours get clearly different hues (Chu and Shu were both red, Jin and the Rong both green): a greedy colouring over the world entries, largest first,
+   keeps each hue as far as it can (up to 60 degrees) from its neighbours (listed neighbours, lands within 700 km or whose outlines' boxes touch, and the Greek-world powers nearby) where it can. */
+let WF_WORLD_HUES=null;
+function wfWorldHueOf(w){let h=0;for(const ch of w.id)h=(h*31+ch.charCodeAt(0))%360;return (h*7)%360}
+function wfWorldHexHue(hex){const m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex||""));if(!m)return null;const [r,g,b]=[m[1],m[2],m[3]].map(x=>parseInt(x,16)/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(d<0.08)return null;let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return (h*60+360)%360}
+function wfWorldHues(){if(WF_WORLD_HUES)return WF_WORLD_HUES;const W=wfWorldEntries();if(!W.length)return {};const H={},R=Math.PI/180,km=(a,b)=>{const c=Math.sin(a[1]*R)*Math.sin(b[1]*R)+Math.cos(a[1]*R)*Math.cos(b[1]*R)*Math.cos((b[0]-a[0])*R);return Math.acos(Math.max(-1,Math.min(1,c)))*6371};
+ const core=Object.entries(WF_ANCIENT.polities||{}).filter(([id,p])=>!p.world&&Number.isFinite(p.lon)&&Number.isFinite(p.lat)).map(([id,p])=>({pos:[p.lon,p.lat],h:wfWorldHexHue(WF_ANCIENT_MAP_COLOURS[id]||p.colour)})).filter(x=>x.h!=null);
+ const dist=(a,b)=>{const d=Math.abs(a-b)%360;return Math.min(d,360-d)};
+ const order=W.slice().sort((a,b)=>(b.a||0)-(a.a||0)||a.id.localeCompare(b.id)),nbs={},fix={};
+ const box={};for(const w of W){let r=[];try{r=(w._rings||wfWorldRings(w.r)||[]).flat()}catch(e){}box[w.id]=r.length?[Math.min(...r.map(q=>q[0])),Math.min(...r.map(q=>q[1])),Math.max(...r.map(q=>q[0])),Math.max(...r.map(q=>q[1]))]:[w.lon,w.lat,w.lon,w.lat]}
+ const touch=(a,b)=>{const A=box[a],B=box[b],m=0.5;return A[0]-m<=B[2]&&B[0]-m<=A[2]&&A[1]-m<=B[3]&&B[1]-m<=A[3]};
+ for(const w of order){const p=[w.lon,w.lat];nbs[w.id]=W.filter(v=>v.id!==w.id&&((w.nb||[]).includes(v.id)||(v.nb||[]).includes(w.id)||km(p,[v.lon,v.lat])<700||touch(w.id,v.id))).map(v=>v.id);fix[w.id]=core.filter(c=>km(p,c.pos)<1500).map(c=>c.h)}
+ const pick=(w,base)=>{const near=[...fix[w.id],...nbs[w.id].filter(id=>H[id]!=null).map(id=>H[id])];let best=base,bestD=-1;for(let i=0;i<36;i++){const h=(base+i*10)%360,d=near.length?Math.min(...near.map(x=>dist(x,h))):360;if(d>=60){best=h;break}if(d>bestD+0.5){best=h;bestD=d}}return best};
+ for(const w of order)H[w.id]=pick(w,wfWorldHueOf(w));
+ /* two tidy-up passes: each land moves to the hue farthest from all its neighbours, now that every neighbour has one */
+ for(let pass=0;pass<2;pass++)for(const w of order)H[w.id]=pick(w,H[w.id]);
+ return WF_WORLD_HUES=H}
+function wfWorldColour(w){const h=wfWorldHues()[w.id]??wfWorldHueOf(w);return `hsl(${h} ${w.kind==="people"?32:42}% ${w.kind==="people"?62:52}%)`}
 function wfWorldEntries(){return Array.isArray(WF_ANCIENT.world)?WF_ANCIENT.world:[]}
 function wfAncientWorldLayer(layer){const W=wfWorldEntries();if(!W.length)return;const svg=$("worldMap");
  if(svg&&!svg.querySelector("#wfHatch")){let defs=svg.querySelector("defs");if(!defs){defs=svgEl("defs");svg.insertBefore(defs,svg.firstChild)}const pt=svgEl("pattern",{id:"wfHatch",patternUnits:"userSpaceOnUse",width:1.2,height:1.2,patternTransform:"rotate(45)"});pt.appendChild(svgEl("line",{x1:0,y1:0,x2:0,y2:1.2,stroke:"#fff","stroke-opacity":".24","stroke-width":.3}));defs.appendChild(pt)}
@@ -3070,7 +3087,7 @@ function wfAncientWorldTap(ev){if(!wfAncientMode()||!wfWorldEntries().length)ret
    Greek powers: each world entry becomes a full polity with its researched ruler and capital and a smaller, simpler economy derived from its size
    (all figures game estimates). Peoples have no single ruler. Neighbours (shared or close borders, plus a few sea links) become map routes. */
 let WFWorldRegion=null,WFWorldAdded=[],WFWorldEdges=[];
-function wfWorldHex(w){let h=0;for(const ch of w.id)h=(h*31+ch.charCodeAt(0))%360;h=(h*7)%360;const s=w.kind==="people"?0.4:0.55,l=w.kind==="people"?0.6:0.52,k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return "#"+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,"0")).join("")}
+function wfWorldHex(w){const h=wfWorldHues()[w.id]??wfWorldHueOf(w);const s=w.kind==="people"?0.4:0.55,l=w.kind==="people"?0.6:0.52,k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return "#"+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,"0")).join("")}
 /* G88: short names that read as nouns ("the Celts' harvest", not "Celtic's harvest"); the old adjective still names them in typed orders. */
 const WF_WORLD_SHORT={CEL:"Celts",ARM:"Armoricans",ITA:"Italic peoples",PAN:"Pannonians",GER:"Germanic peoples",BAL:"Balts and Finns",ARB:"Arabs",LIB:"Libyans",AUN:"Austronesians",SAH:"Sahel peoples"};
 function wfWorldShortBase(w){return String(w.name||"").replace(/ (peoples|culture.*|and .*)$/,"").replace(/^Kingdom of /,"")}
