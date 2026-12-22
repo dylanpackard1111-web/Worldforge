@@ -1,0 +1,21 @@
+// G86: more dated history of the wider world (Yiqu raid on Qin 430, Fidenae 426, Qin grain tax 408, Akragas 406, Cunaxa 401);
+// an event that records the player's own choice is skipped for that player. Run: node dev-tests/wf_g86_test.js ../index.html "iPhone 13"
+const {chromium,devices}=require('playwright');const path=require('path');
+const file='file://'+path.resolve(__dirname,process.argv[2]||'../index.html'),dev=process.argv[3]||'iPhone 13';
+let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m,x||'')}};
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices[dev],deviceScaleFactor:1});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto(file);await p.waitForTimeout(500);await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(500);
+const run=(player,year,month,regions)=>p.evaluate(([player,year,month,regions])=>{wfAncientChooseScenario('greece');wfAncientCreateCampaign(player);for(const r of regions)wfAncientOpenRegion(r);
+ const s=gameState;s.date.year=year;s.date.month=month;s.date.week=0;const out=[];const st={...Object.fromEntries(Object.keys(s.nations).map(id=>[id,s.nations[id].stats.stability]))};
+ wfAncientHistoryEvents(s,(t,a,b,c,d,x)=>out.push({t,actors:d,h:x?.headline}));return {out,st,now:Object.fromEntries(Object.keys(s.nations).map(id=>[id,s.nations[id].stats.stability])),rel:(s.nations.QIN&&s.nations.RON)?wfRel(s,'QIN','RON'):null}},[player,year,month,regions]);
+let r=await run('QIN',-430,9,[]);const y=r.out.find(e=>/Yiqu/.test(e.h||''));
+ok(y&&/Shiji/.test(y.t)&&/Historical event; game effects/.test(y.t),'playing Qin, the Yiqu Rong raid of 430 BCE is told with its source',y&&y.t);
+ok(y&&y.actors.includes('RON')&&r.now.QIN===Math.max(0,r.st.QIN-2),'the raid involves the Rong and costs Qin 2 stability');
+r=await run('RON',-430,9,[]);ok(!r.out.some(e=>/Yiqu/.test(e.h||'')),'playing the Rong, the raid (your own choice) is not forced');
+r=await run('JIN',-408,9,[]);ok(r.out.some(e=>/grain fields/.test(e.h||'')),'Qin\'s first grain tax (408) shows when you play Jin');
+r=await run('QIN',-408,9,[]);ok(!r.out.some(e=>/grain fields/.test(e.h||'')),'playing Qin, the tax is your choice and is not forced');
+r=await run('ATH',-406,11,[]);ok(r.out.some(e=>/Akragas/.test(e.h||'')&&e.actors.includes('SYR')),'Akragas (406) falls to Carthage in a Greek game');
+r=await run('ATH',-401,8,[]);ok(r.out.some(e=>/Cunaxa/.test(e.h||'')&&/Anabasis/.test(e.t)),'Cunaxa (401) with Xenophon as source');
+r=await run('ATH',-426,8,[]);ok(r.out.some(e=>/Fidenae/.test(e.h||'')),'Rome takes Fidenae (426)');
+ok(!errs.length,'no page errors',errs.join(' | '));
+await b.close();console.log(`\nG86 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
