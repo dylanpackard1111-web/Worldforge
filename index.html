@@ -2666,6 +2666,10 @@ function wfAncientCreativeClause(q,F,ctx){
  if(has(/\b(granar(y|ies)|storehouses?|store ?rooms?|silos?)\b/)&&has(/\b(build|make|raise|construct|dig|new|more|add)\b/))return add({title:"New storehouses",category:"economy"});
  if(has(/\b(stele|stelae|steles|monument|inscriptions?|inscribe|scribes?|record (our |my |the )?(deeds|victories|reign)|victory (monument|stele))\b/))return add({title:has(/\bscribes?\b/)?"Scribes record the ruler's deeds":"A stele recording the ruler's deeds",category:"internal"});
  if(has(/\b(taxe?s?|levies on the people|debts?|remit|relief for (the )?(people|households|poor)|help the poor|feed the poor)\b/)&&!has(/\blevy\b/))return add({title:"Relief for the households",category:"internal"});
+ /* G112: handing out land or grain, and pleasing the common people, are relief for the households (or land for the poor), not gifts to another land. */
+ if(!t&&has(/\b(give|grant|divide|share out|hand out|redistribute|distribute|allot)\b[^.]*\b(land|fields|public land|plots)\b[^.]*\b(poor|people|plebs|plebeians|commoners|peasants|veterans|landless|citizens)\b|\bland reform\b|\bredistribute (the )?land\b|\bagrarian law\b/))return add({title:"Land for the poor",category:"internal",scale:scale||"medium"});
+ if(!t&&(has(/\b(distribute|hand out|share out|give out|dole out|give|share)\b[^.]*\b(grain|food|bread|corn|barley|rice|millet)\b[^.]*\b(people|poor|plebs|plebeians|commoners|peasants|hungry|citizens|households|villagers|tribesmen|clans)\b/)||has(/\b(make|keep)\s+(the\s+|our\s+|my\s+)?(plebs|plebeians|commoners|peasants|poor|citizens|masses|crowd)\s+(happy|content|loyal|quiet|calm)\b|\bplease the (people|plebs|plebeians|commoners|crowd|masses)\b|\bgrain dole\b/)))return add({title:"Grain for the people",category:"internal"});
+ if(has(/\b(pass|make|write|enact|issue|proclaim|codify|publish|draw up|lay down)\b[^.]*\b(laws?|law code|code of laws|statutes?|edicts?|(twelve|12) tables)\b|\bnew (law|legal) code\b/)&&!has(/\b(war|peace|marriage|alliance)\b/)){if(has(/\b(twelve|12) tables\b/)&&P==="ROM")out.advice.push("Understood: Rome's laws were already written down on the Twelve Tables in 451–450 BCE (Livy, book 3), so this is read as new ordinances.");return add({title:"New ordinances",category:"internal"})}
  if(has(/\b(call|convene|hold|gather)\s+(an?\s+|the\s+)?(assembly|council)\b|\bcensus\b|\bnew laws?\b|\breforms?\b/))return add({title:has(/\bcensus\b/)?"Census of households":has(/\blaws?|reforms?\b/)?"New ordinances":"Assembly of the city",category:"internal"});
  return null}
 
@@ -2973,7 +2977,7 @@ WF_SCENARIOS.greece={key:"greece",title:"Peloponnesian War · 431 BCE",blurb:"At
  orderLabels:{raise_levy:"Raise the levy",fortify_city:"Strengthen the defences",build_irrigation:"Clear and drain new farmland",buy_timber:"Buy timber from sea traders",buy_copper:"Buy copper from sea traders",sell_grain:"Sell grain to sea traders"},
  WFAncientIds:["ATH","SPA","COR","THE","ARG","CRC","MAC","ODR","PER","SYR","CAR","ROM","VEI","SCY"],
  /* The five powers around the Isthmus sit closer together than their markers; small offsets (map units) with leader lines keep them apart. */
- WFAncientOffsets:{ATH:[2.1,1.15],THE:[1.3,-2.75],COR:[-1.1,-2.1],ARG:[-3.4,.5],SPA:[1.15,2.1],ROM:[.9,1.4],VEI:[-.9,-1.4]},
+ WFAncientOffsets:{ATH:[2.1,1.15],THE:[1.3,-2.75],COR:[-1.1,-2.1],ARG:[-3.4,.5],SPA:[1.15,2.1],ROM:[1,.8],VEI:[-1.8,.6]},
  WFAncientLabels:{ARG:["end",4.5],COR:["end",4.5],CAR:["end",4.5],CRC:["end",4.5],VEI:["end",4.5]},
  WFAncientEdges:[["ATH","THE"],["ATH","COR"],["COR","SPA"],["COR","ARG"],["SPA","ARG"],["COR","THE"],["THE","MAC"],["MAC","ODR"],
   ["ATH","SPA"],["ATH","CRC"],["ATH","MAC"],["ATH","PER"],["ATH","ODR"],["COR","CRC"],["COR","SYR"],["CRC","SYR"],["SYR","CAR"],["PER","ODR"],["ROM","VEI"],["ROM","CAR"],["VEI","SYR"],["SCY","ODR"],["SCY","ATH"]],
@@ -3676,7 +3680,7 @@ function wfWorldPhrases(q,F,C,sh,t){const P=F.player?.id;if(!P||typeof WFScenari
   if(!s.nations[id]){const w=wfWorldEntry(id),rn=WF_ANCIENT.worldRegions[w.region];return {question:"Travellers heading "+dir+" from "+wfAncientPolityName(P)+" would first reach "+w.name+" ("+rn+"), about "+m+" months away "+route+" (a game estimate). Open contact?",choices:[{label:"Open contact and send envoys to "+w.name,text:"Send envoys to open contact with "+w.name},{label:"Open contact only",text:"Open contact with "+w.name}]}}
   return {orders:[{type:"improve_relations",targetNation:id}],advice:["The nearest court to the "+dir+" that "+wfAncientPolityName(P)+" has no contact with is "+nm+". Your envoys would travel "+route+": about "+m+" months (a game estimate)."]}}
  /* "Sail to China" when there is no war: a voyage of envoys, not a raid. */
- if(ok&&/^(sail|row|voyage|go|travel|journey|ride) (over |across the sea )?to\b/.test(qq)&&!C[t].atWar&&!/\b(raid|attack|invade|ravage|burn|plunder|army|troops|levy|fleet|warships?)\b/.test(qq))
+ if(ok&&/^(sail|row|voyage|go|travel|journey|ride) ((north|south|east|west|north-?east|north-?west|south-?east|south-?west)(wards?)? |(up|down|along) the (coast|river) |upriver |downriver )?(over |across the sea )?to\b/.test(qq)&&!C[t].atWar&&!/\b(raid|attack|invade|ravage|burn|plunder|army|troops|levy|fleet|warships?)\b/.test(qq))
   return {orders:[{type:"improve_relations",targetNation:t}],advice:["Read as a voyage of envoys to "+sh(t)+"; to make war there, declare war first."]};
  return null}
 function wfAncientGreekPhrases(q,F,C,sh){const P=F.player?.id,t=wfAncientFindTargetF(q,F);
@@ -4331,7 +4335,14 @@ function wfAncientStewardSplit(s){const out={routine:[],big:[]};if(s.settings?.s
  for(const o0 of wfAncientAIOrders(structuredClone(s),P)){const o={...o0,nationId:P,steward:true};if(levyRule&&/levy/.test(o.type))continue;
   if(wfAncientStewardRoutine(o))out.routine.push(o);else if(WF_ANCIENT_ORDERS[o.type]&&!no.some(x=>x.k===o.type+":"+(o.targetNation||"")))out.big.push(o)}
  for(const o of wfAncientStewardAnswers(s)){if(wfAncientStewardRoutine(o))out.routine.push(o);else if(!no.some(x=>x.k===o.type+":"+(o.targetNation||"")))out.big.push(o)}
+ /* G112: outside Sumer the stewards keep a silver reserve. Envoys with gifts cost silver every month, and a land left to its stewards for a year
+    used to end with an empty treasury; now they send envoys only from silver above the reserve, or to mend ties with a land that is hostile. */
+ if(WFScenarioKey!=="sumer"){let silver=Number(s.nations[P].economy?.silver)||0;const keep=WF_STEWARD_SILVER_RESERVE;
+  out.routine=out.routine.filter(o=>{const cost=Number(WF_ANCIENT_ORDERS[o.type]?.silver)||0;if(!cost)return true;
+   const mend=o.type==="improve_relations"&&o.targetNation&&wfRel(s,P,o.targetNation)<-10&&silver-cost>=2;
+   if(o.type==="improve_relations"&&silver-cost<keep&&!mend)return false;silver-=cost;return true})}
  return out}
+const WF_STEWARD_SILVER_RESERVE=6;
 let WFAncientStewardPending=null;
 function wfAncientOpenStewardPlan(big){WFAncientStewardPending=null;const plan={where:"actions",text:"",steward:true,talk:false,engine:"rules",offline:false,note:"",question:null,choices:null,offers:[],notUnderstood:[],reply:"",rejected:[],orders:[],removed:[],fixes:[],advice:[]};
  for(const o of big){try{plan.orders.push(wfAncientFinishOrder(o))}catch(e){}}
