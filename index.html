@@ -1329,7 +1329,8 @@ function wfAncientStartWar(s,att,def,reason,record,goal){
  if(revolt){wfAncientLedgerClose(s,"tribute",att,def,"broken",A.name+" refused further tribute and rose against "+D.name+".");D.diplomacy.relations[att]=clamp(wfRel(s,def,att)-20,-100,100);for(const z of (D.diplomacy.allies||[]))if(z!==att&&s.nations[z])s.nations[z].diplomacy.relations[att]=clamp(wfRel(s,z,att)-8,-100,100)}
  if(wfAncientLedgerFind(s,"peace",att,def)){wfAncientLedgerClose(s,"peace",att,def,"broken",A.name+" broke the peace by going to war.");for(const z of (D.diplomacy.allies||[]))if(z!==att&&s.nations[z])s.nations[z].diplomacy.relations[att]=clamp(wfRel(s,z,att)-5,-100,100)}
  wfAncientLedgerClose(s,"demand",att,def,"refused",null);
- record(A.name+(revolt?" rises against its overlord "+D.name+".":" declares war on "+D.name+".")+" Reason: "+reason+". Any agreements between them are cancelled.",att,wfHome(def),"war",[att,def],{headline:wfShort(att)+(revolt?" revolts against ":" declares war on ")+wfShort(def),why:["Reason given: "+reason+"."]});
+ if(typeof wfWorldTheir==="function"&&WF_ANCIENT.polities[att]?.world)reason=wfWorldTheir(att,reason);
+ record(A.name+(typeof wfWorldPlural==="function"&&wfWorldPlural(att)?(revolt?" rise against their overlord "+D.name+".":" declare war on "+D.name+"."):(revolt?" rises against its overlord "+D.name+".":" declares war on "+D.name+"."))+" Reason: "+reason+". Any agreements between them are cancelled.",att,wfHome(def),"war",[att,def],{headline:wfShort(att)+(revolt?" revolts against ":" declares war on ")+wfShort(def),why:["Reason given: "+reason+"."]});
  wfAncientResolveAllianceConflicts(s,record);
  for(const [caller,enemy,side] of [[def,att,"B"],[att,def,"A"]])for(const ally of (s.nations[caller].diplomacy.allies||[]).slice().sort()){if(ally===enemy||wfAncientSide(w,ally)||!s.nations[ally])continue;wfAncientCallToArms(s,w,ally,caller,enemy,side,record)}
  return w;
@@ -3019,6 +3020,9 @@ function wfAncientMakeNation(s,pid){const p=WF_ANCIENT.polities[pid],M=WF_ANCIEN
  const provId="ancient:"+pid.toLowerCase();s.provinces[provId]={id:provId,name:p.site,controller:pid,region:M.region||"",territoryLevel:"city-core",geometryRef:"ancient-site-marker",lat:p.lat,lon:p.lon,defence:2,fortification:0};
  s.divisions.push({id:pid+"-LEVY-01",nationId:pid,name:p.short+" household levy",provinceId:provId,type:"city-levy",strength:p.army,organisation:55,experience:0,supply:75,status:"stationed"})}
 /* Opens a region in the middle of a campaign. Returns the ids added. */
+/* G71: grammar for the wider world. Peoples ("Illyrians", "Etruscan cities", "Zapotecs of Monte Albán") take plural verbs, and peoples with no single ruler act through their chiefs. Greek city names such as Athens stay singular. */
+function wfWorldPlural(id){const p=WF_ANCIENT.polities[id];if(!p?.world)return false;const head=String(p.name||"").replace(/\s*\(.*\)\s*$/,"").split(" of ")[0].trim();return (/(s|ae)$/i.test(head)||/\b(Irish|Dong Son|Jōmon|Yayoi)$/i.test(head)&&!/culture$/i.test(head))&&!/(Athens|Thebes|Argos|Kush|Saïs)$/i.test(head)}
+function wfWorldTheir(id,t){const chiefs=WF_ANCIENT.territoryKinds?.[id]==="people"||/no single ruler/i.test(WF_ANCIENT.polities[id]?.leader||""),pl=wfWorldPlural(id),own=pl?"their":"its";let r=String(t);if(chiefs)r=r.replace(/\bits ruler (\w+)s\b/g,(m,v)=>own+" chiefs "+v).replace(/\bits ruler\b/g,own+" chiefs");return pl?r.replace(/\bits\b/g,"their"):r}
 function wfAncientOpenRegion(region,s=gameState){if(!region||!WF_ANCIENT.worldRegions?.[region])return [];const list=wfAncientActiveRegions(s);if(list.includes(region))return [];const before=new Set(WFAncientIds);
  s.campaign.worldRegions=[...list,region];s.campaign.worldRegion=s.campaign.worldRegions[0];wfAncientSetWorldRegions(s.campaign.worldRegions);const added=WFAncientIds.filter(id=>!before.has(id));
  for(const id of added)wfAncientMakeNation(s,id);
