@@ -3914,8 +3914,19 @@ function wfAncientNewsLayer(layer){const pb=gameState.ui.eventPlayback,e=pb?.act
   body.appendChild(svgEl("rect",{x:-w/2,y:11,width:w,height:16,rx:8,class:"wf-news-bg",stroke:gameState.nations[pin.id].color||"#c9a765"}));const t=svgEl("text",{x:0,y:22.5,"text-anchor":"middle",class:"wf-news-text"});t.textContent=txt;body.appendChild(t);pg.appendChild(body);g.appendChild(pg)}
  layer.appendChild(g)}
 function wfAncientPlaybackEvents(events,P){
- const shown=[],elsewhere=[];let report=null;
- for(const e of events){if(e.type==="report"){report=e;continue}const mine=(e.actors||[]).includes(P)||e.nationId===P||WF_ANCIENT_SHOW_ALWAYS.includes(e.type);(mine?shown:elsewhere).push(e)}
+ const shown=[];let elsewhere=[],report=null;
+ const S0=gameState,world=typeof wfAncientActiveRegions==="function"&&(wfAncientActiveRegions(S0).length||WF_ANCIENT.polities?.[P]?.world);
+ const known=id=>!world||!id||id===P||!WF_ANCIENT.polities?.[id]||!S0.nations?.[id]||(wfWorldReachable(P,id)&&(wfWorldKm(P,id)<=WF_WORLD_FAR_KM||wfWorldContact(S0,P,id)));
+ const ids=e=>[e.nationId,...(e.actors||[])].filter(Boolean);
+ for(const e of events){if(e.type==="report"){report=e;continue}const own=(e.actors||[]).includes(P)||e.nationId===P;
+  /* G79: in a world game, lands you have no contact with send no news at all (Qin heard nothing of Athens). */
+  if(!own&&world){const x=ids(e);if(x.length&&!x.some(known))continue}
+  const mine=own||WF_ANCIENT_SHOW_ALWAYS.includes(e.type);(mine?shown:elsewhere).push(e)}
+ /* G79: the headlines put wars, battles and successions before routine field work and gifts, nearest first. */
+ {
+  const order=["war","peace","surrender","battle","assault","siege","revolt","reign","tribute","demand","call","trade","march","diplomacy","politics","military","harvest","economy"];
+  const rk=e=>(e.major?-1:0)+(order.includes(e.type)?order.indexOf(e.type):10),km=e=>{if(!world)return 0;const x=ids(e).filter(i=>i!==P&&WF_ANCIENT.polities?.[i]);return x.length?Math.min(...x.map(i=>wfWorldKm(P,i))):0};
+  elsewhere=elsewhere.map((e,i)=>({e,i,r:rk(e),k:km(e)})).sort((a,b)=>a.r-b.r||a.k-b.k||a.i-b.i).map(o=>o.e)}
  if(elsewhere.length)shown.push({date:{...elsewhere[0].date},type:"summary",text:elsewhere.slice(0,4).map(wfAncientHeadline).join(". ")+".",headlines:elsewhere.slice(0,4).map(wfAncientHeadline),more:Math.max(0,elsewhere.length-4),pins:wfAncientNewsPins(elsewhere),nationId:null,provinceId:null,actors:[]});
  if(report)shown.push(report);return wfAncientGroupRepeats(shown);
 }
