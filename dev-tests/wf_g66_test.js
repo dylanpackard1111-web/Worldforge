@@ -36,7 +36,7 @@ ok(r.sty.people.fo<r.sty.state.fo&&r.sty.people.dash!=='none'&&r.sty.state.dash=
 ok(!r.homeGRK,'no world label over the Aegean at the home zoom');
 ok(r.farPER&&r.farARB,'zoomed far out, the Persian Empire and a big people are labelled');
 ok(r.chinaCHU,'zoomed on China, Chu is labelled');
-ok(/Kingdom of Kush: a state in 431 BCE/.test(r.toast)&&/Not playable yet/.test(r.toast),'tapping Kush names it and its kind',r.toast);
+ok(/Kingdom of Kush: a state in 431 BCE/.test(r.toast)&&/Playable: choose it in New game/.test(r.toast),'tapping Kush names it and its kind',r.toast);
 ok(/Empire: heavy border/.test(r.key)&&/no single state/.test(r.key)&&/Cliopatria/.test(r.key),'map key explains the three kinds and cites Cliopatria',r.key.slice(0,200));
 ok(!r.sumerWorld,'Sumer has no world layer');
 ok(!errs.length,'no page errors',errs.join(' | '));
