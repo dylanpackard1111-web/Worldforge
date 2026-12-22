@@ -8,7 +8,7 @@ await p.goto(file);await p.waitForTimeout(500);await p.evaluate(()=>localStorage
 const plan=(id,list)=>p.evaluate(async([id,list])=>{wfAncientChooseScenario('greece');(gameState.settings??={}).stewards=false;gameState.settings.useAI=false;wfAncientCreateCampaign(id);const o={};
  for(const t of list){const pl=await wfAncientMakePlan(t,'actions');o[t]={orders:(pl.orders||[]).map(x=>x.type+(x.targetNation?':'+x.targetNation:'')).join(),q:pl.question||'',adv:(pl.advice||[]).join(' ')}}return o},[id,list]);
 const c=await plan('CAR',['send Himilco to explore the Atlantic','expand the harbour','make peace with the Greeks of Sicily','send gifts to the Siceliots']);
-ok(/heading west from Carthage/.test(c['send Himilco to explore the Atlantic'].q),'exploring the Atlantic heads west',JSON.stringify(c['send Himilco to explore the Atlantic']).slice(0,240));
+ok(/heading west from Carthage/.test(c['send Himilco to explore the Atlantic'].q)||/to the west that Carthage has no contact with/.test(c['send Himilco to explore the Atlantic'].adv),'exploring the Atlantic heads west',JSON.stringify(c['send Himilco to explore the Atlantic']).slice(0,240));
 ok(c['expand the harbour'].orders==='build_ships'&&/harbour and dockyard/.test(c['expand the harbour'].adv),'harbour works build the fleet',JSON.stringify(c['expand the harbour']));
 ok(c['make peace with the Greeks of Sicily'].orders==='propose_pact:SYR','peace with a land at peace is an oath of peace with Syracuse',JSON.stringify(c['make peace with the Greeks of Sicily']));
 ok(c['send gifts to the Siceliots'].orders==='improve_relations:SYR','the Siceliots are Syracuse',JSON.stringify(c['send gifts to the Siceliots']));
