@@ -2115,6 +2115,7 @@ function wfAncientWeekFires(u,p,wk){if(!(p>0))return false;const q=1-Math.pow(1-
    river floods that breach canals, sickness, and raids from the eastern highlands, as in Eannatum of Lagash's wars with Elam). */
 const WF_ANCIENT_NATURE={floodChance:0.035,floodMonths:[2,3,4],sicknessChance:0.012,raidChance:0.014,raidTargets:["LAG","UMM","UR","ERI","URK"],raidRepelLevy:2.5};
 function wfAncientNatureEvents(s,record0,fires){const record=(t,a,b,c,d,x)=>record0(t,a,b,c,d,{...(x||{}),major:true});const R=WF_ANCIENT_NATURE,ids=WFAncientIds.filter(id=>s.nations[id]?.economy),pick=(key,list)=>list[Math.floor(wfAncientRand(wfSeed(s),s.date.turn,key)*list.length)%list.length];
+ if(typeof wfWorldFloods==="function")wfWorldFloods(s,record,fires);
  if(!ids.length)return;
  if(R.floodMonths.includes(s.date.month)&&fires(wfAncientRand(wfSeed(s),s.date.turn,"flood"),R.floodChance)){const id=pick("floodCity",ids),n=s.nations[id],e=n.economy,lost=Math.min(e.grain,Math.round(e.grain*0.1*10)/10),irr=e.irrigation>1.5?0.5:0;
   e.grain=Math.max(0,e.grain-lost);e.irrigation=Math.max(1,e.irrigation-irr);
@@ -2270,7 +2271,7 @@ function wfAncientResolveTurn(s,orders,opts){
  wfAncientClearBlockades(next);
  for(const id of WFAncientIds){const a=wfAncientArmy(next,id);if(a)a.strength=Math.round(next.nations[id].economy.levy*10)/10}
  if(!monthEnd){next.date.week=wk+1;next.worldState.weeksResolved=(next.worldState.weeksResolved||0)+1;for(const err of errors)record(err,P,null,"rejected-order");
-  next.chronicle=Array.isArray(next.chronicle)?next.chronicle:[];next.chronicle.push(...events);next.chronicle=next.chronicle.slice(-400);next.lastTurnEvents=events;validateState(next);return next}
+  if(typeof wfWorldPolishEvents==="function")wfWorldPolishEvents(next,events);next.chronicle=Array.isArray(next.chronicle)?next.chronicle:[];next.chronicle.push(...events);next.chronicle=next.chronicle.slice(-400);next.lastTurnEvents=events;validateState(next);return next}
  if(weekly)next.worldState.weeksResolved=(next.worldState.weeksResolved||0)+1;
  wfAncientResolveAllianceConflicts(next,record);wfAncientClearBlockades(next);
  for(const e of next.ledger||[])if(e.status==="active"&&e.expiresTurn!=null&&next.date.turn>e.expiresTurn&&["call","demand"].includes(e.kind)){e.status=e.kind==="demand"?"refused":"broken";e.closedTurn=next.date.turn}
@@ -2279,7 +2280,7 @@ function wfAncientResolveTurn(s,orders,opts){
  record(next.nations[P].name+" ate "+wfFmt(pe.monthEaten??pe.lastConsumption)+" grain this month"+(pe.rations==="lean"?" on lean rations":"")+(pe.levyAway?" (the levy on campaign eats extra rations)":"")+" and lost "+wfFmt(pe.monthSpoiled??pe.lastSpoilage??0)+" to storage spoilage. Stores: "+wfFmt(pe.grain)+" grain ("+wfFmt(pf.cover)+" months). Labour available: "+wfFmt(pe.labour)+". Silver: "+wfFmt(pe.silver)+"."+(wars.length?" At war with "+wars.map(wfShort).join(" and ")+"; the levy ("+wfFmt(pe.levy)+") is "+(pa&&pa.provinceId!==pa.homeId?"at "+next.provinces[pa.provinceId].name:"at home")+".":""),P,wfHome(P),"report");
  next.date.month++;if(next.date.month>11){next.date.month=0;next.date.year++}next.date.turn++;next.date.week=0;next.worldState.turnsResolved=(next.worldState.turnsResolved||0)+1;
  for(const err of errors)record(err,P,null,"rejected-order");
- next.chronicle=Array.isArray(next.chronicle)?next.chronicle:[];next.chronicle.push(...events);next.chronicle=next.chronicle.slice(-400);next.lastTurnEvents=events;
+ if(typeof wfWorldPolishEvents==="function")wfWorldPolishEvents(next,events);next.chronicle=Array.isArray(next.chronicle)?next.chronicle:[];next.chronicle.push(...events);next.chronicle=next.chronicle.slice(-400);next.lastTurnEvents=events;
  validateState(next);return next;
 }
 const WFAncientBaseResolve=resolveTurn;
@@ -3046,6 +3047,23 @@ const WF_WORLD_TRUCES=[{a:"PER",b:"KUS",untilYear:-404,untilMonth:0,text:"Kush s
  {a:"PER",b:"ARB",untilYear:-404,untilMonth:0,text:"The Arabians send the Persian king frankincense as a gift (Herodotus 3.97): peace to 404 BCE"}];
 function wfWorldApplyTruces(s){for(const t of WF_WORLD_TRUCES)if(s.nations[t.a]&&s.nations[t.b]&&!(s.truces||[]).some(x=>(x.a===t.a&&x.b===t.b||x.a===t.b&&x.b===t.a)&&x.until>s.date.turn)){const until=s.date.turn+(t.untilYear-s.date.year)*12+((t.untilMonth??3)-s.date.month);if(until<=s.date.turn)continue;
  (s.truces=s.truces||[]).push({a:t.a,b:t.b,since:s.date.turn,until,pact:true});wfAncientLedgerAdd(s,"pact",[t.a,t.b],t.text,{expiresTurn:until})}}
+/* G75: event wording for the wider world. Plural peoples take plural verbs ("Jōmon peoples storm"), and an attack on a people with no
+   city ("the walls of heartland (approx.)") reads as an attack on its villages and strongholds. */
+function wfWorldVerbPlural(v){return /(ch|sh|ss|x)es$/.test(v)?v.slice(0,-2):/[^aeiou]ies$/.test(v)?v.slice(0,-3)+"y":/s$/.test(v)&&!/ss$/.test(v)?v.slice(0,-1):v}
+function wfWorldPolishEvents(s,events){if(!Array.isArray(events)||!Object.values(WF_ANCIENT.polities).some(p=>p.world))return;
+ for(const e of events){if(typeof e?.text!=="string")continue;let t=e.text;const a=e.nationId,pa=WF_ANCIENT.polities[a];
+  if(pa?.world&&wfWorldPlural(a)&&t.startsWith(pa.name+" ")){const rest=t.slice(pa.name.length+1),m=/^(\w+)\b/.exec(rest);if(m&&!/^(is|has|was|and|of|with)$/.test(m[1])){let r2=rest.slice(m[1].length);const m2=/^ and (\w+s)\b/.exec(r2);if(m2)r2=" and "+wfWorldVerbPlural(m2[1])+r2.slice(m2[0].length);t=pa.name+" "+wfWorldVerbPlural(m[1])+r2}else if(m&&m[1]==="is")t=pa.name+" are"+rest.slice(2);else if(m&&m[1]==="has")t=pa.name+" have"+rest.slice(3)}
+  if(/the walls of heartland \(approx\.\)/.test(t)){const tid=String(e.provinceId||"").replace(/^ancient:/,"").toUpperCase(),tp=WF_ANCIENT.polities[tid]||WF_ANCIENT.polities[(e.actors||[]).find(x=>x!==a)];t=t.replace(/the walls of heartland \(approx\.\)/g,"the villages and strongholds of "+(tp?.name||"the enemy"))}
+  e.text=t}}
+/* G75: the great river floods of the wider world (game events; chances are game estimates). The Yellow River's silt-laden summer
+   floods broke dykes across the North China plain; the Ganges and Yamuna flood with the monsoon; the Huai and the lower Yangtze too. */
+const WF_WORLD_FLOODS=[{river:"Yellow River",ids:["WEY","ZHE","SNG","QI","JIN","ZHO","YAN"],months:[6,7],chance:0.06,why:"The Yellow River carries more silt than any great river; its summer floods often broke the dykes of the North China plain."},
+ {river:"Ganges",ids:["MAG","GAN","PAN2","KUR","SUR","MAT"],months:[6,7,8],chance:0.06,why:"The monsoon rains from June to September swell the Ganges and Yamuna over their plains."},
+ {river:"Yangtze",ids:["CHU","YUE","XU","BYU"],months:[5,6],chance:0.04,why:"Early-summer rains raise the Yangtze and the Huai over their lowlands."}];
+function wfWorldFloods(s,record,fires){for(const F of WF_WORLD_FLOODS){if(!F.months.includes(s.date.month))continue;const list=F.ids.filter(id=>s.nations[id]?.economy&&!s.nations[id].governedBy);if(!list.length)continue;
+ if(!fires(wfAncientRand(wfSeed(s),s.date.turn,"wflood-"+F.river),F.chance))continue;const id=list[Math.floor(wfAncientRand(wfSeed(s),s.date.turn,"wfloodC-"+F.river)*list.length)%list.length],n=s.nations[id],e=n.economy;
+ const lost=Math.min(e.grain,Math.round(e.grain*0.12*10)/10),irr=e.irrigation>1.5?0.5:0;e.grain=Math.max(0,e.grain-lost);e.irrigation=Math.max(1,e.irrigation-irr);
+ record("The "+F.river+" floods near "+n.name+": "+(irr?"dykes and channels are breached (farm works −"+irr+") and ":"")+wfFmt(lost)+" grain is lost in flooded stores (a game event).",id,wfHome(id),"economy",[id],{headline:"The "+F.river+" floods "+wfShort(id),why:[F.why]})}}
 function wfAncientOpenRegion(region,s=gameState){if(!region||!WF_ANCIENT.worldRegions?.[region])return [];const list=wfAncientActiveRegions(s);if(list.includes(region))return [];const before=new Set(WFAncientIds);
  s.campaign.worldRegions=[...list,region];s.campaign.worldRegion=s.campaign.worldRegions[0];wfAncientSetWorldRegions(s.campaign.worldRegions);const added=WFAncientIds.filter(id=>!before.has(id));
  for(const id of added)wfAncientMakeNation(s,id);
