@@ -1,0 +1,24 @@
+// G77: the setup screen speaks of the chosen period, and the state list fits the phone. Run: node dev-tests/wf_g77_test.js ../index.html "iPhone 13"
+const {chromium,devices}=require('playwright');const path=require('path');
+const file='file://'+path.resolve(__dirname,process.argv[2]||'../index.html'),dev=process.argv[3]||'iPhone 13';
+let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m,x||'')}};
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices[dev],deviceScaleFactor:1});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto(file);await p.waitForTimeout(500);await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(600);
+const menu=await p.evaluate(()=>document.querySelector('.menu-copy p').textContent);
+await p.click('text=New Game');await p.waitForTimeout(500);
+const T=()=>p.evaluate(()=>{const t=id=>document.getElementById(id)?.textContent||'';const list=document.getElementById('setupCountryList').getBoundingClientRect();
+ const spill=[...document.querySelectorAll('.setup-country-option')].filter(o=>{const r=o.getBoundingClientRect();return [...o.querySelectorAll('b,small')].some(x=>x.getBoundingClientRect().right>r.right+1)}).length;
+ const heads=[...document.querySelectorAll('.setup-region-head')].map(h=>h.getBoundingClientRect().width/list.width);
+ return {intro:t('setupIntro'),start:t('setupStart'),period:t('setupPeriod'),note:t('setupHistNote'),ruler:t('setupRulerNote'),pick:t('setupPickLabel'),ph:document.getElementById('setupCountrySearch').placeholder,map:t('wfMapTitle'),spill,heads,sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth}});
+const s0=await T();await p.evaluate(()=>wfAncientChooseScenario('greece'));await p.waitForTimeout(400);const g=await T();await p.evaluate(()=>wfAncientChooseScenario('sumer'));await p.waitForTimeout(300);const s1=await T();
+ok(!/Mesopotamia/.test(menu)&&/431 BCE/.test(menu),'the main menu no longer speaks only of Mesopotamia',menu);
+ok(/Mesopotamian/.test(s0.intro)&&s0.start==='c.2500 BCE'&&/Lagash/.test(s0.ruler),'Sumer keeps its setup words',s0.intro);
+ok(/431 BCE/.test(g.intro)&&!/Mesopotamia/.test(g.intro+g.note+g.ruler+g.start+g.period),'Greece shows no Mesopotamian setup words',g.intro);
+ok(g.start==='Spring 431 BCE'&&/Peloponnesian War/.test(g.period),'Greece shows its own start date and period',g.start+' | '+g.period);
+ok(/STATE OR PEOPLE/.test(g.pick)&&/state or people/.test(g.ph)&&/431 BCE/.test(g.map),'labels, search box and map title name states and peoples of 431 BCE',g.pick+' | '+g.ph+' | '+g.map);
+ok(g.heads.length>=7&&g.heads.every(w=>w>0.9),'region headings span the whole list',JSON.stringify(g.heads));
+ok(g.spill===0,'no state or people card text spills outside its card',g.spill);
+ok(g.sw<=g.cw,'the setup page does not scroll sideways',g.sw+' > '+g.cw);
+ok(s1.intro===s0.intro&&s1.start===s0.start&&s1.ph===s0.ph,'switching back to Sumer restores its words');
+ok(!errs.length,'no page errors',errs.join(' | '));
+await b.close();console.log(`\nG77 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
