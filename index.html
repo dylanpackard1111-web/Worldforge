@@ -2404,7 +2404,9 @@ function wfAncientResolveTurn(s,orders,opts){
  for(const e of next.ledger||[])if(e.status==="active"&&e.expiresTurn!=null&&next.date.turn>e.expiresTurn&&["call","demand"].includes(e.kind)){e.status=e.kind==="demand"?"refused":"broken";e.closedTurn=next.date.turn}
  wfAncientAmbitionTick(next,record);
  const pe=next.nations[P].economy,pf=wfAncientForecast(next,P),pa=wfAncientArmy(next,P),wars=next.nations[P].diplomacy.atWarWith;
- record(next.nations[P].name+" ate "+wfFmt(pe.monthEaten??pe.lastConsumption)+" grain this month"+(pe.rations==="lean"?" on lean rations":"")+(pe.levyAway?" (the levy on campaign eats extra rations)":"")+" and lost "+wfFmt(pe.monthSpoiled??pe.lastSpoilage??0)+" to storage spoilage. Stores: "+wfFmt(pe.grain)+" grain ("+wfFmt(pf.cover)+" months). Labour available: "+wfFmt(pe.labour)+". Silver: "+wfFmt(pe.silver)+"."+(wars.length?" At war with "+wars.map(wfShort).join(" and ")+"; the levy ("+wfFmt(pe.levy)+") is "+(pa&&pa.provinceId!==pa.homeId?"at "+next.provinces[pa.provinceId].name:"at home")+".":""),P,wfHome(P),"report");
+ /* G129: the month report says how stores and silver moved since the last report, so a run of months reads as a story, not the same line. */
+ const lr0=next.worldState.lastReport,lr=lr0&&lr0.turn===next.date.turn-1&&lr0.id===P?lr0:null, /* kept outside the economy: every land has the same economy fields */mv=(v,o,unit)=>{if(!lr||!Number.isFinite(o))return "";const d=v-o;return Math.abs(d)<0.05?"; no change since last month":"; "+(d>0?"up ":"down ")+wfFmt(Math.abs(d))+(unit?" "+unit:"")+" since last month"};
+ record(next.nations[P].name+" ate "+wfFmt(pe.monthEaten??pe.lastConsumption)+" grain this month"+(pe.rations==="lean"?" on lean rations":"")+(pe.levyAway?" (the levy on campaign eats extra rations)":"")+" and lost "+wfFmt(pe.monthSpoiled??pe.lastSpoilage??0)+" to storage spoilage. Stores: "+wfFmt(pe.grain)+" grain ("+wfFmt(pf.cover)+" months"+mv(pe.grain,lr?.grain)+"). Labour available: "+wfFmt(pe.labour)+". Silver: "+wfFmt(pe.silver)+(lr&&Math.abs(pe.silver-lr.silver)>=0.05?" ("+(pe.silver>lr.silver?"up ":"down ")+wfFmt(Math.abs(pe.silver-lr.silver))+")":"")+"."+(wars.length?" At war with "+wars.map(wfShort).join(" and ")+"; the levy ("+wfFmt(pe.levy)+") is "+(pa&&pa.provinceId!==pa.homeId?"at "+next.provinces[pa.provinceId].name:"at home")+".":""),P,wfHome(P),"report");next.worldState.lastReport={id:P,turn:next.date.turn,grain:pe.grain,silver:pe.silver};
  next.date.month++;if(next.date.month>11){next.date.month=0;next.date.year++}next.date.turn++;next.date.week=0;next.worldState.turnsResolved=(next.worldState.turnsResolved||0)+1;
  for(const err of errors)record(err,P,null,"rejected-order");
  if(typeof wfWorldPolishEvents==="function")wfWorldPolishEvents(next,events);next.chronicle=Array.isArray(next.chronicle)?next.chronicle:[];next.chronicle.push(...events);next.chronicle=next.chronicle.slice(-400);next.lastTurnEvents=events;
@@ -4384,9 +4386,20 @@ function wfAncientPlaybackEvents(events,P){
   const order=["war","peace","surrender","battle","assault","siege","revolt","reign","tribute","demand","call","trade","march","diplomacy","politics","military","harvest","economy"];
   const rk=e=>(e.major?-1:0)+(order.includes(e.type)?order.indexOf(e.type):10),km=e=>{if(!world)return 0;const x=ids(e).filter(i=>i!==P&&WF_ANCIENT.polities?.[i]);return x.length?Math.min(...x.map(i=>wfWorldKm(P,i))):0};
   elsewhere=elsewhere.map((e,i)=>({e,i,r:rk(e),k:km(e)})).sort((a,b)=>a.r-b.r||a.k-b.k||a.i-b.i).map(o=>o.e)}
- if(elsewhere.length)shown.push({date:{...elsewhere[0].date},type:"summary",text:elsewhere.slice(0,4).map(wfAncientHeadline).join(". ")+".",headlines:elsewhere.slice(0,4).map(wfAncientHeadline),more:Math.max(0,elsewhere.length-4),pins:wfAncientNewsPins(elsewhere),nationId:null,provinceId:null,actors:[]});
+ if(elsewhere.length){const hl=wfAncientMergeHeadlines(elsewhere.map(wfAncientHeadline)),top=hl.slice(0,4);shown.push({date:{...elsewhere[0].date},type:"summary",text:top.map(x=>x.h).join(". ")+".",headlines:top.map(x=>x.h),more:Math.max(0,elsewhere.length-top.reduce((a,x)=>a+x.n,0)),pins:wfAncientNewsPins(elsewhere),nationId:null,provinceId:null,actors:[]})}
  if(report)shown.push(report);return wfAncientGroupRepeats(wfAncientMergeGifts(shown));
 }
+/* G129: "Syracuse ships grain to Sparta. Syracuse ships grain to Corinth." becomes "Syracuse ships grain to Sparta and Corinth", and
+   "Sparta sends gifts to Corinth. Corinth sends gifts to Sparta." becomes "Sparta and Corinth exchange gifts". Returns [{h,n}] (n = headlines merged). */
+function wfAncientMergeHeadlines(list){const re=/^(.+?) ((?:ships?|sends?|proposes?|offers?) (?:grain|gifts|trade|an alliance|alliance|an oath of peace)) to (.+)$/,items=list.map(h=>{const m=String(h||"").match(re);return m?{a:m[1],v:m[2],t:m[3],h}:{h}}),out=[],used=new Set();
+ const join=a=>a.length<3?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a.at(-1),base=v=>v.replace(/^(ship|send|propose|offer)s\b/,"$1");
+ items.forEach((x,i)=>{if(used.has(i))return;if(!x.v){out.push({h:x.h,n:1});used.add(i);return}
+  if(/^sends? gifts$/.test(x.v)){const j=items.findIndex((y,k)=>k>i&&!used.has(k)&&y.v&&/^sends? gifts$/.test(y.v)&&y.a===x.t&&y.t===x.a);if(j>0){used.add(i);used.add(j);out.push({h:x.a+" and "+x.t+" exchange gifts",n:2});return}}
+  const same=items.map((y,k)=>k).filter(k=>!used.has(k)&&items[k].v===x.v&&items[k].a===x.a);same.forEach(k=>used.add(k));
+  out.push({a:[x.a],v:x.v,t:same.map(k=>items[k].t),n:same.length})});
+ /* the same single news from several senders: "Syracuse and Macedon ship grain to Corinth" */
+ for(let i=0;i<out.length;i++){const x=out[i];if(!x.v||x.t.length!==1)continue;for(let j=i+1;j<out.length;j++){const y=out[j];if(y.v&&y.t.length===1&&y.a.length===1&&y.t[0]===x.t[0]&&base(y.v)===base(x.v)){x.a.push(y.a[0]);x.n+=y.n;out.splice(j,1);j--}}}
+ return out.map(x=>x.v?{h:join(x.a)+" "+(x.a.length>1?base(x.v):x.v)+" to "+join(x.t),n:x.n}:x)}
 /* Milestone 7: the same routine news again and again (gifts, trade offers, standing orders) is shown once, with how often it happened.
    Wars, battles, sieges, demands and anything that needs an answer are never grouped. */
 const WF_ANCIENT_NO_GROUP=["war","peace","surrender","battle","assault","siege","demand","call","revolt","shortage","summary","report","brief","review","before","ambition","reign","custom","rejected-order"];
