@@ -16,7 +16,7 @@ ok(r['give land to the poor'].titles==='Land for the poor','"give land to the po
 ok(r['pass the Twelve Tables into law'].titles==='New ordinances'&&/Twelve Tables in 451–450 BCE/.test(r['pass the Twelve Tables into law'].adv),'Rome is told the Twelve Tables already exist and gets new ordinances',JSON.stringify(r['pass the Twelve Tables into law']));
 ok(r['issue an edict against bandits'].titles==='New ordinances','an edict is new ordinances',JSON.stringify(r['issue an edict against bandits']));
 ok(r['give grain to Carthage'].o.startsWith('give_gift:CAR'),'grain given to another land is still a gift',JSON.stringify(r['give grain to Carthage']));
-ok(r['sail north to Etruria'].o==='improve_relations:VEI'&&!r['sail north to Etruria'].q,'"sail north to X" is a voyage of envoys',JSON.stringify(r['sail north to Etruria']));
+ok(r['sail north to Etruria'].o==='improve_relations:ETR'&&!r['sail north to Etruria'].q,'"sail north to X" is a voyage of envoys',JSON.stringify(r['sail north to Etruria']));
 const y=await plans('YUE',['sail north to Qi','hand out rice to the villagers']);
 ok(y['sail north to Qi'].o==='improve_relations:QI','Yue sailing north to Qi sends envoys',JSON.stringify(y['sail north to Qi']));
 ok(y['hand out rice to the villagers'].titles==='Grain for the people','rice for the villagers is relief',JSON.stringify(y['hand out rice to the villagers']));
