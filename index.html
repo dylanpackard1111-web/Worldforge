@@ -2953,7 +2953,7 @@ WF_SCENARIOS.greece={key:"greece",title:"Peloponnesian War · 431 BCE",blurb:"At
   ["ATH","SPA"],["ATH","CRC"],["ATH","MAC"],["ATH","PER"],["ATH","ODR"],["COR","CRC"],["COR","SYR"],["CRC","SYR"],["SYR","CAR"],["PER","ODR"],["ROM","VEI"],["ROM","CAR"],["VEI","SYR"],["SCY","ODR"],["SCY","ATH"]],
  WF_ANCIENT_ALIASES:{ATH:["athens","athenians","athenian","attica","piraeus"],SPA:["sparta","spartans","spartan","lacedaemon","lacedaemonians","laconia","peloponnese","peloponnesians","peloponnesian"],COR:["corinth","corinthians","corinthian"],
   THE:["thebes","thebans","theban","boeotia","boeotians"],ARG:["argos","argives"],CRC:["corcyra","corcyraeans","kerkyra","corfu"],MAC:["macedon","macedonia","macedonians","aigai"],
-  ODR:["odrysians","odrysian","thrace","thracians","sitalces"],PER:["persia","persians","persian","sardis","great king","egypt","egyptians","babylon","babylonia","lydia","medes","media","persian king"],SYR:["syracuse","syracusans"],CAR:["carthage","carthaginians","carthaginian"],ROM:["rome","romans","roman"],VEI:["veii","veientes","etruscans","etruscan","etruria"],SCY:["scythia","scythians","scythian"]},
+  ODR:["odrysians","odrysian","thrace","thracians","sitalces"],PER:["persia","persians","persian","sardis","great king","egypt","egyptians","babylon","babylonia","lydia","medes","media","persian king"],SYR:["syracuse","syracusans","siceliots","sicilian greeks","greeks of sicily"],CAR:["carthage","carthaginians","carthaginian"],ROM:["rome","romans","roman"],VEI:["veii","veientes","etruscans","etruscan","etruria"],SCY:["scythia","scythians","scythian"]},
  WF_ANCIENT_SITES:[
   {id:"MEGARA",name:"Megara",lat:37.985,lon:23.340,side:"end",dy:4,note:"ally of Sparta, under the Athenian trade ban; not a separate power in this game"},
   {id:"PLATAEA",name:"Plataea",lat:38.221,lon:23.274,side:"end",dy:4,note:"ally of Athens, attacked by Thebes in spring 431"},
@@ -3543,6 +3543,12 @@ function wfWorldPhrases(q,F,C,sh,t){const P=F.player?.id;if(!P||typeof WFScenari
  /* hunting, fishing and gathering: for a people, it is how they fill the stores (field work); for a court, a royal hunt. */
  {const hm=qq.match(/^(?:go\s+|let us\s+|we\s+)?(hunt|hunting|fish|fishing|gather|gathering|forage|foraging)\b/);if(hm){if(WF_ANCIENT.territoryKinds?.[P]==="people")return {orders:[{type:"improve_harvest"}],advice:["Hunting, fishing and gathering count as field work in this game: the coming harvest or gathering improves."]};return {orders:[{type:"custom_action",title:"Hold a royal hunt",category:"internal",scale:"small"}]}}}
  /* G94: games, feasts and contests (the Mesoamerican ball game, Greek-style games, a great feast) are a festival; camels, goats, sheep and cattle are herds. */
+ /* G98: "Make peace with Syracuse" when there is no war to end is read as an oath of peace. */
+ if(/\b(make|seek|conclude|sign|agree|want)\s+(a\s+|lasting\s+)?(peace|truce)\b/.test(qq)&&t&&C[t]&&!C[t].atWar&&!wfAllied(s,P,t)&&!/\b(no|not|never|refuse)\b/.test(qq))return {orders:[{type:"propose_pact",targetNation:t}],advice:["There is no war with "+sh(t)+" to end: read as an oath of peace for "+WF_ANCIENT_PACT.months+" months."]};
+ /* G98: harbour and dockyard works serve the fleet where there is one; elsewhere they are trade works (an economy undertaking). */
+ if(/\b(build|expand|enlarge|improve|extend|deepen|dredge|fortify|repair|new|bigger)\b[^.]*\b(harbou?rs?|ports?|docks?|dockyards?|quays?|wharf|wharves|shipyards?|shipsheds?|ship ?sheds|moles?|breakwaters?)\b/.test(qq)&&!/\b(attack|raid|blockade|march)\b/.test(qq)){
+  if(wfAncientFleets()&&(Number(s.nations[P]?.economy?.ships)||0)>0)return {orders:[{type:"build_ships"}],advice:["Read as harbour and dockyard works for the fleet: in this game they count as building "+wfShipWord(P)+"."]};
+  return {orders:[{type:"custom_action",title:"Improve the harbour and quays",category:"economy",scale:"medium"}]}}
  if(/\b(hold|stage|host|organi[sz]e|celebrate|throw)\b[^.]*\b(ball ?games?|games|feasts?|contests?|races|banquets?|celebrations?)\b/.test(qq))return {orders:[{type:"custom_action",title:"Hold games and a feast",category:"religion",scale:"medium"}]};
  if(/\b(breed|raise|tend|herd|graze|increase)\b[^.]*\b(camels?|goats?|sheep|cattle|herds?|flocks?|llamas?|reindeer|pigs?)\b/.test(qq))return {orders:[{type:"custom_action",title:"Tend and breed the herds",category:"internal",scale:"small"}]};
  /* hired men, elephants and mercenaries join the levy. */
@@ -3567,8 +3573,9 @@ function wfWorldPhrases(q,F,C,sh,t){const P=F.player?.id;if(!P||typeof WFScenari
  if(/\b(move|moving|shift|transfer|relocate)\b[^.]*\b(capital|court|seat of government)\b/.test(qq)||/\b(build|found) a new capital\b/.test(qq))
   return {orders:[],advice:["Understood: in this game each state or people has one seat and it cannot move (game rule). Building up the land you hold (“clear new farmland”, “strengthen the walls”) is the nearest order."]};
  /* "Send explorers west": the nearest land in that direction that you have no contact with yet. */
- const dm=qq.match(/\b(west|east|north|south)(ward|wards)?\b/);
- if(dm&&/\b(explor\w*|expeditions?|scouts?|travell?ers?|voyagers?|discover\w*|find (new )?lands?|beyond the (sea|mountains|desert|known world))\b/.test(qq)&&!/\b(attack|march|invade|raid|war)\b/.test(qq)){
+ /* G98: "Send Himilco to explore the Atlantic": the Ocean beyond the Pillars of Heracles lies west of every Mediterranean land. */
+ const dm=qq.match(/\b(west|east|north|south)(ward|wards)?\b/)||(/\b(atlantic|the ocean|outer (sea|ocean)|pillars of (heracles|hercules|melqart)|gibraltar|gades|tartessos)\b/.test(qq)&&wfWorldPos(P)[0]>-6?[null,"west"]:null);
+ if(dm&&/\b(explor\w*|expeditions?|scouts?|travell?ers?|voyagers?|voyages?|discover\w*|find (new )?lands?|sail (out|beyond|past|along|into)|beyond the (sea|mountains|desert|known world))\b/.test(qq)&&!/\b(attack|march|invade|raid|war)\b/.test(qq)){
   const dir=dm[1],[x0,y0]=wfWorldPos(P);const inDir=id=>{const [x,y]=wfWorldPos(id);if(x==null||y==null)return false;let dx=x-x0;if(dx>180)dx-=360;if(dx<-180)dx+=360;const dy=y-y0;
    return dir==="west"?dx<-3&&Math.abs(dy)<=Math.abs(dx):dir==="east"?dx>3&&Math.abs(dy)<=Math.abs(dx):dir==="north"?dy>3&&Math.abs(dx)<=2*dy:dy<-3&&Math.abs(dx)<=-2*dy};
   const ids=[...new Set([...wfWorldEntries().filter(w=>w.region).map(w=>w.id),...Object.keys(s.nations)])].filter(id=>id!==P&&wfWorldReachable(P,id)&&inDir(id)&&!(s.nations[id]&&(wfWorldKm(P,id)<=WF_WORLD_FAR_KM||wfWorldContact(s,P,id))));
