@@ -18,7 +18,7 @@ const KEY='worldforge-country-1914';
 
  /* ---------- Source checks ---------- */
  const src=fs.readFileSync(file,'utf8');
- ok(src.length<1.25*1024*1024,'file is under 1.25 MB (single file, still quick to load on a phone; cap raised in M71 as the user chose before)',(src.length/1024).toFixed(0)+' KB');
+ ok(src.length<1.5*1024*1024,'file is under 1.5 MB (single file, still quick to load on a phone; cap raised in M71 and again in G67 for the world map of 431 BCE, as the user chose before)',(src.length/1024).toFixed(0)+' KB');
  const stripped=src.split(KEY).join('');
  ok(!/1914/.test(stripped),'no "1914" left except the kept save key',(stripped.match(/.{0,40}1914.{0,40}/)||[''])[0]);
  /* G66: Cliopatria (Seshat, CC BY 4.0) is now used, with credit, for the world of 431 BCE outside the main powers. */
