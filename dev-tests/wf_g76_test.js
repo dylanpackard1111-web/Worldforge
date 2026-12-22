@@ -1,0 +1,32 @@
+// G76: typed orders from the wider world that did nothing or went wrong in a play probe as Qin, the Yayoi and Athens.
+// Run: node dev-tests/wf_g76_test.js ../index.html "iPhone 13"
+const {chromium,devices}=require('playwright');const path=require('path');
+const file='file://'+path.resolve(__dirname,process.argv[2]||'../index.html'),dev=process.argv[3]||'iPhone 13';
+let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m,x||'')}};
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices[dev],deviceScaleFactor:1});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto(file);await p.waitForTimeout(500);await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(500);
+const r=await p.evaluate(async()=>{wfAncientChooseScenario('greece');const st=(gameState.settings??={});st.stewards=false;st.useAI=false;
+ const plan=async t=>{const pl=await wfAncientMakePlan(t,'actions');return {orders:pl.orders.map(o=>({type:o.type,t:o.targetNation,kind:o.kind,amount:o.amount,tt:o.treatyType})),q:pl.question||'',ch:(pl.choices||[]).map(c=>c.text),adv:(pl.advice||[]).join(' '),nu:(pl.notUnderstood||[]).join(' '),fixes:(pl.fixes||[]).join(' ')}};
+ const C=(a,o)=>{const v=wfAncientCheckOrder(gameState,a,o,wfAncientNewReserved());return v?String(v):'OK'};const o={};
+ wfAncientCreateCampaign('QIN');
+ for(const [k,t] of [['di','fight the Di'],['prep','prepare for war'],['silk','trade silk with Persia'],['horses','sell horses to Jin'],['trib','pay tribute to the Zhou king'],['land','demand land from Wey'],['cap','move the capital'],['west','send explorers west']])o[k]=await plan(t);
+ o.silkCheck=C('QIN',{type:'propose_treaty',targetNation:'PER',treatyType:'trade'});
+ wfAncientCreateCampaign('YAY');for(const [k,t] of [['rice','plant rice'],['sail','sail to China']])o[k]=await plan(t);o.korCheck=C('YAY',{type:'propose_treaty',targetNation:'KOR',treatyType:'trade'});
+ wfAncientCreateCampaign('ATH');for(const [k,t] of [['east','send explorers east'],['ill','send envoys to the Illyrians']])o[k]=await plan(t);
+ return o});
+const all=x=>JSON.stringify(x);
+ok(/Rong/.test(r.di.q)&&!/Athens/.test(all(r.di)),'as Qin, "fight the Di" offers war on the Rong and Di, not on Athens',all(r.di).slice(0,200));
+ok(r.prep.orders.length&&!/Athens|Sparta|Corinth|Persia/.test(r.prep.adv),'as Qin, the likeliest threat is a neighbour that can reach Qin',r.prep.adv);
+ok(r.silk.orders.some(x=>x.type==='propose_treaty'&&x.t==='PER')&&/too far/.test(r.silkCheck),'"trade silk with Persia" proposes trade, and the rules say Persia is too far without contact',r.silkCheck);
+ok(r.horses.orders.some(x=>x.type==='propose_treaty'&&x.t==='JIN'&&x.tt==='trade'),'"sell horses to Jin" proposes a trade agreement',all(r.horses.orders));
+ok(r.trib.orders.some(x=>x.type==='give_gift'&&x.t==='ZHO'&&x.kind==='silver'),'"pay tribute to the Zhou king" sends a silver gift to the Zhou court',all(r.trib));
+ok(/only by war/.test(r.land.q)&&r.land.ch.some(t=>/Demand tribute from Wey/.test(t)),'"demand land from Wey" explains that land changes hands by war and offers tribute',r.land.q);
+ok(!r.cap.orders.length&&/one seat and it cannot move/.test(r.cap.adv)&&!/couldn't/.test(r.cap.q),'"move the capital" gets a plain answer',all(r.cap).slice(0,200));
+ok(/heading west from Qin/.test(r.west.q)&&!/Royal Road/.test(r.west.q),'Qin\'s explorers heading west do not travel the Persian Royal Road',r.west.q);
+ok(r.rice.orders.some(x=>x.type==='build_irrigation'),'"plant rice" clears new farmland',all(r.rice.orders));
+ok(r.sail.orders.some(x=>x.type==='improve_relations'&&x.t==='ZHO'),'as the Yayoi, "sail to China" sends envoys by sea',all(r.sail));
+ok(r.korCheck==='OK','the Yayoi can trade with Korea across the strait',r.korCheck);
+ok(/heading east from Athens/.test(r.east.q)&&!/feast/.test(r.east.fixes+r.east.q),'as Athens, "send explorers east" is not read as "feast"',all(r.east).slice(0,200));
+ok(/Illyrians are beyond the lands you know/.test(r.ill.q)&&/with them yet/.test(r.ill.q),'near unopened peoples are "beyond the lands you know", with plural wording',r.ill.q.slice(0,120));
+ok(!errs.length,'no page errors',errs.join(' | '));
+await b.close();console.log(`\nG76 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();

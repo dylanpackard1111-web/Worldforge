@@ -39,7 +39,7 @@ const g=await p.evaluate(()=>{wfAncientCreateCampaign('ATH');return {n:WFAncient
 ok(g.n===14&&!g.qin&&g.region===null,'a new Athens campaign has only the Greek powers again',JSON.stringify(g));
 // a people: the Yayoi
 const yy=await p.evaluate(()=>{wfAncientCreateCampaign('YAY');const n=gameState.nations.YAY;return {leader:n.government.leader,kind:WF_ANCIENT.territoryKinds.YAY,nb:wfAncientNeighbours(gameState,'YAY').join(','),season:wfAncientSeasonHtml(gameState.date)}});
-ok(/No single ruler/.test(yy.leader)&&yy.kind==='people'&&yy.nb==='JOM','the Yayoi are a people with no single ruler, next to the Jōmon',JSON.stringify(yy));
+ok(/No single ruler/.test(yy.leader)&&yy.kind==='people'&&yy.nb.split(',').includes('JOM'),'the Yayoi are a people with no single ruler, next to the Jōmon (G76 adds Korea across the strait)',JSON.stringify(yy));
 ok(yy.season==='','no Athenian season line when playing outside Greece');
 ok(!errs.length,'no page errors',errs.join(' | '));
 await b.close();console.log(`\nG67 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
