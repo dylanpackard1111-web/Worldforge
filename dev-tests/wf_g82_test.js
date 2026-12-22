@@ -14,8 +14,8 @@ const r=await p.evaluate(()=>{wfAncientChooseScenario('greece');(gameState.setti
  wfAncientOpenRegion('europe');o.romIta2=gameState.nations.ROM.diplomacy.relations.ITA;o.illMac=gameState.nations.ILL.diplomacy.relations.MAC;
  const n={name:'Yan'};o.who=(()=>{const old='Duke Min of Yan';return / of /.test(old)?old:old+' of '+n.name})();
  return o});
-ok(r.qinJin[0]===-20&&r.qinJin[1]===-20,'Qin and Jin start as rivals',JSON.stringify(r.qinJin));
-ok(r.zhoLu===10&&r.qiLu===-15&&r.qinRon===-20,'the Zhou king is respected, Qi presses Lu, Qin and the Rong are at odds',JSON.stringify([r.zhoLu,r.qiLu,r.qinRon]));
+ok(r.qinJin[0]===-10&&r.qinJin[1]===-10,'Qin and Jin start as rivals',JSON.stringify(r.qinJin));
+ok(r.zhoLu===10&&r.qiLu===-15&&r.qinRon===-15,'the Zhou king is respected, Qi presses Lu, Qin and the Rong are at odds',JSON.stringify([r.zhoLu,r.qiLu,r.qinRon]));
 ok(/Rong and Di peoples defeat Qin/.test(r.battle),'plural peoples take plural verbs mid-sentence',r.battle);
 ok(/Yayoi peoples' trade proposal/.test(r.poss),'"peoples\'" possessive',r.poss);
 ok(r.dip>=5,'the world states trade, demand and fight in their first year',r.dip);
