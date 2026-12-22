@@ -1087,11 +1087,14 @@ function wfAncientRenderMapLayer(){
  svg.appendChild(layer);wfAncientScaleMarkers();wfAncientPlaceLabels();wfAncientPlaceNews();
 }
 /* Milestone 9: move each news tag to the first spot (below, above, right, left, further below) that covers no city name, dot or other tag. */
-function wfAncientPlaceNews(){const pins=[...document.querySelectorAll("#worldMap .wf-news-pin")];if(!pins.length)return;
+function wfAncientPlaceNews(){const pins=[...document.querySelectorAll("#worldMap .wf-news-pin")];if(!pins.length)return;const mb=$("worldMap")?.getBoundingClientRect(),VL=Math.max(0,mb?.left||0),VR=Math.min(window.innerWidth||9999,mb?.right||9999);
  const hit=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top,obst=[...document.querySelectorAll("#worldMap .ancient-map-city text, #worldMap .ancient-map-city .city-core")].map(el=>el.getBoundingClientRect()).filter(r=>r.width>0),placed=[];
  for(const pg of pins){const rect=pg.querySelector("rect"),t=pg.querySelector("text");if(!rect||!t)continue;const w=Number(rect.getAttribute("width"))||40;
   const cands=[[0,11],[0,-27],[w/2+10,-8],[-w/2-10,-8],[0,29],[0,-45],[w/2+10,10],[-w/2-10,10],[w/2+10,-26],[-w/2-10,-26]];let best=null;
-  for(const [dx,dy] of cands){rect.setAttribute("x",dx-w/2);rect.setAttribute("y",dy);t.setAttribute("x",dx);t.setAttribute("y",dy+11.5);const r=rect.getBoundingClientRect();if(!obst.some(o=>hit(o,r))&&!placed.some(o=>hit(o,r))){best=r;break}}
+  /* G139: a tag must also fit on the screen (one by a land at the left edge read "les of the Ganges +2"); if no spot fits, the tag slides in from the edge. */
+  const put=(dx,dy)=>{rect.setAttribute("x",dx-w/2);rect.setAttribute("y",dy);t.setAttribute("x",dx);t.setAttribute("y",dy+11.5);return rect.getBoundingClientRect()},onScr=r=>r.left>=VL+2&&r.right<=VR-2,free=r=>!obst.some(o=>hit(o,r))&&!placed.some(o=>hit(o,r));
+  for(const [dx,dy] of cands){const r=put(dx,dy);if(onScr(r)&&free(r)){best=r;break}}
+  if(!best)for(const [dx,dy] of cands.slice(0,2).concat([[0,29]])){let r=put(dx,dy);const sc=(rect.getScreenCTM?.()?.a)||1,sh=r.left<VL+2?(VL+2-r.left):r.right>VR-2?(VR-2-r.right):0;if(!sh)continue;r=put(dx+sh/sc,dy);if(onScr(r)&&free(r)){best=r;break}}
   /* no clear spot at this zoom: the tag stays hidden (the card lists every item) rather than cover a city name */
   pg.toggleAttribute("visibility",false);if(!best){pg.setAttribute("visibility","hidden");continue}placed.push(best)}}
 renderMap=function(){WFAncientBaseRenderMap();if(wfAncientMode())wfAncientRenderMapLayer()};
@@ -4801,7 +4804,10 @@ advance=()=>wfAncientAdvance();$("advanceTurn").onclick=advance;$("ancientAdvanc
 const WF_ANCIENT_EVENT_TITLES={demand:"A demand","rejected-order":"Order not carried out",war:"War",peace:"Peace",surrender:"Surrender on terms","peace-refused":"Peace refused",battle:"Battle",siege:"Siege",assault:"Assault on the walls",march:"The levy on the march",call:"Call to arms",tribute:"Tribute",revolt:"Revolt",economy:"Storehouses and canals",harvest:"The barley harvest",shortage:"Hunger in the city",trade:"Trade",military:"The city levy",diplomacy:"Diplomatic affairs",politics:"Temple and palace",ambition:"An ambition reached",reign:"End of a reign",custom:"A creative action",policy:"Standing order",summary:"Elsewhere in Sumer",report:"The storehouses this month"};
 /* G10: event cards as in Pax: the headline is the title, the kind of event goes in the eyebrow, and chips name the powers and the place involved.
    Kind names that only fit Sumer come from the scenario's words. */
-function wfAncientEventKind(t){const k={harvest:"evHarvest",economy:"evEconomy",politics:"evPolitics",summary:"evSummary"}[t];return k?wfW(k):(WF_ANCIENT_EVENT_TITLES[t]||"A development in the world")}
+function wfAncientEventKind(t){
+ /* G139: Magadha's news card said "Elsewhere in Greece": outside the Greek cities the card is news from the other lands. */
+ if(t==="summary"&&typeof WFScenarioKey!=="undefined"&&WFScenarioKey==="greece"&&!["ATH","SPA","COR","THE","ARG","CRC","SYR"].includes(gameState?.playerNation))return "Elsewhere in the world";
+ const k={harvest:"evHarvest",economy:"evEconomy",politics:"evPolitics",summary:"evSummary"}[t];return k?wfW(k):(WF_ANCIENT_EVENT_TITLES[t]||"A development in the world")}
 function wfAncientSentence(h){h=String(h||"").trim();return h?h.charAt(0).toUpperCase()+h.slice(1):h}
 function wfAncientEventTags(e){const s=gameState,ids=[...new Set([e.nationId,...(e.actors||[])].filter(x=>x&&s.nations[x]&&WF_ANCIENT.polities[x]))].slice(0,5),prov=e.provinceId&&s.provinces?.[e.provinceId],place=prov?.name&&!ids.some(id=>wfAncientPolityName(id)===prov.name||wfShort(id)===prov.name)?prov.name:"";
  const mp=wfAncientIsMapChange(e)?wfAncientMapPill(1):"";if(!ids.length&&!place)return mp?`<span class="wf-ev-tags">${mp}</span>`:escapeText(typeof wfAncientWorldPlayer==="function"&&wfAncientWorldPlayer()?"The known world":wfW("region"));
@@ -4874,7 +4880,7 @@ function wfAncientShowEvent(i){
  playback.index=clamp(i,0,events.length-1);
  const e=events[playback.index],kind=wfAncientEventKind(e.type);$("eventTitle").textContent=e.headline?wfAncientSentence(e.headline):kind;
  $("eventDate").innerHTML=wfAncientEventTags(e);
- if(e.type==="summary"){const list=`<ul class="wf-headlines">${(e.headlines||[e.text]).map(h=>`<li>${escapeText(h)}</li>`).join("")}</ul>${e.more?`<p class="muted tiny">and ${e.more} more.</p>`:""}`;$("eventCopy").innerHTML=(e.pins?.length&&wfAncientMode()?`<p>News from ${e.pins.length} other cit${e.pins.length===1?"y":"ies"}, tagged on the map.</p><details class="wf-why-more"><summary>As a list</summary>${list}</details>`:list)+`<button id="wfOpenChronicle" class="wf-link-btn">Read everything in the Chronicle</button>`}
+ if(e.type==="summary"){const list=`<ul class="wf-headlines">${(e.headlines||[e.text]).map(h=>`<li>${escapeText(h)}</li>`).join("")}</ul>${e.more?`<p class="muted tiny">and ${e.more} more.</p>`:""}`;$("eventCopy").innerHTML=(e.pins?.length&&wfAncientMode()?`<p>News from ${e.pins.length} other ${WFScenarioKey==="sumer"?(e.pins.length===1?"city":"cities"):(e.pins.length===1?"land":"lands")}, tagged on the map.</p><details class="wf-why-more"><summary>As a list</summary>${list}</details>`:list)+`<button id="wfOpenChronicle" class="wf-link-btn">Read everything in the Chronicle</button>`}
  else $("eventCopy").innerHTML=`<p>${wfAncientBoldNames(escapeText(wfAncientTold(e)))}</p>${e.meaning?`<p class="wf-meaning">${wfAncientBoldNames(escapeText(e.meaning))}</p>`:""}${wfAncientDeciderHtml(e)}${e.repeat>1?`<p class="muted tiny">${e.repeat} times in this stretch, last in ${escapeText((monthNames[e.lastDate?.month]||"")+" "+Math.abs(e.lastDate?.year||0)+" BCE")}.</p>`:""}${e.why?.length?`<details class="wf-why-more"><summary>Why</summary><ul class="wf-why">${e.why.map(w=>`<li>${escapeText(w)}</li>`).join("")}</ul></details>`:""}${e.type==="demand"&&e.nationId&&e.nationId!==gameState.playerNation&&gameState.treaties.some(t=>t.status==="proposed"&&t.proposedBy===e.nationId&&t.proposedTo===gameState.playerNation)?`<button id="wfOpenDemand" class="wf-link-btn" data-target="${e.nationId}">Answer in Chats</button>`:""}`;
  const sumCard=["brief","review","before"].includes(e.type);if(!sumCard&&e.type!=="summary"&&e.date){const mb=wfAncientMapThenBtn(e.date);if(mb)$("eventCopy").insertAdjacentHTML("beforeend",mb)}
  /* G29 (Pax 🔊): read the card aloud with the phone's own voice (Web Speech; no AI, no cost). */
