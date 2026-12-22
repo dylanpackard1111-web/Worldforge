@@ -12,7 +12,10 @@ const r=await p.evaluate(async()=>{wfAncientChooseScenario('greece');const st=(g
  for(const [k,t] of [['di','fight the Di'],['prep','prepare for war'],['silk','trade silk with Persia'],['horses','sell horses to Jin'],['trib','pay tribute to the Zhou king'],['land','demand land from Wey'],['cap','move the capital'],['west','send explorers west']])o[k]=await plan(t);
  o.silkCheck=C('QIN',{type:'propose_treaty',targetNation:'PER',treatyType:'trade'});
  wfAncientCreateCampaign('YAY');for(const [k,t] of [['rice','plant rice'],['sail','sail to China']])o[k]=await plan(t);o.korCheck=C('YAY',{type:'propose_treaty',targetNation:'KOR',treatyType:'trade'});
- wfAncientCreateCampaign('ATH');for(const [k,t] of [['east','send explorers east'],['ill','send envoys to the Illyrians']])o[k]=await plan(t);
+ wfAncientCreateCampaign('ATH');for(const [k,t] of [['east','send explorers east'],['ill','send envoys to the Illyrians'],['wine','trade wine with Corcyra']])o[k]=await plan(t);
+ wfAncientCreateCampaign('MAG');o.eleph=await plan('train war elephants');o.goldq=await plan('trade gold with the Greeks');
+ wfAncientCreateCampaign('MAS');o.raid=await plan('raid Persia');o.herds=await plan('move our herds to new pastures');
+ wfAncientCreateCampaign('CEL');o.mig=await plan('migrate south into Italy');
  return o});
 const all=x=>JSON.stringify(x);
 ok(/Rong/.test(r.di.q)&&!/Athens/.test(all(r.di)),'as Qin, "fight the Di" offers war on the Rong and Di, not on Athens',all(r.di).slice(0,200));
@@ -28,5 +31,11 @@ ok(r.sail.orders.some(x=>x.type==='improve_relations'&&x.t==='ZHO'),'as the Yayo
 ok(r.korCheck==='OK','the Yayoi can trade with Korea across the strait',r.korCheck);
 ok(/heading east from Athens/.test(r.east.q)&&!/feast/.test(r.east.fixes+r.east.q),'as Athens, "send explorers east" is not read as "feast"',all(r.east).slice(0,200));
 ok(/Illyrians are beyond the lands you know/.test(r.ill.q)&&/with them yet/.test(r.ill.q),'near unopened peoples are "beyond the lands you know", with plural wording',r.ill.q.slice(0,120));
+ok(r.wine.orders.some(x=>x.type==='propose_treaty'&&x.t==='CRC')&&!/win /.test(r.wine.fixes),'"trade wine with Corcyra" is trade, not "win"',all(r.wine).slice(0,200));
+ok(r.eleph.orders.some(x=>x.type==='raise_levy'),'as Magadha, "train war elephants" raises the levy',all(r.eleph.orders));
+ok(/with whom/.test(r.goldq.q)&&r.goldq.ch.length>0,'"trade gold with the Greeks" asks which state to trade with',r.goldq.q);
+ok(/Raiding its lands means war/.test(r.raid.q)&&r.raid.ch.some(t=>/Declare war on/.test(t)),'as the Massagetae, "raid Persia" asks before starting a war',r.raid.q);
+ok(r.herds.orders.some(x=>x.type==='custom_action'),'"move our herds to new pastures" becomes an action',all(r.herds.orders));
+ok(!r.mig.orders.length&&/cannot move to new lands/.test(r.mig.adv),'"migrate south into Italy" gets a plain answer (game rule)',r.mig.adv);
 ok(!errs.length,'no page errors',errs.join(' | '));
 await b.close();console.log(`\nG76 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
