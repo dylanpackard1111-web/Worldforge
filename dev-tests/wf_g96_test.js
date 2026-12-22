@@ -1,0 +1,24 @@
+// G96: Persia, Macedon and other kings answer as a court; "we want peace and trade" is an offer, not a worry; help against an unnamed foe asks whom;
+// the advisor weighs "Can I conquer Egypt?" plainly, and "Will Persia attack us?" never drafts a war of ours. Run: node dev-tests/wf_g96_test.js ../index.html "iPhone 13"
+const {chromium,devices}=require('playwright');const path=require('path');
+const file='file://'+path.resolve(__dirname,process.argv[2]||'../index.html'),dev=process.argv[3]||'iPhone 13';
+let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m,x||'')}};
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices[dev],deviceScaleFactor:1});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto(file);await p.waitForTimeout(500);await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(500);
+const chat=(id,to,lines)=>p.evaluate(async([id,to,lines])=>{wfAncientChooseScenario('greece');(gameState.settings??={}).stewards=false;gameState.settings.useAI=false;wfAncientCreateCampaign(id);const o={};
+ for(const t of lines){const pl=await wfAncientMakePlan(t,'chat:'+to);const r=wfAncientChatReply(to,pl);o[t]={types:(pl.orders||[]).map(x=>x.type).join(),q:pl.question||'',reply:String(typeof r==='string'?r:JSON.stringify(r))}}return o},[id,to,lines]);
+const adv=(id,qs)=>p.evaluate(async([id,qs])=>{wfAncientChooseScenario('greece');(gameState.settings??={}).stewards=false;gameState.settings.useAI=false;wfAncientCreateCampaign(id);enterGameplay();const o={};
+ for(const q of qs){gameState.ui.advisorLog=[];await wfAncientAdvisorAsk(q);o[q]=gameState.ui.advisorLog.at(-1)}return o},[id,qs]);
+const c=await chat('KUS','PER',['we want peace and trade','what do you think of the gods?','will you help us against the desert peoples?']);
+ok(c['we want peace and trade'].types&&!/Nothing needs doing/.test(c['we want peace and trade'].q),'"we want peace and trade" is an offer',JSON.stringify(c['we want peace and trade']).slice(0,300));
+ok(!/\bcouncil\b/i.test(Object.values(c).map(x=>x.reply).join(' ')),'the Persian king answers as a court, not a council',Object.values(c).map(x=>x.reply).join(' | ').slice(0,500));
+const h=c['will you help us against the desert peoples?'].reply;
+ok(/name the land you fear/.test(h)&&(h.match(/Relations stand at/g)||[]).length<=1,'help against an unnamed foe asks whom',h);
+const k=await adv('KUS',['can I conquer Egypt?','will Persia attack us?']);
+ok(/War with Persia/.test(k['can I conquer Egypt?'].title)&&/first battle/.test(k['can I conquer Egypt?'].lines.join(' ')),'"Can I conquer Egypt?" weighs a war with Persia',JSON.stringify(k['can I conquer Egypt?']).slice(0,400));
+const t=k['will Persia attack us?'];
+ok(!t.suggest&&!/Declare war/.test(t.lines.join(' '))&&/Persia/.test(t.title),'"Will Persia attack us?" never drafts a war of ours',JSON.stringify(t).slice(0,400));
+const a=await adv('ATH',['can we defeat Sparta?']);
+ok(/Already at war with you beside them: .*Corinth/.test(a['can we defeat Sparta?'].lines.join(' ')),'the war answer names allies already fighting',a['can we defeat Sparta?'].lines.join(' | '));
+ok(!errs.length,'no page errors',errs.join(' | '));
+await b.close();console.log(`\nG96 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
