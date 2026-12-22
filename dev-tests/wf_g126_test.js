@@ -14,7 +14,8 @@ ok(r['make them pay tribute'].o==='make_peace:VEI+tribute','"make them pay tribu
 ok(r['ambush them'].o==='march_levy:VEI'&&/meet Veii/.test(r['ambush them'].adv)&&r['ambush them'].text==='ambush them','an ambush is the levy meeting Veii in the field (and the plan keeps your words)',JSON.stringify(r['ambush them']));
 ok(r['attack their capital'].o==='march_levy:VEI'&&!r['attack their capital'].nu,'"attack their capital" marches on Veii with no words over',JSON.stringify(r['attack their capital']));
 ok(r['ask for a truce'].o==='make_peace:VEI'&&/24 months/.test(r['ask for a truce'].adv),'a truce is a peace offer, with the truce length',JSON.stringify(r['ask for a truce']));
-ok(r['storm the walls'].o==='assault_city:VEI','storming the walls is an assault on Veii',JSON.stringify(r['storm the walls']));
+/* G146: with the levy at home, the walls can only be stormed from a siege, so the plan marches on Veii first */
+ok(r['storm the walls'].o==='assault_city:VEI'||(r['storm the walls'].o==='march_levy:VEI'&&/stormed from a siege/.test(r['storm the walls'].adv)),'storming the walls is an assault on Veii',JSON.stringify(r['storm the walls']));
 ok(r['starve them out'].o==='march_levy:VEI'&&r['blockade Veii'].o==='march_levy:VEI'&&/siege/.test(r['starve them out'].adv),'starving them out and a blockade are a siege',JSON.stringify([r['starve them out'],r['blockade Veii']]));
 const a=await plans('ATH',null,['ambush them','ask for a truce']);
 ok(a['ambush them'].o==='march_levy:SPA'&&a['ask for a truce'].o==='make_peace:SPA','with several enemies, "them" is Sparta, the leader of the other side',JSON.stringify(a));

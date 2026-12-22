@@ -14,7 +14,8 @@ await p.evaluate(()=>{wfAncientStartWar(gameState,'LAG','UMM','test',()=>{});gam
 r=await ask("Attack!");ok(r.orders.join()==='march_levyUMM','"attack!" marches on the only enemy',JSON.stringify(r));
 r=await ask("Burn their fields");ok(r.orders.join()==='raid_fieldsUMM:burn','"burn their fields" raids the enemy',JSON.stringify(r));
 r=await ask("Cut off their water");ok(r.orders.join()==='raid_fieldsUMM:water','"cut off their water" cuts the enemy canals',JSON.stringify(r));
-r=await ask("Storm their walls");ok(/assault_cityUMM/.test(r.orders.join()),'"storm their walls" is an assault, not "strengthen walls"',JSON.stringify(r));
+r=await ask("Storm their walls");/* G146: with the levy at home the plan marches on Umma first (walls are stormed from a siege) */
+ok(/assault_cityUMM/.test(r.orders.join())||(/^march_levyUMM$/.test(r.orders.join())&&/stormed from a siege/.test(r.advice)),'"storm their walls" is an assault, not "strengthen walls"',JSON.stringify(r));
 r=await ask("Make Umma our tributary");ok(r.orders.join()==='make_peaceUMM:tributary','"make Umma our tributary" at war offers peace with tributary terms',JSON.stringify(r));
 r=await ask("Give up now","UMM");ok(r.orders.join()==='make_peaceUMM:tributary','"give up now" in a chat demands surrender',JSON.stringify(r));
 r=await ask("Retreat");ok(r.orders.join()==='recall_levy','"retreat" brings the levy home',JSON.stringify(r));
