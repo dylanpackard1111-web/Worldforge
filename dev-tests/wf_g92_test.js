@@ -9,7 +9,7 @@ await p.goto(file);await p.waitForTimeout(500);await p.evaluate(()=>localStorage
 const chat=(id,to,lines)=>p.evaluate(async([id,to,lines])=>{wfAncientChooseScenario('greece');(gameState.settings??={}).stewards=false;gameState.settings.useAI=false;wfAncientCreateCampaign(id);const o={};
  for(const t of lines){const pl=await wfAncientMakePlan(t,'chat:'+to);o[t]={orders:(pl.orders||[]).map(x=>x.type+(x.targetNation?':'+x.targetNation:'')+(x.title?'('+x.title+')':'')),reply:String(wfAncientChatReply(to,pl))}}return o},[id,to,lines]);
 const a=await chat('MAG','AVA',['who rules you','tell me about your land','we should marry our houses','will you help us if Kosala attacks','your elephants are weak']);
-ok(/our ruler is King of Avanti \(name uncertain\)/.test(a['who rules you'].reply)&&/The court remains guarded/.test(a['who rules you'].reply),'Avanti: ruler "(name uncertain)", "the court"',a['who rules you'].reply);
+ok(/our ruler is (the )?King of Avanti \(name uncertain\)/.test(a['who rules you'].reply)&&/The court remains guarded/.test(a['who rules you'].reply),'Avanti: ruler "(name uncertain)", "the court"',a['who rules you'].reply);
 ok(/our people honour their gods/.test(a['tell me about your land'].reply)&&!/the city honours/.test(a['tell me about your land'].reply),'"our people honour their gods"',a['tell me about your land'].reply);
 ok(a['we should marry our houses'].orders.some(x=>/custom_action:AVA\(Diplomatic marriage with Avanti\)/.test(x)),'a marriage proposed in the chat is with Avanti',JSON.stringify(a['we should marry our houses'].orders));
 ok(/if Peoples of the Ganges attacked you/.test(a['will you help us if Kosala attacks'].reply),'"Kosala" is understood as the Ganges peoples',a['will you help us if Kosala attacks'].reply);
