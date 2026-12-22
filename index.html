@@ -838,7 +838,7 @@ applyMapView=function(){if(wfAncientMode())wfAncientClampView(mapView);WFAncient
 function wfAncientScenarioOpening(s,M){
  for(const [a,b] of (M.startAllies||[]))if(s.nations[a]&&s.nations[b]){wfAncientSetTreatyMembership(s.nations[a],s.nations[b],"alliance");wfAncientLedgerAdd(s,"alliance",[a,b],"Alliance between "+wfShort(a)+" and "+wfShort(b))}
  /* G17: sworn truces in force at the start keep wars out that the sources rule out. Each is an ordinary oath of peace (breaking it costs stability and standing). */
- for(const t of (M.startTruces||[]))if(s.nations[t.a]&&s.nations[t.b]){const until=s.date.turn+(t.untilYear-s.date.year)*12+((t.untilMonth??3)-s.date.month);if(until<=s.date.turn)continue;
+ for(const t of [...(M.startTruces||[]),...(typeof WF_WORLD_TRUCES!=="undefined"&&M.startTruces?WF_WORLD_TRUCES:[])])if(s.nations[t.a]&&s.nations[t.b]&&!(s.truces||[]).some(x=>(x.a===t.a&&x.b===t.b||x.a===t.b&&x.b===t.a)&&x.until>s.date.turn)){const until=s.date.turn+(t.untilYear-s.date.year)*12+((t.untilMonth??3)-s.date.month);if(until<=s.date.turn)continue;
   s.truces=(s.truces||[]).filter(x=>!(x.a===t.a&&x.b===t.b||x.a===t.b&&x.b===t.a));s.truces.push({a:t.a,b:t.b,since:s.date.turn,until,pact:true,why:t.why});wfAncientLedgerAdd(s,"pact",[t.a,t.b],t.text,{expiresTurn:until})}
  const W=M.startWar;if(W&&W.A?.length&&W.B?.length){const w=wfAncientNewWar(s,W.A[0],W.B[0],W.reason,null);w.sides={A:W.A.filter(x=>s.nations[x]),B:W.B.filter(x=>s.nations[x])};if(W.resolve)w.resolve={...W.resolve};s.wars.push(w);
   for(const a of w.sides.A)for(const b of w.sides.B)wfAncientSetWar(s,a,b,true);s.worldTension=clamp((s.worldTension||0)+20,0,100)}
@@ -3038,13 +3038,21 @@ function wfWorldOrderBlock(s,actorId,o){const t=o.targetNation;if(!wfAncientActi
  if(t&&s.nations[t]&&WF_WORLD_ARMY_ORDERS.includes(o.type)&&(WF_ANCIENT.polities[actorId]?.world||WF_ANCIENT.polities[t]?.world)&&wfWorldSteps(actorId,t,3)>3&&wfWorldKm(actorId,t)>1500)return wfAncientPolityName(t)+" is too far away for "+wfAncientPolityName(actorId)+"'s army to reach (more than three lands between them; game rule). Envoys and trade can still travel.";
  if(o.type==="build_ships"&&WF_ANCIENT.polities[actorId]?.world&&!WF_WORLD_NAVIES.includes(actorId))return wfAncientPolityName(actorId)+" has boats for rivers and coasts, but no war fleet of this age is known, so it cannot build warships (game rule).";
  return null}
+/* G73: the Persian king's gift-givers. Herodotus (3.97) lists the Ethiopians next to Egypt (Kush), the Colchians and their neighbours up
+   to the Caucasus, and the Arabians as sending gifts rather than tribute; they were at peace with Persia. Kept as oaths of peace to the
+   end of Darius II's reign (a game reading). */
+const WF_WORLD_TRUCES=[{a:"PER",b:"KUS",untilYear:-404,untilMonth:0,text:"Kush sends the Persian king gifts every other year (Herodotus 3.97): peace to 404 BCE"},
+ {a:"PER",b:"CAU",untilYear:-404,untilMonth:0,text:"The Colchians and their neighbours send the Persian king gifts (Herodotus 3.97): peace to 404 BCE"},
+ {a:"PER",b:"ARB",untilYear:-404,untilMonth:0,text:"The Arabians send the Persian king frankincense as a gift (Herodotus 3.97): peace to 404 BCE"}];
+function wfWorldApplyTruces(s){for(const t of WF_WORLD_TRUCES)if(s.nations[t.a]&&s.nations[t.b]&&!(s.truces||[]).some(x=>(x.a===t.a&&x.b===t.b||x.a===t.b&&x.b===t.a)&&x.until>s.date.turn)){const until=s.date.turn+(t.untilYear-s.date.year)*12+((t.untilMonth??3)-s.date.month);if(until<=s.date.turn)continue;
+ (s.truces=s.truces||[]).push({a:t.a,b:t.b,since:s.date.turn,until,pact:true});wfAncientLedgerAdd(s,"pact",[t.a,t.b],t.text,{expiresTurn:until})}}
 function wfAncientOpenRegion(region,s=gameState){if(!region||!WF_ANCIENT.worldRegions?.[region])return [];const list=wfAncientActiveRegions(s);if(list.includes(region))return [];const before=new Set(WFAncientIds);
  s.campaign.worldRegions=[...list,region];s.campaign.worldRegion=s.campaign.worldRegions[0];wfAncientSetWorldRegions(s.campaign.worldRegions);const added=WFAncientIds.filter(id=>!before.has(id));
  for(const id of added)wfAncientMakeNation(s,id);
  s.map.provinceAdjacency={};for(const [a,b] of WFAncientEdges){const A="ancient:"+a.toLowerCase(),B="ancient:"+b.toLowerCase();(s.map.provinceAdjacency[A]??=[]).push(B);(s.map.provinceAdjacency[B]??=[]).push(A)}
  for(const a of WFAncientIds)for(const b of WFAncientIds)if(a!==b&&s.nations[a]&&s.nations[a].diplomacy.relations[b]==null)s.nations[a].diplomacy.relations[b]=0;
  const per=wfAncientAssignPersonas(s);s.personas=s.personas||{};s.rulers=s.rulers||{};for(const id of added){if(per[id])s.personas[id]=per[id];s.rulers[id]={since:s.date.turn-12*Math.floor(wfAncientRand(wfSeed(s),"reign-start",id)*11),n:0}}
- wfAncientEnsureEconomy(s);return added}
+ wfAncientEnsureEconomy(s);wfWorldApplyTruces(s);return added}
 /* Monthly: far envoys arrive. */
 function wfAncientExpeditionArrivals(s,record){if(!Array.isArray(s.expeditions)||!s.expeditions.length)return;const due=s.expeditions.filter(x=>x.arrive<=s.date.turn);if(!due.length)return;s.expeditions=s.expeditions.filter(x=>x.arrive>s.date.turn);
  for(const x of due){const a=s.nations[x.from],b=s.nations[x.to];if(!a||!b)continue;const v=12;a.diplomacy.relations[x.to]=clamp(Number(a.diplomacy.relations[x.to]||0)+v,-100,100);b.diplomacy.relations[x.from]=clamp(Number(b.diplomacy.relations[x.from]||0)+v,-100,100);const first=!wfWorldContact(s,x.from,x.to);wfWorldAddContact(s,x.from,x.to);
