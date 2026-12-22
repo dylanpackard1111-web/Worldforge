@@ -2459,9 +2459,14 @@ function wfAncientFindTargetF(q,F){let best=null,at=Infinity;for(const id of Obj
 function wfAncientFindTarget(q,s){return wfAncientFindTargetF(q,wfAncientFacts(s))}
 /* Reads peace terms from plain words: tribute (who pays, how much, grain or silver), captives, the border fields, tributary status. */
 function wfAncientParseTermsF(q,F,t){
+ /* G144: "peace, but no tribute", "we will pay grain but never be your tributary": a refused term is not a term. */
+ q=String(q).replace(/\b(no|without|never|not|nor|refuse to|won't|will not)\b[^.,;]{0,30}?\b(tribute|indemnity|reparations?|payments?|tributary|tributaries|vassals?|submit|submission|overlordship)\b/g," ");
  const P=F.player.id,terms={captives:"return"},has=re=>re.test(q),c=F.cities[t]||{};
  if(has(/\b(tribute|indemnity|reparations?|pay|pays|payment)\b/)){const m=q.match(/(\d+(?:\.\d+)?)\s*(?:units?\s+of\s+)?(grain|barley|silver)/),kind=m?(m[2]==="silver"?"silver":"grain"):(has(/\bsilver\b/)?"silver":"grain"),amount=m?Number(m[1]):kind==="silver"?3:10;
-  const weP=has(/\b(we|i)\s+(will\s+|shall\s+|can\s+|would\s+)?(pay|give|offer|send)\b|\boffer(ing)?\b[^.]*\btribute\b|\bour tribute\b/);terms.tribute=weP?{from:P,to:t,kind,amount}:{from:t,to:P,kind,amount}}
+  const weP=has(/\b(we|i)\s+(will\s+|shall\s+|can\s+|would\s+)?(pay|give|offer|send)\b|\boffer(ing)?\b[^.]*\btribute\b|\bour tribute\b/);
+  /* G144: "we will pay grain" with no amount offers what we can spare (half our stores) rather than more than we hold. */
+  const have=Number(F.player?.[kind]);const amt=(weP&&!m&&have>0&&have<amount*2)?Math.max(1,Math.floor(have/2)):amount;
+  terms.tribute=weP?{from:P,to:t,kind,amount:amt}:{from:t,to:P,kind,amount}}
  else if(has(/\b(offer|give|send|hand over)\b[^.]*\b(silver|grain|barley)\b/)){const m=q.match(/(\d+(?:\.\d+)?)\s*(?:units?\s+of\s+)?(grain|barley|silver)/),kind=m?(m[2]==="silver"?"silver":"grain"):(has(/\bsilver\b/)?"silver":"grain"),amount=m?Number(m[1]):kind==="silver"?3:10;
   const theyP=has(/\bthey\s+(will\s+|must\s+|shall\s+)?(give|send|hand over|offer)\b|\b(give|send|hand over)\s+us\b/);terms.tribute=theyP?{from:t,to:P,kind,amount}:{from:P,to:t,kind,amount}} /* G127: "offer them silver for peace" */
  if(has(/\bkeep\b[^.]*\b(captives|prisoners)\b|\b(captives|prisoners)\b[^.]*\bkeep\b/))terms.captives="keep";
@@ -2781,6 +2786,8 @@ function wfAncientPersona(s,id){const k=wfAncientPersonaKey(s,id);return k?WF_AN
 function wfAncientRulerName(id,s=gameState){const l=String(s.nations[id]?.government?.leader||"");if(/^no single ruler/i.test(l)){const sh=wfShort(id);return "the leaders of "+(/^Peoples\b/.test(sh)?"the p"+sh.slice(1):/\bpeoples$/i.test(sh)&&!/^the /i.test(sh)?"the "+sh:typeof wfTheShort==="function"?wfTheShort(id):sh)} /* G141: "the leaders of the Maya" */ /* G132: "the leaders of the peoples of the Ganges" */if(!l||/not securely identified|^ruler not recorded/i.test(l))return "the ruler of "+wfShort(id);const nm=wfAncientTheTitle(l.replace(/\s*\(.*\)$/,""));return new RegExp("\\bof "+wfShort(id).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"$").test(nm)?nm:nm+" of "+wfShort(id)}
 /* G143: in the Greece scenario the siege and raid texts speak of olive trees and vines (Thucydides 2.19). Rong besieging Qin cut no olives:
    outside the Mediterranean lands where olives and vines grew, the invaders burn the crops instead. Sumer keeps its canal words. */
+/* G144: "the Rong and Di peoples' peace offer", not "peoples's". */
+function wfPoss(name){name=String(name||"");if(/ peoples$/.test(name)&&!/^the /i.test(name))name="the "+name;return /s$/i.test(name)&&!/(^|\s)(Thebes|Argos|Mycenae|Kush)$/.test(name)&&/(peoples|Scythians|Celts|Arabs|tribes|cities|states|clans|Persians|Etruscans|Illyrians|Thracians|Libyans|Medes|ians|ans)$/.test(name)?name+"'":name+"'s"}
 function wfOliveLand(id){if(typeof WFScenarioKey==="undefined"||WFScenarioKey!=="greece")return true;return ["ATH","SPA","COR","THE","ARG","CRC","SYR","MAC","ROM","VEI","ETR","CAR"].includes(id)}
 /* G141: old feuds the sources record between two lands, told when a ruler is asked why it is hostile (instead of a game reason). */
 const WF_WORLD_FEUDS={"CAR|SYR":"Himera, where Gelon of Syracuse destroyed a Carthaginian army in 480 BCE (Herodotus 7.165\u2013167)","ROM|VEI":"Fidenae, whose people killed Roman envoys and went over to Veii in the 430s BCE (Livy 4.17\u201319)","JIN|QIN":"the battle of Xiao, where Jin destroyed a Qin army in 627 BCE (Zuo zhuan, Duke Xi 33)","CHU|JIN":"the battles of Chengpu (632 BCE) and Yanling (575 BCE) between Chu and Jin (Zuo zhuan)","PER|SCY":"Darius' march into Scythia, about 513 BCE (Herodotus 4.1\u2013142)"};
@@ -2795,6 +2802,9 @@ function wfAncientPersonaLine(subject,k){let l=String(WF_ANCIENT_PERSONAS[k]?.li
 function wfAncientPersonaWhy(s,id){const k=wfAncientPersonaKey(s,id),who=wfAncientRulerName(id,s);return k?who+" "+wfAncientPersonaLine(who,k)+" (game persona: "+k+")":""}
 /* Persona-specific scripted words for Chats, quoting the city's own figures (game units). Words only: nothing here changes a number. */
 function wfAncientPersonaVoice(s,id,P){const k=wfAncientPersonaKey(s,id);if(!k)return "";const n=s.nations[id],e=n.economy,f=wfAncientForecast(s,id),rel=Math.round(wfRel(s,id,P)),rn=wfAncientRulerName(id,s),pl=/^the leaders of\b/i.test(rn)||(typeof wfWorldPlural==="function"&&wfWorldPlural(id)&&/^the (peoples|chiefs)\b/i.test(rn)),ans=pl?" answer":" answers",who=wfAncientCap(rn)+" (game persona: "+k+")",mine=wfFmt(wfAncientFieldPower(s,id,{})),yours=wfFmt(wfAncientFieldPower(s,P,{})),pp=WF_ANCIENT_PERSONAS[k];
+ /* G144: at war, the ruler speaks of the war, not of alliance and trade thresholds. */
+ if(P&&wfAtWar(s,id,P)){const w=wfAncientWarOf(s,id,P),sc=Math.round(wfAncientWarScore(w,id)),mo=w?Math.max(0,s.date.turn-w.startTurn):0,how={cautious:" carefully",ambitious:" boldly",pious:" solemnly",greedy:" coolly",proud:" stiffly"}[k]||"";
+  return who+ans+how+": "+(mo>=1?"we have been at war with you for "+mo+" month"+(mo===1?"":"s"):"the war between us has only begun")+". Our levy strength is "+mine+" against your "+yours+", and the war "+(sc>=15?"goes our way":sc<=-15?"goes against us":"hangs in the balance")+" (war score "+(sc>0?"+":"")+sc+"). Relations stand at "+rel+"."}
  if(k==="cautious")return who+ans+" carefully: our stores cover "+wfFmt(f.cover)+" months and our levy is "+wfFmt(e.levy)+" units, and we will not risk them lightly. Relations stand at "+rel+".";
  if(k==="ambitious")return who+ans+" boldly: our levy of "+wfFmt(e.levy)+" units (strength "+mine+") against your "+yours+". "+(WF_ANCIENT.polities[id]?.world?"Every land around us":wfW("region"))+" will remember the name of "+wfShort(id)+". Relations stand at "+rel+".";
  if(k==="pious")return who+ans+" in the name of "+(WF_ANCIENT_GODS[id]||(WFScenarioKey==="sumer"?"the city god":"the gods"))+": our temple works stand at level "+wfFmt(e.temples||0)+" and our stability at "+Math.round(n.stats.stability)+". Relations stand at "+rel+".";
@@ -4354,7 +4364,7 @@ function wfAncientFinishOrder(o,s=gameState){
  else if(o.type==="set_policy"){label="Standing order: "+wfAncientPolicyLabel(o.policy);ex=WF_ANCIENT_POLICIES[o.policy?.kind]?.explain||""}
  else if(o.type==="clear_policy"){const p=(s.policies||[]).find(x=>x.kind===o.policyKind||x.id===o.policyId);label="Remove standing order"+(p?": “"+wfAncientPolicyLabel(p)+"”":"");ex="No cost."}
  else if(o.type==="set_rations"){label=o.mode==="lean"?"Lean rations and paused temple offerings":o.mode==="full"?"Full rations":"Rations set by the stores";ex=o.mode==="lean"?"People eat "+Math.round(wfR.leanRationCut*100)+"% less and temple offerings pause; stability slips by "+wfR.leanStability+" a month.":"No cost."}
- else if(o.type==="respond_treaty"){const tr=s.treaties.find(x=>x.id===o.treatyId),acc=o.decision==="accept";label=(acc?(tr?.type==="demand"?"Meet ":"Accept "):(tr?.type==="demand"?"Refuse ":"Decline "))+(tr?nm(tr.proposedBy)+"'s "+wfAncientTreatyName(tr):"the proposal");ex="Answered when time advances."}
+ else if(o.type==="respond_treaty"){const tr=s.treaties.find(x=>x.id===o.treatyId),acc=o.decision==="accept";label=(acc?(tr?.type==="demand"?"Meet ":"Accept "):(tr?.type==="demand"?"Refuse ":"Decline "))+(tr?wfPoss(nm(tr.proposedBy))+" "+wfAncientTreatyName(tr):"the proposal");ex="Answered when time advances."}
  else if(o.type==="build_temple")ex="Cost: 4 grain · 5 labour · 2 silver. Each level of temple works then needs 0.2 grain and 0.05 silver of offerings a month.";
  else if(o.type==="fortify_city")ex="Cost: 2 grain · 5 labour. Each wall level then needs 0.15 labour a month to keep up.";
  c.label=label;c.explanation=ex;delete c.rise;return c;
@@ -4773,7 +4783,7 @@ const WF_ANCIENT_STOP_TYPES=["demand","peace","call_to_arms"];
 function wfAncientQueuedAnswer(id,s=gameState){return (s.pendingOrders||[]).find(o=>o.type==="respond_treaty"&&o.treatyId===id)||null}
 function wfAncientCounterAmount(t){if(t?.type!=="demand"||t.terms?.kind!=="grain"||t.haggled)return 0;const v=Math.floor((Number(t.terms.amount)||0)/2);return v>=1&&v<=(gameState.nations[t.proposedTo]?.economy.grain||0)?v:0}
 function wfAncientAnswerOrder(id,decision,amount){const tr=gameState.treaties.find(x=>x.id===id),acc=decision==="accept";if(decision==="counter"){const v=Number(amount)||wfAncientCounterAmount(tr);return {type:"respond_treaty",treatyId:id,decision:"counter",amount:v,label:"Offer "+wfAncientPolityName(tr?.proposedBy)+" "+wfFmt(v)+" grain instead of "+wfFmt(tr?.terms?.amount||0)}}
- return {type:"respond_treaty",treatyId:id,decision:acc?"accept":"reject",label:(acc?(tr?.type==="demand"?"Meet ":tr?.type==="call_to_arms"?"Join ":"Accept "):(tr?.type==="demand"?"Refuse ":tr?.stormed?"Refuse and fight on: ":"Decline "))+wfAncientPolityName(tr?.proposedBy)+"'s "+(tr?wfAncientTreatyName(tr):"proposal")}}
+ return {type:"respond_treaty",treatyId:id,decision:acc?"accept":"reject",label:(acc?(tr?.type==="demand"?"Meet ":tr?.type==="call_to_arms"?"Join ":"Accept "):(tr?.type==="demand"?"Refuse ":tr?.stormed?"Refuse and fight on: ":"Decline "))+wfPoss(wfAncientPolityName(tr?.proposedBy))+" "+(tr?wfAncientTreatyName(tr):"proposal")}}
 function wfAncientUndoAnswer(id){const i=gameState.pendingOrders.findIndex(o=>o.type==="respond_treaty"&&o.treatyId===id);if(i<0)return false;const o=gameState.pendingOrders.splice(i,1)[0];persist();renderLedger();wfAncientSyncDockWarning();wfAncientToast("Answer withdrawn: "+(o.label||"respond to proposal")+". The proposal awaits your answer again.");return true}
 function wfAncientAnswerWord(t,decision,q){if(decision==="counter")return "Offered "+wfFmt(q?.amount||0)+" grain instead";if(decision==="accept")return t.type==="demand"?"Demand met":t.type==="call_to_arms"?"Joining the war":t.stormed?"Terms accepted":"Accepted";return t.type==="demand"?"Refused":t.stormed?"Refused: the war goes on":"Declined"}
 /* Proposals that still need the player: not answered, and (for stops) of a kind that can hurt. */
@@ -5306,7 +5316,13 @@ function wfAncientFoeText(text,where){const s=gameState,P=s?.playerNation;if(!P|
  return String(text).replace(/\b(the|our) (enemy|foe)'s\b/gi,nm+"'s").replace(/\b(the|our) (enemy|foe)\b/gi,nm).replace(/\btheirs\b/gi,nm+"'s").replace(/\btheir\b/gi,nm+"'s").replace(/\bthem\b/gi,nm).replace(/\bthey\b/gi,nm)}
 /* G135: "order the satrap of Sardis to help Sparta", "tell our general to march on Athens": your own officers carry out your orders, so the words after "to" are the order.
    A named foreign land after "of" ("tell the general of Athens to ...") is left alone. */
-function wfWorldOrderThrough(text,where){if(where!=="actions")return text;
+function wfWorldOrderThrough(text,where){
+ /* G144: to an enemy in a chat, "we will pay grain but never be your tributary" is a peace offer with grain; the refusal is not an order. */
+ if(/^chat:/.test(String(where||""))){const to=String(where).slice(5),P=gameState?.playerNation,T=String(text||"");
+  if(to&&P&&typeof wfAtWar==="function"&&wfAtWar(gameState,P,to)){const pm=T.match(/^\s*(.*?\b(?:we|i)\s+(?:will\s+|shall\s+|can\s+|would\s+|could\s+)?(?:pay|give|send|offer)\b[^.;]*?\b(?:grain|barley|silver|tribute|gifts?)\b[^.;]*?)\s*,?\s*\b(?:but|yet|though)\s+(?:we\s+(?:will|shall)\s+)?(?:never|not|no)\b.*$/i);
+   if(pm)return pm[1].replace(/\s+for peace\s*$/i,"")+" for peace"}
+  return text}
+ if(where!=="actions")return text;
  /* G143: "offer the Rong peace" (only "offer Sparta peace" was read). */
  const op=String(text||"").match(/^\s*(?:offer|propose)\s+(?:the\s+)(.+?)\s+peace\s*[.!]?\s*$/i);if(op)return "make peace with the "+op[1];
  /* G137: "make Syracuse ours" = conquer it. */
@@ -5548,6 +5564,7 @@ function wfAncientChatReply(id,plan){
   else if(o.type==="give_gift")r="The council would receive "+wfFmt(o.amount)+" "+o.kind+" gladly."+why(o)+" Nothing is sent until you confirm the draft below.";
   else if(o.type==="issue_warning")r="The council hears your warning."+why(o)+" Confirm the draft below to send it.";
   else if(o.type==="demand_tribute")r="The council hears your demand for "+wfFmt(o.amount)+" "+o.kind+" coldly."+why(o)+" Confirm the draft below to send it.";
+  else if(o.type==="respond_treaty"){const tr=(S.treaties||[]).find(x=>x.id===o.treatyId);r=(tr?"Your envoys will carry your answer: "+o.label.charAt(0).toLowerCase()+o.label.slice(1)+"."+(o.decision==="accept"&&tr.type==="peace"?" "+(typeof wfAncientTermsText==="function"&&tr.terms?"The terms: "+wfAncientTermsText(S,tr.terms)+".":""):""):"There is no offer from us waiting for your answer.")+" Confirm the draft below to send it."} /* G144: answering their offer is not a new proposal */
   else r="The council would weigh a formal proposal: "+o.label+"."+why(o)+" Confirm the draft below to send it with your envoys.";
   if(ok.length>1)r+=" ("+ok.length+" orders drafted from your message.)";
   /* M51: a gift offered with a proposal: the ruler says whether the gift would bring relations up to what the council needs. */
