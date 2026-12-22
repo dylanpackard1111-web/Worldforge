@@ -17,7 +17,7 @@ ok(m['build a stupa'].o==='build_temple','a stupa is temple works',JSON.stringif
 ok(!m['attack Anga'].o&&/Anga is already part of Magadha/.test(m['attack Anga'].a+m['attack Anga'].q),'Anga is already part of Magadha',JSON.stringify(m['attack Anga']));
 ok(m['make an alliance'].q==='An alliance with which land?','outside Sumer the question asks which land',JSON.stringify(m['make an alliance']));
 const c=await run('greece','CHU',['recruit crossbowmen','train swordsmen and bowmen','build a monastery for the monks']);
-ok(c['recruit crossbowmen'].o==='raise_levy'&&c['train swordsmen and bowmen'].o==='raise_levy','crossbowmen, swordsmen and bowmen are the levy',JSON.stringify(c));
+ok(c['recruit crossbowmen'].o==='raise_levy'&&c['train swordsmen and bowmen'].o==='custom_action','recruiting crossbowmen raises the levy; training swordsmen drills it',JSON.stringify(c));
 ok(c['build a monastery for the monks'].o==='build_temple','a monastery is temple works',JSON.stringify(c['build a monastery for the monks']));
 const s=await run('sumer','LAG',['make an alliance']);
 ok(s['make an alliance'].q==='An alliance with which city?','Sumer still asks which city',JSON.stringify(s));
