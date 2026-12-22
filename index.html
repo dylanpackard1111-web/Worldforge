@@ -2680,7 +2680,7 @@ function wfAncientCreativeClause(q,F,ctx){
  if(has(/\b(train|drill|teach|exercise)\b[^.]*\b(archers?|spearmen|slingers?|phalanx|shield ?wall|legions?|legionaries|hoplites|soldiers|troops|warriors|infantry|cavalry|horsemen|army|armies|men|levy|militia|recruits|swordsmen|bowmen|crossbowmen|axemen|riders)\b|\b(archers?|slingers?)\b/)&&!has(/\b(raise|recruit|muster|conscript|enlist|call up|levy of|hire)\b/))return add({title:"Drill the levy",category:"military",scale:scale||"small"});
  if(has(/\b(weapons?|spears?|axes?|helmets?|shields?|armou?r)\b/)&&has(/\b(make|forge|cast|craft|arm|equip|build|produce)\b/))return add({title:"Arm the levy",category:"military"});
  if(has(/\b(heir|successor|crown (my|our) (son|daughter)|name (my|our) (son|daughter))\b/))return add({title:"Name an heir",category:"internal",scale:scale||"small"});
- if(has(/\b(appoint|name|choose)\b[^.]*\b(governor|officials?|overseer|steward|minister|scribe)\b/))return add({title:"Appoint officials",category:"internal",scale:scale||"small"});
+ if(has(/\b(appoint|name|choose|install)\b[^.]*\b(governor|officials?|overseer|steward|minister|ministers|scribe|chancellor|chief minister|prime minister|vizier|counsellors?|councillors?|treasurer|magistrates?|judges?)\b/))return add({title:"Appoint officials",category:"internal",scale:scale||"small"});
  if(has(/\b(corrupt\w*|abuses?|inspect (the )?officials|investigat\w*|audit)\b/))return add({title:"Curb the officials' abuses",category:"internal"});
  if(has(/\b(execute|punish|arrest|imprison|exile|banish)\b[^.]*\b(traitors?|rebels?|plotters?|conspirators?|criminals?|thieves|wrongdoers?)\b/))return add({title:"Punish wrongdoers",category:"internal",scale:scale||"small"});
  if(has(/\b(drain|reclaim)\b[^.]*\b(marsh|marshes|swamps?|wetlands?|reed ?beds?)\b/))return add({title:"Reclaim marsh land",category:"economy",scale:scale||"large"});
@@ -3207,7 +3207,10 @@ const WF_WORLD_TRUCES=[{a:"PER",b:"KUS",untilYear:-404,untilMonth:0,text:"Kush s
    Perdiccas (Thuc. 4.124–125); Sauromatians beside the Scythians (Herodotus 4.119–120). */
 const WF_WORLD_RELATIONS=[["QIN","JIN",-10],["QIN","RON",-15],["JIN","RON",-20],["JIN","CHU",-10],["QI","LU",-15],["LU","ZHU",-10],["ZHE","SNG",-10],["YUE","QI",-10],["YAN","RON",-15],
  ...["JIN","QI","LU","SNG","ZHE","WEY","QIN","YAN","ZHU"].map(x=>["ZHO",x,10]),["MAG","AVA",-15],["ROM","ITA",-30],["ODR","GET",15],["ILL","MAC",-15],["SCY","SAU",15]];
-function wfWorldApplyRelations(s,added){const nw=added?new Set(added):null;for(const [a,b,v] of WF_WORLD_RELATIONS){const A=s.nations[a],B=s.nations[b];if(!A||!B||(nw&&!nw.has(a)&&!nw.has(b)))continue;A.diplomacy.relations[b]=v;B.diplomacy.relations[a]=v}}
+function wfWorldApplyRelations(s,added){const nw=added?new Set(added):null;for(const [a,b,v] of WF_WORLD_RELATIONS){const A=s.nations[a],B=s.nations[b];if(!A||!B||(nw&&!nw.has(a)&&!nw.has(b)))continue;A.diplomacy.relations[b]=v;B.diplomacy.relations[a]=v}
+ /* G119: lands that knew each other in 431 BCE although their seats are far apart start in contact (Persia's Indian province bordered the northern Indian peoples, Herodotus 3.94; the two territories touch on the map). */
+ for(const [a,b] of WF_WORLD_START_CONTACTS){if(!s.nations[a]||!s.nations[b]||(nw&&!nw.has(a)&&!nw.has(b)))continue;s.contacts=s.contacts||{};(s.contacts[a]=s.contacts[a]||[]);if(!s.contacts[a].includes(b))s.contacts[a].push(b)}}
+const WF_WORLD_START_CONTACTS=[["PER","GAN"]];
 function wfWorldApplyTruces(s){for(const t of WF_WORLD_TRUCES)if(s.nations[t.a]&&s.nations[t.b]&&!(s.truces||[]).some(x=>(x.a===t.a&&x.b===t.b||x.a===t.b&&x.b===t.a)&&x.until>s.date.turn)){const until=s.date.turn+(t.untilYear-s.date.year)*12+((t.untilMonth??3)-s.date.month);if(until<=s.date.turn)continue;
  (s.truces=s.truces||[]).push({a:t.a,b:t.b,since:s.date.turn,until,pact:true});wfAncientLedgerAdd(s,"pact",[t.a,t.b],t.text,{expiresTurn:until})}}
 /* G75: event wording for the wider world. Plural peoples take plural verbs ("Jōmon peoples storm"), and an attack on a people with no
@@ -3541,7 +3544,7 @@ const WF_ANCIENT_KW={
  improve_harvest:/^(harvest\w*|field|work|fields|farm\w*|crops?|yields?|sow\w*|plough\w*|plow|weed|organi[sz]e|improve|boost|increase|tend|gather|raise|better)$/,
  raise_levy:/^(\d[\d,]*|units?|thousands?|levy|levies|immortals|guards?|royal|bodyguards?|mobili[sz]\w*|conscript\w*|raise|army|troops|soldiers|forces|military|hoplites?|cavalry|horsemen|peltasts|archers|slingers|helots|perioeci|spearmen|infantry|phalanx|warriors|fighting|men|call|up|strengthen|build|grow|expand|enlarge|increase|reinforce|train|more|muster|recruit|war|elephants|chariots|charioteers|riders|breed|tame|crossbowmen|crossbows|bowmen|swordsmen|axemen|militia|marines|javelineers)$/,
  build_temple:/^(temples?|religious|precinct|shrines?|ziggurats?|great|grand|stepped|platform|build|fund|endow|works?|restore|repair|honou?r|raise|more|new|expand)$/,
- fortify_city:/^(fortif\w*|defen[cs]\w*|walls?|ramparts?|strengthen|build|repair|raise|improve|reinforce|thicken|heighten|more|mend)$/,
+ fortify_city:/^(fortif\w*|defen[cs]\w*|walls?|long|borders?|frontiers?|ramparts?|strengthen|build|repair|raise|improve|reinforce|thicken|heighten|more|mend)$/,
  ask_relief:/^(ask|request|reduce|reduced|reduction|lower|less|lighter|relief|lessen|cut|ease|tribute)$/,
  give_gift:/^(send|give|gift|gifts|offer|present|ship|donate|pay|as|grain|barley|silver|gold|darics?|coins?|money|food|units?|measures?|allies|ally|friends|\d+(\.\d+)?)$/,
  demand_tribute:/^(demand|make|pay|tribute|exact|must|should|grain|barley|silver|units?|for|peace|from|\d+(\.\d+)?)$/,
@@ -3624,6 +3627,17 @@ function wfWorldPhrases(q,F,C,sh,t){const P=F.player?.id;if(!P||typeof WFScenari
   if(gw&&!tGiven&&!["ATH","SPA","COR","THE","ARG","CRC","SYR"].includes(P)&&/\b(trade|sell|buy|send|envoys?|gifts?|ally|alliance|friends?|attack|war|raid|invade|marry|talk|message|sail|travel)\b/.test(qq)&&!/\b(colon(y|ies)|colonists|cities|city|settlements?|towns?)\b/.test(qq)&&!/\bsell\s+(some\s+|our\s+|my\s+)?(grain|barley|food|wheat)\b/.test(qq)){
    const ch=["ATH","SPA","COR","SYR"].filter(id=>C[id]).map(id=>({label:sh(id),text:qq.replace(gw[0],sh(id))})),tm=qq.match(/\b(trade|sell|buy)\s+(?:our\s+|some\s+)?([a-z ]+?)\s+(with|to|from)\b/);
    if(ch.length)return {question:(tm?wfAncientCap(tm[1])+" "+tm[2]+" with whom? ":"")+"The Greeks are many cities, not one land. Which do you mean?",choices:ch}}}
+ /* G119: statecraft of the Zhou world and beyond: hostage princes, covenants, fiefs and the great clans. */
+ {const china=wfWorldEntry(P)?.region==="eastasia";
+  if(ok&&!C[t].atWar&&(/\b(hostages?|hostage prince)\b/.test(qq)||/\bsend\s+(my|our)\s+(son|heir|prince|younger son|brother)\s+to\b/.test(qq)))
+   return {orders:[{type:"custom_action",title:"Send a hostage prince to "+sh(t),category:"diplomacy",targetNation:t,scale:"medium"}],advice:["Understood: "+(china?"courts of the Zhou world exchanged princes as hostages to bind agreements (the Zuo zhuan, Duke Yin 3, records Zhou and Zheng doing so); ":"")+"read as a pledge of good faith that raises relations."]};
+  if(/\b(covenant|blood oath)\b/.test(qq)||/\bsummon\b[^.]*\b(lords|princes|rulers|kings|dukes|chiefs)\b/.test(qq)){if(ok&&!C[t].atWar)return {orders:[{type:"propose_pact",targetNation:t}]};
+   const near=Object.keys(C).filter(id=>id!==P&&!C[id].atWar&&wfWorldReachable(P,id)).sort((a,b)=>wfWorldKm(P,a)-wfWorldKm(P,b)).slice(0,3);
+   if(near.length)return {question:"A covenant with whom? In this game a covenant is an oath of peace with one land at a time (no war between you for "+WF_ANCIENT_PACT.months+" months).",choices:near.map(id=>({label:"Oath of peace with "+sh(id),text:"Swear an oath of peace with "+sh(id)}))}}
+  if(/\b(enfeoff\w*|fiefs?|appanages?)\b/.test(qq)||/\b(grant|give)\b[^.]*\b(lands?|estates?|domains?|a city|towns?)\b[^.]*\bto\s+(my|our|the)\s+(brothers?|sons?|cousins?|uncles?|nephews?|kin|kinsmen|nobles?|generals?|officers?|followers|retainers|ministers?|lords?|princes?)\b/.test(qq))
+   return {orders:[{type:"custom_action",title:"Grant a fief",category:"internal",scale:"small"}]};
+  if(/\b(punish|curb|humble|purge|destroy|crush|suppress|weaken|reduce|break)\b[^.]*\b(clans?|lineages?|great families|great houses|noble houses|nobles|ministerial families)\b/.test(qq))
+   return {orders:[{type:"custom_action",title:"Curb the great clans",category:"internal",scale:"medium"}],advice:P==="JIN"?["Understood: in Jin the Zhao, Wei and Han lineages, who destroyed the Zhi in 453 BCE, held the real power in 431 BCE (Shiji); read as an attempt to curb them, which steadies the court if it succeeds."]:[]};}
  /* Trade in this game is one agreement for all goods, so "trade silk with Persia" or "sell horses to Jin" proposes it (the rules then say whether a route exists). */
  const gm=qq.match(new RegExp("\\b(trade|sell|export|import|buy)\\s+(our\\s+|my\\s+|some\\s+|their\\s+)?("+WF_WORLD_GOODS+")\\b[^.]*\\b(with|to|from)\\b"));
  if(gm&&ok){if(C[t].atWar)return {orders:[],advice:["Understood: there is no trade with "+sh(t)+" while you are at war."]};
