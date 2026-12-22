@@ -18,5 +18,9 @@ ok(q.lead.QIN==='Duke Hui II of Qin'&&q.lead.CHU==='King Dao of Chu'&&q.lead.JIN
 const a=await run('ATH');
 ok(a.got.includes("Carthage invades Sicily")&&a.got.includes("Rome lays siege to Veii")&&a.got.includes("Egypt breaks away from Persia"),'an Athens game hears of Carthage, Rome and Egypt',a.got.join(' | '));
 ok(!a.got.some(h=>/Qin|Zhou|Jin|Chu|Qi /.test(h)),'an Athens game without East Asia gets no Chinese events',a.got.join(' | '));
+// G70: every world capital lies inside its territory or within 0.2 degrees of its edge (Qin, Zhou, Zheng and Song were redrawn by hand)
+const off=await p.evaluate(()=>{const inside=(x,y,rings)=>{let c=false;for(const r of rings)for(let i=0,j=r.length-1;i<r.length;j=i++){const [xi,yi]=r[i],[xj,yj]=r[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
+ return wfWorldEntries().filter(w=>w.slon!=null).filter(w=>{const R=wfWorldRings(w.r);if(inside(w.slon,w.slat,R))return false;let d=1e9;for(const r of R)for(const [x,y] of r)d=Math.min(d,Math.hypot(x-w.slon,y-w.slat));return d>0.2}).map(w=>w.id)});
+ok(!off.length,'every world capital sits in its own territory',off.join(','));
 ok(!errs.length,'no page errors',errs.join(' | '));
 await b.close();console.log(`\nG70 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
