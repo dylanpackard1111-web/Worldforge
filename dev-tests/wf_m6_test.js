@@ -22,7 +22,8 @@ const KEY='worldforge-country-1914';
  const stripped=src.split(KEY).join('');
  ok(!/1914/.test(stripped),'no "1914" left except the kept save key',(stripped.match(/.{0,40}1914.{0,40}/)||[''])[0]);
  /* G66: Cliopatria (Seshat, CC BY 4.0) is now used, with credit, for the world of 431 BCE outside the main powers. */
-for(const w of ['George V','PLAYABLE','MAJOR','FEATURE_FLAGS','July Crisis','Natural Earth','admin1Features','WF_OFFLINE_GEO_COUNTRIES'])ok(!src.includes(w),'no "'+w+'" in the file');
+/* G69: Natural Earth (public domain) rivers and lakes are now baked into the relief, with credit in the map key; the old 1914 country outlines stay gone (WF_OFFLINE_GEO_COUNTRIES). */
+for(const w of ['George V','PLAYABLE','MAJOR','FEATURE_FLAGS','July Crisis','admin1Features','WF_OFFLINE_GEO_COUNTRIES'])ok(!src.includes(w),'no "'+w+'" in the file');
  ok((src.match(/window\.WF_TERRAIN_IMAGE=/g)||[]).length===1,'terrain image embedded once');
  for(const k of ['"worldforge-country-1914"','"worldforge-recovery-v6"','"worldforge-slot-"','"WorldForgeVerticalSlice"'])ok(src.includes(k),'save name kept: '+k);
  ok(!/gpt-5\.4-nano/.test(src),'gpt-5.4-nano no longer suggested');
