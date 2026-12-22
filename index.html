@@ -3752,7 +3752,7 @@ function wfAncientSpecialClause(cl,F){const q=wfAncientNorm(cl),C=F.cities,sh=id
   if(wt&&C[wt]&&!C[wt].atWar)return {orders:[{type:"issue_warning",targetNation:wt}]};
   if(!wt){const cand=ids.filter(id=>!C[id].atWar).sort((a,b)=>C[a].relations-C[b].relations||a.localeCompare(b)).slice(0,3);if(cand.length)return {question:"Which city should we warn?",choices:cand.map(id=>({label:"Warn "+sh(id)+" to keep away",text:"Warn "+sh(id)+" to keep away"}))}}}
  /* M57: wanting no war ("avoid war with Umma", "stay out of the war", "I don't want war", "we refuse to fight"): nothing to draft, but ways to keep the peace are offered. */
- if(/\b(avoid|stay out of|keep out of|stay neutral|remain neutral|neutrality|be neutral|refuse to fight|no more wars?|do not want (a |any )?war|don'?t want (a |any )?war|want peace|keep (the )?peace)\b/.test(q)&&!/\b(declare|attack|march|demand|give|pay)\b/.test(q)&&!/\bkeep (the )?peace with (everyone|everybody|all)\b/.test(q)){const nt=wfAncientFindTargetF(q,F),hostile=ids.filter(id=>!C[id].atWar).sort((a,b)=>C[a].relations-C[b].relations||a.localeCompare(b))[0],k=nt&&C[nt]&&!C[nt].atWar?nt:hostile;
+ if(/\b(avoid|stay out of|keep out of|stay neutral|remain neutral|neutrality|be neutral|refuse to fight|no more wars?|do not want (a |any )?war|don'?t want (a |any )?war|want peace|keep (the )?peace)\b/.test(q)&&!/\b(declare|attack|march|demand|give|pay|trade|trading|alliance|ally|allies|oath|pact|marry|marriage)\b/.test(q)&&!/\bkeep (the )?peace with (everyone|everybody|all)\b/.test(q)){const nt=wfAncientFindTargetF(q,F),hostile=ids.filter(id=>!C[id].atWar).sort((a,b)=>C[a].relations-C[b].relations||a.localeCompare(b))[0],k=nt&&C[nt]&&!C[nt].atWar?nt:hostile;
   if(F.atWar.length&&!nt)return {question:"You are at war with "+F.atWar.map(sh).join(" and ")+". To end it:",choices:F.atWar.slice(0,2).map(id=>({label:"Propose peace to "+sh(id),text:"Make peace with "+sh(id)})).concat([{label:"Bring the levy home",text:"Bring the levy home"}])};
   if(k)return {question:"Nothing needs doing to stay out of wars. To make peace more likely:",choices:[{label:"Swear an oath of peace with "+sh(k),text:"Swear an oath of peace with "+sh(k)},{label:"Send envoys with gifts to "+sh(k),text:"Send envoys with gifts to "+sh(k)},{label:"Get ready to defend the city",text:"Get ready to defend the city"}]}}
  if(/\b(make sure|ensure|see that|stop|prevent|keep)\b[^.]*\b(does not|doesn'?t|will not|won'?t|cannot|can'?t|never|from)\b[^.]*\b(attack|attacking|invade|invading|raid|raiding|march|marching)\b/.test(q)){const nt=wfAncientFindTargetF(q,F);
@@ -4543,6 +4543,19 @@ function wfAncientAIFill(){const c=wfAncientAISettings();if($("wfAIUrl"))$("wfAI
 function wfAncientAIRead(){const c=wfAncientAISettings(),p=$("wfAIPass")?.value||"";return {enabled:!!$("wfAIOn")?.checked,engine:$("wfAIEngine")?.value||"remote",url:$("wfAIUrl")?.value||"",model:$("wfAIModel")?.value||"",remember:!!$("wfAIRemember")?.checked,chronicler:!!$("wfAIChron")?.checked,voices:!!$("wfAIVoices")?.checked,passphrase:p||c.passphrase}}
 /* ----- M23: Ask your advisor (Pax-style quick buttons). Answers come from the game's own figures; with the AI on, free questions also get its reading. Nothing is queued from here. ----- */
 function wfAncientNeighbourIds(s,P){const set=new Set();for(const [a,b] of (WFAncientEdges||[])){if(a===P)set.add(b);else if(b===P)set.add(a)}if(WF_ANCIENT.polities[P]?.world)for(const x of (wfWorldEntry(P)?.nb||[]))set.add(x);return [...set].filter(id=>id!==P&&s.nations[id]?.economy).sort((a,b)=>wfRel(s,P,a)-wfRel(s,P,b))}
+/* G96: "Can I conquer Egypt?" weighs the war plainly: the reach of the levy, the odds of a first battle, the walls, and who would join them. */
+function wfAncientAdvisorWar(id,s=gameState){const P=s.playerNation,L=[],nm=wfAncientPolityName(id),T=s.nations[id];if(!T)return {title:"War",lines:["That land is not on the map of this period."]};
+ if(wfAtWar(s,P,id))L.push("You are already at war with "+nm+".");
+ if(typeof wfAncientInReach==="function"&&!wfAncientInReach(s,id,P))L.push(nm+" lies beyond the reach of your levy: it marches only between neighbouring lands, and no road or sea lane you know leads there.");
+ else{const om=wfAncientOdds(s,P,"march",id);if(om)L.push("A first battle against "+nm+": "+wfAncientOddsText(om)+".")}
+ const mine=wfAncientFieldPower(s,P,{}),def=wfAncientCityDefence(s,id),y=wfAncientPersona(s,id).yieldAt;
+ L.push("Its "+wfDefW()+" is "+wfFmt(def)+" against your field strength of "+wfFmt(mine)+". A defeated or overawed land usually becomes a tributary; "+nm+" gives way to a demand only at "+y+" times its defence or more.");
+ const fighting=(T.diplomacy.allies||[]).filter(a=>a!==P&&s.nations[a]&&wfAtWar(s,P,a));if(fighting.length)L.push("Already at war with you beside them: "+fighting.map(wfShort).join(" and ")+".");
+ const joins=(T.diplomacy.allies||[]).filter(a=>a!==P&&s.nations[a]&&!fighting.includes(a)).filter(a=>{try{return wfAncientAllyDecision(s,a,id,P,true)?.join}catch(e){return false}});
+ L.push(joins.length?joins.map(wfShort).join(" and ")+" would likely join them.":fighting.length?"No other ally of theirs would likely join them.":"No ally of theirs would likely join them.");
+ const why=wfAncientProtected(s,P,id);if(why==="truce")L.push("A truce binds you; breaking it costs stability and the trust of every land.");
+ L.push("It is your call. Type “Declare war on "+wfShort(id)+"” and the plan card will show both sides' odds before anything is sent.");
+ return {title:"War with "+wfShort(id)+"?",lines:L}}
 function wfAncientAdvisorAnswer(kind,s=gameState){const P=s.playerNation,n=s.nations[P],e=n.economy,f=wfAncientForecast(s,P),sh=wfShort,L=[];
  /* G89: "Who are my neighbours?" lists the lands next to you with relations, strength and what they are doing. */
  if(kind==="neighbours"){const nb=wfAncientNeighbourIds(s,P);if(!nb.length)L.push("No land borders yours directly; the nearest are reached by sea or long roads.");
@@ -4572,6 +4585,7 @@ function wfAncientAdvisorAnswer(kind,s=gameState){const P=s.playerNation,n=s.nat
   if(!L.length)L.push("No neighbour is hostile now, and the storehouses will last to the harvest. "+(WFScenarioKey==="sumer"?"Your city defence is ":"Your defence (walls and levy) is ")+wfFmt(def)+".");
   return {title:"Threats",lines:L}}
  if(/^rival:/.test(kind||""))return wfAncientAdvisorRival(kind.slice(6),s);
+ if(/^war:/.test(kind||""))return wfAncientAdvisorWar(kind.slice(4),s);
  return {title:"Strategic advice",lines:wfAncientAdvisorNotes(s).slice(0,4)}}
 /* M32: "What does Umma want?" Read from the game's own figures and rules; words only, nothing here changes a number. */
 function wfAncientAdvisorRival(id,s=gameState){const P=s.playerNation,n=s.nations[id],sh=wfShort,L=[];if(!n||id===P)return {title:"Rivals",lines:["Name another city and I will tell you what I know of it."]};
@@ -4599,7 +4613,9 @@ function wfAncientAdvisorJudge(entry,orders,text){const fin=[];for(const o of or
 function wfAncientAdvisorPush(entry){const u=gameState.ui;u.advisorLog=(Array.isArray(u.advisorLog)?u.advisorLog:[]).concat(entry).slice(-6);persist();renderActivePanel();setTimeout(()=>{const l=document.querySelector(".wf-adv-log");if(l)l.scrollTop=l.scrollHeight},30)}
 async function wfAncientAdvisorAsk(text){text=String(text||"").trim().slice(0,400);if(!text)return;const q=wfAncientNorm(text);
  const rid=wfAncientFindTargetF(" "+q+" ",wfAncientFacts(gameState)),aboutCity=rid&&rid!==gameState.playerNation&&/\b(want|wants|think|thinks|feel|feels|like|likes|plan|plans|planning|up to|about|need|needs|after|intend|intends|threat|danger|dangerous|trust|friend|enemy|doing|strong|stronger|strength|powerful|weak|weaker|big|army|levy|who|whom|where|tell me|rules?|ruler|king|leader)\b/.test(q);
- const kind=aboutCity?"rival:"+rid:/\b(neighbou?rs?|nearby|bordering|around (me|us))\b/.test(q)?"neighbours":/\b(threats?|danger|dangers|enemy|enemies|attack|safe|worried|fear)\b/.test(q)?"threats":/\b(advice|advise|should|strategy|plan|next|what to do|help)\b/.test(q)?"advice":/\b(summary|summarise|summarize|how are we|state|lay of the land|overview|status)\b/.test(q)?"summary":null;
+ const warQ=rid&&rid!==gameState.playerNation&&/\b(i|we|us|my|our|me)\b/.test(q)&&/\b(conquer|defeat|beat|crush|invade|attack|capture|subdue|overthrow|vanquish|win against|win a war|fight|war (on|with|against)|odds|chances?)\b/.test(q)&&!/\b(attacks?|invades?|raids?) (me|us)\b|\b(will|would|might|could|is|are) [a-z' ]{0,30}(attack|invade|raid)(ing)? (me|us)\b/.test(q);
+ const themQ=!warQ&&rid&&rid!==gameState.playerNation&&(/\b(attacks?|invades?|raids?) (me|us)\b/.test(q)||/\b(will|would|might|could|is|are|does|do)\b[a-z' ]{0,40}\b(attack|invade|raid)(ing)? (me|us)\b/.test(q));
+ const kind=warQ?"war:"+rid:themQ||aboutCity?"rival:"+rid:/\b(neighbou?rs?|nearby|bordering|around (me|us))\b/.test(q)?"neighbours":/\b(threats?|danger|dangers|enemy|enemies|attack|safe|worried|fear)\b/.test(q)?"threats":/\b(advice|advise|should|strategy|plan|next|what to do|help)\b/.test(q)?"advice":/\b(summary|summarise|summarize|how are we|state|lay of the land|overview|status)\b/.test(q)?"summary":null;
  const c=wfAncientAISettings();let entry={q:text,...wfAncientAdvisorAnswer(kind||"summary")};
  /* G81: a land you have not met ("Where is India?", "Tell me about the Celts") gets what your court could know of it, not a summary of your own state. */
  if(!aboutCity&&typeof wfWorldFarTarget==="function"&&typeof WFScenarioKey!=="undefined"&&WFScenarioKey!=="sumer"){const fid=wfWorldFarTarget(" "+q+" ");if(fid){const w=wfWorldEntry(fid),P=gameState.playerNation,rn=WF_ANCIENT.worldRegions?.[w.region]||"",pn=wfAncientPolityName(P);
@@ -4617,6 +4633,8 @@ async function wfAncientAdvisorAsk(text){text=String(text||"").trim().slice(0,40
    entry={q:text,title:"More "+(res==="food"?"grain":res==="wood"?"timber":res==="metal"?"copper":res==="soldiers"||res==="men"?"levy":res),lines:L};
    const fin=[];for(const a of ask)fin.push(...wfAncientRulesInterpret(a,F).orders);const ok=fin.map(o=>{try{return wfAncientFinishOrder(o)}catch(e){return null}}).filter(Boolean).filter(o=>!wfAncientCheckOrder(S,P,{nationId:P,...o},wfAncientQueuedReserved()));
    if(ok.length){entry.suggest=ok.map(o=>o.label);entry.text=ask.join(". ")}wfAncientAdvisorPush(entry);return}}
+ /* G96: "Will Persia attack us?" is a question about them: it never drafts a war of ours. */
+ if(themQ){wfAncientAdvisorPush(entry);return}
  if(c.enabled){gameState.ui.advisorBusy=true;renderActivePanel();try{const r=await wfAncientInterpret(text);if(!r.offline){const extra=[...(r.reply?[r.reply]:[]),...(r.advice||[])];entry.ai=extra.slice(0,3);entry.byAI=true}
   wfAncientAdvisorJudge(entry,r.orders||[],text)}catch(e){}gameState.ui.advisorBusy=false}
  else wfAncientAdvisorJudge(entry,wfAncientRulesInterpret(text,wfAncientFacts(gameState)).orders,text);
@@ -4993,6 +5011,8 @@ function wfAncientChatReply(id,plan){
   const foe=WFAncientIds.find(x=>x!==id&&x!==P&&S.nations[x]&&(new RegExp("\\b"+wfShort(x).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b").test(q)||(WF_ANCIENT_ALIASES[x]||[]).some(al=>String(al).length>2&&new RegExp("\\b"+al+"\\b").test(q))));
   /* M51: what the ruler wants, and whether it would stand with you, both from the game's own rules. */
   if(/\b(help|aid|defend|protect|stand with|side with|support|join)\b/.test(q)&&foe){const d=wfAncientAllyDecision(S,id,P,foe,true);a="if "+wfShort(foe)+" attacked you, we "+(d.join?"would likely stand with you":"would likely stay out")+(d.why?.length?", because "+d.why.slice(0,3).map(x=>x.replace(/\bits\b/g,"our").replace(/^it\b/,"we")).join("; "):"")+"."+(S.nations[id].diplomacy.allies?.includes(P)?"":" Only allies are called on; we have no alliance with you.")}
+  /* G96: "Will you help us against the desert peoples?" names no land the court knows: it asks whom, and says whether an alliance binds it. */
+  else if(/\b(help|aid|defend|protect|stand with|side with|support)\b[^?.]*\b(against|if|when)\b/.test(q)&&!foe){const al=S.nations[id].diplomacy.allies?.includes(P);a="name the land you fear, and we will answer plainly. "+(al?"We are bound to you by alliance and answer an ally's call when we can.":"We have no alliance with you, and only allies are called on.")}
   else if(/\b(want|wants|need|needs|would it take|what do you ask|your price|what would you|ask of us)\b/.test(q)&&!/\b(peace|truce|terms)\b/.test(q)){const pp=wfAncientPersona(S,id),parts=[];if(f.cover<3)parts.push("grain above all: our stores cover only "+wfFmt(f.cover)+" months");if((e.timber||0)<1)parts.push("timber for our temple works");if((e.copper||0)<0.5)parts.push("copper to arm our men");
    const th=(typeof wfAncientThreats==="function"?wfAncientThreats(S,id):[])[0];if(th?.id&&th.id!==P)parts.push("safety from "+wfShort(th.id));
    const ally=pp.allyAt-rel;/* G19 (Pax: rulers name a price): the price of friendship in gifts, by the same rule a gift raises relations (1.5 a grain unit, 6 a silver, at most 20 a gift). */
@@ -5049,7 +5069,7 @@ wfAncientChatReply=function(id,plan){let t=wfAncientChatReplyBase(id,plan);if(ty
  t=t.replace(/^(The leaders of [^:]+?) answers( with|:)/,"$1 answer$2").replace(/(\. |^)(The leaders of [^.]+?) answers( with|:)/g,"$1$2 answer$3");
  t=t.replace(/our ruler is No single ruler(?: \([^)]*\))?, who has reigned [^.]*\./i,"we have no single ruler: our chiefs and elders decide together.");
  /* G92: the courts and chiefs of the wider world speak as themselves, not as a Sumerian city council; a ruler whose name is uncertain says what the sources hold. */
- if(WF_ANCIENT.polities[id]?.world&&typeof t==="string")t=wfWorldChatWords(id,t);
+ if(typeof t==="string"&&(WF_ANCIENT.polities[id]?.world||["court","chiefs"].includes(wfAncientCourtWord(id))))t=wfWorldChatWords(id,t);
  if(typeof t==="string")t=t.replace(/\bwe is\b/g,"we are").replace(/\bwe has\b/g,"we have");
  return t};
 function wfWorldChatWords(id,t){const folk=WF_ANCIENT.territoryKinds?.[id]==="people"||/^no single ruler/i.test(String(gameState.nations[id]?.government?.leader||"")),body=folk?"the chiefs":"the court",Body=folk?"The chiefs":"The court",v=(sg,pl)=>folk?pl:sg;
@@ -5062,7 +5082,7 @@ function wfWorldChatWords(id,t){const folk=WF_ANCIENT.territoryKinds?.[id]==="pe
   .replace(/The council parts with grain/g,"We part with grain").replace(/the city honours its god\b/g,"our people honour their gods").replace(/the city honours /g,"our people honour ")
   .replace(/the strongest city is/g,"the strongest land is").replace(/every other city/g,"every other land").replace(/Of the other cities,/g,"Of the other lands,")
   .replace(/\bour council (needs|wants|asks)\b/g,(m,w)=>"our "+(folk?"chiefs "+wfWorldVerbPlural(w):"court "+w)).replace(/\b(T|t)he council (\w+)/g,(m,T,w)=>(T==="T"?Body:body)+" "+(folk?(w==="is"?"are":w==="has"?"have":/^(would|will|can|could|may|might|must|should|cannot)$/.test(w)?w:wfWorldVerbPlural(w)):w)).replace(/\bthe council\b/g,body)
-  .replace(/\bour "+wfDefW()+"\b/g,"our defence").replace(/only to a city at least ([\d.]+) times as strong as its walls/g,"only to a power at least $1 times as strong as our defences").replace(/only from a city\b/g,"only from a power")}
+  .replace(/\bour city defence\b/g,"our defence").replace(/only to a city at least ([\d.]+) times as strong as its walls/g,"only to a power at least $1 times as strong as our defences").replace(/only from a city\b/g,"only from a power")}
 function wfAncientAskConfirm(order){const P=gameState.playerNation,c={...order,nationId:P,label:order.label||WF_ANCIENT_ORDERS[order.type]?.label||order.type},err=wfAncientCheckOrder(gameState,P,c,wfAncientQueuedReserved());WFAncientConfirm={order:c,err,effect:err?null:wfAncientOrderEffect(c),panel:gameState.ui.activePanel};renderActivePanel()}
 function wfAncientConfirmHtml(){const x=WFAncientConfirm;if(!x)return "";return `<div class="advisor-note wf-confirm-card" id="wfConfirmCard"><b>${x.err?"Cannot be queued":"Confirm"}: ${escapeText(x.order.label)}</b>${x.err?`<p class="wf-draft-error">${escapeText(x.err)}</p>`:wfAncientEffectHtml(x.effect)}<div class="actiongrid">${x.err?"":'<button id="wfConfirmQuick" class="primary">Confirm order</button>'}<button id="wfCancelQuick">${x.err?"Close":"Cancel"}</button></div></div>`}
 renderActivePanel=function(){wfAncientSyncButtons();
