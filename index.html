@@ -2940,7 +2940,7 @@ WF_SCENARIOS.greece={key:"greece",title:"Peloponnesian War · 431 BCE",blurb:"At
   ["ATH","SPA"],["ATH","CRC"],["ATH","MAC"],["ATH","PER"],["ATH","ODR"],["COR","CRC"],["COR","SYR"],["CRC","SYR"],["SYR","CAR"],["PER","ODR"],["ROM","VEI"],["ROM","CAR"],["VEI","SYR"],["SCY","ODR"],["SCY","ATH"]],
  WF_ANCIENT_ALIASES:{ATH:["athens","athenians","athenian","attica","piraeus"],SPA:["sparta","spartans","spartan","lacedaemon","lacedaemonians","laconia","peloponnese","peloponnesians","peloponnesian"],COR:["corinth","corinthians","corinthian"],
   THE:["thebes","thebans","theban","boeotia","boeotians"],ARG:["argos","argives"],CRC:["corcyra","corcyraeans","kerkyra","corfu"],MAC:["macedon","macedonia","macedonians","aigai"],
-  ODR:["odrysians","odrysian","thrace","thracians","sitalces"],PER:["persia","persians","persian","sardis","great king"],SYR:["syracuse","syracusans"],CAR:["carthage","carthaginians","carthaginian"],ROM:["rome","romans","roman"],VEI:["veii","veientes","etruscans","etruscan","etruria"],SCY:["scythia","scythians","scythian"]},
+  ODR:["odrysians","odrysian","thrace","thracians","sitalces"],PER:["persia","persians","persian","sardis","great king","egypt","egyptians","babylon","babylonia","lydia","medes","media","persian king"],SYR:["syracuse","syracusans"],CAR:["carthage","carthaginians","carthaginian"],ROM:["rome","romans","roman"],VEI:["veii","veientes","etruscans","etruscan","etruria"],SCY:["scythia","scythians","scythian"]},
  WF_ANCIENT_SITES:[
   {id:"MEGARA",name:"Megara",lat:37.985,lon:23.340,side:"end",dy:4,note:"ally of Sparta, under the Athenian trade ban; not a separate power in this game"},
   {id:"PLATAEA",name:"Plataea",lat:38.221,lon:23.274,side:"end",dy:4,note:"ally of Athens, attacked by Thebes in spring 431"},
@@ -3301,10 +3301,10 @@ const WF_ANCIENT_RISKY=["raid_fields","propose_pact","issue_warning","declare_wa
 function wfAncientGoalKind(q){
  const has=re=>re.test(q),out=[];
  if(has(/\b(allies|ally|friends)\b[^.]*\b(help|aid|join|fight|support|assist|rescue)\b|\bcall (on |up )?(our |the |my )?(allies|ally)\b|\b(get|ask|beg|summon|rally|bring in|urge)\b[^.]*\b(allies|ally)\b|\bask [a-z'-]+ (for help|to help|to join|for aid|to march with( us)?|to fight (with|beside) us|to send (its|their) (army|levy|troops|men))\b|\bcall (on |up )?(the |our )?(peloponnesian |delian |boeotian )?(league|confederacy|alliance|symmachy)\b|\b(league|confederacy) to arms\b/))out.push("allies");
- if(has(/\b(win|winning|won|victory|crush|destroy|defeat|conquer|smash|beat|wipe (them |it |him )?out|finish (them|him|it) off|once and for all|all[- ]out|max(imum)? (power|force|strength|effort)|full (force|strength|power|might)|immense|everything we have|every man)\b|\bend (them|you|him|it all|their city)\b|\bfight\b/))out.push("win");
+ if(has(/\b(win|winning|won|victory|crush|destroy|defeat|conquer|avenge|revenge|punish|humble|subdue|subjugate|vanquish|overthrow|smash|beat|wipe (them |it |him )?out|finish (them|him|it) off|once and for all|all[- ]out|max(imum)? (power|force|strength|effort)|full (force|strength|power|might)|immense|everything we have|every man)\b|\bend (them|you|him|it all|their city)\b|\bfight\b/))out.push("win");
  if(has(/\b(prepare|get ready|make ready|gear up|ready ourselves|arm ourselves|ready the city)\b[^.]*\b(war|fight|battle|attack|campaign|conflict)\b|\bprepare for\b[^.]*\b(war|attack)\b/)&&!has(/\bdefend\b/))out.push("prepare");
  if(has(/\b(defend|protect|guard|secure|hold)\b[^.]*\b(city|walls|home|ourselves|us|people|lagash|girsu|gates|homeland|land)\b|\bdefen[cs]e of the city\b|\b(get|be) ready to defend\b|\bdefend\b/))out.push("defend");
- if(has(/\b(expand|extend|enlarge|grow|widen|push( out)?|increase|gain|take more|win more|add to)\b[^.]*\b(borders?|lands?|territor\w*|realm|domain|holdings|frontiers?|boundar\w*|influence|reach|empire|dominion)\b|\bmore land\b|\bconquer (more )?land\b/))out.push("expand");
+ if(has(/\b(expand|extend|enlarge|grow|widen|push( out)?|increase|gain|take more|win more|add to)\b[^.]*\b(borders?|lands?|territor\w*|realm|domain|holdings|frontiers?|boundar\w*|influence|reach|empire|dominion)\b|\bmore land\b|\bconquer (more )?land\b|\b(hegemon\w*|supremacy|dominate|domination|overlords?|leading power|greatest power|most powerful|rule (over )?all)\b/))out.push("expand");
  if(has(/\b(increase|grow|raise|boost|build up|fill|more|bigger|improve|stock up|stockpile|save|store|gather|hoard)\b[^.]*\b(grain|food|stores|storehouses?|granar\w*|barley|reserves?|harvests?)\b|\bstock ?pile\b|\bfill the (granar\w*|storehouses?)\b/))out.push("grain");
  if(has(/\b(grow|improve|boost|strengthen|build up|develop|increase|expand|enrich)\b[^.]*\b(economy|wealth|prosperity|income|riches|commerce|the city's wealth)\b|\b(get|become|make us) (rich|richer|wealthy|prosperous)\b/))out.push("economy");
  if(has(/\b(make friends|befriend|friendship|be friends|win over|court|get closer|closer ties|on good terms|good terms|win the favou?r|friendly with|make peace and friends)\b/))out.push("friends");
@@ -3494,6 +3494,7 @@ function wfAncientChatRephrase(cl,F){
    tribute, demanding land, moving the capital, sending explorers in a direction, and sailing to a land that is not at war with you. */
 const WF_WORLD_GOODS="silk|horses?|jade|furs?|amber|salt|spices?|incense|frankincense|myrrh|ivory|gold|cattle|pottery|wine|olive oil|cloth|textiles?|lacquer|lacquerware|cowries?|shells?|rice|millet|goods|wares|produce";
 function wfWorldPos(id){const A=WF_ANCIENT.polities[id]||{},w=wfWorldEntry(id);return [A.lon??w?.slon??w?.lon,A.lat??w?.slat??w?.lat]}
+const WF_WORLD_GONE=[[/\bwu\b/,"Wu no longer exists. Yue conquered it in 473 BCE, and its lands are now part of Yue."],[/\bchen\b/,"Chen no longer exists. Chu annexed it in 479 BCE."],[/\bcai\b/,"Cai no longer exists. Chu annexed it in 447 BCE."],[/\b(assyria|assyrians|nineveh)\b/,"Assyria fell in 612–609 BCE. Its lands are now part of the Persian Empire."],[/\b(hittites?|hatti)\b/,"The Hittite kingdom fell around 1180 BCE."],[/\b(israel|samaria)\b/,"The kingdom of Israel fell to Assyria in 722 BCE. Judah (Yehud) is now a Persian province."],[/\b(judah|judea|jerusalem|yehud)\b/,"Judah fell to Babylon in 587/586 BCE. Yehud is now a Persian province, part of the Persian Empire."],[/\btroy\b/,"Troy is a legend of the distant past. In 431 BCE only a small town (Ilion) stands there, under Persian rule."]];
 function wfWorldPhrases(q,F,C,sh,t){const P=F.player?.id;if(!P||typeof WFScenarioKey==="undefined"||WFScenarioKey==="sumer")return null;const s=gameState,qq=q.trim();
  if(!t||t===P||!C[t]){for(const [re,id] of (typeof WF_WORLD_REGION_WORDS!=="undefined"?WF_WORLD_REGION_WORDS:[]))if(re.test(qq)&&C[id]&&id!==P){t=id;break}}
  const ok=t&&t!==P&&C[t];
@@ -3503,6 +3504,19 @@ function wfWorldPhrases(q,F,C,sh,t){const P=F.player?.id;if(!P||typeof WFScenari
   return {orders:[{type:"propose_treaty",targetNation:t,treatyType:"trade"}],advice:["Trade in this game is one agreement covering all goods ("+gm[3]+" included): if it is accepted, both sides gain silver every month."]}}
  if(gm&&!ok){const near=Object.keys(C).filter(id=>!C[id].atWar&&wfWorldReachable(P,id)).sort((a,b)=>wfWorldKm(P,a)-wfWorldKm(P,b)).slice(0,3);
   if(near.length)return {question:"Trade "+gm[3]+" with whom? Trade in this game is one agreement covering all goods.",choices:near.map(id=>({label:"Propose trade to "+sh(id),text:"Propose a trade agreement to "+sh(id)}))}}
+ /* G91: lands that no longer exist in 431 BCE are named with what became of them (dates from the sources). */
+ for(const [re,txt] of WF_WORLD_GONE)if(re.test(qq))return {orders:[],advice:["Understood: "+txt]};
+ /* goods sent as a present ("send silk to the Zhou king", "send ivory to the Persian king") are envoys with gifts */
+ if(ok&&!C[t].atWar&&new RegExp("\\b(send|give|offer|present|bring|gift)\\b[^.]*\\b("+WF_WORLD_GOODS+")\\b[^.]*\\bto\\b").test(qq)&&!/\b(gold|silver|money|coin|talents?)\b/.test(qq)&&!wfAncientAmount(q))
+  return {orders:[{type:"improve_relations",targetNation:t}],advice:["Sent as envoys with gifts (1 silver's worth of goods, a game rate)."]};
+ /* the gods and the ancestors: rites and offerings */
+ {const wm=qq.match(/\b(worship|pray to|honou?r|praise|venerate|sacrifice to|make offerings to|offer prayers to)\b\s+(?:the\s+)?([a-zà-ž' -]+)$/);if(wm&&!ok){const what=wm[2].trim(),anc=/\b(memory|ancestors?|forefathers|fathers|dead|tombs?|graves?)\b/.test(what);return {orders:[{type:"custom_action",title:anc?"Honour the ancestors with rites and offerings":"Hold rites and offerings to "+(/^(gods|god|spirits|heaven|sky)$/.test(what)?"the "+what:what.replace(/\b\w/g,c=>c.toUpperCase())),category:"internal",scale:"small"}]}}}
+ /* royal tombs and monuments (Kush still built pyramids at Nuri): counted as temple works */
+ if(/\b(build|raise|erect|construct|make)\b[^.]*\b(pyramids?|tombs?|monuments?|palaces?|statues?|shrines?|steles?|stelae|obelisks?|mounds?|barrows?)\b/.test(qq))
+  return {orders:[{type:"build_temple"}],advice:["Counted as temple works in this game: they raise prestige and stability."]};
+ /* bronze and iron weapons for the levy */
+ if(/\b(forge|make|cast|smith|craft)\b[^.]*\b(swords?|spears?|weapons?|arms|armou?r|bronze|iron|arrows?|halberds?|daggers?|axes)\b/.test(qq))
+  return {orders:[{type:"custom_action",title:"Forge weapons for the levy",category:"military",scale:"small"}]};
  /* G90: a new town grows out of new farmland in this game (Pataliputra began as a fort and village on the Ganges); */
  if(/\b(found|build|establish|settle|plant|start)\b[^.]*\b(new\s+)?(city|town|settlement|colony|village|outpost)\b/.test(qq)&&!/\bcapital\b/.test(qq))
   return {orders:[{type:"build_irrigation"}],advice:["Understood: in this game new towns and villages are part of your farmland, so the order clears and settles new land (farmland +1). Your seat stays where it is (game rule)."]};
