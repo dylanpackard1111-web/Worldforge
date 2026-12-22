@@ -4459,7 +4459,9 @@ function wfAncientAdvisorAnswer(kind,s=gameState){const P=s.playerNation,n=s.nat
  if(kind==="threats"){
   for(const d of s.treaties.filter(t=>t.type==="demand"&&t.status==="proposed"&&t.proposedTo===P))L.push("⚠ "+sh(d.proposedBy)+" demands "+wfAncientDemandText(s,d.terms)+" and threatens war. Answer in Chats.");
   for(const w of wfAncientWarsOf(s,P)){const sc=Math.round(wfAncientWarScore(w,P));L.push("⚠ War with "+w.sides[wfAncientSide(w,P)==="A"?"B":"A"].map(sh).join(", ")+": war score "+(sc>0?"+":"")+sc+".")}
-  const def=wfAncientCityDefence(s,P);for(const t of wfAncientThreats(s,P).slice(0,3))L.push(wfAncientPolityName(t.id)+": levy strength "+wfFmt(t.strength)+" against your city defence "+wfFmt(def)+" (relations "+Math.round(t.rel)+(t.atWar?", at war":"")+")."+(t.strength>def?" It could beat you at your walls.":""));
+  const def=wfAncientCityDefence(s,P);for(const t of wfAncientThreats(s,P).slice(0,3))L.push(wfAncientPolityName(t.id)+": levy strength "+wfFmt(t.strength)+" against your city defence "+wfFmt(def)+" (relations "+Math.round(t.rel)+(t.atWar?", at war":"")+")."+(t.strength>def?" It could beat you at your walls.":"")+(!t.atWar&&typeof wfAncientWarMotive==="function"&&wfAncientWarMotive(s,t.id,P)?" ⚠ It has a reason to fight you: "+wfAncientWarMotive(s,t.id,P).reason+".":""));
+  /* G81: a neighbour with a reason to fight you is a threat even while relations are still neutral (the Rong against Qin). */
+  {const listed=new Set(wfAncientThreats(s,P).slice(0,3).map(t=>t.id));for(const id of wfAncientNeighbours(s,P)){if(listed.has(id)||wfAtWar(s,id,P)||typeof wfAncientWarMotive!=="function")continue;const m=wfAncientWarMotive(s,id,P);if(m)L.push("⚠ "+wfAncientPolityName(id)+(typeof wfWorldPlural==="function"&&wfWorldPlural(id)?" have":" has")+" a reason to fight you: "+(typeof wfWorldPlural==="function"&&wfWorldPlural(id)?m.reason.replace(/^its ruler seeks/,"their chiefs seek").replace(/^its ruler/,"their chiefs"):m.reason)+".")}}
   if(f.beforeHarvest<0)L.push("⚠ Grain runs out about "+Math.max(0,Math.floor(f.cover))+" months from now, before the harvest.");
   if(n.overlord)L.push("You are a tributary of "+sh(n.overlord)+": "+Math.round(wfR.tributeShare*100)+"% of each harvest goes to it.");
   if(e.blockaded)L.push("⚠ "+sh(e.blockadedBy)+" is blockading the city.");
@@ -4471,16 +4473,16 @@ function wfAncientAdvisorAnswer(kind,s=gameState){const P=s.playerNation,n=s.nat
 /* M32: "What does Umma want?" Read from the game's own figures and rules; words only, nothing here changes a number. */
 function wfAncientAdvisorRival(id,s=gameState){const P=s.playerNation,n=s.nations[id],sh=wfShort,L=[];if(!n||id===P)return {title:"Rivals",lines:["Name another city and I will tell you what I know of it."]};
  const att=wfAncientAttitude(s,id),pw=wfAncientPersonaWhy(s,id),ne=n.economy,f=wfAncientForecast(s,id);
- L.push(n.name+" is "+(att?att.word:"neutral")+"."+(pw?" "+wfAncientCap(pw)+".":""));
- L.push("Its relations with you: "+Math.round(wfRel(s,id,P))+"; yours with it: "+Math.round(wfRel(s,P,id))+".");
+ const pl=typeof wfWorldPlural==="function"&&wfWorldPlural(id);L.push(n.name+(pl?" are ":" is ")+(att?att.word:"neutral")+"."+(pw?" "+wfAncientCap(pw)+".":""));
+ L.push((pl?"Their":"Its")+" relations with you: "+Math.round(wfRel(s,id,P))+(pl?"; yours with them: ":"; yours with it: ")+Math.round(wfRel(s,P,id))+".");
  const g=wfAncientGrievance(s,id,P);if(g)L.push("It holds a grievance against you ("+g.reason+") for about "+Math.max(1,g.untilTurn-s.date.turn)+" more months.");
  for(const d of s.treaties.filter(t=>t.type==="demand"&&t.status==="proposed"&&t.proposedBy===id&&t.proposedTo===P))L.push("⚠ It demands "+wfAncientDemandText(s,d.terms)+" from you and threatens war. Answer in Chats.");
  for(const fl of Object.values(WF_ANCIENT_FIELDS).filter(x=>x.claimants.includes(id)&&x.claimants.includes(P))){const h=s.borderFields?.[fl.id]?.holder;L.push("It claims the "+fl.title+(h===P?", which you hold.":h===id?", and holds them now.":"."))}
  if(wfAtWar(s,id,P)){const w=wfAncientWarOf(s,id,P);L.push("⚠ You are at war (your war score "+Math.round(wfAncientWarScore(w,P))+"). Peace terms decide what it gives up.")}
- else{const m=wfAncientWarMotive(s,id,P);if(m)L.push("⚠ It has a reason to fight you: "+m.reason+".")}
+ else{const m=wfAncientWarMotive(s,id,P);if(m)L.push((pl?"⚠ They have":"⚠ It has")+" a reason to fight you: "+(pl?m.reason.replace(/^its ruler seeks/,"their chiefs seek").replace(/^its ruler/,"their chiefs"):m.reason)+".")}
  const others=(n.diplomacy.atWarWith||[]).filter(x=>x!==P);if(others.length)L.push("It is at war with "+others.map(sh).join(", ")+".");
  if(n.overlord)L.push("It pays tribute to "+sh(n.overlord)+".");
- L.push("Its levy strength is "+wfFmt(wfAncientFieldPower(s,id,{}))+" against your city defence of "+wfFmt(wfAncientCityDefence(s,P))+". Its stores: "+wfFmt(ne.grain)+" grain, about "+wfFmt(f.cover)+" months"+(f.beforeHarvest<0?", not enough to reach the harvest.":"."));
+ L.push((pl?"Their":"Its")+" levy strength is "+wfFmt(wfAncientFieldPower(s,id,{}))+" against your city defence of "+wfFmt(wfAncientCityDefence(s,P))+". Its stores: "+wfFmt(ne.grain)+" grain, about "+wfFmt(f.cover)+" months"+(f.beforeHarvest<0?", not enough to reach the harvest.":"."));
  if(!wfAtWar(s,id,P))L.push("Gifts of grain or silver, envoys (1 silver) and a trade agreement raise relations; "+(wfAllied(s,id,P)?"you are already allies.":"an alliance needs relations of 25 or more."));
  return {title:"What "+sh(id)+" wants",lines:L}}
 /* For a question that names an order ("Should I build canals?"), say what it costs and whether the game's rules allow it now. */
@@ -4493,9 +4495,13 @@ function wfAncientAdvisorJudge(entry,orders,text){const fin=[];for(const o of or
  if(checked.some(x=>!x.err)){entry.suggest=checked.filter(x=>!x.err).map(x=>x.order.label);entry.text=text}}
 function wfAncientAdvisorPush(entry){const u=gameState.ui;u.advisorLog=(Array.isArray(u.advisorLog)?u.advisorLog:[]).concat(entry).slice(-6);persist();renderActivePanel();setTimeout(()=>{const l=document.querySelector(".wf-adv-log");if(l)l.scrollTop=l.scrollHeight},30)}
 async function wfAncientAdvisorAsk(text){text=String(text||"").trim().slice(0,400);if(!text)return;const q=wfAncientNorm(text);
- const rid=wfAncientFindTargetF(" "+q+" ",wfAncientFacts(gameState)),aboutCity=rid&&rid!==gameState.playerNation&&/\b(want|wants|think|thinks|feel|feels|like|likes|plan|plans|planning|up to|about|need|needs|after|intend|intends|threat|danger|trust|friend|enemy|doing)\b/.test(q);
+ const rid=wfAncientFindTargetF(" "+q+" ",wfAncientFacts(gameState)),aboutCity=rid&&rid!==gameState.playerNation&&/\b(want|wants|think|thinks|feel|feels|like|likes|plan|plans|planning|up to|about|need|needs|after|intend|intends|threat|danger|dangerous|trust|friend|enemy|doing|strong|stronger|strength|powerful|weak|weaker|big|army|levy|who|whom|where|tell me|rules?|ruler|king|leader)\b/.test(q);
  const kind=aboutCity?"rival:"+rid:/\b(threats?|danger|dangers|enemy|enemies|attack|safe|worried|fear)\b/.test(q)?"threats":/\b(advice|advise|should|strategy|plan|next|what to do|help)\b/.test(q)?"advice":/\b(summary|summarise|summarize|how are we|state|lay of the land|overview|status)\b/.test(q)?"summary":null;
  const c=wfAncientAISettings();let entry={q:text,...wfAncientAdvisorAnswer(kind||"summary")};
+ /* G81: a land you have not met ("Where is India?", "Tell me about the Celts") gets what your court could know of it, not a summary of your own state. */
+ if(!aboutCity&&typeof wfWorldFarTarget==="function"&&typeof WFScenarioKey!=="undefined"&&WFScenarioKey!=="sumer"){const fid=wfWorldFarTarget(" "+q+" ");if(fid){const w=wfWorldEntry(fid),P=gameState.playerNation,rn=WF_ANCIENT.worldRegions?.[w.region]||"",pn=wfAncientPolityName(P);
+  const reach=wfWorldReachable(P,fid),m=Math.max(2,Math.ceil(wfWorldKm(P,fid)*1.3/750));
+  entry={q:text,title:w.name,lines:[w.name+" ("+rn+"): "+(w.kind==="people"?"peoples without a single state":"a state")+(w.leader?"; "+w.leader:"")+".",...(w.note?[w.note]:[]),reach?pn+" has no contact with "+(wfWorldPlural(fid)?"them":"it")+" yet. Envoys would travel "+wfWorldRoute(P,fid)+": about "+m+" months each way (a game estimate).":"It lies across the ocean: no ship or caravan of this age could reach it from "+pn+"."],ask:reach?["Send envoys to open contact with "+w.name]:[]}}}
  /* M65: "how can we get more silver / grain / stability / timber / copper?" lists the ways the rules allow, with figures. */
  {const res=!aboutCity&&/\b(more|get|gain|earn|increase|raise|boost|find|need|short of|low on)\b/.test(q)&&(q.match(/\b(silver|grain|food|stability|timber|wood|copper|metal|levy|soldiers|men)\b/)||[])[1];
   if(res){const S=gameState,P=S.playerNation,e=S.nations[P].economy,F=wfAncientFacts(S),C=F.cities,sh=id=>C[id].name.replace(/ (City-State|Polity|Settlement)$/,""),friend=Object.keys(C).filter(id=>!C[id].atWar&&!C[id].trade).sort((a,b)=>C[b].relations-C[a].relations||a.localeCompare(b))[0],L=[];let ask=[];
