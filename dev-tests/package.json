@@ -8,7 +8,7 @@
     "test:all": "npm run test:regression && npm run test:worker && npm run test:milestones",
     "test:regression": "node wf_regression_test.js ../index.html \"iPhone 13\" ci",
     "test:worker": "node wf_worker_test.mjs ../index.html \"iPhone 13\"",
-    "test:milestones": "npm run test:g40 && npm run test:g41 && npm run test:g42 && npm run test:g43 && npm run test:g51 && npm run test:g52 && npm run test:g53 && npm run test:g54 && npm run test:g55 && npm run test:g56 && npm run test:g57 && npm run test:g59 && npm run test:g60 && npm run test:g61 && npm run test:g62 && npm run test:g63 && npm run test:g64 && npm run test:g65 && npm run test:g66 && npm run test:g67 && npm run test:g68 && npm run test:g69 && npm run test:g70 && npm run test:g71 && npm run test:g72 && npm run test:g73 && npm run test:g74 && npm run test:g75 && npm run test:g76 && npm run test:g77 && npm run test:g78 && npm run test:g79 && npm run test:g80 && npm run test:g81 && npm run test:g82 && npm run test:g83 && npm run test:g84 && npm run test:g85 && npm run test:g86 && npm run test:g87 && npm run test:g88 && npm run test:g89 && npm run test:g90 && npm run test:g91 && npm run test:g92 && npm run test:g93 && npm run test:g94 && npm run test:g95 && npm run test:g96 && npm run test:g97 && npm run test:g98 && npm run test:g99 && npm run test:g100",
+    "test:milestones": "npm run test:g40 && npm run test:g41 && npm run test:g42 && npm run test:g43 && npm run test:g51 && npm run test:g52 && npm run test:g53 && npm run test:g54 && npm run test:g55 && npm run test:g56 && npm run test:g57 && npm run test:g59 && npm run test:g60 && npm run test:g61 && npm run test:g62 && npm run test:g63 && npm run test:g64 && npm run test:g65 && npm run test:g66 && npm run test:g67 && npm run test:g68 && npm run test:g69 && npm run test:g70 && npm run test:g71 && npm run test:g72 && npm run test:g73 && npm run test:g74 && npm run test:g75 && npm run test:g76 && npm run test:g77 && npm run test:g78 && npm run test:g79 && npm run test:g80 && npm run test:g81 && npm run test:g82 && npm run test:g83 && npm run test:g84 && npm run test:g85 && npm run test:g86 && npm run test:g87 && npm run test:g88 && npm run test:g89 && npm run test:g90 && npm run test:g91 && npm run test:g92 && npm run test:g93 && npm run test:g94 && npm run test:g95 && npm run test:g96 && npm run test:g97 && npm run test:g98 && npm run test:g99 && npm run test:g100 && npm run test:g101",
     "test:g40": "node wf_g40_test.js ../index.html \"iPhone 13\"",
     "test:g41": "node wf_g41_test.js ../index.html \"iPhone 13\"",
     "test:g42": "node wf_g42_test.js ../index.html \"iPhone 13\"",
@@ -61,7 +61,8 @@
     "test:g97": "node wf_g97_test.js ../index.html \"iPhone 13\"",
     "test:g98": "node wf_g98_test.js ../index.html \"iPhone 13\"",
     "test:g99": "node wf_g99_test.js ../index.html \"iPhone 13\"",
-    "test:g100": "node wf_g100_test.js ../index.html \"iPhone 13\""
+    "test:g100": "node wf_g100_test.js ../index.html \"iPhone 13\"",
+    "test:g101": "node wf_g101_test.js ../index.html \"iPhone 13\""
   },
   "devDependencies": {
     "playwright": "1.57.0"
