@@ -21,7 +21,8 @@ const KEY='worldforge-country-1914';
  ok(src.length<1.25*1024*1024,'file is under 1.25 MB (single file, still quick to load on a phone; cap raised in M71 as the user chose before)',(src.length/1024).toFixed(0)+' KB');
  const stripped=src.split(KEY).join('');
  ok(!/1914/.test(stripped),'no "1914" left except the kept save key',(stripped.match(/.{0,40}1914.{0,40}/)||[''])[0]);
- for(const w of ['George V','PLAYABLE','MAJOR','Cliopatria','FEATURE_FLAGS','July Crisis','Natural Earth','admin1Features','WF_OFFLINE_GEO_COUNTRIES'])ok(!src.includes(w),'no "'+w+'" in the file');
+ /* G66: Cliopatria (Seshat, CC BY 4.0) is now used, with credit, for the world of 431 BCE outside the main powers. */
+for(const w of ['George V','PLAYABLE','MAJOR','FEATURE_FLAGS','July Crisis','Natural Earth','admin1Features','WF_OFFLINE_GEO_COUNTRIES'])ok(!src.includes(w),'no "'+w+'" in the file');
  ok((src.match(/window\.WF_TERRAIN_IMAGE=/g)||[]).length===1,'terrain image embedded once');
  for(const k of ['"worldforge-country-1914"','"worldforge-recovery-v6"','"worldforge-slot-"','"WorldForgeVerticalSlice"'])ok(src.includes(k),'save name kept: '+k);
  ok(!/gpt-5\.4-nano/.test(src),'gpt-5.4-nano no longer suggested');

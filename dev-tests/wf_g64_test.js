@@ -19,8 +19,8 @@ const r=await p.evaluate(async(places)=>{localStorage.clear();wfAncientUseScenar
  wfAncientUseScenario('sumer');out._sumer=!!WF_ANCIENT.territories||!!WF_ANCIENT.territoryNote;return out},places);
 for(const [n,[,,own]] of Object.entries(places))ok(own?r[n].includes(own)&&r[n].length===1:r[n].length===0,`${n} → ${r[n].join(',')||'unshaded'}${own?'':' (expected unshaded)'}`,JSON.stringify(r[n]));
 ok(!r._nearMelos.length,'nothing is drawn over Melos',JSON.stringify(r._nearMelos));
-ok(/Thucydides 2\.9/.test(r._note)&&/Melos and Thera/.test(r._note),'the territory note cites Thucydides 2.9 and names Melos and Thera',r._note);
-ok(!r._key||/Melos and Thera/.test(r._key),'the open map key shows the note',r._key.slice(0,300));
+ok(/Thucydides 2\.9/.test(r._note)&&/Melos(,| and) Thera/.test(r._note),'the territory note cites Thucydides 2.9 and names Melos and Thera',r._note);
+ok(!r._key||/Melos(,| and) Thera/.test(r._key),'the open map key shows the note',r._key.slice(0,300));
 ok(!r._sumer,'Sumer has no territories or territory note');
 ok(!errs.length,'no page errors',errs.join(' | '));
 await b.close();console.log(`\nG64 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
