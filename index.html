@@ -2845,6 +2845,11 @@ WF_SCENARIOS.greece={key:"greece",title:"Peloponnesian War · 431 BCE",blurb:"At
   history:[
    {id:"plague430",year:-430,month:4,target:"ATH",kind:"plague",loss:0.08,months:18,stability:8,headline:"Plague breaks out in Athens",
     text:"Early in the summer of 430, soon after the Peloponnesians invade Attica again, a plague breaks out in Athens, crowded with country people behind the walls (Thucydides 2.47–54)."},
+   /* G87: the plague comes back in the winter of 427/6, and the earthquakes of 426 (Thucydides 3.87, 3.89). Loss and stability are game estimates. */
+   {id:"plague427",year:-427,month:11,target:"ATH",kind:"plague",loss:0.04,months:12,stability:4,headline:"The plague returns to Athens",
+    text:"In the winter of 427/6 the plague attacks Athens a second time and lasts about a year. Over both outbreaks Thucydides counts no fewer than 4,400 hoplites and 300 cavalry dead, and countless others. Earthquakes strike Athens, Euboea and Boeotia at the same time (Thucydides 3.87)."},
+   {id:"quakes426",year:-426,month:4,target:"SPA",kind:"news",notPlayer:["SPA"],involved:["ATH"],headline:"Earthquakes turn the Peloponnesians back",
+    text:"The Peloponnesians under King Agis march as far as the Isthmus to invade Attica, but many earthquakes turn them back. That summer the sea floods Orobiae in Euboea and the island of Atalanta (Thucydides 3.89)."},
    {id:"pericles429",year:-429,month:8,target:"ATH",kind:"leader",leader:"No single ruler (assembly and elected generals)",headline:"Pericles dies",
     text:"Pericles dies in the autumn of 429, two years and six months after the war began (Thucydides 2.65), after a long illness in the time of the plague (Plutarch, Pericles 38). Athens is led by its assembly and generals."},
    /* G9: more of the war's real events (Thucydides). Each fires only while the world still fits; months are game readings of his seasons. */
@@ -4797,7 +4802,7 @@ function wfAncientIdeas(s=gameState){const P=s.playerNation,n=s.nations[P];if(!n
  if(f.canalsShort||e.irrigation<4)mk(wfW("irrBtn"),{type:"build_irrigation"});
  if(f.monthsToHarvest<=4)mk("Organise field work",{type:"improve_harvest"});
  if(n.stats.stability<55)mk("Build temple works",{type:"build_temple"});
- if(!wars.length){const trade=wfAncientActiveTradePartners(s,P),cand=others.filter(id=>!trade.includes(id)&&!wfAtWar(s,P,id)&&!s.nations[id].governedBy).sort((a,b)=>wfRel(s,P,b)-wfRel(s,P,a));if(cand[0])mk("Propose trade with "+wfShort(cand[0]),{type:"propose_treaty",targetNation:cand[0],treatyType:"trade"});
+ if(!wars.length){const trade=wfAncientActiveTradePartners(s,P),far=id=>WF_ANCIENT.polities[P]?.world&&typeof wfWorldKm==="function"&&wfWorldKm(P,id)>1600?1:0,cand=others.filter(id=>!trade.includes(id)&&!wfAtWar(s,P,id)&&!s.nations[id].governedBy).sort((a,b)=>far(a)-far(b)||wfRel(s,P,b)-wfRel(s,P,a)); /* G87: a world player is first offered trade with a near land (Kush: Persia or D'mt, not Athens) */for(const c of cand.slice(0,6)){const k=out.length;mk("Propose trade with "+wfShort(c),{type:"propose_treaty",targetNation:c,treatyType:"trade"});if(out.length>k||out.length>=4)break}
   const cool=others.filter(id=>!wfAtWar(s,P,id)&&wfRel(s,P,id)<0).sort((a,b)=>wfRel(s,P,a)-wfRel(s,P,b));if(cool[0])mk("Send gifts to "+wfShort(cool[0]),{type:"improve_relations",targetNation:cool[0]})}
  mk(WF_ANCIENT.territoryKinds?.[P]==="people"?"Strengthen the hillforts and strongholds":"Strengthen the city walls",{type:"fortify_city"});mk(wfW("irrBtn"),{type:"build_irrigation"});mk("Build temple works",{type:"build_temple"});
  return out}
