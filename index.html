@@ -2625,6 +2625,11 @@ function wfAncientHistoryTag(o){const t=String(o?.title||"").toLowerCase();
  if(typeof WFScenarioKey!=="undefined"&&WFScenarioKey==="greece"){
   /* G120: outside the Greek cities the Greek examples (Delphi, the Parthenon, the Panathenaia) do not fit: a general note instead. */
   if(!["ATH","SPA","COR","THE","ARG","CRC","SYR"].includes(gameState?.playerNation)){
+   /* G135: what the sources say about Persian roads, satraps and royal residences. */
+   if(gameState?.playerNation==="PER"){
+    if(/\broads?\b/.test(t))return {attested:true,text:"Attested for this period: the Royal Road ran from Sardis to Susa with royal stations along it (Herodotus 5.52\u201354). This particular work is a game choice."};
+    if(/\bsatraps?\b/.test(t))return {attested:true,text:"Attested for this period: the King ruled his provinces through satraps; in these years the satrap at Sardis was Pissuthnes (Thucydides 1.115, 3.31)."};
+    if(/\bhold court\b/.test(t))return {attested:true,text:"Attested for this period: the Achaemenid kings had palaces at several royal seats; Darius I's inscriptions describe his building at Susa and Persepolis."}}
    if(/\b(festival|offerings?|sacrifices?|procession|prayers?|libations?|rites?|rituals?|ceremon(y|ies)|oracle|diviners?)\b/.test(t))return {attested:false,text:"Game action: rites, offerings and festivals were part of life in every land of this age; this particular one is a game choice."};
    if(/\b(temples?|shrines?|dedicat\w*|statues?|votive|foundation)\b/.test(t))return {attested:false,text:"Game action: shrines and holy places were built and endowed in many lands of this age; this particular work is a game choice."};
    return {attested:false,text:"Game action: not attested for this period."}}
@@ -2724,7 +2729,7 @@ function wfAncientCreativeClause(q,F,ctx){
  if(has(/\b(train|drill|teach|exercise)\b[^.]*\b(archers?|spearmen|slingers?|phalanx|shield ?wall|legions?|legionaries|hoplites|soldiers|troops|warriors|infantry|cavalry|horsemen|army|armies|men|levy|militia|recruits|swordsmen|bowmen|crossbowmen|axemen|riders)\b|\b(archers?|slingers?)\b/)&&!has(/\b(raise|recruit|muster|conscript|enlist|call up|levy of|hire)\b/))return add({title:"Drill the levy",category:"military",scale:scale||"small"});
  if(has(/\b(weapons?|spears?|axes?|helmets?|shields?|armou?r)\b/)&&has(/\b(make|forge|cast|craft|arm|equip|build|produce)\b/))return add({title:"Arm the levy",category:"military"});
  if(has(/\b(heir|successor|crown (my|our) (son|daughter)|name (my|our) (son|daughter))\b/))return add({title:"Name an heir",category:"internal",scale:scale||"small"});
- if(has(/\b(appoint|name|choose|install)\b[^.]*\b(governor|officials?|overseer|steward|minister|ministers|scribe|chancellor|chief minister|prime minister|vizier|counsellors?|councillors?|treasurer|magistrates?|judges?)\b/))return add({title:"Appoint officials",category:"internal",scale:scale||"small"});
+ if(has(/\b(appoint|name|choose|install|replace)\b[^.]*\b(governors?|officials?|overseer|steward|minister|ministers|scribe|chancellor|chief minister|prime minister|vizier|counsellors?|councillors?|treasurer|magistrates?|judges?|satraps?)\b/))return add({title:has(/\bsatraps?\b/)?"Appoint a new satrap":"Appoint officials",category:"internal",scale:scale||"small"});
  if(has(/\b(corrupt\w*|abuses?|inspect (the )?officials|investigat\w*|audit)\b/))return add({title:"Curb the officials' abuses",category:"internal"});
  if(has(/\b(execute|punish|arrest|imprison|exile|banish)\b[^.]*\b(traitors?|rebels?|plotters?|conspirators?|criminals?|thieves|wrongdoers?)\b/))return add({title:"Punish wrongdoers",category:"internal",scale:scale||"small"});
  if(has(/\b(drain|reclaim)\b[^.]*\b(marsh|marshes|swamps?|wetlands?|reed ?beds?)\b/))return add({title:"Reclaim marsh land",category:"economy",scale:scale||"large"});
@@ -3792,6 +3797,11 @@ function wfWorldPhrases(q,F,C,sh,t){const P=F.player?.id;if(!P||typeof WFScenari
  /* G90: a new town grows out of new farmland in this game (Pataliputra began as a fort and village on the Ganges); */
  if(/\b(found|build|establish|settle|plant|start)\b[^.]*\b(new\s+)?(city|town|settlement|colony|village|outpost)\b/.test(qq)&&!/\b(capital|moat|moated|walled|fortified|palisaded|ditched)\b/.test(qq))
   return {orders:[{type:"build_irrigation"}],advice:["Understood: in this game new towns and villages are part of your farmland, so the order clears and settles new land (farmland +1). Your seat stays where it is (game rule)."]};
+ /* G135: holding court at a royal seat; the canal from the Nile to the Red Sea (already dug in 431 BCE). */
+ if(/\bhold(ing)? (a |royal |his |our |my )?(court|audiences?|durbar)\b/.test(qq)){const pm=qq.match(/\b(?:at|in) ([a-z][a-z' -]{2,24})$/),pl=pm&&!tGiven?pm[1].replace(/\b[a-z]/g,c=>c.toUpperCase()):"";return {orders:[{type:"custom_action",title:"Hold court"+(pl?" at "+pl:""),category:"internal",scale:"small"}]}}
+ if(/\bred sea\b/.test(qq)&&/\b(canals?|channel|cut|dig|digging)\b/.test(qq)){const n="the canal from the Nile to the Red Sea already exists: Herodotus says Necho began it (2.158), and Darius I's stelae at Suez say he finished it.";
+  if(P==="PER")return {orders:[{type:"build_irrigation"}],advice:["Understood: "+n+" In this game the order is read as clearing and repairing canals: farmland +1."]};
+  return {orders:[],advice:["Understood: "+n+" It lies in Egypt, which belongs to the Persian king in 431 BCE."]}}
  /* G128: coins, crews, exile, famous buildings, settlers, and "the Greeks" as a group. */
  if(/\b(mint|strike|coin|issue)\b[^.]*\b(coins?|money|owls|silver|currency)\b/.test(qq))return {orders:[],advice:["Understood: silver in this game is already counted as coin, so minting does not add any (game rule). Silver comes from trade, tribute, mines and selling grain."]};
  if(/\b(pay|feed|hire)\b[^.]*\b(rowers|crews?|sailors|oarsmen)\b/.test(qq))return {orders:[],advice:["Understood: crews are paid from your silver every month as the fleet's upkeep (game rule). "+(wfAncientFleets()?"To add ships, say \"build warships\".":"")]};
@@ -3987,6 +3997,18 @@ function wfAncientGreekPhrases(q,F,C,sh){const P=F.player?.id,t=wfAncientFindTar
   if(foe&&tw.includes(foe))return {question:sh(t)+" is at war with "+sh(foe)+". Helping it with the levy means war with "+sh(foe)+". What should we do?",choices:[{label:"Declare war on "+sh(foe),text:"Declare war on "+sh(foe)},{label:"Send "+sh(t)+" 5 grain",text:"Send 5 grain to "+sh(t)},{label:"Ask the advisor",text:"Should we join "+sh(t)+"'s war against "+sh(foe)+"?"}]};
   if(foe)return {orders:[{type:"issue_warning",targetNation:foe,protects:t}],advice:["A warning tells "+sh(foe)+" that an attack on "+sh(t)+" means war with you."]};
   return {orders:[],advice:["Understood: no one is threatening "+sh(t)+" now. To guard it, warn a named rival away (\u201cwarn X away from "+sh(t)+"\u201d)."]}}
+ /* G135: "help Sparta" when Sparta is not your ally: ask how (a gift, an alliance, envoys, or war on its enemy). Grain, silver and ships keep their own rules. */
+ const hv=t&&t!==P&&C[t]&&!C[t].allied?q.trim().match(/^(?:we\s+(?:will|shall|should|must)\s+|let us\s+)?(?:help|aid|support|back|assist|side with|stand with|protect|defend)\s+(?:the\s+)?(.+)$/):null;
+ if(hv&&(C[t].aliases||[]).some(a=>a&&hv[1].startsWith(String(a).toLowerCase()))&&!/\b(ask|request|beg|call on|call upon|appeal to|urge|get|persuade|convince|refuse|never|not|don't|won't)\b/.test(q)&&!/\b(grain|food|silver|gold|money|gifts?|ships?|fleet|triremes?|harvest)\b/.test(q)){
+  if(C[t].atWar)return {question:"You are at war with "+sh(t)+". Helping it starts with peace. What should we do?",choices:[{label:"Offer peace to "+sh(t),text:"Make peace with "+sh(t)},{label:"Ask the advisor",text:"Should we make peace with "+sh(t)+"?"}]};
+  const tn=gameState.nations?.[t],named=wfAncientFindTargetF(q.replace(new RegExp("(^|[^a-z-])("+(C[t].aliases||[]).join("|")+")(?![a-z-])","g")," "),F),tw=tn?.diplomacy?.atWarWith||[];
+  /* M58: "help Ur against Umma" while Ur fights Umma names the war to join: the older join rule answers it. */
+  if(named&&named!==P&&named!==t&&tw.includes(named))return null;
+  const foe=tw.find(x=>C[x]&&x!==P)||null;
+  const note=WFScenarioKey==="greece"&&P==="PER"&&t==="SPA"?" (In history, Persian money reached Sparta from 412 BCE, when the satraps Tissaphernes and Pharnabazus courted it: Thucydides 8.5, 8.18.)":"";
+  const ch=[{label:"Send "+sh(t)+" 5 silver",text:"Send 5 silver to "+sh(t)},{label:"Propose an alliance with "+sh(t),text:"Propose an alliance with "+sh(t)}];
+  if(foe&&!C[foe].allied)ch.push({label:"Declare war on "+sh(foe),text:"Declare war on "+sh(foe)});else ch.push({label:"Send envoys to "+sh(t),text:"Make friends with "+sh(t)});
+  return {question:sh(t)+" is not your ally"+(foe?" and is at war with "+sh(foe):"")+". How should we help it?"+note,choices:ch}}
  /* G57: "demand Athens free Aegina", "tell Athens to lift the siege of Potidaea": an ultimatum about a town that is not a power in this game. */
  if(t&&t!==P&&C[t]&&/\b(demand|insist|require|tell|order)\b/.test(q)&&/\b(free|liberate|leave|let go|give up|lift|end|repeal|revoke|withdraw|evacuate|release|independen\w*|autonom\w*)\b/.test(q)&&!/\b(grain|silver|tribute|gold|money|captives|prisoners)\b/.test(q)){
   return {question:"Sparta sent demands like this in 432 (lift the siege of Potidaea, leave Aegina independent, repeal the Megarian decree: Thucydides 1.139). In this game such towns are not separate powers, so an ultimatum is a threat of war, not an order "+sh(t)+" can carry out. What should we do?",choices:[C[t].atWar?{label:"Offer "+sh(t)+" peace",text:"Offer "+sh(t)+" peace"}:{label:"Declare war on "+sh(t),text:"Declare war on "+sh(t)},{label:"Demand tribute from "+sh(t),text:"Demand tribute from "+sh(t)},{label:"Warn "+sh(t)+" to keep away",text:"Warn "+sh(t)+" to keep away"}]}}
@@ -5234,7 +5256,11 @@ function wfAncientFoeText(text,where){const s=gameState,P=s?.playerNation;if(!P|
  const q=" "+wfAncientNorm(text)+" ";if(!/\b(them|their|they|theirs|the enemy|our enemy|the foe|our foe|the enemy's|the foe's)\b/.test(q))return text;const F=wfAncientFacts(s);if(wfAncientFindTargetF(q,F))return text;
  const foe=wars.length===1?wars[0]:(F.mainFoe&&wars.includes(F.mainFoe)?F.mainFoe:null);if(!foe)return text;const nm=wfShort(foe); /* with several enemies, the leader of the other side in your oldest war (G55) */
  return String(text).replace(/\b(the|our) (enemy|foe)'s\b/gi,nm+"'s").replace(/\b(the|our) (enemy|foe)\b/gi,nm).replace(/\btheirs\b/gi,nm+"'s").replace(/\btheir\b/gi,nm+"'s").replace(/\bthem\b/gi,nm).replace(/\bthey\b/gi,nm)}
-async function wfAncientMakePlan(text,where){const p=await wfAncientMakePlanRaw(wfAncientFoeText(wfWorldPhoenicianText(text),where),where);if(p)p.text=text;if(p&&typeof p.question==="string"&&WFScenarioKey!=="sumer")p.question=p.question.replace(/\b([Ww])hich city\b/g,(m,w)=>w+"hich land");
+/* G135: "order the satrap of Sardis to help Sparta", "tell our general to march on Athens": your own officers carry out your orders, so the words after "to" are the order.
+   A named foreign land after "of" ("tell the general of Athens to ...") is left alone. */
+function wfWorldOrderThrough(text,where){if(where!=="actions")return text;const m=String(text||"").match(/^\s*(?:order|tell|command|instruct|have|get)\s+(?:the|our|my)\s+(?:satraps?|governors?|generals?|commanders?|officers?|captains?|admirals?|marshals?)(?:\s+(?:of|at|in)\s+([a-z][a-z' -]{1,30}?))?\s+to\s+(.{3,})$/i);if(!m)return text;
+ if(m[1]){const F=wfAncientFacts(gameState),id=wfAncientFindTargetF(wfAncientNorm(m[1]),F);if(id&&id!==gameState.playerNation)return text}return m[2]}
+async function wfAncientMakePlan(text,where){const p=await wfAncientMakePlanRaw(wfAncientFoeText(wfWorldPhoenicianText(wfWorldOrderThrough(text,where)),where),where);if(p)p.text=text;if(p&&typeof p.question==="string"&&WFScenarioKey!=="sumer")p.question=p.question.replace(/\b([Ww])hich city\b/g,(m,w)=>w+"hich land");
  if(p&&!p.orders.length&&!(p.advice||[]).some(a=>/^Understood:/.test(a))&&(!p.question||/^I couldn't turn that into an order/.test(p.question)||/ (with|to) which land\?$/.test(p.question))){const u=wfWorldUnknownTarget(text);if(u){p.question=u.question;p.choices=u.choices;p.notUnderstood=[]}}return p}
 /* G115: when nothing else read it, a raid or attack on a name that is not on this game's map asks which land you mean, nearest first. */
 function wfWorldUnknownTarget(text){if(typeof WFScenarioKey==="undefined"||WFScenarioKey==="sumer")return null;const s=gameState,P=s.playerNation;if(!s.nations?.[P])return null;
