@@ -36,5 +36,7 @@ ok(g.a<100&&!g.nm,'tributaries inherited from Philip do not count as your own co
 const w1=await p.evaluate(()=>{wfT('greece','ATH');return {n:WFAncientIds.length,per:wfAncientPolityName('PER'),year:gameState.date.year,sites:JSON.stringify(WF_ANCIENT.towns||WF_ANCIENT.sites||[]).length,mag:!!gameState.nations.MAG}});
 ok(JSON.stringify(w0)===JSON.stringify(w1),'431 BCE is unchanged after playing 336 BCE',JSON.stringify([w0,w1]));
 ok(await p.evaluate(()=>{wfT('sumer','LAG');return WFAncientIds.length===9}),'and Sumer still has its nine cities');
+r=await p.evaluate(()=>{wfT('alexander','PER');const m=document.querySelector('#wfSumerMarker').getAttribute('transform').match(/[\d.]+/g).map(Number),a=project(23.7,38),q=project(28,38);return {d:Math.hypot(m[0]-a[0],m[1]-a[1]),u:Math.hypot(q[0]-a[0],q[1]-a[1]),t:document.querySelector('#wfSumerMarker .sumer-sub').textContent}});
+ok(r.d<r.u&&r.t==='13 powers','far out, the Greece marker stands in Greece',JSON.stringify(r));
 ok(fs.statSync(idx).size<1434*1024,'the page stays under its size limit');
 ok(!errs.length,'no page errors',errs.join('; '));console.log(`${pass} passed, ${fail} failed`);await b.close();process.exit(fail?1:0)})();
