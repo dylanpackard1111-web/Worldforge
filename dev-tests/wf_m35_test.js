@@ -11,7 +11,7 @@ ok(r.d&&!r.open&&r.sum==='ⓘ How orders work'&&r.vis===0,'Actions: the long exp
 ok(r.conf===true,'Actions: no greyed-out Confirm button before there is a plan');
 await p.click('details.wf-howto>summary');r=await p.evaluate(()=>{const d=document.querySelector('details.wf-howto');return {open:d.open,txt:d.innerText}});ok(r.open&&/Every order is checked by the game's rules/.test(r.txt),'tapping it shows the explanation',JSON.stringify(r).slice(0,160));
 await p.fill('#ancientPrompt','dig new canals');await p.click('#ancientTranslate');await p.waitForTimeout(300);r=await p.evaluate(()=>({h:$('ancientConfirm').hidden,d:$('ancientConfirm').disabled,t:$('ancientConfirm').textContent}));ok(!r.h&&!r.d&&/Confirm plan \(1 order\)/.test(r.t),'with a plan the Confirm button is back',JSON.stringify(r));
-await p.evaluate(()=>{gameState.ui.chatTarget='UMM';openContextPanel('chats')});await p.waitForTimeout(250);
+await p.evaluate(()=>{gameState.ui.chatTarget='UMM';openContextPanel('chats','list')});await p.waitForTimeout(250);
 r=await p.evaluate(()=>{const d=document.querySelector('details.wf-howto');return {sum:d?.querySelector('summary')?.textContent,open:d?.open}});ok(r.sum==='ⓘ How chats work'&&!r.open,'Chats: explanation folded behind "ⓘ How chats work"',JSON.stringify(r));
 await p.evaluate(()=>openContextPanel('advisor'));await p.waitForTimeout(250);
 r=await p.evaluate(()=>{const c=document.querySelector('.wf-adv-chips');const cr=c.getBoundingClientRect();return {over:c.scrollWidth>c.clientWidth+1,inside:[...c.querySelectorAll('button')].every(x=>{const q=x.getBoundingClientRect();return q.right<=cr.right+1&&q.left>=cr.left-1})}});ok(!r.over&&r.inside,'Advisor: all three chips are fully visible (they wrap)',JSON.stringify(r));

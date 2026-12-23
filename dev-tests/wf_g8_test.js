@@ -23,7 +23,7 @@ ok(/imports grain by sea/.test(r.note)&&/Game rate/.test(r.note),'a report expla
 ok(r.pop>50&&r.silver>15,'Athens comes through the plague years with people and silver left',r.pop.toFixed(1)+' pop, '+r.silver.toFixed(1)+' silver');
 ok(r.pos.COR==='ancient:cor'&&r.pos.THE==='ancient:the'&&r.pos.SPA==='ancient:spa','by September 431 Corinth, Thebes and Sparta have all gone home',JSON.stringify(r.pos));
 r=await p.evaluate(()=>{gameState.ui.guideOff=true;enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents();openContextPanel('actions');return document.querySelector('.wf-tribute-chip')?.textContent||''});
-ok(/tribute\/mo/.test(r),'the Actions panel shows a tribute chip for Athens',r);
+ok(/tribute a month/.test(r),'the Actions panel shows a tribute chip for Athens',r);
 r=await p.evaluate(()=>{wfAncientUseScenario('sumer');wfAncientCreateCampaign('LAG');let S=structuredClone(gameState);for(let m=0;m<3;m++)S=resolveTurn(S,[]);return {t:wfAncientTribute(S,'LAG'),imp:!!S.seaImports}});
 ok(r.t===null&&!r.imp,'Sumer has no tribute or sea imports',JSON.stringify(r));
 ok(!errs.length,'no page errors',errs.join(' | '));

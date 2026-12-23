@@ -43,9 +43,9 @@ const ok=(c,m,detail='')=>{results.push([!!c,m,detail]);if(c){pass++;console.log
  ok(await visibleCities()===9,'all 9 cities visible on first view');
  const msz=await ev(()=>document.querySelector('#worldMap .city-core').getBoundingClientRect().width);ok(msz>=12&&msz<=22,'city markers ~16px on screen',msz.toFixed(1)+'px');
  await p.screenshot({path:`game-${tag}.png`});
- for(const [k,t] of [['actions','Government actions'],['chats','Diplomatic chats'],['advisor','Royal and temple advisor'],['ancientSettings','World settings']]){await p.click(`[data-ancient-panel="${k}"]`);await p.waitForTimeout(100);ok(await ev(()=>$('contextPanel').classList.contains('open'))&&await p.textContent('#contextTitle')===t,'dock '+k+' opens');await p.click(`[data-ancient-panel="${k}"]`);await p.waitForTimeout(60);ok(!await ev(()=>$('contextPanel').classList.contains('open')),'dock '+k+' closes')}
+ for(const [k,t] of [['actions','Your orders'],['chats','Your chats'],['advisor','Royal and temple advisor'],['ancientSettings','World settings']]){await p.click(`[data-ancient-panel="${k}"]`);await p.waitForTimeout(100);ok(await ev(()=>$('contextPanel').classList.contains('open'))&&await p.textContent('#contextTitle')===t,'dock '+k+' opens');await p.click(`[data-ancient-panel="${k}"]`);await p.waitForTimeout(60);ok(!await ev(()=>$('contextPanel').classList.contains('open')),'dock '+k+' closes')}
  const gameFonts=[];for(const k of ['actions','chats']){await openPanel(k);gameFonts.push(...await ev(()=>[...document.querySelectorAll('#contextContent input,#contextContent select,#contextContent textarea')].map(e=>e.id+':'+parseFloat(getComputedStyle(e).fontSize))))}
- ok(gameFonts.length>=3&&gameFonts.every(x=>parseFloat(x.split(':')[1])>=16),'in-game text fields are at least 16px',gameFonts.join(' '));
+ ok(["ancientPrompt","ancientChatText"].every(i=>gameFonts.some(x=>x.startsWith(i)))&&gameFonts.every(x=>parseFloat(x.split(':')[1])>=16),'in-game text fields are at least 16px',gameFonts.join(' '));
  await ev(()=>closeContextPanel());
 
  /* 1.5 item 1: layout reset after typing (simulated: real iOS keyboard cannot be emulated) */

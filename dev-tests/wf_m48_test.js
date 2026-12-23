@@ -14,7 +14,7 @@ r=await p.evaluate(()=>{const s=structuredClone(gameState);s.nations.LAG.economy
 ok(/Not enough copper/.test(r||'')&&/Magan/.test(r)&&/Buy some from Gulf traders/.test(r),'without copper, the check explains where it comes from',r);
 r=await p.evaluate(()=>{const s=structuredClone(gameState);s.nations.LAG.economy.copper=0;const n=resolveTurn(s,[{type:'buy_copper'}]);return n.nations.LAG.economy.copper});ok(r>=1,'buying copper adds copper',r);
 r=await p.evaluate(()=>{const F=wfAncientFacts(gameState);return (wfAncientRulesInterpret('import copper from magan',F).orders||[]).map(o=>o.type).join()});ok(r==='buy_copper','"import copper" becomes an order',r);
-await p.evaluate(()=>openContextPanel('actions'));await p.waitForTimeout(200);r=await p.evaluate(()=>$('contextContent').innerText);ok(/🟤 3(\.0)? copper/.test(r),'the Actions panel shows copper in store',r.match(/🌾[^\n]*/)?.[0]);
+await p.evaluate(()=>openContextPanel('actions'));await p.waitForTimeout(200);r=await p.evaluate(()=>$('contextContent').innerText);ok(/3(\.0)?\s*copper/.test(r),'the Actions panel shows copper in store',r.match(/🌾[^\n]*/)?.[0]);
 r=await p.evaluate(()=>{let buys=0,decl=0,raises=0;for(const seed of [1,5,7,11]){wfAncientCreateCampaign('LAG');gameState.worldState.randomSeed=seed;let S=structuredClone(gameState);for(let m=0;m<120;m++){S=resolveTurn(S,[]);for(const e of S.lastTurnEvents){if(/declares war/.test(e.text))decl++;if(/buys .* copper/.test(e.text))buys++;if(/raises/i.test(e.headline||''))raises++}}}return {buys:buys/4,decl:decl/4,raises:raises/4}});
 console.log('sim',JSON.stringify(r));ok(r.decl>=0.5&&r.decl<=4,'rivals still go to war at about the usual rate (per decade)',JSON.stringify(r));
 ok(!errs.length,'no page errors',errs.join(' | '));

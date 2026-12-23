@@ -9,7 +9,7 @@ const sumer=await p.evaluate(()=>{wfAncientChooseScenario('sumer');return {lev:W
 ok(sumer.lev==="Raise the city levy"&&sumer.def==="city defence"&&sumer.lead==="Palace accounts: ",'Sumer keeps its words',JSON.stringify(sumer));
 const look=id=>p.evaluate(id=>{wfAncientChooseScenario('greece');(gameState.settings??={}).stewards=false;gameState.settings.useAI=false;wfAncientCreateCampaign(id);
  const txt=k=>{const c=wfAncientPanelContent(k);const d=document.createElement('div');d.innerHTML=c.html;return {title:c.title,text:d.textContent.replace(/\s+/g,' ')}};
- return {lead:wfAncientToldWords("Palace accounts: "),word:wfAncientToldWords("Word from the palace: "),trade:wfAncientToldWords("At the quay: "),mil:txt('military'),dip:txt('diplomacy'),adv:txt('advisor'),chats:txt('chats'),lev:WF_ANCIENT_ORDERS.raise_levy.label,wall:WF_ANCIENT_ORDERS.fortify_city.label}},id);
+ return {lead:wfAncientToldWords("Palace accounts: "),word:wfAncientToldWords("Word from the palace: "),trade:wfAncientToldWords("At the quay: "),mil:txt('military'),dip:txt('diplomacy'),adv:txt('advisor'),chats:(WFChatView='list',txt('chats')),lev:WF_ANCIENT_ORDERS.raise_levy.label,wall:WF_ANCIENT_ORDERS.fortify_city.label}},id);
 const mag=await look('MAG'),cel=await look('CEL'),ath=await look('ATH'),per=await look('PER');
 ok(mag.lead==="Court accounts: "&&mag.word==="Word from the court: ",'a kingdom or state hears from its court',mag.lead+' / '+mag.word);
 ok(cel.lead==="The elders' tally: "&&cel.word==="Word from the chiefs: ",'a people hears from its chiefs and elders',cel.lead+' / '+cel.word);
@@ -17,7 +17,7 @@ ok(ath.lead==="Council accounts: "&&ath.word==="Word from the council: ",'Athens
 ok(mag.trade==="At the market: "&&ath.trade==="At the quay: ",'far-off lands trade at the market, Athens at the quay',mag.trade+' / '+ath.trade);
 ok(!/donkey|between neighbouring cities|At an enemy city/.test(mag.mil.text)&&/between neighbouring lands/.test(mag.mil.text),'the levy note speaks of lands and drops the Sumer monuments',mag.mil.text.slice(-500));
 ok(/No land may be allied/.test(cel.dip.text)&&!/No city may be allied/.test(cel.dip.text),'the agreements note speaks of lands');
-ok(/Several lands at once/.test(cel.chats.text),'group chats address several lands');
+ok(/No chats yet/.test(cel.chats.text)&&!/\b(city|cities)\b/i.test(cel.chats.text),'the empty chats page speaks of rulers and nations, not cities',cel.chats.text.slice(0,300));
 ok(per.adv.title==="Royal advisor"&&ath.adv.title==="Your advisor"&&mag.adv.title==="Your advisor",'advisor title fits the land',[per.adv.title,ath.adv.title,mag.adv.title].join(' / '));
 ok(!/city defence/i.test(mag.adv.text+mag.mil.text+cel.adv.text),'no "city defence" for a far-off land');
 ok(mag.lev==="Raise the levy"&&mag.wall==="Strengthen the defences",'Greek-period order names',mag.lev+' / '+mag.wall);

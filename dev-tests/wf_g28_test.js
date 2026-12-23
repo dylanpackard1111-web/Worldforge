@@ -9,11 +9,11 @@ await p.goto(file);await p.waitForTimeout(500);
 await p.evaluate(()=>{localStorage.clear();wfAncientUseScenario('greece');gameState.settings={difficulty:'standard',stewards:false};wfAncientCreateCampaign('ARG');gameState.worldState.randomSeed=7;enterGameplay();gameState.ui.guideOff=true;if(!$('eventSequence').hidden)wfAncientDismissEvents()});
 const t='Reach out quickly to any nation that dislikes Athens and combine our strength';
 let r=await p.evaluate(async t=>{const n0=gameState.pendingOrders.length;const res=await wfAncientDoIt(t);await new Promise(r=>setTimeout(r,150));const S=gameState;
- return {res,target:S.ui.chatTarget,group:S.ui.chatGroup,panel:S.ui.activePanel,box:$('ancientChatText')?.value,orders:S.pendingOrders.length-n0,ticked:[...document.querySelectorAll('[data-group-city]:checked')].map(x=>x.dataset.groupCity),
+ return {res,target:S.ui.chatTarget,group:S.ui.chatGroup,panel:S.ui.activePanel,box:$('ancientChatText')?.value,orders:S.pendingOrders.length-n0,ticked:S.ui.chatGroup.filter(id=>$('contextTitle').textContent.includes(wfShort(id))),
   ok:S.ui.chatGroup.every(id=>wfAtWar(S,id,'ATH')||wfRel(S,id,'ATH')<=-10)}},t);
 ok(r.target==='group'&&r.panel==='chats','typed "reach out to any nation that dislikes Athens" opens a group chat',JSON.stringify(r));
 ok(r.group.includes('SPA')&&r.group.includes('COR')&&!r.group.includes('ATH')&&!r.group.includes('ARG')&&r.ok,'the group is the cities at war with or hostile to Athens (Sparta and Corinth among them)',JSON.stringify(r.group));
-ok(JSON.stringify(r.ticked.sort())===JSON.stringify(r.group.slice().sort()),'those cities are ticked in the chat',JSON.stringify(r.ticked));
+ok(JSON.stringify(r.ticked.sort())===JSON.stringify(r.group.slice().sort()),'those cities are named at the top of the chat',JSON.stringify(r.ticked));
 ok(r.box===t&&r.orders===0,'your words wait in the box, and nothing is queued until you send',JSON.stringify({box:r.box,orders:r.orders}));
 r=await p.evaluate(()=>[wfAncientAgainstGroup('gather the enemies of Sparta'),wfAncientAgainstGroup('attack any city that hates Athens'),wfAncientAgainstGroup('we dislike Athens')]);
 ok(r[0]?.foe==='SPA'&&r[0].ids.includes('ATH'),'"gather the enemies of Sparta" finds Athens',JSON.stringify(r[0]));
