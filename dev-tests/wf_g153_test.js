@@ -12,7 +12,7 @@ const r=await p.evaluate(async()=>{const plan=async t=>{const pl=await wfAncient
  wfAncientChooseScenario('greece');(gameState.settings??={}).useAI=false;gameState.settings.stewards=false;wfAncientCreateCampaign('SCY');
  const out={ha:await plan('send horse archers against the Getae'),pa:await plan('move to winter pastures'),bb:await plan('make blood brotherhood with Macedon'),hp:await plan('send the army to help Macedon'),tr:await plan('train horse archers')};
  const pl=await wfAncientMakePlan('declare war on the Getae','actions');Object.assign(gameState,resolveTurn(gameState,pl.orders.map(o=>wfAncientFinishOrder(o))));out.war=wfAtWar(gameState,'SCY','GET');out.ha2=await plan('send horse archers against the Getae');return out});
-ok(r.ha.o===''&&/You are not at war with Getae\. Sending the levy against it means war/.test(r.ha.q),'at peace, horse archers against the Getae asks about war (not a drill)',JSON.stringify(r.ha));
+ok(r.ha.o===''&&/You are not at war with (the )?Getae\. Sending the levy against it means war/.test(r.ha.q),'at peace, horse archers against the Getae asks about war (not a drill)',JSON.stringify(r.ha));
 ok(r.war&&r.ha2.o==='march_levy:GET','at war, horse archers against the Getae march on them',JSON.stringify(r.ha2));
 ok(r.pa.o==='custom_action::Move the herds to new pastures','"move to winter pastures" moves the herds',JSON.stringify(r.pa));
 ok(r.bb.o==='propose_pact:MAC'&&/Herodotus \(4\.70\)/.test(r.bb.adv),'blood brotherhood with Macedon is an oath of peace with the Herodotus note',JSON.stringify(r.bb));
