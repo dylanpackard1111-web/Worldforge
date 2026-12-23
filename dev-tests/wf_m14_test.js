@@ -6,7 +6,7 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fai
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({...devices[dev],deviceScaleFactor:1})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto(file);await p.waitForTimeout(500);
 await p.evaluate(()=>{localStorage.clear();gameState.settings={difficulty:'standard'};wfAncientCreateCampaign('LAG');enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents()});await p.waitForTimeout(200);
-await p.fill('#wfCommandText','Declare war on Uruk');await p.click('#wfCommandSend');await p.waitForTimeout(400);
+await p.evaluate(async()=>{if(gameState.ui.activePanel!=='actions'){openContextPanel('actions');await new Promise(r=>setTimeout(r,300))}});await p.fill('#ancientPrompt','Declare war on Uruk');await p.click('#wfCommandSend');await p.waitForTimeout(400);
 let r=await p.evaluate(()=>({panel:gameState.ui.activePanel,q:gameState.pendingOrders.length,txt:$('ancientDraft')?.innerText||''}));
 ok(r.panel==='actions'&&r.q===0,'typed declaration of war opens the plan card instead of going straight in');
 ok(/war is a big step/.test(r.txt),'card says why');
@@ -23,7 +23,7 @@ r=await p.evaluate(()=>WFAncientPlan.checked.filter(x=>!x.err).map(x=>x.order.ty
 await p.click('#ancientConfirm');await p.waitForTimeout(200);await p.evaluate(()=>closeContextPanel());await p.waitForTimeout(200);
 r=await p.evaluate(()=>({q:gameState.pendingOrders.map(o=>o.type),log:$('wfActionLog')?.innerText||''}));ok(r.q.includes('declare_war')&&r.q.includes('march_levy')&&/Declare war on Uruk/.test(r.log),'confirmed war plan appears in the action log under the typed words');
 // "Attack Uruk" with hopeless odds offers a levy rise
-await p.evaluate(()=>{gameState.pendingOrders=[];renderLedger()});await p.fill('#wfCommandText','Attack Uruk');await p.click('#wfCommandSend');await p.waitForTimeout(400);
+await p.evaluate(()=>{gameState.pendingOrders=[];renderLedger()});await p.evaluate(async()=>{if(gameState.ui.activePanel!=='actions'){openContextPanel('actions');await new Promise(r=>setTimeout(r,300))}});await p.fill('#ancientPrompt','Attack Uruk');await p.click('#wfCommandSend');await p.waitForTimeout(400);
 r=await p.evaluate(()=>$('ancientDraft').innerText);ok(/This attack looks hopeless/.test(r)&&/Raise the levy first \(then ~\d+%\)/.test(r),'a hopeless attack offers a levy rise with its odds');
 await p.evaluate(()=>{closeContextPanel();WFAncientPlan=null;gameState.pendingOrders=[];renderLedger()});
 // no gifts between cities at war

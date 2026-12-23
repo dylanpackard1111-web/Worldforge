@@ -8,15 +8,12 @@ await p.goto(file);await p.waitForTimeout(500);
 const start=c=>p.evaluate(c=>{localStorage.clear();gameState.settings={difficulty:'standard'};wfAncientCreateCampaign(c);gameState.ui.guideOff=true;enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents()},c);
 for(const c of ['LAG','UMM','ERI','KIS','NIP']){await start(c);const r=await p.evaluate(async()=>{const out=[];for(const x of wfAncientIdeas()){const pl=await wfAncientMakePlan(x.text,'actions');out.push({t:x.text,ok:pl.checked.length>0&&pl.checked.every(c=>!c.err)&&!pl.question&&!pl.notUnderstood.length})}return out});
  ok(r.length>=2&&r.length<=4&&r.every(x=>x.ok),c+': 2-4 ideas, each read by the parser and allowed by the rules',JSON.stringify(r))}
-await start('LAG');ok(await p.evaluate(()=>$('wfActionLog')?.hidden!==false),'no ideas shown until the box is tapped');
-await p.click('#wfCommandText');await p.waitForTimeout(250);let n=await p.locator('#wfActionLog [data-al-idea]').count();ok(n>=2,'tapping the empty box shows ideas');
-ok(await p.evaluate(()=>/Your actions for Lagash/.test($('wfActionLog').innerText)),'ideas sit in the action log under its header');
-await p.type('#wfCommandText','Dig');await p.waitForTimeout(200);ok(await p.evaluate(()=>!document.querySelector('#wfActionLog [data-al-idea]')),'ideas hide while typing');
-await p.fill('#wfCommandText','');await p.click('#wfCommandText');await p.waitForTimeout(250);const first=await p.locator('#wfActionLog [data-al-idea]').first().textContent();
-await p.locator('#wfActionLog [data-al-idea]').first().click();await p.waitForTimeout(400);
-let st=await p.evaluate(()=>({q:gameState.pendingOrders.map(o=>o.said),ideas:!!document.querySelector('#wfActionLog [data-al-idea]')}));ok(st.q.includes(first)&&!st.ideas,'tapping an idea adds it to the turn under its words',JSON.stringify(st));
-await p.click('#wfCommandText');await p.waitForTimeout(250);ok(!(await p.evaluate(f=>[...document.querySelectorAll('#wfActionLog [data-al-idea]')].some(b=>b.textContent===f),first)),'an idea already in the turn is not offered again');
-await p.evaluate(()=>document.activeElement.blur());await p.waitForTimeout(300);ok(await p.evaluate(()=>!document.querySelector('#wfActionLog [data-al-idea]')),'ideas close when the box loses focus');
+await start('LAG');ok(await p.evaluate(()=>$('wfActionLog')?.hidden!==false),'no ideas on the map until Orders is opened');
+await p.click('#ancientDock [data-ancient-panel="actions"]');await p.waitForTimeout(300);const L='#contextContent [data-al-idea]';let n=await p.locator(L).count();ok(n>=2,'the Orders panel shows ideas under the box');
+const first=await p.locator(L).first().textContent();await p.locator(L).first().click();await p.waitForTimeout(400);
+let st=await p.evaluate(()=>({q:gameState.pendingOrders.map(o=>o.said),panel:gameState.ui.activePanel,log:$('wfActionLog').hidden?'':$('wfActionLog').innerText}));ok(st.q.includes(first)&&!st.panel&&/Your actions for Lagash/.test(st.log),'tapping an idea adds it to the turn under its words and goes back to the map',JSON.stringify(st));
+await p.click('#ancientDock [data-ancient-panel="actions"]');await p.waitForTimeout(300);ok(!(await p.locator(L).allTextContents()).includes(first),'an idea already in the turn is not offered again');
+await p.evaluate(()=>closeContextPanel());await p.waitForTimeout(200);
 // at war and besieged: sally / peace ideas
 await p.evaluate(()=>{const s=gameState;gameState.pendingOrders=[];wfAncientStartWar(s,'UMM','LAG','test',()=>{});renderLedger()});const w=await p.evaluate(()=>wfAncientIdeas().map(x=>x.text));ok(w.some(x=>/Make peace with Umma/.test(x)),'at war, an idea is to make peace',JSON.stringify(w));
 // AI facts carry recent events

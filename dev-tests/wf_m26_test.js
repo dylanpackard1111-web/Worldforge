@@ -22,7 +22,7 @@ await p.evaluate(()=>{gameState.borderFields.GUEDENA.holder='LAG'});r=await read
 ok(/tributary when it is defeated or overawed/.test(r["Make Umma our vassal"].q)&&r["Make Umma our vassal"].c.some(t=>/Demand 8 grain from Umma/.test(t)),'"make Umma our vassal" explains how and offers choices',r["Make Umma our vassal"].q);
 ok(r['Grow our population'].o==='build_irrigation,improve_harvest'&&/raise_levy/.test(r['Prepare for war'].o),'"grow our population" and "prepare for war" use the goal recipes',JSON.stringify([r['Grow our population'],r['Prepare for war']]));
 r=await read(['Demand 8 grain from Umma','Declare war on Umma and march the levy on Umma']);ok(r['Demand 8 grain from Umma'].o==='demand_tribute@UMM'&&r['Declare war on Umma and march the levy on Umma'].o==='declare_war@UMM,march_levy@UMM','the offered choices themselves parse');
-await p.fill('#wfCommandText','Send a merchant caravan to Ur');await p.click('#wfCommandSend');await p.waitForTimeout(600);
+await p.evaluate(async()=>{if(gameState.ui.activePanel!=='actions'){openContextPanel('actions');await new Promise(r=>setTimeout(r,300))}});await p.fill('#ancientPrompt','Send a merchant caravan to Ur');await p.click('#wfCommandSend');await p.waitForTimeout(600);
 ok(await p.evaluate(()=>gameState.pendingOrders.some(o=>o.type==='custom_action'&&o.targetNation==='UR')||/Merchant caravan/.test($('contextPanel').innerText)),'typing the caravan in the command bar drafts or queues it');
 ok(errs.length===0,'no page errors '+errs.join(' | '));
 await b.close();console.log(`\nM26 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();

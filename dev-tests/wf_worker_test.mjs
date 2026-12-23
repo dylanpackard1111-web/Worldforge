@@ -54,21 +54,21 @@ const srv=http.createServer(async(q,s)=>{let d='';q.on('data',x=>d+=x);q.on('end
 await new Promise(res=>srv.listen(0,'127.0.0.1',res));const url=`http://127.0.0.1:${srv.address().port}/`;
 await pg.evaluate(()=>{localStorage.clear();gameState.settings={difficulty:'standard'};wfAncientCreateCampaign('LAG');enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents()});
 await pg.evaluate(u=>wfAncientSaveAISettings({enabled:true,engine:'remote',url:u,model:'gpt-5.4-mini',passphrase:'copper-reed',voices:true,chronicler:true}),url.replace('127.0.0.1','localhost'));
-await pg.fill('#wfCommandText','Fix the canals and propose trade with Ur');await pg.click('#wfCommandSend');await pg.waitForTimeout(1200);
+await pg.evaluate(async()=>{if(gameState.ui.activePanel!=='actions'){openContextPanel('actions');await new Promise(r=>setTimeout(r,300))}});await pg.fill('#ancientPrompt','Fix the canals and propose trade with Ur');await pg.click('#wfCommandSend');await pg.waitForTimeout(1200);
 let st=await pg.evaluate(()=>({q:gameState.pendingOrders.map(o=>o.type),log:$('wfActionLog')?.innerText||''}));
 ok(st.q.join()==='build_irrigation,propose_treaty','typed order read by the AI through the proxy and queued straight in',JSON.stringify(st));
 ok(/✨ AI/.test(st.log)&&/canal-diggers and envoys/.test(st.log),'the action log marks the entry as read by the AI and shows its one-line reply',st.log);
 ok(await pg.evaluate(()=>!JSON.stringify(gameState).includes('copper-reed')&&!localStorage.getItem('worldforge-country-1914')?.includes('copper-reed')),'passphrase never stored in the game state or save');
 const v=await pg.evaluate(()=>wfAncientVoice('UR','Will you trade?'));ok(v.by==='ai'&&/Relations stand/.test(v.text),'rival voice comes from the AI and passes the game\'s check',JSON.stringify(v));
 const ch=await pg.evaluate(()=>wfAncientChronicle([{type:'harvest',text:'The harvest brings 40 grain into the storehouses.'}]));ok(ch.used&&ch.accepted.length===1,'chronicle rewording comes back and passes the check',JSON.stringify(ch));
-env.PASSPHRASE='changed';await pg.evaluate(()=>{gameState.pendingOrders=[];renderLedger()});await pg.fill('#wfCommandText','Dig new canals');await pg.click('#wfCommandSend');await pg.waitForTimeout(1200);
+env.PASSPHRASE='changed';await pg.evaluate(()=>{gameState.pendingOrders=[];renderLedger()});await pg.evaluate(async()=>{if(gameState.ui.activePanel!=='actions'){openContextPanel('actions');await new Promise(r=>setTimeout(r,300))}});await pg.fill('#ancientPrompt','Dig new canals');await pg.click('#wfCommandSend');await pg.waitForTimeout(1200);
 st=await pg.evaluate(()=>({q:gameState.pendingOrders.map(o=>o.type),note:WFAncientPlan?.note||''}));ok(st.q.join()==='build_irrigation','with the proxy refusing (401) the built-in parser still queues the order',JSON.stringify(st));
 ok(await pg.evaluate(()=>/wrong passphrase/.test($('wfToast')?.textContent||'')),'the fallback note gives the proxy\'s reason (here: wrong passphrase)');
 ok(await pg.evaluate(()=>/Offline: used the built-in parser/.test($('wfToast')?.textContent||'')&&!/✨ AI/.test($('wfActionLog').innerText)),'when the proxy fails, a toast says the built-in parser was used and the entry has no AI mark');
 /* M19: an AI-read war declaration still gets the game's odds and march offers, and confirming it keeps the ✨ AI mark. */
 env.PASSPHRASE='copper-reed';const WAR=JSON.parse(ORDERS);WAR.orders=[{...WAR.orders[0],type:'declare_war',targetNation:'UMM'}];WAR.advice=['The gods will judge.'];WAR.reply='The heralds go to the gate.';
 answer=b=>b.text.format.name==='worldforge_orders'?msg(JSON.stringify(WAR)):msg(JSON.stringify({reply:'So be it.'}));
-await pg.evaluate(()=>{gameState.pendingOrders=[];renderLedger()});await pg.fill('#wfCommandText','War with umma');await pg.click('#wfCommandSend');await pg.waitForTimeout(1500);
+await pg.evaluate(()=>{gameState.pendingOrders=[];renderLedger()});await pg.evaluate(async()=>{if(gameState.ui.activePanel!=='actions'){openContextPanel('actions');await new Promise(r=>setTimeout(r,300))}});await pg.fill('#ancientPrompt','War with umma');await pg.click('#wfCommandSend');await pg.waitForTimeout(1500);
 st=await pg.evaluate(()=>({adv:(WFAncientPlan?.advice||[]).join(' | '),offers:(WFAncientPlan?.offers||[]).map(o=>o.label).join(' | '),panel:$('contextPanel')?.innerText||''}));
 ok(/does not move your levy/.test(st.adv)&&/gods will judge/.test(st.adv),'AI war plan shows the game\'s odds first and keeps the AI\'s line',st.adv);
 ok(/March the levy on Umma/.test(st.offers)&&/March the levy on Umma/.test(st.panel),'AI war plan still offers the march',st.offers);
@@ -80,7 +80,7 @@ let rr=await worker.fetch(req({model:'gpt-5.4-mini',text:'Dig canals',facts:{}})
 await pg.evaluate(()=>{localStorage.removeItem('worldforge-ai-usage');gameState.pendingOrders=[];renderLedger()});
 let coin=await pg.evaluate(()=>({vis:!$('wfAICoin').hidden,t:$('wfAICoin').textContent}));ok(coin.vis&&/\$0\.000 used/.test(coin.t),'with the AI on, a coin chip shows spending',JSON.stringify(coin));
 await pg.evaluate(()=>{openContextPanel('ancientSettings')});await pg.waitForTimeout(200);await pg.fill('#wfAIBudget','5');await pg.click('#wfAIBudgetSave');await pg.evaluate(()=>closeContextPanel());
-await pg.fill('#wfCommandText','Dig canals');await pg.click('#wfCommandSend');await pg.waitForTimeout(1200);
+await pg.evaluate(async()=>{if(gameState.ui.activePanel!=='actions'){openContextPanel('actions');await new Promise(r=>setTimeout(r,300))}});await pg.fill('#ancientPrompt','Dig canals');await pg.click('#wfCommandSend');await pg.waitForTimeout(1200);
 coin=await pg.evaluate(()=>({t:$('wfAICoin').textContent,u:JSON.parse(localStorage.getItem('worldforge-ai-usage')),save:localStorage.getItem('worldforge-country-1914')||''}));
 ok(coin.u.calls===1&&coin.u.inTok===4000&&coin.u.outTok===1000&&Math.abs(coin.u.spent-0.0075)<1e-9&&/🪙 \$4\.99[23]/.test(coin.t),'one AI call at 4,000 in + 1,000 out on gpt-5.4-mini takes $0.0075 off a $5 balance',coin.t);
 ok(!coin.save.includes('worldforge-ai-usage')&&!coin.save.includes('"budget"'),'the counter is kept apart from the save');

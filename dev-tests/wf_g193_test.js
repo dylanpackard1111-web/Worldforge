@@ -10,7 +10,7 @@ await p.goto(file);await p.waitForTimeout(500);
 const r=await p.evaluate(async()=>{wfAncientChooseScenario('greece');(gameState.settings??={}).useAI=false;wfAncientCreateCampaign('ATH');enterGameplay();await new Promise(r=>setTimeout(r,2500));
  const log=$("wfActionLog"),first=!!log&&!log.hidden&&log.classList.contains("wf-first"),lt=log?.getBoundingClientRect().top;
  const me=document.querySelector('#worldMap .ancient-map-city.player-city .city-core')?.getBoundingClientRect();
- const ph=$("wfCommandInput")?.placeholder||document.querySelector('#wfCommandBar input, #wfCommandBar textarea')?.placeholder;
+ openContextPanel("actions");const ph=$("ancientPrompt").placeholder;closeContextPanel();
  const scaleOf=el=>+((el?.getAttribute("transform")||"").match(/scale\(([\d.e-]+)\)/)?.[1]||0);
  const home=scaleOf(document.querySelector('#worldMap .ancient-map-city:not(.player-city) .wf-marker-body'))/scaleOf(document.querySelector('#worldMap .ancient-map-city.player-city .wf-marker-body'));
  const v=mapView,cx=v.x+v.w/2,cy=v.y+v.h/2,a=v.h/v.w;mapView.w=200;mapView.h=200*a;mapView.x=cx-100;mapView.y=cy-100*a;applyMapView();await new Promise(r=>setTimeout(r,800));
@@ -19,7 +19,7 @@ const r=await p.evaluate(async()=>{wfAncientChooseScenario('greece');(gameState.
  const hatch=svg.querySelector('#wfHatch line')?.getAttribute('stroke-opacity');
  return {first,lt,meB:me&&me.bottom,ph,home,far,farOut:svg.classList.contains("wf-far-out"),sea,hatch}});
 ok(r.first&&r.meB&&r.meB<r.lt,'your own city shows above the first-month guide',JSON.stringify(r));
-ok(r.ph==='Orders for Athens…','Greek order box placeholder is short',r.ph);
+ok(/^Orders for Athens, e\.g\. /.test(r.ph)&&r.ph.length<90,'Greek order box placeholder is short',r.ph);
 ok(Math.abs(r.home-1)<0.01,'at home zoom other markers keep their size',r.home);
 ok(r.farOut&&r.far>0.5&&r.far<0.6,'zoomed out to the world other markers shrink to dots',r.far);
 ok(r.sea===0,'small sea names hide when zoomed out to the world',r.sea);

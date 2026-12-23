@@ -11,7 +11,7 @@ let r=await p.evaluate(async()=>{const pl=await wfAncientMakePlan("attack Umma",
 const ur=r.find(x=>/Your ally Ur/.test(x)),kis=r.find(x=>/Umma's ally Kish/.test(x));
 ok(ur&&/^⚠/.test(ur)&&/would likely refuse/.test(ur)&&/15 relations/.test(ur),'the plan warns that your ally Ur would likely refuse, and what a refusal costs',ur);
 ok(kis&&/^⚠/.test(kis)&&/would likely join it against you/.test(kis),"the plan warns that Umma's ally Kish would likely join against you",kis);
-await p.fill('#wfCommandText','attack Umma');await p.click('#wfCommandSend');await p.waitForTimeout(400);
+await p.evaluate(async()=>{if(gameState.ui.activePanel!=='actions'){openContextPanel('actions');await new Promise(r=>setTimeout(r,300))}});await p.fill('#ancientPrompt','attack Umma');await p.click('#wfCommandSend');await p.waitForTimeout(400);
 r=await p.evaluate(()=>({q:gameState.pendingOrders.length,txt:$('contextPanel')?.innerText||document.body.innerText}));ok(r.q===0&&/Your ally Ur will be called/.test(r.txt),'"Do it" stops at the card so the forecast can be read; nothing is queued',r.q);
 r=await p.evaluate(()=>{const s=resolveTurn(structuredClone(gameState),[{type:'declare_war',targetNation:'UMM',nationId:'LAG',label:'x'}]);const t=s.lastTurnEvents.map(e=>e.text);return {ur:t.some(x=>/Ur City-State refuses/.test(x)),kis:(s.wars||[]).some(w=>!w.ended&&w.sides.B.includes('KIS'))}});
 ok(r.ur&&r.kis,'the turn matches the forecast: Ur refuses and Kish joins Umma',JSON.stringify(r));

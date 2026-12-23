@@ -714,13 +714,13 @@ const ok=(c,m,detail='')=>{results.push([!!c,m,detail]);if(c){pass++;console.log
  const p7=await R(brief);ok(p7.types.length===3&&p7.types.includes('build_irrigation')&&p7.types.includes('set_policy')&&p7.types.includes('propose_treaty:UR'),'M4-7 one sentence gives three orders (canals, standing order, trade)',JSON.stringify(p7));
 
  /* Item 7: plan card from the command box, remove a line, one Confirm */
- ok(await qe(()=>{const r=$('wfCommandBar')?.getBoundingClientRect();return !!r&&r.width>100&&r.height>20&&getComputedStyle($('wfCommandBar')).display!=='none'}),'M4-7 the command box is shown on the map');
+ ok(await qe(()=>{openContextPanel('actions');const r=$('ancientPrompt')?.getBoundingClientRect();return !$('wfCommandBar')&&!!r&&r.width>100&&r.height>20}),'M4-7 the order box is in the Orders panel');
  const eco0=await qe(()=>JSON.stringify(gameState.nations.LAG.economy));
- await q.fill('#wfCommandText',brief);await q.click('#wfCommandEnhance');await q.waitForTimeout(400);
- const card=await qe(()=>({text:document.body.innerText,rm:document.querySelectorAll('[data-plan-remove]').length,conf:$('ancientConfirm')?.textContent||'',panel:gameState.ui.activePanel,bar:getComputedStyle($('wfCommandBar')).display}));
+ await q.evaluate(async()=>{if(gameState.ui.activePanel!=='actions'){openContextPanel('actions');await new Promise(r=>setTimeout(r,300))}});await q.fill('#ancientPrompt',brief);await q.click('#ancientTranslate');await q.waitForTimeout(400);
+ const card=await qe(()=>({text:document.body.innerText,rm:document.querySelectorAll('[data-plan-remove]').length,conf:$('ancientConfirm')?.textContent||'',panel:gameState.ui.activePanel}));
  ok(card.panel==='actions'&&/I'll do:/.test(card.text)&&card.rm===3&&/Confirm plan \(3 orders\)/.test(card.conf),'M4-7 the command box opens a plan card with 3 numbered lines, each removable, and one Confirm',card.conf);
  ok(/Irrigation [\d.]+ → [\d.]+/.test(card.text)&&/→/.test(card.text),'M4-7 the plan card shows before → after numbers');
- ok(card.bar==='none','M4-7 the command box hides while a panel is open');
+ ok(await qe(()=>$('wfActionLog').hidden&&$('wfDockWarn').hidden),'M4-7 the list of actions and the warning hide while a panel is open');
  await q.click('[data-plan-remove="0"]');await q.waitForTimeout(150);
  const card2=await qe(()=>({rm:document.querySelectorAll('[data-plan-remove]').length,conf:$('ancientConfirm')?.textContent||'',removed:/Removed/i.test(document.body.innerText)}));
  ok(card2.rm===2&&/\(2 orders\)/.test(card2.conf),'M4-7 removing a line leaves 2 orders on the card',JSON.stringify(card2));
@@ -784,7 +784,7 @@ const ok=(c,m,detail='')=>{results.push([!!c,m,detail]);if(c){pass++;console.log
  ok(await qe(()=>['week','month','year','custom','until'].every(k=>!!document.querySelector('#wfStepMenu [data-step="'+k+'"]'))),'M4-11 Advance offers 1 week, 1 month, 1 year, custom and "until something needs me"');
  await q.click('#wfStepMenu [data-step="year"]');await q.waitForTimeout(100);
  await q.reload();await q.waitForTimeout(600);
- ok(await qe(()=>{enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents();return wfAncientStep().kind==='year'&&/yr|year/i.test($('wfStepChip')?.textContent||'')}),'M4-11 the chosen step is remembered after a reload');
+ ok(await qe(()=>{enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents();return wfAncientStep().kind==='year'&&/year/i.test($('wfStepChip')?.getAttribute('aria-label')||'')&&/yr/.test($('ancientAdvance').textContent)}),'M4-11 the chosen step is remembered after a reload');
  await qe(()=>{const s=gameState;s.nations.LAG.economy.levy=0;for(const id of ['UMM','URK','UR'])s.nations[id].diplomacy.relations.LAG=-70;s.nations.LAG.diplomacy.relations.UMM=-70});
  const t0=await qe(()=>({turn:gameState.date.turn,label:wfAncientDateLabel()}));
  await q.click('#ancientAdvance');await q.waitForTimeout(600);
@@ -874,7 +874,7 @@ const ok=(c,m,detail='')=>{results.push([!!c,m,detail]);if(c){pass++;console.log
   const raw=await p8.evaluate(()=>localStorage.getItem('worldforge-country-1914'));
   await p8.goto(url(file));await p8.evaluate(r=>{localStorage.setItem('worldforge-country-1914',r)},raw);await p8.reload();await p8.waitForTimeout(600);
   const m8=await p8.evaluate(()=>{const t0=gameState.date.turn;enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents();wfAncientSetStep({kind:'week'});for(let i=0;i<4;i++){wfAncientAdvance({force:true});wfAncientDismissEvents()}
-   return {t0,t1:gameState.date.turn,week:gameState.date.week,policies:Array.isArray(gameState.policies)?gameState.policies.length:'none',ledger:(gameState.ledger||[]).length,bar:!!$('wfCommandBar')}});
+   return {t0,t1:gameState.date.turn,week:gameState.date.week,policies:Array.isArray(gameState.policies)?gameState.policies.length:'none',ledger:(gameState.ledger||[]).length,bar:!!$('wfStepChip')}});
   ok(m8.t1===m8.t0+1&&m8.week===0&&m8.bar&&e8.length===0,'M4 a Milestone 3.5 save loads and plays on in game weeks (4 weeks = 1 month)',JSON.stringify(m8)+' '+e8.join('|'));
   await c8.close()}
  ok(e4.length===0,'M4 no page errors on the Milestone 4 page',e4.join(' | '));

@@ -16,7 +16,7 @@ await p.check('#wfButtons');await p.waitForTimeout(200);
 await p.evaluate(()=>openContextPanel('chats'));await p.waitForTimeout(200);ok(await vis('#ancientProposeTrade')===1,'switching it on brings the buttons back');
 let rb=await p.evaluate(()=>gameState.settings.buttons);ok(rb===true,'the choice is kept in the save');
 await p.evaluate(()=>{gameState.settings.buttons=false;wfAncientSyncButtons();closeContextPanel()});
-await p.fill('#wfCommandText','propose a trade agreement to Ur');await p.click('#wfCommandSend');await p.waitForTimeout(400);
+await p.evaluate(async()=>{if(gameState.ui.activePanel!=='actions'){openContextPanel('actions');await new Promise(r=>setTimeout(r,300))}});await p.fill('#ancientPrompt','propose a trade agreement to Ur');await p.click('#wfCommandSend');await p.waitForTimeout(400);
 let r=await p.evaluate(()=>gameState.pendingOrders.map(o=>o.type+':'+o.targetNation).concat((WFAncientPlan?.checked||[]).map(x=>x.order.type+':'+x.order.targetNation)));
 ok(r.includes('propose_treaty:UR'),'typing still gives every order',JSON.stringify(r));
 ok(!errs.length,'no page errors',errs.join(' | '));
