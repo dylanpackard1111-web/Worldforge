@@ -534,6 +534,36 @@ body.wf-bars-bronze.ancient-campaign #ancientDock button:focus-visible,
 body.wf-bars-bronze.ancient-campaign #gameScreen .map-hint.wf-key i.k-empire,body.wf-bars-bronze.ancient-campaign #gameScreen .map-hint.wf-key i.k-state,body.wf-bars-bronze.ancient-campaign #gameScreen .map-hint.wf-key i.k-people{box-shadow:0 0 0 1.5px #f3dfb0}body.wf-bars-bronze.ancient-campaign #gameScreen .map-hint.wf-key b{color:#efc873}body.wf-bars-bronze.ancient-campaign #gameScreen .map-hint.wf-key small{color:#d0b582}body.wf-bars-bronze.ancient-campaign #gameScreen .map-hint.wf-key.open{background:#2b1c0f}@media (orientation:portrait){body.wf-bars-bronze.ancient-campaign #gameScreen .map-hint.wf-key.open{max-height:calc(100% - 196px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}body.wf-bars-bronze.ancient-campaign .wf-goal-chip b,body.wf-bars-bronze.ancient-campaign .wf-goal-chip .wf-goal-ico{color:#efc873}
 @media (orientation:landscape) and (max-height:500px){body.wf-bars-bronze.ancient-campaign #ancientDock{gap:4px}body.wf-bars-bronze.ancient-campaign #gameScreen #ancientDock button{min-height:44px;padding:4px 2px}body.wf-bars-bronze.ancient-campaign #ancientDock button[data-ancient-panel]::before{font-size:9px;margin-top:0}body.wf-bars-bronze.ancient-campaign #ancientDock button span:not(.wf-step-tag){width:18px;height:18px}body.wf-bars-bronze.ancient-campaign #ancientDock #ancientAdvance .wf-step-tag{font-size:8.5px;white-space:normal;margin-top:0}}
 </style>
+<style id="wfCardStyle">
+/* G203: the event card as a papyrus roll (Greek book rolls opened sideways, so the rollers stand left and right). Sumer keeps its dark card. */
+.wf-roll{position:relative;display:flex;width:min(520px,100%);min-height:0;max-height:100%}#eventSequence .wf-roll>.event-card{width:100%}
+#wfScene{display:block;width:100%;aspect-ratio:2.4;object-fit:cover}#wfScene[hidden]{display:none}
+#eventSequence .wf-tldr[hidden]{display:none}#eventSequence .wf-tldr{margin:4px 0 7px;font-size:14px;padding:6px 9px;border-radius:7px;background:#e4c47e1f;border:1px solid #e4c47e55;line-height:1.38}.wf-tldr>b:first-child{font-size:.78em;letter-spacing:.06em;margin-right:3px;color:#e7cf96}
+.wf-story-h{margin:10px 0 2px!important;font-weight:800;font-size:13px;color:#e7cf96}.wf-card-ideas{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.wf-card-ideas button{min-height:38px;padding:4px 12px;border-radius:19px;font-size:13px}
+#eventSequence .event-controls #wfMoreHint{flex:0 0 100%;order:-1;min-height:20px;height:20px;padding:0;border:0;background:none;box-shadow:none;font-size:11.5px;font-weight:600;color:#e2c27a}#eventSequence #wfMoreHint.wf-off{visibility:hidden}#eventSequence.wf-on-map .event-controls{flex-wrap:wrap}
+#eventSequence.wf-scroll{--ink:#33200f;--pap:#e2ca92 url(relief/scenes/papyrus.webp) 0 0/360px}
+#eventSequence.wf-scroll .wf-roll{filter:drop-shadow(0 7px 10px #0009)}
+#eventSequence.wf-scroll .wf-roll::before,#eventSequence.wf-scroll .wf-roll::after{content:"";position:relative;z-index:2;flex:0 0 17px;border-radius:8px/5px;background:linear-gradient(90deg,#5d3a14b0,#fff3c455 35%,#0000 58%,#4d2f10c0),var(--pap);box-shadow:0 0 0 1px #5b3b17}
+#eventSequence.wf-scroll .event-card{flex:1;width:auto;min-width:0;margin:5px -3px;padding:9px 12px 0;border:0;border-radius:0;background:linear-gradient(90deg,#6b43188c,#6b431800 16px,#6b431800 calc(100% - 16px),#6b43188c),var(--pap);box-shadow:none;color:var(--ink);font-family:Georgia,serif;scrollbar-width:none;overscroll-behavior:contain}
+#eventSequence.wf-scroll.wf-on-map .event-card{max-height:min(58dvh,470px)}#eventSequence.wf-scroll .event-card::-webkit-scrollbar{display:none}
+#eventSequence.wf-scroll #wfScene{margin:0 0 7px;border-top:1.5px solid #4a2a12;border-bottom:1.5px solid #4a2a12}
+#eventSequence.wf-scroll .event-card :is(p,li,small,span,div,summary,b,.eyebrow,h2,.muted,.wf-season,.wf-story,.wf-decider,.wf-goals-line,.wf-att-word):not(.event-controls *):not(button *){color:var(--ink)}
+#eventSequence.wf-scroll .eyebrow{font:italic 600 12px Georgia,serif;letter-spacing:.02em;color:#553411!important}#eventSequence.wf-scroll h2{font-size:19px;line-height:1.16;font-weight:700;margin:1px 0 3px}
+#eventSequence.wf-scroll .event-copy{font-size:15px;line-height:1.42}#eventSequence.wf-scroll .muted{color:#553b20!important}
+#eventSequence.wf-scroll .wf-tldr{font-size:15px;background:#74201a14;border:1px solid #74201a77}#eventSequence.wf-scroll .wf-tldr>b:first-child{color:#7a1c12!important}
+#eventSequence.wf-scroll .wf-story-h,#eventSequence.wf-scroll .wf-review-h,#eventSequence.wf-scroll .wf-master-h{color:#7a1c12!important;font:700 15px Georgia,serif}#eventSequence.wf-scroll details summary{color:#7a1c12!important;font-weight:700;font-size:14px}
+#eventSequence.wf-scroll :is(.wf-meaning,.wf-ahead){background:#7a4e1c17;border-left-color:#8a5a22}#eventSequence.wf-scroll .wf-stop{background:#7a1c1216;border-left-color:#7a1c12}#eventSequence.wf-scroll .wf-master{background:#7a4e1c12;border-color:#a98650}#eventSequence.wf-scroll .wf-master-l li{border-color:#a9865066}
+#eventSequence.wf-scroll .wf-ev-tag{border-color:#8a673c;background:#fff4d055;font-family:Inter,Arial,sans-serif}#eventSequence.wf-scroll .event-progress{background:#a9865055;height:3px}#eventSequence.wf-scroll .event-progress>i{background:#7a1c12}
+#eventSequence.wf-scroll .event-copy b.wf-name{color:var(--ink)}#eventSequence.wf-scroll .wf-att-word:is(.wf-att-war,.wf-att-hostile){color:#9a2416!important}#eventSequence.wf-scroll .wf-att-word:is(.wf-att-ally,.wf-att-friendly){color:#2f5d22!important}
+#eventSequence.wf-scroll .event-copy button,#eventSequence.wf-scroll .event-controls button{background:#fff3cc66;color:var(--ink);border:1px solid #94703c;box-shadow:none;font-family:Georgia,serif}#eventSequence.wf-scroll .event-copy button.wf-link-btn{color:#74201a}
+#eventSequence.wf-scroll .event-copy button.primary,#eventSequence.wf-scroll .event-controls button.primary{background:#3a2612;color:#f7e9c6;border-color:#3a2612}#eventSequence.wf-scroll button.primary *{color:inherit}
+#eventSequence.wf-scroll .event-controls{gap:6px;margin:4px -12px 0;padding:0 12px 9px;background:linear-gradient(#e2ca9200,#dcc286 14px)}#eventSequence.wf-scroll .event-controls button{min-height:44px;font-weight:700;border-radius:7px}
+#eventSequence.wf-scroll .event-controls #wfMoreHint{background:none;border:0;min-height:20px;color:#74201a;font-size:12px}#eventSequence.wf-scroll :is(#eventPrevious,#eventDismiss){flex:0 0 44px;padding:0;font-size:0}#eventSequence.wf-scroll #eventPrevious::before{content:"‹";font-size:24px}#eventSequence.wf-scroll #eventDismiss::before{content:"✕";font-size:16px}
+#eventSequence.wf-scroll #eventAuto{white-space:nowrap;font-size:13px;padding:0 4px;flex:0 0 92px}#eventSequence.wf-scroll #eventNext{flex:1;font-size:15px}#eventSequence.wf-scroll select,#eventSequence.wf-scroll input{background:#fff6da;color:var(--ink);border:1px solid #94703c}
+#eventSequence.wf-scroll.wf-side .wf-roll{height:100%}#eventSequence.wf-scroll.wf-side .event-card{max-height:none}#eventSequence.wf-scroll.wf-side #wfScene{aspect-ratio:3.8;margin-bottom:4px}#eventSequence.wf-scroll.wf-side .wf-tldr{font-size:13.5px;line-height:1.3;padding:4px 8px;margin:2px 0 6px}#eventSequence.wf-scroll.wf-side .eyebrow{font-size:10.5px;line-height:1.1}#eventSequence.wf-scroll.wf-side h2{font-size:17px}#eventSequence.wf-scroll.wf-side .event-controls button{min-height:44px}#eventSequence.wf-scroll.wf-side .event-controls{gap:0 6px;padding-bottom:5px}#eventSequence.wf-scroll.wf-side .event-controls #wfMoreHint{min-height:16px;height:16px}
+@media (max-width:350px){#eventSequence.wf-scroll #eventAuto{flex-basis:76px;font-size:12px}#eventSequence.wf-scroll :is(#eventPrevious,#eventDismiss){flex-basis:44px;min-width:0}#eventSequence.wf-scroll #eventNext{min-width:0;padding:0}}
+@media (max-height:620px) and (orientation:portrait){#eventSequence.wf-scroll.wf-on-map .event-card{max-height:64dvh}#eventSequence.wf-scroll #wfScene{aspect-ratio:3}#eventSequence.wf-scroll .wf-tldr{font-size:14px}}
+</style>
 <script>document.body.classList.add("wf-bars-bronze");</script>
 </body>
 <script id="wf65-offline-geography">/* Whole-world terrain image (equirectangular, 3000 x 1500 webp, G69) used by the map and the setup map. Drawn from Mapzen Terrain Tiles in the same colours as the Greek relief, with Natural Earth rivers and lakes (no modern reservoirs), the Aral Sea at its mid-20th-century level and the Yellow River on its course of 602 BCE-11 CE (approximate). "Export Playable HTML" appends the campaign save to this script. */
@@ -5179,7 +5209,7 @@ function wfAncientMapThenShow(turn){const x=(gameState.mapLog||[]).find(z=>z.tur
  renderMap();return true}
 function wfAncientMapThenExit(silent){if(!WFAncientMapThen)return;const r=WFAncientMapThen.real,ui=gameState.ui;WFAncientMapThen=null;for(const k of Object.keys(gameState))delete gameState[k];Object.assign(gameState,r);if(ui)gameState.ui=ui;/* settings changed while looking (time step, panels) are kept */document.body.classList.remove("wf-map-then");$("wfMapThen")?.remove();if(!silent){renderMap();renderLedger()}}
 function wfAncientMapThenPickHtml(s=gameState){const L=(s.mapLog||[]).filter(x=>x.turn<s.date.turn);if(!L.length)return "";return `<label class="tiny wf-map-then-pick">🗺 See the map as it was at <select id="wfMapThenPick"><option value="">choose a month…</option>${L.slice().reverse().map(x=>`<option value="${x.turn}">${escapeText(wfAncientMapThenLabel(x).replace(/^the end of /,""))}</option>`).join("")}</select></label>`}
-function wfAncientSpeakText(){const t=$("eventTitle")?.textContent||"",c=$("eventCopy")?.cloneNode(true);if(!c)return t;c.querySelectorAll("button,details,.wf-why-more").forEach(x=>x.remove());return (t+". "+c.textContent).replace(/\s+/g," ").replace(/\bBCE\b/g,"B C E").trim()}
+function wfAncientSpeakText(){const t=$("eventTitle")?.textContent||"",c=$("eventCopy")?.cloneNode(true);if(!c)return t;c.querySelectorAll("button,details,.wf-why-more,.wf-more-story,.wf-tldr").forEach(x=>x.remove());return (t+". "+c.textContent).replace(/\s+/g," ").replace(/\bBCE\b/g,"B C E").trim()}
 function wfAncientSpeak(){try{const ss=window.speechSynthesis;if(!ss)return false;if(ss.speaking||window.WFAncientListen){window.WFAncientListen=false;ss.cancel();if(WFAncientPlaybackTimer)wfAncientAutoSchedule();return false}
  /* G65: during auto-play, 🔊 keeps reading every card until tapped again. */
  if(WFAncientPlaybackTimer){window.WFAncientListen=true;wfAncientAutoSchedule();return true}wfAncientSpeakCard();return true}catch(e){return false}}
@@ -5229,6 +5259,82 @@ function wfAncientSeasonHtml(d){if(typeof WFScenarioKey==="undefined"||WFScenari
  let t=WF_GREEK_SEASONS[d.month]||"";
  if(d.month===7&&Math.abs(d.year)%4===0)t+=" This is an Olympic year: the Games at Olympia bring a sacred truce for travellers.";
  return t?`<p class="wf-season">${escapeText(t)}</p>`:""}
+/* G203 (the owner: an old scroll with a picture that changes with the event, more detail you can scroll through, and a TL;DR at the top).
+   The pictures (relief/scenes/) are drawn in the manner of Greek painting, so they show for Greek players (the scroll is their scribe's); other lands
+   get the scroll without a Greek picture. Everything in the longer story is read from the game's own figures. */
+const WF_SCENE_LANDS=["ATH","SPA","COR","THE","ARG","CRC","SYR","MAC"];
+function wfSceneFor(e){const t=((e.headline||"")+" "+(e.text||e.title||"")).toLowerCase(),has=x=>x.test(t),k=e.type;
+ if(["summary","report","brief","review","before","policy"].includes(k))return "record";
+ if(k==="siege"||k==="assault")return "siege";
+ if(k==="battle")return has(/\b(sea|fleet|ships|triremes)\b/)&&!has(/\blevy\b/)?"sea":"battle";
+ if(k==="peace"||k==="surrender")return "peace";
+ if(k==="revolt")return "revolt";
+ if(k==="reign")return "funeral";
+ if(k==="harvest")return "harvest";
+ if(k==="shortage")return "hunger";
+ if(has(/\bplague\b|\bfamine\b|\bhunger\b|\bstarv/))return "hunger";
+ if(["war","call","peace-refused","demand"].includes(k))return "war";
+ if(k==="march"||k==="military"){if(has(/\b(fleet|ships|triremes|sea raid|by sea)\b/)&&!has(/long walls/))return "sea";if(has(/\braids?\b|\bravag|\bburns?\b/))return "battle";if(has(/\bwalls?\b/)&&has(/\bbuild|\bbuilt|\bwork on|\bstrengthen/))return "build";return "muster"}
+ if(k==="tribute")return "envoys";
+ if(k==="diplomacy")return has(/\b(oath|truce|peace|swear|sworn)\b/)?"peace":has(/\btrade agreement\b/)?"trade":"envoys";
+ if(k==="trade")return "trade";
+ if(has(/\b(temple|walls?|harbour|road|canal|built|building works|shipyard)\b/)&&!has(/fed by sea|behind its long walls/))return "build";
+ if(has(/\b(festival|games|sacrifice|offerings?|gods?|oracle|rites|procession)\b/)||k==="ambition")return "festival";
+ if(has(/\b(dies|died|death of|is killed|succeeds)\b/))return "funeral";
+ if(k==="economy")return has(/\b(field work|fields|farms?|sow|crops?)\b/)&&!has(/\bby sea\b/)?"harvest":"trade";
+ return k==="politics"||k==="custom"?"assembly":"record"}
+function wfCardLands(e){return [...new Set([e.nationId,...(e.actors||[])])].filter(x=>x&&gameState.nations[x]&&WF_ANCIENT.polities[x])}
+function wfCardFirst(t){t=String(t||"").replace(/\s*\([^()]*\)/g,"").trim();const m=t.match(/^[\s\S]*?[a-z\d%”’)]{2}[.!?](?=\s+[A-Z“]|$)/),x=(m?m[0]:t).trim();if(x.length<=125)return x;const cut=x.slice(0,121),c=Math.max(cut.lastIndexOf(", "),cut.lastIndexOf("; "),cut.lastIndexOf(": "));return (c>55?cut.slice(0,c):cut.replace(/\s+\S*$/,""))+"…"}
+function wfCardCover(){const F=wfAncientForecast(gameState,gameState.playerNation);return F&&Number.isFinite(F.cover)?wfFmt(Math.min(F.cover,99),1)+" month"+(wfFmt(F.cover,1)==="1"?"":"s")+" of grain":""}
+function wfCardWars(){const w=gameState.nations[gameState.playerNation]?.diplomacy?.atWarWith||[];return w.length?"at war with "+wfAncientNames(w.map(wfTheShort)):"at peace"}
+function wfAncientNames(l){return l.length<2?(l[0]||""):l.slice(0,-1).join(", ")+" and "+l[l.length-1]}
+/* One or two short lines for people who do not want to read the rest. */
+function wfCardTldr(e){const P=gameState.playerNation,me=gameState.nations[P],ids=wfCardLands(e),cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+ if(e.type==="report")return cap(wfCardCover())+" in store, "+wfFmt(me.economy.silver)+" silver, "+wfCardWars()+".";
+ if(e.type==="summary")return "News from other lands. Nothing here needs an answer from you.";
+ if(["brief","review"].includes(e.type)){if(e.stop)return wfCardFirst(e.stop.text.replace(/\.*$/,"."));return cap(wfCardCover())+" in store, "+wfCardWars()+"."}
+ if(e.type==="before")return "";
+ const mine=ids.includes(P);let t=wfCardFirst(e.text);
+ if(e.mergedGifts?.length){const m=String(e.text).replace(/\s*\([^()]*\)/g,"").match(/Relations [^.]*\./);if(m)return "Friendly gifts. "+m[0]}
+ if(e.meaning){const m=wfCardFirst(cap(String(e.meaning).replace(/^For [^:]{2,60}:\s*/,""))),q=m+(/[.!?…]$/.test(m)?"":".");return m.length<60&&t.length<90?t+" "+q:q}
+ if((e.type==="siege"||e.type==="assault")&&mine&&me.economy.blockaded&&t.length<90)t+=" You have "+wfCardCover()+" left.";
+ else if(ids.length&&!mine)t+=" You are not involved.";
+ return t}
+function wfCardLandLine(id){const s=gameState,P=s.playerNation,n=s.nations[id],p=WF_ANCIENT.polities[id],D=n.diplomacy||{},nm=l=>wfAncientNames(l.filter(x=>s.nations[x]).slice(0,5).map(wfTheShort))+(l.length>5?" and others":""),o=[];
+ const ld=String(n.government?.leader||p.leader||""),gv=String(n.government?.name||p.government||"");if(ld)o.push((/^(no single ruler|not |ruler not)/i.test(ld)?"":"Leader: ")+ld+".");if(gv&&!ld.toLowerCase().includes(gv.toLowerCase()))o.push("Government: "+gv.charAt(0).toLowerCase()+gv.slice(1)+".");
+ const att=wfAncientAttitude(s,id);if(att)o.push((/you/.test(att.word)?att.word.charAt(0).toUpperCase()+att.word.slice(1):"Towards you: "+att.word)+" (relations "+Math.round(wfRel(s,id,P))+").");
+ if(n.governedBy)o.push("Ruled directly by "+wfTheShort(n.governedBy)+".");else if(n.overlord)o.push("Pays tribute to "+wfTheShort(n.overlord)+".");
+ const aw=(D.atWarWith||[]).filter(x=>x!==P),al=(D.allies||[]).filter(x=>x!==P);if(aw.length)o.push("At war with "+nm(aw)+".");if(al.length)o.push("Allied with "+nm(al)+".");
+ o.push("Strength: "+wfFmt(n.economy.levy)+" levy units"+(Number(n.economy.ships)>=1?" and "+wfFmt(n.economy.ships,0)+" ship units":"")+" (game figures).");return `<p class="wf-land-p"><b>${escapeText(wfAncientPolityName(id))}.</b> ${escapeText(o.join(" "))}</p>`}
+function wfCardStory(e){const s=gameState,P=s.playerNation,ids=wfCardLands(e),mine=ids.includes(P),others=ids.filter(x=>x!==P),out=[],h=t=>`<p class="wf-story-h">${escapeText(t)}</p>`;
+ if(e.type==="summary"||["brief","review","before"].includes(e.type))return "";
+ const w=(s.wars||[]).find(x=>!x.ended&&ids.some(a=>x.sides.A.includes(a))&&ids.some(b=>x.sides.B.includes(b)));
+ if(w){const side=k=>wfAncientNames(w.sides[k].filter(x=>s.nations[x]).map(wfTheShort)),m=Math.max(0,s.date.turn-w.startTurn),sc=Math.round(Math.abs(w.score||0)),ah=w.score>0?"A":"B";
+  out.push(h("The war")+`<p>${escapeText(side("A")+" against "+side("B")+", "+(m?m+" month"+(m===1?"":"s")+" so far":"just begun")+". Battles: "+(w.battles||0)+". "+(sc?"War score: "+sc+" point"+(sc===1?"":"s")+" in favour of "+wfTheShort(w.leaders?.[ah]||w.sides[ah][0])+(s.nations[w.leaders?.[ah]]&&w.sides[ah].length>1?"'s side":"")+".":"Neither side is ahead yet.")+(w.reason?" Cause: "+String(w.reason).replace(/\.$/,"")+".":""))}</p>`)}
+ if(others.length&&e.type!=="report")out.push(h(others.length===1?"Who they are":"Who is involved")+others.slice(0,4).map(wfCardLandLine).join("")+(others.length>4?`<p class="muted tiny">and ${others.length-4} more.</p>`:""));
+ if(mine){const F=wfAncientForecast(s,P),n=s.nations[P],ec=n.economy,mth=Number(F?.monthsToHarvest)||wfAncientMonthsToHarvest(s.date.month,P);
+  if(e.type!=="report")out.push(h("Where you stand now")+`<p>${escapeText("You hold "+wfFmt(ec.grain)+" grain, enough for about "+wfFmt(Math.min(F?.cover||0,99),1)+" months, and "+wfFmt(ec.silver)+" silver. The next harvest is "+(mth<=1?"this month":mth-1===1?"next month":(mth-1)+" months away")+". Your forces are "+wfFmt(ec.levy)+" levy units"+(ec.levyAway?", away on campaign":" at home")+(Number(ec.ships)>=1?" and "+wfFmt(ec.ships,0)+" ship units":"")+". Stability is "+Math.round(n.stats.stability)+" out of 100. You are "+wfCardWars()+".")}</p>`);
+  const ideas=wfAncientIdeas().slice(0,3);if(ideas.length)out.push(h("What you could do next")+`<div class="wf-card-ideas">${ideas.map(i=>`<button type="button" data-ancient-say="${escapeText(i.text)}">${escapeText(i.text)}</button>`).join("")}</div>`)}
+ const wl=others.map(id=>(WF_ANCIENT.world||[]).find(x=>x.id===id)).filter(x=>x?.note).slice(0,2);if(wl.length)out.push(h("Background")+wl.map(x=>`<p><b>${escapeText(x.name)}.</b> ${escapeText(x.note)}</p>`).join(""));
+ return out.length?`<div class="wf-more-story">${out.join("")}</div>`:""}
+/* Names of lands, rulers and places, other proper names, and amounts stand in bold (the owner's ask), so a card can be skimmed. Source references in brackets stay plain. */
+let WFCardNames=null;
+function wfCardNameRe(){const key=(gameState.campaign?.id||"")+WFScenarioKey+Object.keys(gameState.nations).length+Object.values(gameState.nations).map(n=>n.government?.leader).join("|").length;if(WFCardNames?.key===key)return WFCardNames.re;
+ const L=new Set(),add=x=>{x=String(x||"").replace(/\s*\([^()]*\)/g,"").trim();if(x.length>2&&/^[A-Z\u00C0-\u024F\u02BF]/.test(x)&&!/^(no|not|two|ruler|king|the)\b/i.test(x))L.add(x)};
+ for(const id of Object.keys(WF_ANCIENT.polities)){add(wfShort(id));add(WF_ANCIENT.polities[id].name);add(WF_ANCIENT.polities[id].site);const l=gameState.nations[id]?.government?.leader;if(l&&!/^no single|^not |not securely|not recorded/i.test(l)){add(l);add(String(l).replace(/\s+[IVX]+\b.*$/,""))}}
+ for(const x of WF_ANCIENT_SITES||[])add(x.name);for(const p of Object.values(gameState.provinces||{}))add(p.name);
+ const esc=[...L].sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")),W="[A-Z\\u00C0-\\u024F][a-z\\u00C0-\\u024F]+";
+ const re=new RegExp("\\([^()]*\\)|(?<![\\w\\u00C0-\\u024F])(?:"+esc.join("|")+")(?![\\w\\u00C0-\\u024F])|(?<=[a-z,;]\\s)"+W+"(?:\\s(?:of\\s)?"+W+")*|(?<![\\w.])[+\\u2212-]?\\d+(?:\\.\\d+)?(?:%| (?:grain|silver|timber|copper|labour|population|points?|months?|years?|weeks?|ships?|(?:levy |ship )?units?|out of 100)\\b)","g");WFCardNames={key,re};return re}
+function wfCardBold(root){let re;try{re=wfCardNameRe()}catch(e){return}const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),T=[];while(w.nextNode()){const n=w.currentNode;if(n.data.trim()&&!n.parentElement.closest("b,strong,button,summary,select,.wf-story-h,.wf-review-h,.wf-master-h,.muted,.wf-ev-tag"))T.push(n)}
+ for(const n of T){let i=0,f=null;for(const m of n.data.matchAll(re)){if(m[0][0]==="(")continue;f=f||document.createDocumentFragment();f.append(n.data.slice(i,m.index));const b=document.createElement("b");b.className="wf-key-word";b.textContent=m[0];f.append(b);i=m.index+m[0].length}if(f){f.append(n.data.slice(i));n.replaceWith(f)}}}
+function wfCardDress(e){const es=$("eventSequence"),card=es?.querySelector(".event-card"),copy=$("eventCopy");if(!card)return;const scroll=typeof WFScenarioKey!=="undefined"&&WFScenarioKey!=="sumer"&&wfAncientMode();es.classList.toggle("wf-scroll",scroll);
+ if(!card.parentElement.classList.contains("wf-roll")){const r=document.createElement("div");r.className="wf-roll";card.before(r);r.appendChild(card);const tl=document.createElement("p");tl.id="wfTldr";tl.className="wf-tldr";tl.hidden=true;$("eventTitle").after(tl);const pic=document.createElement("img");pic.id="wfScene";pic.alt="";pic.hidden=true;pic.decoding="async";pic.onerror=()=>{pic.hidden=true};card.prepend(pic);
+  const more=document.createElement("button");more.type="button";more.id="wfMoreHint";more.textContent="⌄ Scroll for the full story";more.onclick=()=>card.scrollBy({top:card.clientHeight*.6,behavior:"smooth"});card.querySelector(".event-controls").prepend(more);card.addEventListener("scroll",wfCardHint,{passive:true})}
+ const pic=$("wfScene"),show=scroll&&WF_SCENE_LANDS.includes(gameState.playerNation),name=show?wfSceneFor(e):"";if(show){const src="relief/scenes/"+name+".webp";if(pic.getAttribute("src")!==src)pic.src=src;pic.dataset.scene=name;pic.hidden=false}else{pic.hidden=true;delete pic.dataset.scene}
+ const tl=wfCardTldr(e);const tb=$("wfTldr");tb.hidden=!tl;tb.innerHTML=tl?"<b>TL;DR</b> "+escapeText(tl):"";wfCardBold(tb);
+ const st=wfCardStory(e);if(st){const at=copy.querySelector(":scope>.wf-speak,:scope>[data-map-then]");if(at)at.insertAdjacentHTML("beforebegin",st);else copy.insertAdjacentHTML("beforeend",st)}
+ wfCardBold(copy);card.scrollTop=0;requestAnimationFrame(wfCardHint)}
+function wfCardHint(){const c=document.querySelector("#eventSequence .event-card"),m=$("wfMoreHint");if(c&&m)m.classList.toggle("wf-off",c.scrollHeight-c.clientHeight-c.scrollTop<28)}
 function wfAncientShowEvent(i){
  try{window.speechSynthesis?.cancel()}catch(e){}
  const toast=$("wfToast");if(toast){toast.classList.remove("show");clearTimeout(wfAncientToast.timer)}
@@ -5237,16 +5343,17 @@ function wfAncientShowEvent(i){
  const e=events[playback.index],kind=wfAncientEventKind(e.type);$("eventTitle").textContent=e.headline?wfAncientSentence(e.headline):kind;
  $("eventDate").innerHTML=wfAncientEventTags(e);
  if(e.type==="summary"){const list=`<ul class="wf-headlines">${(e.headlines||[e.text]).map(h=>`<li>${escapeText(h)}</li>`).join("")}</ul>${e.more?`<p class="muted tiny">and ${e.more} more.</p>`:""}`;$("eventCopy").innerHTML=(e.pins?.length&&wfAncientMode()?`<p>News from ${e.pins.length} other ${WFScenarioKey==="sumer"?(e.pins.length===1?"city":"cities"):(e.pins.length===1?"land":"lands")}, tagged on the map.</p><details class="wf-why-more"><summary>As a list</summary>${list}</details>`:list)+`<button id="wfOpenChronicle" class="wf-link-btn">Read everything in the Chronicle</button>`}
- else $("eventCopy").innerHTML=`<p>${wfAncientBoldNames(escapeText(wfAncientTold(e)))}</p>${e.meaning?`<p class="wf-meaning">${wfAncientBoldNames(escapeText(e.meaning))}</p>`:""}${wfAncientDeciderHtml(e)}${e.repeat>1?`<p class="muted tiny">${e.repeat} times in this stretch, last in ${escapeText((monthNames[e.lastDate?.month]||"")+" "+Math.abs(e.lastDate?.year||0)+" BCE")}.</p>`:""}${e.why?.length?`<details class="wf-why-more"><summary>Why</summary><ul class="wf-why">${e.why.map(w=>`<li>${escapeText(w)}</li>`).join("")}</ul></details>`:""}${e.type==="demand"&&e.nationId&&e.nationId!==gameState.playerNation&&gameState.treaties.some(t=>t.status==="proposed"&&t.proposedBy===e.nationId&&t.proposedTo===gameState.playerNation)?`<button id="wfOpenDemand" class="wf-link-btn" data-target="${e.nationId}">Answer in Chats</button>`:""}`;
+ else $("eventCopy").innerHTML=`<p>${wfAncientBoldNames(escapeText(wfAncientTold(e)))}</p>${e.meaning?`<p class="wf-meaning">${wfAncientBoldNames(escapeText(e.meaning))}</p>`:""}${wfAncientDeciderHtml(e)}${e.repeat>1?`<p class="muted tiny">${e.repeat} times in this stretch, last in ${escapeText((monthNames[e.lastDate?.month]||"")+" "+Math.abs(e.lastDate?.year||0)+" BCE")}.</p>`:""}${e.why?.length?`<details class="wf-why-more" open><summary>Why</summary><ul class="wf-why">${e.why.map(w=>`<li>${escapeText(w)}</li>`).join("")}</ul></details>`:""}${e.type==="demand"&&e.nationId&&e.nationId!==gameState.playerNation&&gameState.treaties.some(t=>t.status==="proposed"&&t.proposedBy===e.nationId&&t.proposedTo===gameState.playerNation)?`<button id="wfOpenDemand" class="wf-link-btn" data-target="${e.nationId}">Answer in Chats</button>`:""}`;
  const sumCard=["brief","review","before"].includes(e.type);if(!sumCard&&e.type!=="summary"&&e.date){const mb=wfAncientMapThenBtn(e.date);if(mb)$("eventCopy").insertAdjacentHTML("beforeend",mb)}
  /* G29 (Pax 🔊): read the card aloud with the phone's own voice (Web Speech; no AI, no cost). */
  if(!sumCard&&"speechSynthesis" in window)$("eventCopy").insertAdjacentHTML("beforeend",`<button class="wf-link-btn wf-speak" data-speak="1" aria-label="Read this aloud">🔊 Read aloud</button>`);if(sumCard){$("eventTitle").textContent=e.title;$("eventDate").textContent=wfAncientDateText(gameState.date)+" · "+wfAncientPolityName(gameState.playerNation);$("eventCopy").innerHTML=wfAncientSeasonHtml(gameState.date)+wfAncientSummaryHtml(e)}
  $("eventCounter").textContent=sumCard?(events.length>1?"Summary · "+(events.length-1)+" events on the map":"Summary"):"Event "+(playback.index+1)+" of "+(events.length-1);$("eventProgress").style.width=((playback.index+1)/events.length*100)+"%";
+ wfCardDress(e);
  gameState.ui.highlightedProvinceId=e.provinceId||null;renderMap();
  $("eventPrevious").disabled=playback.index===0;$("eventNext").textContent=sumCard?(e.type==="before"?"Not now":"Done"):playback.index===events.length-1?"Finish →":"Next →";$("eventAuto").hidden=sumCard||events.length<2;
  {const eb=document.querySelector("#eventSequence .eyebrow");if(eb)eb.textContent=sumCard?(e.type==="before"?"BEFORE TIME MOVES ON":"THE CHRONICLE · SUMMARY"):(e.headline?kind.toUpperCase()+" · ":"")+(monthNames[e.date.month]||"").toUpperCase()+" "+Math.abs(e.date.year)+" BCE"}
  if($("hudDate"))$("hudDate").textContent=sumCard?dateLabel():(monthNames[e.date.month]||"")+" "+Math.abs(e.date.year)+" BCE";
- $("eventSequence").classList.toggle("wf-on-map",wfAncientMode());$("eventSequence").classList.toggle("wf-summary-card",sumCard);$("eventSequence").hidden=false;wfAncientSyncCommandBar();wfAncientPlaceEventCard();
+ $("eventSequence").classList.toggle("wf-on-map",wfAncientMode());$("eventSequence").classList.toggle("wf-summary-card",sumCard);$("eventSequence").hidden=false;wfAncientSyncCommandBar();wfAncientPlaceEventCard();wfCardHint();
  if(wfAncientMode())wfAncientFlyTo(wfAncientEventPlaces(e));
  wfAncientPlaceTitle(sumCard||e.type==="summary"?null:e);
  if(WFAncientPlaybackTimer&&wfAncientNeedsMe(e))wfAncientStopAuto();
@@ -5285,7 +5392,7 @@ function wfAncientTween(target){if(WFAncientFlight)cancelAnimationFrame(WFAncien
  f.raf=requestAnimationFrame(step)}
 /* G65 (play-test: "auto-play is too quick, I can't read most of them"): each card now stays up for as long as it takes to read it
    (about 230 words a minute, at least 6 seconds), and with 🔊 on, auto-play reads each card aloud and moves on when the voice finishes. */
-function wfAncientReadMs(){const t=($("eventCopy")?.innerText||"")+" "+($("eventTitle")?.textContent||""),w=(t.match(/\S+/g)||[]).length,k={slow:1.5,normal:1,fast:0.6}[gameState.settings?.autoSpeed||"normal"]||1;return Math.round(Math.min(26000,Math.max(6000,2200+w*260))*k)}
+function wfAncientReadMs(){const cp=$("eventCopy")?.cloneNode(true);cp?.querySelectorAll(".wf-more-story,button").forEach(x=>x.remove());const t=(cp?.textContent||"")+" "+($("eventTitle")?.textContent||""),w=(t.match(/\S+/g)||[]).length,k={slow:1.5,normal:1,fast:0.6}[gameState.settings?.autoSpeed||"normal"]||1;return Math.round(Math.min(26000,Math.max(6000,2200+w*260))*k)}
 function wfAncientAutoStep(){const p=gameState.ui.eventPlayback||{index:0,events:[]};if(!p.active||$("eventSequence").hidden||p.index>=p.events.length-1){wfAncientStopAuto();return}wfAncientShowEvent(p.index+1);if(!WFAncientPlaybackTimer)return;if(wfAncientNeedsMe(p.events[p.index])){wfAncientStopAuto();return}wfAncientAutoSchedule()}
 function wfAncientAutoSchedule(){clearTimeout(WFAncientPlaybackTimer);if(window.WFAncientListen&&window.speechSynthesis){WFAncientPlaybackTimer=setTimeout(wfAncientAutoStep,120000);wfAncientSpeakCard(()=>{if(!WFAncientPlaybackTimer)return;clearTimeout(WFAncientPlaybackTimer);WFAncientPlaybackTimer=setTimeout(wfAncientAutoStep,900)});return}WFAncientPlaybackTimer=setTimeout(wfAncientAutoStep,wfAncientReadMs())}
 function wfAncientStartAuto(){if(WFAncientPlaybackTimer)return;const p0=gameState.ui.eventPlayback;if(!p0?.active||(p0.events?.length||0)<2||wfAncientNeedsMe(p0.events[p0.index]))return;$("eventAuto").textContent="Ⅱ Pause";WFAncientPlaybackTimer=-1;wfAncientAutoSchedule()}
