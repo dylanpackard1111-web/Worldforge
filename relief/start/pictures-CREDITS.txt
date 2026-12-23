@@ -2,3 +2,4 @@ country.webp: detail of "The Capture of Carthage" (1725-29) by Giovanni Battista
 person.webp: detail of "Abraham's Parting from the Family of Lot" (c. 1655-65) by Jan Victors. The Metropolitan Museum of Art, object 437897. Public domain (CC0).
 age-greece.webp: detail of "The Death of Socrates" (1787) by Jacques Louis David. The Metropolitan Museum of Art, object 436105. Public domain (CC0).
 age-sumer.webp: "Standing male worshiper", Sumerian, c. 2900-2600 BCE. The Metropolitan Museum of Art, object 323735. Public domain (CC0).
+age-alexander.webp: detail of "Alexander the Great" (19th century) by Viktor Brodzki, a modern bust, not a portrait from life. The Metropolitan Museum of Art, object 188488. Public domain (CC0). Colours warmed.
