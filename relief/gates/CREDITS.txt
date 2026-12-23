@@ -37,3 +37,4 @@ rainforest.webp: "Heart of the Andes" (1859) by Frederic Edwin Church. Object 10
 andes.webp: "Heart of the Andes" (1859) by Frederic Edwin Church. Object 10481.
 valley.webp: "Merced River, Yosemite Valley" (1866) by Albert Bierstadt. Object 10150.
 plains.webp: "The Rocky Mountains, Lander's Peak" (1863) by Albert Bierstadt. Object 10154.
+pyramid.webp: "The Sphynx and Great Pyramid, Geezeh" (1857) by Francis Frith, a photograph. Object 271101.
