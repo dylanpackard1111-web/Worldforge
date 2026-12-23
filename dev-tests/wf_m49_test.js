@@ -6,7 +6,7 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fai
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({...devices[dev],deviceScaleFactor:1})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto(file);await p.waitForTimeout(500);
 await p.evaluate(()=>{localStorage.clear();gameState.settings={difficulty:'standard',stewards:false};wfAncientCreateCampaign('LAG');gameState.ui.guideOff=true;enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents();openContextPanel('chats')});await p.waitForTimeout(200);
-await p.selectOption('#ancientChatTarget','group');await p.waitForTimeout(200);
+await p.click('[data-ancient-panel=chats]');await p.waitForTimeout(200);await p.click('[data-ancient-panel=chats]');await p.waitForTimeout(500);await p.click('[data-chat-pick=group]');await p.waitForTimeout(200);
 let r=await p.evaluate(()=>({boxes:document.querySelectorAll('#contextContent [data-group-city]').length,prop:!!$('ancientProposeTrade')}));
 ok(r.boxes===8&&!r.prop,'"Several cities at once" shows a tick box for each city',JSON.stringify(r));
 await p.check('#contextContent [data-group-city="UR"]');
@@ -21,6 +21,6 @@ ok(r.orders.join()==='propose_treaty:UR,propose_treaty:URK','the orders for both
 ok(/Ur City-State|Uruk City-State/.test(r.log)&&/Draft from your message/.test(r.log),'the group thread and the draft plan show',r.log.slice(0,200));
 await p.click('#ancientChatConfirm');await p.waitForTimeout(300);
 r=await p.evaluate(()=>gameState.pendingOrders.map(o=>o.type+':'+o.targetNation).sort());ok(r.join()==='propose_treaty:UR,propose_treaty:URK','Confirm queues both proposals',JSON.stringify(r));
-await p.selectOption('#ancientChatTarget','UR');await p.waitForTimeout(200);r=await p.evaluate(()=>!!$('ancientProposeTrade'));ok(r,'picking one city again brings back its own buttons');
+await p.click('#wfTalkBack');await p.waitForTimeout(200);await p.click('[data-chat-pick=UR]');await p.waitForTimeout(200);r=await p.evaluate(()=>!!$('ancientProposeTrade'));ok(r,'picking one city again brings back its own buttons');
 ok(!errs.length,'no page errors',errs.join(' | '));
 await b.close();console.log(`\nM49 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();

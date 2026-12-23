@@ -8,7 +8,7 @@ await p.goto(file);await p.waitForTimeout(500);
 let r=await p.evaluate(async()=>{localStorage.clear();wfAncientUseScenario('sumer');gameState.settings={difficulty:'standard',stewards:false};wfAncientCreateCampaign('UR');enterGameplay();gameState.ui.guideOff=true;if(!$('eventSequence').hidden)wfAncientDismissEvents();
  const s=gameState,d=s.date,ago=k=>{const m=d.month-k;return {year:d.year+Math.floor(m/12),month:((m%12)+12)%12}};
  s.chats={ERI:[{speaker:'ERI',text:'Eridu sends envoys with gifts to Ur. Relations improve by 8 points.',date:ago(3),opener:true,gift:true}],LAG:[{speaker:'LAG',text:'Lagash sends word: will Ur talk peace, or fight on?',date:ago(0),opener:true,ask:{q:'x',opts:[]}}],KIS:[{speaker:'KIS',text:'Kish proposes a trade agreement between Kish and Ur.',date:ago(14),opener:true}]};
- s.ui.chatTarget='ERI';openContextPanel('chats');await new Promise(r=>setTimeout(r,150));
+ s.ui.chatTarget='ERI';openContextPanel('chats','list');await new Promise(r=>setTimeout(r,150));
  return [...document.querySelectorAll('#contextContent .wf-contact[data-chat-pick]')].map(b=>b.dataset.chatPick+'|'+(b.querySelector('.wf-ct-meta')?.textContent||''))});
 ok(r[0].startsWith('LAG|')&&r[1].startsWith('ERI|')&&r[2].startsWith('KIS|'),'the most recent conversations come first',JSON.stringify(r));
 ok(r[0]==='LAG|Asks a question · now','an open question shows as the topic, dated now',r[0]);
