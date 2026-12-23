@@ -715,6 +715,7 @@ float a=smoothstep(1.+px,1.-px,R);gl_FragColor=mix(g,vec4(o,1.),a);}`));
 </body>
 <script id="wf65-offline-geography">/* Whole-world terrain image (equirectangular, 3000 x 1500 webp, G69) used by the map and the setup map. Drawn from Mapzen Terrain Tiles in the same colours as the Greek relief, with Natural Earth rivers and lakes (no modern reservoirs), the Aral Sea at its mid-20th-century level and the Yellow River on its course of 602 BCE-11 CE (approximate). "Export Playable HTML" appends the campaign save to this script. */
 window.WF_TERRAIN_IMAGE="relief/world.webp";</script>
+<script src="relief/lands/lands.js?v=219"></script>
 <script id="worldforge-core">
 "use strict";
 /* WorldForge shared core (Milestone 6).
@@ -1280,191 +1281,7 @@ renderSetupSummary=function(){
 $("modeCountry").onclick=()=>{setScreen("ageScreen");scrollTo(0,0);wfAncientRenderScenarioChoices();$("wfScenarioChoices").scrollLeft=0;wfAgeDots()};
 $("ageBack").onclick=()=>setScreen("modeScreen");$("agePrev").onclick=()=>wfAgeGo(-1);$("ageNext").onclick=()=>wfAgeGo(1);$("wfScenarioChoices").addEventListener("scroll",wfAgeDots,{passive:true});
 /* G2: the scenario cards on the setup screen. Choosing one swaps its data in and redraws the map and the list. */
-/* G208: what a player reads before choosing a land. t = the short version; p = [name, who they are] with the source; n = the situation, for the lands with a fuller record.
-   A name marked "earlier" lived before the campaign opens. Where the sources name nobody, the page says so and nothing is invented. */
-const WF_LAND_INFO={greece:{
-ATH:{t:"The greatest fleet in Greece, a silver treasury and an empire of islands. Sparta has just gone to war to break it.",n:"Long Walls join the city to its harbour, so Athens can live from the sea while an army stands in its fields. Silver from the allies pays for the ships, and those allies do not all love you. The plan of **Pericles** is to avoid a great land battle, keep the fleet strong and wait (Thucydides 1.143, 2.13).",p:[["Pericles","elected general and leading voice of the assembly (Thucydides 2.65)"],["Phormio","general, away with the army near Potidaea (Thucydides 1.64)"],["Cleon","rising politician and critic of Pericles (Plutarch, Pericles 33)"],["Socrates","philosopher who served as a soldier at Potidaea (Plato, Symposium 219e)"],["Euripides and Sophocles","playwrights; Euripides staged Medea this very spring"],["Thucydides","began writing the history of this war as it broke out (Thucydides 1.1)"]]},
-SPA:{t:"The best soldiers in Greece, leading the war against Athens. Strong on land, but short of ships and money.",n:"Sparta heads the **Peloponnesian League** and can march into Attica every spring. At home the helots, who work the land for you, far outnumber the citizens and must always be watched (Thucydides 4.80). Your allies want results.",p:[["Archidamus II","king who warned against rushing into this war, and now leads the army (Thucydides 1.80–85, 2.10)"],["Sthenelaidas","ephor whose short, angry speech won the vote for war (Thucydides 1.86)"],["Pleistoanax","the other royal house's king, living in exile while his young son **Pausanias** holds the title (Thucydides 2.21, 3.26)"],["Brasidas","a bold officer who makes his name in the first summer of the war (Thucydides 2.25)"]]},
-COR:{t:"A rich trading city between two seas, with one of the biggest navies in Greece and a deep grudge against Athens.",n:"Corinth sits on the **Isthmus**, the land bridge every army and cargo must pass. It pushed Sparta into this war after losing its quarrel with Corcyra and seeing its daughter city **Potidaea** besieged (Thucydides 1.66–71).",p:[["Aristeus","son of Adeimantus, holding out in besieged Potidaea (Thucydides 1.60–65)"],["Xenocleides","commanded the Corinthian fleet at Sybota in 433 (Thucydides 1.46)"]]},
-THE:{t:"Head of the Boeotian league, right on Athens' border. Your night attack on Plataea has just started the war.",n:"Boeotia's fields feed good infantry and some of the best cavalry in Greece. The attack on **Plataea** failed and the prisoners were killed, so the small city on your southern border is now an open wound (Thucydides 2.2–6).",p:[["Pythangelus and Diemporus","the boeotarchs who led the men into Plataea (Thucydides 2.2)"],["Eurymachus","son of Leontiades, a leading Theban who arranged the attack and was killed there (Thucydides 2.2, 2.5)"]]},
-ARG:{t:"A proud old city that stayed out of the war. Sparta's rival, tied by a truce until 421.",n:"Argos is rested and rich while the others fight (Thucydides 5.28). The Thirty Years' Truce with Sparta ends in 421. Until then you can grow, bargain and choose your moment.",p:[["Polykleitos","the famous Argive sculptor, at work in these years"]]},
-CRC:{t:"An island with one of the biggest navies in Greece, on the sea road to Italy. Allied to Athens, hated by Corinth.",n:"Corinth founded the city, and Corcyra has quarrelled with it ever since. The defensive pact with Athens in 433 saved you at **Sybota** (Thucydides 1.44–55). Inside the city, the friends of Corinth and the friends of Athens distrust each other.",p:[["Miciades, Aisimides and Eurybatus","the three admirals at Sybota (Thucydides 1.47)"]]},
-MAC:{t:"A northern kingdom of timber, horses and shifting loyalties, squeezed between Athens and Thrace.",n:"Athens needs your timber for its ships, and backed your brother against you. You answered by stirring up **Potidaea** and the Chalcidians to revolt (Thucydides 1.56–58). Thrace, to the east, is far stronger than you.",p:[["Perdiccas II","king, a master of changing sides"],["Philip","the king's brother and rival (Thucydides 1.57, 2.95)"],["Derdas","lord in the uplands who sided with Philip (Thucydides 1.57)"],["Archelaus","the king's son (Thucydides 2.100)"]]},
-ODR:{t:"The biggest kingdom in the Balkans: thousands of horsemen, tribute in gold, and everyone wants your friendship.",n:"The Odrysian kings rule from the Aegean coast to the Danube and live on tribute and gifts (Thucydides 2.96–97). Athens is courting you. Macedon next door owes you promises.",p:[["Sitalces","king, son of Teres (Thucydides 2.29)"],["Sadocus","his son, soon made a citizen of Athens (Thucydides 2.29)"],["Seuthes","his ambitious nephew (Thucydides 2.97, 2.101)"],["Nymphodorus of Abdera","the king's brother-in-law and go-between with Athens (Thucydides 2.29)"]]},
-PER:{t:"The largest empire on earth, from the Aegean to the Indus. At peace, very rich, and watching the Greeks fight.",n:"The Great King rules through governors called satraps. In this game you govern the west from **Sardis**, facing Greece. Persian silver could decide the Greek war, and the Greek cities of Asia, lost to Athens, once paid tribute to you.",p:[["Artaxerxes I","Great King since 465"],["Xerxes","the crown prince (Ctesias)"],["Amestris","the king's mother, powerful in the stories of Ctesias; when she died is uncertain"],["Pissuthnes","satrap at Sardis, no friend of Athens (Thucydides 1.115)"],["Arsames","satrap of Egypt in these years; his own letters survive, dated from 428 on"]]},
-SYR:{t:"The strongest Greek city of Sicily, rich in grain. Carthage lies west and restless neighbours lie all around.",n:"Syracuse threw out its tyrants in 466 and is now a democracy. It beat Carthage at **Himera** in 480 and broke the Sicel leader Ducetius. Both sides in the Greek war would love your ships and grain.",p:[["Hermocrates","statesman, first heard of a few years later urging the Sicilian Greeks to unite (Thucydides 4.58)"]]},
-CAR:{t:"The great sea power of the west, rich from trade in metals. It has kept out of Greek Sicily since a disaster in 480.",n:"Carthage was founded by Phoenicians from Tyre. It holds western Sicily, southern Sardinia and trading posts as far as Spain. Its people sail beyond the Pillars of Heracles.",p:[["The house of Mago","the leading family; its general **Hamilcar** fell at Himera in 480 (Herodotus 7.165–167)"],["Hanno and Himilco","captains famous for voyages down Africa and up the Atlantic coast (their dates are uncertain)"]]},
-ROM:{t:"A small republic on the Tiber, always at war with its neighbours. Nobody yet guesses what it will become.",n:"Two consuls are chosen every year. This year's have been fighting over how to face the **Aequi and Volsci**, so a dictator takes command (Livy 4.26). The Etruscan city of **Veii** lies only a morning's walk away.",p:[["Titus Quinctius Cincinnatus and Gnaeus Julius Mento","consuls of the year (Livy 4.26)"],["Aulus Postumius Tubertus","dictator chosen to face the Aequi and Volsci (Livy 4.26–29)"],["Aulus Cornelius Cossus","the hero who killed King Tolumnius of Veii in single combat (Livy 4.19)"]]},
-VEI:{t:"A wealthy Etruscan city on a cliff, a few hours from Rome. The two have fought for generations.",n:"Rome and Veii both want the lower Tiber, its salt and its crossing at **Fidenae**. Livy says the last war began when Fidenae joined Veii and Roman envoys were murdered (Livy 4.17).",p:[["Lars Tolumnius","king of Veii killed by the Roman Cossus; the date in Livy is disputed (Livy 4.17–20)"]]},
-SCY:{t:"Lords of the grass sea north of the Black Sea. Mounted archers nobody has ever managed to conquer.",n:"When the Persian king Darius invaded, the Scythians simply rode away and let the steppe beat him (Herodotus 4.120–142). Your grain and slaves go south to the Greeks. Scythian archers even keep order in Athens.",p:[["Octamasades","king who killed his brother Scyles for living like a Greek; the last king Herodotus names (Herodotus 4.78–80)"]]},
-MAG:{t:"The rising kingdom of the Ganges plain, with elephants, iron and a strong capital.",p:[["Nagadasaka","king by the chronicle of Lanka (the Mahavamsa); the dates are disputed"]]},
-KUS:{t:"Kings of the Nile south of Egypt, heirs of the Black Pharaohs, rich in gold and ivory.",p:[["Talakhamani and Amanineteyerike","kings of about this time by modern estimates; some lists put Malewiebamani here"],["Taharqa","earlier: a king of Kush who ruled Egypt too, about 690–664"]]},
-HAD:{t:"The land of frankincense in southern Arabia, ruled from Shabwa."},
-QAT:{t:"A young Arabian kingdom breaking free of Saba, on the incense road."},
-MAI:{t:"A small merchant kingdom whose caravans carry incense north to the Mediterranean."},
-SAB:{t:"The old power of southern Arabia. Its great dam at Marib turns desert into gardens.",p:[["Karib'il Watar","earlier: the ruler who made Saba master of southern Arabia, in the 7th century BCE (scholars differ on when)"]]},
-ETR:{t:"A dozen rich cities of metalworkers and sailors that rarely act together. Rome is growing to the south."},
-OLM:{t:"The last of the Olmec world, makers of colossal stone heads, now fading."},
-ZAP:{t:"Builders of a new hilltop capital, Monte Albán, and among the first in the Americas to write."},
-CHU:{t:"The giant of the south, with a king of its own and more land than any other Chinese state.",p:[["King Jian","new on the throne this year"]]},
-YUE:{t:"Swordsmiths and boatmen of the south-east coast who destroyed the great state of Wu in 473.",p:[["King Weng","king of Yue (dates uncertain)"],["Goujian","earlier: the king who conquered Wu (Shiji 41)"]]},
-JIN:{t:"The strongest state of the north, on the edge of splitting. Three great families hold the real power.",n:"In 453 the houses of **Zhao, Han and Wei** destroyed their rival Zhi and shared out its land. The duke is left with little more than his title (Shiji 39).",p:[["Duke You","duke in name (Shiji 39)"],["Zhao Xiangzi","head of the house of Zhao and survivor of the siege of Jinyang"],["Wei Si","head of the house of Wei, later Marquess Wen, a great reformer"],["Zixia","a disciple of Confucius who taught in Wei (Shiji 67)"]]},
-QI:{t:"The rich eastern state of salt and silk, where the Tian family has taken over in all but name.",p:[["Duke Xuan","duke in name"],["Tian Zhuangzi","head of the Tian family, who really governs (Shiji 46)"]]},
-YAN:{t:"The far north-eastern state, guarding the road to Korea. Poor, cold and mostly left alone.",p:[["Duke Min","duke of Yan by the game's chronology; the early list of Yan's dukes is confused"]]},
-ZSH:{t:"A tough hill people who built a state of their own in the middle of the Chinese world."},
-QIN:{t:"The hard frontier state of the west. The others call it half barbarian; one day it will rule them all.",p:[["Duke Zao","duke of Qin since 442 (Shiji 5)"]]},
-LU:{t:"The small state of Confucius, famous for old rites and learning, and pressed by bigger neighbours.",p:[["Duke Dao","duke by the years in the Shiji, weaker than his own great families; some modern lists put his son Duke Yuan here"],["The Three Huan","the Jisun, Mengsun and Shusun families, who hold the power"],["Zisi","grandson of Confucius and a famous teacher"],["Mozi","the thinker who preached against war; linked with Lu or Song, born about 470"]]},
-SNG:{t:"Heirs of the ancient Shang kings, caught in the middle of bigger states.",p:[["Duke Zhao","duke of Song"],["Mozi","the thinker who preached against war; linked with Song or Lu"]]},
-ZHE:{t:"A small state at the crossroads of China. Every army marches through it.",p:[["Duke Gong","duke of Zheng"],["Zichan","earlier: the wise minister who published the laws of Zheng in 536 (Zuo zhuan, Zhao 6)"]]},
-ZHO:{t:"The Son of Heaven himself. Every state honours him and almost none obeys.",p:[["King Kao","king of Zhou since 440 (Shiji 4)"]]},
-WEY:{t:"A small old state between giants, living by clever diplomacy."},
-ZHU:{t:"A tiny state in the hills beside Lu. Staying alive is already a victory."},
-XU:{t:"A small eastern land between Lu, Qi and Song. Its rulers' names are not recorded in the game's sources."},
-ASM:{t:"The southernmost of India's great realms, in the Deccan."},
-MAT:{t:"A cattle-rich kingdom on the edge of the Rajasthan desert."},
-AVA:{t:"A strong kingdom of western India and an old rival of Magadha.",p:[["Pradyota","earlier: the fierce king of Avanti in the Buddha's time (Buddhist texts)"]]},
-SUR:{t:"The land around Mathura, on the busy road down the Yamuna."},
-KUR:{t:"A famous old Vedic kingdom, now past its greatest days. The Mahabharata is set among its kings."},
-PAN2:{t:"A Vedic kingdom of the upper Ganges, known for its learned men."},
-CEL:{t:"Many warrior tribes from Gaul to the Danube, with fine iron, chariots and wine traded from the south."},
-ARM:{t:"Seafaring peoples of the Atlantic coast of Gaul, on the tin route."},
-BRI:{t:"Farmers and hillfort builders of a misty island at the edge of the known world. Your tin travels far."},
-IRE:{t:"The far western island. Cattle country, with no written record at all."},
-IBE:{t:"Peoples of Spain's Mediterranean coast: silver, horses and curved swords, courted by Carthage and Greeks.",p:[["Arganthonios","earlier: the famously long-lived king of Tartessos (Herodotus 1.163)"]]},
-CTB:{t:"Hardy highland and Atlantic tribes of inner Spain and Portugal."},
-GER:{t:"Farming tribes of the northern plains and Denmark, unknown to the writers of the south."},
-LIG:{t:"Tough mountain people of the coast between Gaul and Italy, often hired as soldiers."},
-ITA:{t:"The hill peoples of Italy: Samnites, Sabines, Volsci and more, pushing down into the plains.",p:[["Vettius Messius","a Volscian noble who fights the Romans this year (Livy 4.28)"]]},
-VEN:{t:"Horse breeders at the head of the Adriatic, where the amber road ends."},
-SIC:{t:"The native peoples of inland Sicily, squeezed between Greek cities and Carthage.",p:[["Ducetius","earlier: the leader who united the Sicels; he died about 440 (Diodorus 12.29)"],["Archonides","a Sicel king and friend of Athens; he died not long before 414 (Thucydides 7.1)"]]},
-ILL:{t:"Many tribes of the Adriatic mountains, raiders that Macedon fears."},
-PAN:{t:"Peoples of the middle Danube plain, on the roads between north and south."},
-GET:{t:"Horse archers between the Balkan mountains and the Danube who believe they never truly die.",p:[["Zalmoxis","the god or holy man they pray to (Herodotus 4.94–96)"]]},
-SAR:{t:"Islanders of the mountain interior, living among thousands of ancient stone towers, free of Carthage."},
-EPI:{t:"Mountain kingdoms and tribes around Dodona, the oldest oracle in Greece.",p:[["Tharyps","boy king of the Molossians (Thucydides 2.80)"],["Sabylinthus","his guardian (Thucydides 2.80)"]]},
-TRI:{t:"A fierce, free Thracian people to the west of the Odrysian kingdom."},
-PAE:{t:"Tribes of the river valleys above Macedon, some free and some under Thrace."},
-BAL:{t:"Forest peoples of the eastern Baltic. Your amber reaches the Mediterranean."},
-FIN:{t:"Hunters and fishers of the lakes, forests and long winters of the far north."},
-SAU:{t:"Steppe riders beyond the Don. The Greeks say their women ride and fight, daughters of the Amazons (Herodotus 4.110–117)."},
-CAU:{t:"Peoples of Colchis and the high Caucasus, land of the Golden Fleece, sending gifts to Persia but no tax."},
-MAS:{t:"Nomads beyond the Caspian who beat the great Cyrus of Persia.",p:[["Tomyris","earlier: the queen whose army killed Cyrus the Great, about 530 (Herodotus 1.205–214)"]]},
-STE:{t:"Horse peoples of Mongolia and the Altai, who bury their chiefs with gold, felt and horses."},
-TIB:{t:"Herders and barley farmers on the roof of the world."},
-SIB:{t:"Hunters and fishers of the endless northern forest."},
-RON:{t:"Free peoples on the edge of China. The farming states call you barbarians and fear your raids."},
-SHU:{t:"Two old kingdoms hidden behind the mountains of Sichuan, with their own bronze and their own ways."},
-BYU:{t:"The hundred Yue peoples of the hot southern coast and rivers: boats, tattoos and bronze."},
-DIA:{t:"Bronze workers around a mountain lake in Yunnan, far from any empire."},
-DSO:{t:"Rice farmers of the Red River, makers of the great bronze drums."},
-SEA:{t:"Rice villages and bronze and iron workers from Burma to Cambodia."},
-SHY:{t:"Sailors and traders of the Vietnamese coast who bury their dead in great jars."},
-MAN:{t:"Farmers, pig-keepers and hunters of the cold rivers beyond Korea."},
-KOR:{t:"Peoples of Korea and the Liao river, with bronze daggers and great stone tombs."},
-YAY:{t:"Rice farmers of western Japan, whose new way of life is spreading east."},
-JOM:{t:"Hunters, fishers and gifted potters of eastern Japan, an ancient way of life meeting a new one."},
-AIN:{t:"Hunters and fishers of Japan's far northern island."},
-SIN:{t:"Peoples of the south Indian hills, with iron tools and great stone graves."},
-KAL:{t:"A coastal land of eastern India that Magadha already has its eye on."},
-LKA:{t:"The island of Lanka, where tradition puts the first great city at Anuradhapura.",p:[["Pandukabhaya","traditional founder-king of Anuradhapura (Mahavamsa; dates uncertain)"]]},
-GAN:{t:"The clans and republics of northern India, the world where the Buddha taught.",p:[["The Buddha and Mahavira","earlier, or perhaps still in living memory: their dates are disputed"]]},
-ARB:{t:"Camel nomads and oasis towns on the caravan roads, friends of Persia but not its subjects."},
-GAR:{t:"People of the Sahara oases who hunt with four-horse chariots (Herodotus 4.183)."},
-LIB:{t:"The many peoples of North Africa beyond Carthage's walls. Carthage buys, bullies and hires you."},
-DMT:{t:"A kingdom in the Ethiopian highlands with stone temples and links across the Red Sea."},
-NOK:{t:"Makers of haunting clay figures and among West Africa's early iron workers."},
-SAH:{t:"Farmers and herders of the savanna, from the Niger to Lake Chad."},
-ADE:{t:"Mound builders of the Ohio valley, trading copper and shells over great distances."},
-CHV:{t:"Keepers of a great temple in the Andes that draws pilgrims from far away, though its power is fading."},
-PAR:{t:"People of the desert coast of Peru, famous for the finest woven cloth."},
-MAY:{t:"Farmers of the rainforest raising their first great pyramids."},
-BOM:{t:"Farming towns around the lakes where Mexico City stands today."},
-EWD:{t:"Hunters, fishers and gardeners of the great eastern forests of North America."},
-PLN:{t:"Bison hunters of the open plains, on foot, long before the horse."},
-WCO:{t:"Salmon fishers, acorn gatherers and desert foragers of the Pacific side."},
-NAN:{t:"Farmers and potters from the Ecuador coast to the Colombian mountains."},
-AND:{t:"Llama herders and terrace farmers of the high Andes and the coast."},
-AMZ:{t:"River peoples and forest gardeners of the greatest forest on earth."},
-BRA:{t:"Hunters of the highlands and builders of huge shell mounds on the coast."},
-SAN:{t:"From mountain farmers to guanaco hunters at the far end of the world."},
-CRB:{t:"Island peoples of the Caribbean, with new farming settlers arriving by canoe."},
-URE:{t:"Iron workers and potters around Lake Victoria."},
-HRN:{t:"Herders and farmers of the Horn of Africa, near the fabled land of Punt."},
-EAF:{t:"Cattle herders of the high grasslands of Kenya and Tanzania."},
-BAN:{t:"Farmers spreading through the great rainforest, carrying new crops and iron."},
-KHS:{t:"Hunters and artists of southern Africa, with one of the oldest ways of life on earth."},
-WAF:{t:"Farmers and fishers of the West African coast and rivers."},
-AUN:{t:"The boldest sailors on earth, settled across the islands from Taiwan to Java."},
-PAP:{t:"Gardeners of New Guinea, whose farming is thousands of years old."},
-ABO:{t:"Hundreds of nations across a whole continent, with songs, law and trade older than any city."}},
-sumer:{
-LAG:{t:"A rising city with a building king, canals to dig and a bitter border quarrel with Umma.",n:"Lagash is really three towns in one: Girsu, Lagash and Nina. The rich fields of the **Gu'edena**, on the border with Umma, are worth fighting for.",p:[["Ur-Nanshe","king, a great builder of temples and canals, whose boats brought timber from Dilmun (his inscriptions)"],["Akurgal","his son, shown beside him on a carved plaque"]]},
-UMM:{t:"Lagash's neighbour upstream and its enemy for generations. Whoever holds the canal holds the harvest.",p:[["Pabilgagaltuku","ruler of Umma whom Ur-Nanshe says he captured (the date within his reign is unknown)"]]},
-URK:{t:"The oldest great city, home of Inanna and of Gilgamesh in the stories.",p:[["Gilgamesh","earlier: the king of legend, said to have built the walls"]]},
-UR:{t:"The rich southern port of the moon god, trading with the lands across the Gulf.",p:[["Meskalamdug and Puabi","a king and a queen buried with gold in the Royal Cemetery, about this age"],["Mesannepada","king who founded Ur's famous dynasty; his exact date is uncertain"]]},
-KIS:{t:"The great city of the north. \"King of Kish\" is the proudest title in the land.",p:[["Mesalim","king of Kish who set the border between Lagash and Umma, a little before this time"]]},
-NIP:{t:"The holy city of Enlil. It has few soldiers, but everyone wants its blessing."},
-ADA:{t:"A middling city between bigger ones, once under the shadow of Kish.",p:[["Nin-kisalsi","governor of Adab under Mesalim of Kish, known from a bowl; his exact date is uncertain"]]},
-SHU:{t:"A city of clerks: its clay tablets are among the oldest archives in the world.",p:[["Ziusudra","the king who survived the Flood in Sumerian story"]]},
-ERI:{t:"The oldest sacred city, home of Enki, god of sweet water. Small, holy and slowly shrinking."}}};
-/* Ties between lands: [a, b, kind, why]. war, ally and truce must match how the campaign starts (test g208); rival and friend are the history behind it. */
-const WF_LAND_TIES={greece:[
-["ATH","SPA","war","Sparta's assembly voted that Athens had broken the Thirty Years' Peace (Thucydides 1.87)"],
-["ATH","COR","war","they fought at Sybota in 433, and Athens is besieging Potidaea, a town Corinth founded (Thucydides 1.46–66)"],
-["ATH","THE","war","Thebes attacked Plataea, the friend of Athens, by night this spring (Thucydides 2.2–6)"],
-["ATH","CRC","ally","a defensive alliance since 433 (Thucydides 1.44)"],
-["SPA","COR","ally","leading members of the Peloponnesian League; Corinth pressed hardest for war (Thucydides 1.67–71)"],
-["SPA","THE","ally","Boeotia fights beside Sparta and sends cavalry (Thucydides 2.9)"],
-["COR","THE","ally","partners in the war against Athens (Thucydides 2.9)"],
-["SPA","ARG","truce","old enemies, bound by a thirty-year truce that ends in 421 (Thucydides 5.14)"],
-["ATH","PER","truce","at peace after long wars; Greeks burned Sardis and Persians burned Athens"],
-["COR","CRC","rival","mother city and daughter city, at blows over Epidamnus since 435 (Thucydides 1.24–55)"],
-["COR","SYR","friend","Corinth founded Syracuse and the two stay close (Thucydides 6.3)"],
-["COR","ARG","rival","neighbours with an old border rivalry"],
-["ATH","ODR","friend","Athens is courting King Sitalces and wins his alliance this summer (Thucydides 2.29)"],
-["ATH","MAC","rival","Athens backed the king's brother; the king stirred up revolt against Athens (Thucydides 1.57)"],
-["ATH","SCY","friend","Scythian archers serve as police in Athens, and grain sails south from the Black Sea"],
-["MAC","ODR","rival","Perdiccas made Sitalces promises that he did not keep (Thucydides 2.95)"],
-["MAC","ILL","rival","Illyrian raids are an old danger to Macedon"],
-["ODR","SCY","friend","the royal houses are joined by marriage (Herodotus 4.80)"],
-["ODR","TRI","rival","the Triballi stay free and fight for it (Thucydides 2.96, 4.101)"],
-["ODR","GET","friend","the Getae ride in the Odrysian king's army (Thucydides 2.96)"],
-["ODR","PAE","rival","some Paeonians are Odrysian subjects and others free (Thucydides 2.96)"],
-["PER","SCY","rival","Darius invaded Scythia about 513 and came home with nothing (Herodotus 4.120–142)"],
-["PER","MAS","rival","Cyrus the Great died fighting them about 530 (Herodotus 1.214)"],
-["PER","KUS","rival","Herodotus tells of a failed Persian march on Kush (3.25), though gifts came north later (3.97)"],
-["PER","ARB","friend","the Arabs helped Persia cross the desert to Egypt and were never made subjects (Herodotus 3.88)"],
-["PER","CAU","friend","Colchis sends the Great King gifts instead of tax (Herodotus 3.97)"],
-["SCY","SAU","friend","they fought beside the Scythians against Darius (Herodotus 4.119–120)"],
-["CAR","SYR","rival","Syracuse destroyed a Carthaginian army at Himera in 480 (Herodotus 7.165–167)"],
-["CAR","ROM","friend","an old treaty shares out the sea and the coasts (Polybius 3.22)"],
-["CAR","ETR","friend","allies at sea against the Greeks for a century (Herodotus 1.166)"],
-["CAR","LIB","rival","Carthage grows by taking Libyan land and hiring Libyan soldiers"],
-["CAR","SAR","rival","a line of Carthaginian forts faces the free mountain peoples"],
-["SYR","SIC","rival","Syracuse broke the Sicel league of Ducetius"],
-["SYR","ETR","rival","Syracuse beat the Etruscan fleet at Cumae in 474 (Diodorus 11.51)"],
-["ROM","VEI","rival","old enemies across the Tiber, fighting over Fidenae (Livy 4.17–19)"],
-["ROM","ITA","rival","the Aequi and Volsci are in the field against Rome this year (Livy 4.26–29)"],
-["VEI","ETR","friend","one of the Etruscan cities, though the league does not always send help (Livy 4.24)"],
-["JIN","CHU","rival","the two giants fought at Chengpu (632), Bi (597) and Yanling (575) (Zuo zhuan)"],
-["JIN","QIN","rival","enemies since the battle of Xiao in 627 (Zuo zhuan, Xi 33)"],
-["JIN","ZSH","rival","the sources first name Zhongshan as a danger to Jin, in 506 (Zuo zhuan, Ding 4)"],
-["QIN","CHU","friend","Qin's army helped save Chu from Wu in 505 (Zuo zhuan, Ding 5)"],
-["QIN","RON","rival","Qin captured the king of the Yiqu Rong in 444, and they strike back (Shiji 5)"],
-["QI","LU","rival","mighty Qi has often taken towns from little Lu (Zuo zhuan)"],
-["CHU","YUE","rival","neighbours since Yue swallowed the state of Wu in 473 (Shiji 41)"],
-["MAG","GAN","rival","Magadha made war on the Vajji clans of the Ganges (Buddhist texts)"],
-["MAG","AVA","rival","rivals for the leadership of northern India (Buddhist texts)"],
-["SAB","QAT","rival","Qataban is shaking off Saba's lordship"],
-["SAB","MAI","rival","rivals along the incense road"]],
-sumer:[["LAG","UMM","rival","the fields of the Gu'edena and the water that feeds them; Ur-Nanshe fought Umma"],["LAG","UR","rival","Ur-Nanshe's own inscription boasts of beating Ur as well as Umma"],["KIS","ADA","friend","the governor of Adab honoured Mesalim, king of Kish"]]};
-/* The world of each age, as [heading, text]; the region chapters of 431 BCE come from WF_ANCIENT.worldIntro. */
-const WF_LAND_WORLD={greece:{tldr:"**Athens** and **Sparta** have just gone to war and Greece is splitting in two. **Persia** is the giant to the east. **Carthage** rules the western sea, and **Rome** is still small. In China the old order is breaking up, and in India **Magadha** is rising.",
- parts:[["Greece and the Aegean","The Thirty Years' Peace lasted fourteen years. **Sparta** leads the Peloponnesian League with **Corinth** and **Thebes**; **Athens** leads an empire of islands and coastal cities, with **Corcyra** at its side. **Argos** stays out. **Macedon** and **Thrace** bargain with both sides."],["Persia and the East","The empire of **Artaxerxes I** runs from the Aegean to the Indus and holds Egypt, Babylon and Phoenicia. It has made peace with Athens and can wait."],["Italy and the West","**Rome** fights its neighbours **Veii**, the Aequi and the Volsci. The **Etruscan** cities are past their peak at sea. In Sicily **Syracuse** leads the Greeks, and **Carthage** holds the west of the island."]],
- regions:["europe","steppe","africa","india","eastasia","americas","oceania"],
- names:"Alive in these years: **Socrates**, **Herodotus**, **Thucydides**, **Sophocles** and **Euripides** in the Greek world, the doctor **Hippocrates** of Cos, **Democritus**, who said that everything is made of atoms, and in China **Mozi** and Confucius' grandson **Zisi**."},
-sumer:{tldr:"**Sumer** is a land of rival cities that share gods, writing and rivers but no single king. **Kish** has the proudest title, **Lagash** and **Umma** quarrel over fields and water. Far away, **Egypt** builds pyramids and the **Indus** cities flourish.",
- parts:[["The cities of Sumer","Each city belongs to its god and is run by a ruler and the great temples. Barley, wool and canals make them rich; timber, stone and metal must come from far away."],["The north and the hills","**Kish** leads the northern plain. **Mari** guards the road up the Euphrates and **Ebla** grows rich in Syria. To the east lies **Elam**, a trading partner and a raider."],["The Gulf","Ships from **Dilmun** (around Bahrain) bring copper and timber to the southern ports."],["Egypt","The age of the **Giza pyramids**: Khufu, Khafre and Menkaure built them within a few generations of this time."],["The Indus and beyond","The cities of **Harappa** and **Mohenjo-daro** have straight streets, drains and seals that reach Mesopotamia. In China, late Stone Age towns have walls of rammed earth."],["The far west","In Britain the great stones of **Stonehenge** go up at about this time. In Peru people build platform mounds at **Caral**."]],regions:[],names:"Dates this early can be wrong by a century or more, so treat every neighbour in time as approximate."}};
+/* G208: the words of the land page (WF_LAND_INFO, WF_LAND_TIES, WF_LAND_WORLD) are in relief/lands/lands.js. */
 /* The "Choose your age" page: one full page per time period, swiped sideways. A new period needs an entry in WF_SCENARIOS and, for its picture and words, one here. */
 const WF_AGE_PAGES={greece:{year:"431 BCE",name:"Athens against Sparta",text:"Athens and Sparta go to war, and the whole world is in play: over 100 lands, from Britain to Japan."},sumer:{year:"About 2500 BCE",name:"The First Cities",text:"Nine city-states fight over water, grain and silver on the plains of the first cities."}};
 function wfAncientRenderScenarioChoices(){const box=$("wfScenarioChoices");if(!box)return;const order=Object.keys(WF_AGE_PAGES),list=Object.values(WF_SCENARIOS).sort((a,b)=>(order.indexOf(a.key)+99)%99-(order.indexOf(b.key)+99)%99);
@@ -3698,7 +3515,7 @@ WF_SCENARIOS.greece={key:"greece",title:"Peloponnesian War · 431 BCE",blurb:"At
   ["ATH","SPA"],["ATH","CRC"],["ATH","MAC"],["ATH","PER"],["ATH","ODR"],["COR","CRC"],["COR","SYR"],["CRC","SYR"],["SYR","CAR"],["PER","ODR"],["ROM","VEI"],["ROM","CAR"],["VEI","SYR"],["SCY","ODR"],["SCY","ATH"]],
  WF_ANCIENT_ALIASES:{ATH:["athens","athenians","athenian","attica","piraeus"],SPA:["sparta","spartans","spartan","lacedaemon","lacedaemonians","laconia","peloponnese","peloponnesians","peloponnesian"],COR:["corinth","corinthians","corinthian","acrocorinth","lechaeum","cenchreae"],
   THE:["thebes","thebans","theban","boeotia","boeotians","cadmea"],ARG:["argos","argives"],CRC:["corcyra","corcyraeans","kerkyra","corfu"],MAC:["macedon","macedonia","macedonians","aigai","lyncestians","lyncestis","upper macedonia","elimiotis","orestis"],
-  ODR:["odrysians","odrysian","thrace","thracians","sitalces"],PER:["persia","persians","persian","sardis","susa","persepolis","ecbatana","great king","egypt","egyptians","babylon","babylonia","lydia","medes","media","persian king","gandhara","hindush","bactria","bactrians","sogdiana","arachosia","phoenicia","phoenicians","tyre","sidon","byblos"],SYR:["syracuse","syracusans","siceliots","sicilian greeks","greeks of sicily","ortygia","epipolae"],CAR:["carthage","carthaginians","carthaginian","sardinia"],ROM:["rome","romans","roman"],VEI:["veii","veientes","etruscans","etruscan","etruria"],SCY:["scythia","scythians","scythian"]},
+  ODR:["odrysians","odrysian","thrace","thracians","sitalces"],PER:["persia","persians","persian","sardis","susa","persepolis","ecbatana","great king","egypt","egyptians","babylon","babylonia","lydia","medes","media","persian king","gandhara","hindush","bactria","bactrians","sogdiana","arachosia","phoenicia","phoenicians","tyre","sidon","byblos"],SYR:["syracuse","syracusans","syracusan","siceliots","sicilian greeks","greeks of sicily","ortygia","epipolae"],CAR:["carthage","carthaginians","carthaginian","sardinia"],ROM:["rome","romans","roman"],VEI:["veii","veientes","etruscans","etruscan","etruria"],SCY:["scythia","scythians","scythian"]},
  WF_ANCIENT_SITES:[
   {id:"MEGARA",name:"Megara",lat:37.985,lon:23.340,side:"end",dy:4,note:"ally of Sparta, under the Athenian trade ban; not a separate power in this game"},
   {id:"PLATAEA",name:"Plataea",lat:38.221,lon:23.274,side:"end",dy:4,note:"ally of Athens, attacked by Thebes in spring 431"},
@@ -3729,7 +3546,7 @@ WF_SCENARIOS.greece={key:"greece",title:"Peloponnesian War · 431 BCE",blurb:"At
   {id:"CYRENE",name:"Cyrene",lat:32.820,lon:21.857,note:"Greek city in Libya"},
   /* G43: named allies from Thucydides 2.9 are shown as political communities, not silently promoted to full playable states. Coordinates follow Pleiades/ancient-place gazetteers; these markers are city locations, not territorial borders. */
   {id:"SICYON",name:"Sicyon",lat:37.98336,lon:22.71135,note:"Peloponnesian League ally of Sparta; contributed ships (Thucydides 2.9). Not a separate playable power in this campaign."},
-  {id:"AMBRACIA",name:"Ambracia",lat:39.04107,lon:20.95316,note:"Corinthian colony and Spartan ally in Epirus; contributed ships (Thucydides 2.9). Not a separate playable power in this campaign."},
+  {id:"AMBRACIA",name:"Ambracia",lat:39.04107,lon:20.95316,of:"COR",note:"Corinthian colony and Spartan ally in Epirus; contributed ships (Thucydides 2.9). Not a separate playable power in this campaign."},
   {id:"ANACTORIUM",name:"Anactorium",lat:38.92237,lon:20.84143,note:"Corinthian colony and Spartan ally in Acarnania (Thucydides 2.9). Not a separate playable power in this campaign."},
   {id:"LEUCAS",name:"Leucas",lat:38.70819,lon:20.64944,note:"Corinthian colony and Spartan ally; contributed ships (Thucydides 2.9). Not a separate playable power in this campaign."},
   {id:"ZACYNTHUS",name:"Zacynthus",lat:37.787178,lon:20.892091,note:"Island ally of Athens at the outbreak of the war (Thucydides 2.9). Not a separate playable power in this campaign."},
@@ -4495,7 +4312,7 @@ function wfWorldPhrases(q,F,C,sh,t){const P=F.player?.id;if(!P||typeof WFScenari
   return {orders:[],question:"At its height under Seuthes (from 424) the Odrysian kingdom took tribute from the Greek cities of the coast and from the tribes, about 400 talents of gold and silver a year, with gifts worth as much again (Thucydides 2.97). On this game's map the coastal Greek cities are members of Athens' league, and the tribes' dues are part of Thrace's own income. What should we do?",choices:[{label:"Demand tribute from the Getae",text:"Demand tribute from the Getae"},{label:"Send envoys to Athens",text:"Improve relations with Athens"},{label:"Ask the advisor",text:"How can we raise silver?"}]};
  if(/\b(make|forge|cast|craft|produce|give|hand out)\b[^.]*\b(tools|ploughs?|plows?|ploughshares?|sickles?|hoes?|spades?|adzes?)\b/.test(qq)&&!/\b(swords?|spears?|weapons?|arms|armou?r)\b/.test(qq))
   return {orders:[{type:"custom_action",title:"Tools for the fields",category:"economy",scale:"medium"}]};
- if(/\b(make|craft|produce|fire|weave|carve|work)\b[^.]*\b(pottery|pots|figurines|jewel(le)?ry|beads|baskets|carvings|ornaments|crafts|lacquerware|lacquer|textiles|cloth|silk cloth|ceramics|clay figures)\b/.test(qq)&&!/\b(trade|sell|export|buy)\b/.test(qq))
+ if(/\b(make|craft|produce|fire|weave|carve|work)\b[^.]*\b(purple dye|purple cloth|dyes?|pottery|pots|figurines|jewel(le)?ry|beads|baskets|carvings|ornaments|crafts|lacquerware|lacquer|textiles|cloth|silk cloth|ceramics|clay figures)\b/.test(qq)&&!/\b(trade|sell|export|buy)\b/.test(qq))
   return {orders:[{type:"custom_action",title:"Workshops and crafts",category:"economy",scale:"small"}]};
  /* bronze and iron weapons for the levy */
  if(/\b(forge|make|cast|smith|craft)\b[^.]*\b(swords?|spears?|weapons?|arms|armou?r|bronze|iron|arrows?|halberds?|daggers?|axes)\b/.test(qq))
@@ -6102,7 +5919,7 @@ function wfAncientAdvisorPlain(q0){const q=q0.trim(),S=gameState,P=S.playerNatio
  if(/^(im|i'm|i am|we are|we're|are we|am i) (losing|winning)\b/.test(q)&&W.length)return {q:" how do we win the war "};
  if(/^how (do|can|could|should) (i|we|you) win( the game| this| this game| here)?$|^what is the (goal|aim|point)\b|^whats the (goal|aim|point)\b/.test(q)){const ch=(S.ambitions?.chosen||[]).filter(k=>WF_ANCIENT_AMBITIONS[k]);
   return {entry:{title:"How to win",lines:["There is no single way to win. You choose 1 or 2 ambitions for your reign, and the map shows how close you are.",ch.length?"Your ambitions: "+ch.map(k=>WF_ANCIENT_AMBITIONS[k].title+" ("+(S.ambitions.reached?.[k]!=null?100:wfAncientAmbitionProgress(S,k).pct)+"%)").join("; ")+".":"You have not chosen any yet: tap \u201cChoose your goals\u201d on the map.",...(W.length?["You are at war with "+W.map(wfShort).join(", ")+". Ask \u201chow do we win the war?\u201d for the odds."]:[]),"Along the way: keep enough grain to reach the next harvest, keep stability up, and make friends before you make enemies."],ask:[]}}}
- if(/^who (likes|loves|hates|dislikes|is mad at|is angry (at|with)|trusts) (me|us)( the)?( most)?$|^who are (my|our) (friends|enemies)$/.test(q)&&!/friends$/.test(q)){const bad=/hate|dislike|mad|angry|enemies/.test(q),L=Object.keys(C).filter(id=>id!==P&&reach(id)&&(bad?C[id].relations<0:C[id].relations>0)).sort((a,b)=>bad?C[a].relations-C[b].relations:C[b].relations-C[a].relations).slice(0,5);
+ if(/^who (likes|loves|hates|dislikes|is mad at|is angry (at|with)|trusts) (me|us)( the)?( most)?$|^why (does|do|is|are) (everyone|everybody|they( all)?|people|so many)( all)? (hate|dislike|mad at|angry (at|with)) (me|us)$|^who are (my|our) (friends|enemies)$/.test(q)&&!/friends$/.test(q)){const bad=/hate|dislike|mad|angry|enemies/.test(q),L=Object.keys(C).filter(id=>id!==P&&reach(id)&&(bad?C[id].relations<0:C[id].relations>0)).sort((a,b)=>bad?C[a].relations-C[b].relations:C[b].relations-C[a].relations).slice(0,5);
   return {entry:{title:bad?"Who dislikes you":"Who likes you",lines:L.length?L.map(id=>wfShort(id)+": relations "+Math.round(C[id].relations)+(C[id].atWar?" · at war with you":wfAllied(S,P,id)?" · your ally":"")+"."):[bad?"No land within your reach is unfriendly to you.":"No land within your reach is friendly yet."],ask:L.length||bad?[]:["Improve relations with our neighbours"]}}}
  if(/^(who|which (land|city|country|nation|state)|where) (should|can|could|do|would) (i|we) (attack|invade|conquer|fight|beat|take)\b|^who is (easy|easiest|the easiest) to (attack|beat|conquer)\b/.test(q)){const near=typeof wfAncientNeighbourIds==="function"?wfAncientNeighbourIds(S,P):[],ids=[...new Set([...W,...(Array.isArray(near)?near:[])])].filter(id=>S.nations[id]&&id!==P&&!wfAllied(S,P,id)&&!S.nations[id].governedBy),R=ids.map(id=>({id,o:wfAncientOdds(S,P,"march",id),err:wfAncientCheckOrder(S,P,{nationId:P,type:W.includes(id)?"march_levy":"declare_war",targetNation:id},wfAncientNewReserved())})).filter(x=>x.o&&!x.err).sort((a,b)=>(W.includes(b.id)?1:0)-(W.includes(a.id)?1:0)||b.o.p-a.o.p).slice(0,4);
   return {entry:{title:"Who could we attack?",lines:R.length?[...R.map(x=>wfShort(x.id)+(W.includes(x.id)?" (at war with you)":" (at peace, relations "+Math.round(C[x.id]?.relations||0)+")")+": "+wfAncientOddsText(x.o)+"."),"Good odds in the first battle are not the whole war: its allies may join, your fields lose workers, and while the levy is away only your "+wfDefW()+" guards home."]:["No land in reach of your levy can be attacked by the rules just now."],ask:R[0]&&W.includes(R[0].id)&&R[0].o.p>=.5?["March the levy on "+wfShort(R[0].id)]:[]}}}
@@ -6424,6 +6241,31 @@ function wfAncientPlainWords(text,where){const out={text,notes:[],ask:null,kill:
   if(/^tax (?:the )?(?:rich|wealthy|nobles|people|households|citizens|merchants|poor)(?: more)?$/.test(q))return "raise taxes";
   if(/^(?:teach|educate) (?:the |our |my )?(?:children|kids|people|boys|girls|youth)\b/.test(q))return "build a school";
   if(/^(?:turn|make|build|forge|create)(?: .{2,30}?)? (?:into )?(?:a |an |our |my )(?:great |mighty |big |huge )?empire$/.test(q))return "expand our lands";
+  /* G219: more everyday wording, from a play-test of six lands. */
+  if((m=q.match(/^(.+?) (?:at|by|in the) (?:night|dawn|dusk|dark)$/))&&/^(?:surprise|attack|ambush|raid|storm|strike|hit|march|sneak)\b/.test(q)){const id=landsIn(m[1])[0];if(id)return /^surprise|^sneak/.test(q)?"attack "+name(id):m[1]}
+  if((m=q.match(/^(?:make|strike|cut|do|sign|agree) (?:a |an )?(?:deal|pact|agreement|treaty|league) with (.+?) against (.+)$/))){const id=landsIn(m[1])[0],foe=landsIn(m[2])[0];if(id&&foe&&id!==foe){if(!W.includes(foe))out.notes.push("An alliance binds each side to help when the other is attacked. It does not start a war with "+the(foe)+".");return "make an alliance with "+name(id)}}
+  if((m=q.match(/^(?:get|bring|win|have) (.+?) (?:on|onto|to|over to) (?:our|my) side$|^win over (.+)$/))){const id=landsIn(m[1]||m[2])[0];if(id&&!W.includes(id))return (wfRel(G,P,id)>=25?"make an alliance with ":"send envoys to ")+name(id)}
+  if((m=q.match(/^(?:move|get|grow|become|be|draw) closer (?:to|with) (.+)$/))){const id=landsIn(m[1])[0];if(id&&!W.includes(id))return "send envoys to "+name(id)}
+  if(/^(?:ask|talk|hear|learn|find out)(?: them)? (?:about|for) (?:the |their |any )?(?:war|news)$/.test(q)&&/\b(envoys?|messengers?|ambassadors?)\b/i.test(text)){out.notes.push("Your envoys will ask. The Advisor can already tell you how the wars you know of are going.");return ""}
+  if(/^(?:give|hand out|share out|share|divide) (?:the )?(?:land to (?:the )?poor|(?:the )?poor (?:some |more )?(?:land|farms|fields)|(?:some |more )?(?:land|farms|fields) (?:to|among|with) (?:the )?poor)$/.test(q))return "give land to the poor";
+  if((m=q.match(/^(?:take|take over|conquer|rule|win|unite|own|control) (?:over )?(?:all (?:of )?|the whole (?:of )?|the entire |every(?:one|body|thing| land)? ?(?:in )?)(.*)$/))&&!landsIn(m[1]).length){const rg={china:"eastasia",india:"india",europe:"europe",africa:"africa"}[m[1].trim()],near=(/sicily/.test(m[1])&&P!=="SYR"&&G.nations.SYR?["SYR"]:wfAncientNeighbourIds(G,P)).filter(id=>G.nations[id]&&!wfAllied(G,P,id)&&(!rg||!wfWorldEntry(id)||wfWorldEntry(id).region===rg)).slice(0,3);
+   if(near.length){out.ask={question:"Nobody takes "+(/^(?:the )?world$/.test(m[1].trim())?"the world":wfAncientCap(m[1].trim())||"everything")+" in one order: lands are won one war at a time. Where should we begin? (Nothing happens until you confirm.)",choices:near.map(id=>W.includes(id)?{label:"March on "+name(id),text:"March the levy on "+name(id)}:{label:"War on "+name(id),text:"Declare war on "+name(id)+" and march the levy on "+name(id)}).concat({label:"Grow at home first",text:"Clear new farmland"})};return ""}}
+  if((m=q.match(/^(?:rob|raid|attack|plunder|steal from|loot) (?:a |the |some |their |passing )*(?:caravans?|merchants|traders)$/))){const near=wfAncientNeighbourIds(G,P).filter(id=>G.nations[id]&&!wfAllied(G,P,id)).slice(0,3);if(near.length){out.ask={question:"Whose caravan? Robbing one is an act of war in this game.",choices:near.map(id=>W.includes(id)?{label:"Raid "+name(id),text:"Raid the fields of "+name(id)}:{label:"War on "+name(id),text:"Declare war on "+name(id)}).concat({label:"Trade instead",text:"Send a trading expedition"})};return ""}}
+  if((m=q.match(/^(?:trap|sink|destroy|smash|burn|beat|catch|attack|defeat) (.+?) (?:fleet|navy|ships|triremes)$/))){const id=landsIn(m[1])[0];if(id)return Number(G.nations[P].economy?.ships)>0?"send the fleet to raid "+name(id):"build ships"}
+  if((m=q.match(/^(?:starve|starve out|cut off food to|cut off the food of) (.+)$/))){const id=landsIn(m[1])[0];if(id)return "burn the crops of "+name(id)}
+  if((m=q.match(/^(?:make|ask|tell|order|get) (.+?) (?:to )?(?:send|give|lend|provide)(?: us| me)? (?:more |some |their |its |an? )*(?:soldiers|troops|men|army|warriors|help|fighters)$/))){const id=landsIn(m[1])[0];if(id&&W.length&&wfAllied(G,P,id))return "ask "+name(id)+" to join our war against "+name(W[0]);if(id&&!W.includes(id)){out.ask={question:wfAllied(G,P,id)?"You are not at war, so there is no war for "+the(id)+" to send fighters to. An ally is called when a war begins.":"Only an ally sends fighters, and "+the(id)+" is not one yet.",choices:[wfAllied(G,P,id)?{label:"Raise our own levy",text:"Raise the levy"}:wfRel(G,P,id)>=25?{label:"Offer an alliance",text:"Make an alliance with "+name(id)}:{label:"Send envoys first",text:"Send envoys to "+name(id)}]};return ""}}
+  if(/^(?:train|teach) (?:every|all|all the|all our|the|our) (?:boys?|m[ae]n|youths?|citizens?|people|young men) (?:to|how to) (?:fight|be soldiers|use a spear|ride and fight)$/.test(q))return "train soldiers";
+  if(/^(?:protect|guard|defend|hold|watch|block) (?:the |our |my )?(?:mountain |hill |desert )?(?:pass|passes|roads?|frontiers?|borders?)$/.test(q))return "guard the border";
+  if(/^(?:find|dig for|look for|search for|get)(?: us| me)? (?:some |more )?water(?: in .+)?$/.test(q))return "dig wells";
+  if(/^(?:get|buy|breed|raise|find|we need|i want)(?: us| me)? (?:some |more |many |lots of )*(?:camels|horses|sheep|goats|cattle|cows|herds|animals|llamas|reindeer)$/.test(q))return "breed "+q.split(" ").pop().replace("animals","herds");
+  if((m=q.match(/^send (?:some |our |a few |\d+ )?(?:camels|horses|cattle|cows|sheep|goats|elephants) to (.+)$/))){const id=landsIn(m[1])[0];if(id&&!W.includes(id))return "send envoys with gifts to "+name(id)}
+  if((m=q.match(/^(?:find|look for|search for|get)(?: us| me)? (?:some |more )?(jade|copper|tin|iron|amber|incense|frankincense|obsidian|salt|spices|silk|ivory|pearls|bronze)$/)))return "send a trading expedition for "+m[1];
+  if(/^(?:charge|put|set|take|demand|collect) (?:a |the )?(?:tolls?|tax|taxes|dut(?:y|ies)) (?:on|from) (?:the |all |every |passing )*(?:incense )?(?:caravans?|merchants|traders|trade|roads?|ships|travellers)$/.test(q))return "raise taxes";
+  if(/^(?:ask|beg|pray to|pray) (?:to )?(?:the |our )?gods? for (?:rain|help|luck|victory|a good harvest|good harvests?)$|^pray for (?:rain|help|victory|a good harvest)$/.test(q))return "hold rites and offerings to the gods";
+  if((m=q.match(/^(?:stop|quit|refuse|no more) (?:paying|sending)(?: tribute| money| silver| gifts?)?(?: to)? (.+)$/))){const id=landsIn(m[1])[0];if(id){if(G.nations[P].overlord!==id){out.notes.push("You pay "+the(id)+" no tribute in this game, so there is nothing to stop.");return ""}}}
+  if(/^win (?:the |a |our )?ball ?games?$/.test(q))return "play the ball game";
+  if(/^(?:pay|reward|thank|feed) (?:the |our |my )?(?:soldiers|army|troops|men|levy|warriors)(?: more| well)?$/.test(q)){out.notes.push("Your fighters are fed from the stores every month without an order. To please them and their families, give the people more.");return "full rations"}
+  if(/^make (?:the |our |my )?(?:boy |young )?(?:king|queen|ruler|leader|chief) (?:strong|stronger|powerful|respected|loved|popular|famous)$/.test(q))return "improve stability";
   if(/^(?:find|get|make|look for|seek|i want|we need) (?:some |new |more )*(?:allies|friends)$/.test(q))return "make alliances with our neighbours";
   return null};
  const said=String(text||"").replace(/(\bsend\b[^.;!?]*?)\s*,?\s+and\s+(?=(?:the|our|my)\s+(?:army|levy|troops|fleet|ships|navy)\s+(?:to|against)\b)/i,"$1. send ");if(said!==text)hit=true;
