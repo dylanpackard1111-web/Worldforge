@@ -1,5 +1,5 @@
 // G203 (the owner's pick): event cards are a papyrus roll with a painted picture that changes with the event, a TL;DR under the title,
-// a longer story to scroll through built from the game's own figures, and names, places and amounts in bold. Sumer keeps its dark card.
+// a longer story to scroll through built from the game's own figures, and names, places and amounts in bold. Sumer has a clay tablet.
 const {chromium,devices}=require('playwright');const path=require('path'),fs=require('fs');
 const idx=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html')),file='file://'+idx,dev=process.argv[3]||'iPhone 13';
 let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m,x||'')}};
@@ -27,7 +27,7 @@ const src=fs.readFileSync(idx,'utf8').match(/function wfSceneFor[\s\S]*?\nfuncti
 ok(names.length>=14&&names.every(n=>fs.existsSync(path.join(path.dirname(idx),'relief','scenes',n+'.webp'))),'every picture the game can ask for is there',names.join());
 const sc=await p.evaluate(()=>Object.entries({battle:{type:'battle',text:"Sparta's levy meets Athens in the field."},sea:{type:'battle',text:'The fleets meet and ships are sunk.'},harvest:{type:'harvest',text:'The barley harvest.'},hunger:{type:'politics',text:'A plague breaks out in Athens.'},funeral:{type:'reign',text:'King dies.'},revolt:{type:'revolt',text:'x'},peace:{type:'peace',text:'x'},war:{type:'war',text:'x'},trade:{type:'trade',text:'x'},build:{type:'economy',text:'The new temple is built.'},festival:{type:'custom',text:'A festival for Athena.'},assembly:{type:'politics',text:'The assembly votes.'},record:{type:'summary',text:'x'}}).filter(([k,e])=>wfSceneFor(e)!==k).map(([k,e])=>k+'>'+wfSceneFor(e)));ok(!sc.length,'each kind of event gets the fitting picture',sc.join());
 const k=await open(dev,'greece','KUS');T=await go(k,1);const ks=await show(k,0);ok(ks.scroll&&ks.loaded&&!!ks.tldr,'a land outside Greece gets the scroll, a picture and the TL;DR',JSON.stringify([ks.scene,ks.tldr]));
-const u=await open(dev,'sumer','LAG');T=await go(u,1);const us=await show(u,0);ok(!us.scroll&&us.loaded&&!!us.tldr,'Sumer keeps its dark card, with a picture and the TL;DR',JSON.stringify([us.scroll,us.scene,us.tldr]));
+const u=await open(dev,'sumer','LAG');T=await go(u,1);const us=await show(u,0);ok(us.scroll&&us.loaded&&!!us.tldr,'Sumer has its clay tablet (G223), with a picture and the TL;DR',JSON.stringify([us.scroll,us.scene,us.tldr]));
 for(const d of ['iPhone 13 landscape','iPhone SE']){const q=await open(d,'greece','ATH');T=await go(q,2);const r=await show(q,T.indexOf('siege'));ok(r.box[0]>=0&&r.box[1]>=0&&r.box[2]<=r.box[4]&&r.box[3]<=r.box[5]&&r.more>0&&r.tldrSeen&&r.ctl.length===4&&r.ctl.every(x=>x[1]>=44&&x[2]>=44),d+': the scroll fits the screen',JSON.stringify([r.box,r.ctl,r.tldrSeen]));await q.screenshot({path:'/tmp/probe/U'+(d==='iPhone SE'?2:1)+'.png'}).catch(()=>{})}
 await k.screenshot({path:'/tmp/probe/U3.png'}).catch(()=>{});await u.screenshot({path:'/tmp/probe/U4.png'}).catch(()=>{});
 ok(!errs.length,'no page errors',errs.join('; '));

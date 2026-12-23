@@ -27,7 +27,7 @@ const ok=(c,m,detail='')=>{if(c){pass++;console.log('PASS',m,detail)}else{fail++
  ok(['brief','review'].includes(st.types[st.types.length-1]),'the summary card comes last');
  ok(st.hud==='January 2500 BCE'&&st.date==='February 2500 BCE','the top bar shows the date of the event being played, not the end date',st.hud+' / '+st.date);
  const cardBox=await ev(()=>{const c=document.querySelector('#eventSequence .event-card').getBoundingClientRect(),d=$('ancientDock').getBoundingClientRect();return {side:$('eventSequence').classList.contains('wf-side'),h:c.height,w:c.width,left:c.left,bottom:c.bottom,dockTop:d.top,dockRight:d.right,vh:innerHeight,vw:innerWidth}});
- ok(cardBox.side?(cardBox.w<=cardBox.vw*0.55&&cardBox.left>=cardBox.dockRight-1):(cardBox.h<=cardBox.vh*0.5&&cardBox.bottom<=cardBox.dockTop+1),'the event card covers at most half the screen and does not cover the controls (beside them in landscape)',JSON.stringify(cardBox));
+ ok(cardBox.side?(cardBox.w<=cardBox.vw*0.55&&cardBox.left>=cardBox.dockRight-1):(cardBox.h<=cardBox.vh*0.6&&cardBox.bottom<=cardBox.dockTop+1),'the event card covers at most 60% of the screen (G223: the size of the scroll card the player chose) and does not cover the controls (beside them in landscape)',JSON.stringify(cardBox));
  const um=await onScreen('UMM'),lg=await onScreen('LAG');
  ok([um,lg].every(q=>q.x>0&&q.x<q.w&&q.y>q.top&&q.y<q.cardTop),'the camera frames both sides of the war in the visible part of the map',JSON.stringify({um,lg}));
  ok(await ev(()=>document.querySelectorAll('#worldMap .wf-war-line[data-war="LAG-UMM"]').length===1&&document.querySelectorAll('#worldMap .wf-war-badge').length===1),'a red war line joins Umma and Lagash');
