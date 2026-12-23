@@ -5133,7 +5133,7 @@ function wfAncientPlaybackEvents(events,P){
   /* G189: with other news, the field work of several lands is still one line, at the end */
   else if(busy.length&&hl.filter(quiet).length>1){const q=hl.filter(quiet),who=q.map(x=>x.h.replace(/ organi[sz]es? field work$/,""));hl=[...hl.filter(x=>!quiet(x)),{h:who.slice(0,-1).join(", ")+" and "+who.at(-1)+" organise field work",n:q.reduce((a,x)=>a+x.n,0)}]}
   const top=hl.slice(0,4);shown.push({date:{...elsewhere[0].date},type:"summary",text:top.map(x=>x.h).join(". ")+".",headlines:top.map(x=>x.h),more:Math.max(0,elsewhere.length-top.reduce((a,x)=>a+x.n,0)),pins:wfAncientNewsPins(elsewhere),nationId:null,provinceId:null,actors:[]})}
- if(report)shown.push(report);return wfWorldPeoplesCase(wfAncientGroupRepeats(wfAncientMergeSiegeLifts(wfAncientMergeGifts(shown))));
+ if(report)shown.push(report);return wfWorldPeoplesCase(wfAncientGroupRepeats(wfMergeLapses(wfAncientMergeSiegeLifts(wfAncientMergeGifts(shown)))));
 }
 /* G129: "Syracuse ships grain to Sparta. Syracuse ships grain to Corinth." becomes "Syracuse ships grain to Sparta and Corinth", and
    "Sparta sends gifts to Corinth. Corinth sends gifts to Sparta." becomes "Sparta and Corinth exchange gifts". Returns [{h,n}] (n = headlines merged). */
@@ -5151,6 +5151,12 @@ function wfAncientMergeHeadlines(list){const re=/^(.+?) ((?:ships?|sends?|propos
 const WF_ANCIENT_NO_GROUP=["war","peace","surrender","battle","assault","siege","demand","call","revolt","shortage","summary","report","brief","review","before","ambition","reign","custom","rejected-order"];
 /* G97: with many neighbours, envoys with gifts from several lands in one month make one card instead of a card each. */
 /* G164: "Sparta, Corinth and Thebes lift the siege of Athens" on one card instead of three. */
+/* G222: three offers of the same kind that lapse in one month are one card, not three. */
+function wfMergeLapses(list){const P=gameState?.playerNation,by={};if(!Array.isArray(list))return list;
+ for(const e of list){const m=String(e?.headline||"").match(/(offer of an oath of peace|trade proposal|alliance proposal) lapses$/);if(m&&e.type==="diplomacy"&&(e.actors||[]).includes(P))(by[m[1]]??=[]).push(e)}
+ for(const [kind,L] of Object.entries(by))if(L.length>1){const ids=L.map(e=>e.nationId),n=ids.map(wfTheShort),who=n.slice(0,-1).join(", ")+" and "+n.at(-1),what=kind.startsWith("offer")?"offers of an oath of peace":kind+"s";
+  list=list.filter(e=>!L.includes(e)||e===L[0]).map(e=>e===L[0]?{...e,actors:[...ids,P],meaning:"",headline:"The "+what+" from "+who+" lapse",text:"The "+what+" from "+who+" to "+wfTheShort(P)+" lapse without an answer. Nothing changes between you; they may offer again."}:e)}
+ return list}
 function wfAncientMergeSiegeLifts(list){if(!Array.isArray(list))return list;const by={};
  for(const e of list){const m=e&&e.type==="march"&&String(e.headline||"").match(/^(.*) lifts the siege of (.+)$/);if(m){(by[m[2]]=by[m[2]]||[]).push(e)}}
  const drop=new Set(),swap=new Map();
@@ -5545,7 +5551,7 @@ function wfAncientMeaning(e,s){let a=e.nationId;const P=s.playerNation,me=s.nati
  if(e.type==="siege"&&besieger){a=besieger;const sea=wfAncientFedBySea(s,P);return "For "+you+": stores of "+wfFmt(me.economy.grain)+" grain last about "+mo(months())+" at this rate"+(sea?"; grain still comes in by sea.":"; with the fields cut off, each month costs more.")+" Your army: strength "+pow(P)+" against "+pow(a)+" outside."}
  if(e.type==="siege"&&target){const t=target;return t&&s.nations[t]?"For "+you+": "+wfShort(t)+(typeof wfWorldPlural==="function"&&wfWorldPlural(t)?" have ":" has ")+wfFmt(s.nations[t].economy.grain)+" grain inside"+(wfAncientFedBySea(s,t)?" and is fed by sea, so a blockade alone will not starve it.":"; a blockade starves it slowly, an assault is quicker but costly."):""}
  if(e.type==="military"&&foe&&/levy|army/i.test(e.headline||e.text||"")){return "For "+you+": "+wfShort(a)+(typeof wfWorldPlural==="function"&&wfWorldPlural(a)?" now field strength ":" now fields strength ")+pow(a)+"; your army is "+pow(P)+"."}
- if((e.type==="diplomacy"||e.type==="trade")&&mineEv&&a&&a!==P){const at=wfAncientAttitude(s,a);return at?"For "+you+": "+wfShort(a)+(typeof wfWorldPlural==="function"&&wfWorldPlural(a)?" are":" is")+" now "+at.word+".":""}
+ if((e.type==="diplomacy"||e.type==="trade")&&mineEv&&a&&a!==P){const at=wfAncientAttitude(s,a);return at?"For "+you+": "+wfShort(a)+(typeof wfWorldPlural==="function"&&wfWorldPlural(a)?" are ":" is ")+at.word+".":""}
  if(e.type==="war"&&mineEv){const en=me.diplomacy.atWarWith.map(wfShort),al=(me.diplomacy.allies||[]).filter(x=>s.nations[x]&&me.diplomacy.atWarWith.some(f=>wfAtWar(s,x,f))).map(wfShort);return en.length?"For "+you+": at war with "+en.join(", ")+"."+(al.length?" Fighting on your side: "+al.join(", ")+".":" No ally has joined you yet; you can ask them in Chats 💬.")+" Your army: strength "+pow(P)+".":""}
  if(e.type==="harvest"&&a===P)return "For "+you+": stores now "+wfFmt(me.economy.grain)+" grain, about "+mo(months())+" of food.";
  if(e.type==="battle"&&mineEv)return "For "+you+": your army now has "+wfFmt(me.economy.levy)+" levy units (strength "+pow(P)+")"+(foe||acts.find(x=>x!==P&&wfAtWar(s,x,P))?"; "+wfShort(foe?a:acts.find(x=>x!==P))+" has strength "+pow(foe?a:acts.find(x=>x!==P))+".":".");
@@ -5612,11 +5618,11 @@ function wfAncientNames(l){return l.length<2?(l[0]||""):l.slice(0,-1).join(", ")
 /* One or two short lines for people who do not want to read the rest. */
 function wfCardTldr(e){const P=gameState.playerNation,me=gameState.nations[P],ids=wfCardLands(e),cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
  if(e.type==="report")return cap(wfCardCover())+" in store, "+wfFmt(me.economy.silver)+" silver, "+wfCardWars()+".";
- if(e.type==="summary")return "News from other lands. Nothing here needs an answer from you.";
+ if(e.type==="summary"){const L=(e.headlines||[]).slice().sort((a,b)=>/\b(gifts?|trade)\b/.test(a)-/\b(gifts?|trade)\b/.test(b)).filter((x,i)=>!i||!/\b(gifts?|trade)\b/.test(x)).slice(0,2);return (L.length&&L.join(" ").length<170?L.map(cap).join(". ")+". ":"News from other lands. ")+"Nothing here needs an answer from you."} /* G222: says what happened */
  if(["brief","review"].includes(e.type)){if(e.stop)return wfCardFirst(e.stop.text.replace(/\.*$/,"."));return cap(wfCardCover())+" in store, "+wfCardWars()+"."}
  if(e.type==="before")return "";
  const mine=ids.includes(P);let t=wfCardFirst(e.text);
- if(mine&&/\b(offers?|proposes?|asks?|demands?|calls? on)\b/.test(t)&&t.length<150){const o=gameState.treaties.find(x=>x.status==="proposed"&&x.proposedTo===P&&ids.includes(x.proposedBy));if(o){const l=wfAncientOfferLine(gameState,o);return (l.length<170?l+". ":"")+"Answer in Chats."}}
+ if(mine&&/\b(offers?|proposes?|asks?|demands?|calls? on)\b/.test(t)&&t.length<150){const o=gameState.treaties.find(x=>x.status==="proposed"&&x.proposedTo===P&&ids.includes(x.proposedBy)&&!/\blapses?\b/.test(e.text)&&(x.type==="pact"?/\boath\b/:x.type==="trade"?/\btrade\b/:x.type==="alliance"?/\balliance\b/:/./).test(e.text)); /* G222: the offer this card is about, not another one from the same land */if(o){const l=wfAncientOfferLine(gameState,o);return (l.length<170?l+". ":"")+"Answer in Chats."}}
  if(e.mergedGifts?.length){const m=String(e.text).replace(/\s*\([^()]*\)/g,"").match(/Relations [^.]*\./);if(m)return "Friendly gifts. "+m[0]}
  if(e.meaning){const m=wfCardFirst(cap(String(e.meaning).replace(/^For [^:]{2,60}:\s*/,""))),q=m+(/[.!?…]$/.test(m)?"":".");return m.length<60&&t.length<90?t+" "+q:q}
  if((e.type==="siege"||e.type==="assault")&&mine&&me.economy.blockaded&&t.length<90)t+=" You have "+wfCardCover()+" left.";
@@ -5664,7 +5670,7 @@ function wfAncientShowEvent(i){
  playback.index=clamp(i,0,events.length-1);
  const e=events[playback.index],kind=wfAncientEventKind(e.type);$("eventTitle").textContent=e.headline?wfAncientSentence(e.headline):kind;
  $("eventDate").innerHTML=wfAncientEventTags(e);
- if(e.type==="summary"){const list=`<ul class="wf-headlines">${(e.headlines||[e.text]).map(h=>`<li>${escapeText(h)}</li>`).join("")}</ul>${e.more?`<p class="muted tiny">and ${e.more} more.</p>`:""}`;$("eventCopy").innerHTML=(e.pins?.length&&wfAncientMode()?`<p>News from ${e.pins.length} other ${WFScenarioKey==="sumer"?(e.pins.length===1?"city":"cities"):(e.pins.length===1?"land":"lands")}, tagged on the map.</p><details class="wf-why-more"><summary>As a list</summary>${list}</details>`:list)+`<button id="wfOpenChronicle" class="wf-link-btn">Read everything in the Chronicle</button>`}
+ if(e.type==="summary"){const list=`<ul class="wf-headlines">${(e.headlines||[e.text]).map(h=>`<li>${escapeText(h)}</li>`).join("")}</ul>${e.more?`<p class="muted tiny">and ${e.more} more.</p>`:""}`;$("eventCopy").innerHTML=(e.pins?.length&&wfAncientMode()?`<p>News from ${e.pins.length} other ${WFScenarioKey==="sumer"?(e.pins.length===1?"city":"cities"):(e.pins.length===1?"land":"lands")}, tagged on the map.</p>${list}`:list)+`<button id="wfOpenChronicle" class="wf-link-btn">Read everything in the Chronicle</button>`}
  else $("eventCopy").innerHTML=`<p>${wfAncientBoldNames(escapeText(wfAncientTold(e)))}</p>${e.meaning?`<p class="wf-meaning">${wfAncientBoldNames(escapeText(e.meaning))}</p>`:""}${wfAncientDeciderHtml(e)}${e.repeat>1?`<p class="muted tiny">${e.repeat} times in this stretch, last in ${escapeText((monthNames[e.lastDate?.month]||"")+" "+Math.abs(e.lastDate?.year||0)+" BCE")}.</p>`:""}${e.why?.length?`<details class="wf-why-more" open><summary>Why</summary><ul class="wf-why">${e.why.map(w=>`<li>${escapeText(w)}</li>`).join("")}</ul></details>`:""}${e.type==="demand"&&e.nationId&&e.nationId!==gameState.playerNation&&gameState.treaties.some(t=>t.status==="proposed"&&t.proposedBy===e.nationId&&t.proposedTo===gameState.playerNation)?`<button id="wfOpenDemand" class="wf-link-btn" data-target="${e.nationId}">Answer in Chats</button>`:""}`;
  const sumCard=["brief","review","before"].includes(e.type);if(!sumCard&&e.type!=="summary"&&e.date){const mb=wfAncientMapThenBtn(e.date);if(mb)$("eventCopy").insertAdjacentHTML("beforeend",mb)}
  /* G29 (Pax 🔊): read the card aloud with the phone's own voice (Web Speech; no AI, no cost). */
