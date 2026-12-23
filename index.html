@@ -6335,7 +6335,8 @@ function wfAncientPlainWords(text,where){const out={text,notes:[],ask:null,kill:
   if(/^(?:make|keep|get) (?:everyone|everybody|(?:the |our |my )?(?:people|citizens|households|subjects|population))(?: more)? (?:happy|happier|love (?:me|us)|like (?:me|us)|content|loyal|calm)$/.test(q)||/^(?:make|become) (?:me |us )?(?:more )?popular$/.test(q))return "improve stability";
   if(/\b(?:running out of|run out of|no|not enough|low on|short of|out of|need|need more) (?:food|grain|bread|corn)\b/.test(q)&&!landsIn(q).length&&!/\b(?:send|give|gift|ask)\b/.test(q)||/^(?:my |our |the )?(?:people|households|citizens)(?: are| is)? (?:starving|hungry)$/.test(q))return "buy grain";
   if(/^(?:get|make|earn|find|i want|we need|i need|raise)(?: me| us)? (?:some |more |a lot of |lots of |some more )?(?:silver|money|gold|cash|rich|richer|wealth|wealthy)$/.test(q)||/^(?:get|become) (?:rich|richer|wealthy)$/.test(q)){out.ask={question:"Ways to bring in more silver:",choices:[{label:"Sell surplus grain",text:"Sell our surplus grain"},{label:"Seek a new trade partner",text:"Make trade agreements with our neighbours"},{label:"Ask the advisor",text:"How do we get richer?"}]};return ""}
-  if(/^tax (?:the )?(?:rich|wealthy|nobles|people|households|citizens|merchants|poor)(?: more)?$/.test(q))return "raise taxes";
+  if(/^tax (?:the )?(?:rich|wealthy|nobles|people|households|citizens|merchants|traders|metics|foreigners|farmers|priests|temples|poor|provinces|satrapies)(?: more| harder)?$/.test(q))return "raise taxes";
+  if((m=q.match(/^(?:make|strike|cut|do|close|offer) (?:a |an )?(?:good |fair |new )?(?:deal|bargain) (?:with|to) ([a-z ]+)$/))&&!/\b(against|to)\b/.test(m[1])){const id=landsIn(m[1])[0];if(id)return (W.includes(id)?"make peace with ":"propose trade to ")+name(id)}
   if(/^(?:teach|educate) (?:the |our |my )?(?:children|kids|people|boys|girls|youth)\b/.test(q))return "build a school";
   if(/^(?:turn|make|build|forge|create)(?: .{2,30}?)? (?:into )?(?:a |an |our |my )(?:great |mighty |big |huge )?empire$/.test(q))return "expand our lands";
   /* G219: more everyday wording, from a play-test of six lands. */
@@ -6371,6 +6372,9 @@ function wfAncientPlainWords(text,where){const out={text,notes:[],ask:null,kill:
   if((m=q.match(/^(?:take|steal|cut|cut off|divert|block|stop) (?:the |all the |their )?(?:water|canals?|river) (?:from|to|of|for) (.+)$/))){const id=landsIn(m[1])[0];if(id)return "cut the canals of "+name(id)}
   if(/^(?:make|keep) (?:the |our |my )?(?:satraps?|nobles?|officials?|governors?|chiefs?|generals?|priests?|elders?|army|levy|allies) (?:more )?(?:loyal|happy|content|behave)$/.test(q)&&!/allies/.test(q))return "improve stability";
   if((m=q.match(/^(?:ask|tell|order|make|force|demand that) (.+?) (?:to )?(?:surrender|submit|give up|kneel|bow down|obey us|bend the knee)$/))){const id=landsIn(m[1])[0];if(id&&!W.includes(id))return "demand tribute from "+name(id)}
+  if(/^(?:make|train|get|use|breed|we need|i want)(?: us| me)? (?:some |more |our )*(?:war |battle |fighting )?elephants(?: for (?:war|battle|the (?:army|levy)))?$/.test(q)&&typeof wfWorldEntry==="function"&&["india","africa"].includes(wfWorldEntry(P)?.region)&&P!=="CAR")return "train war elephants";
+  if((m=q.match(/^(?:make|keep|please|honou?r) (?:the |our |my )?(brahmins?|druids?|priests?|priestesses|monks?|holy men|shamans?)(?: happy| pleased| content| loyal)?$/)))return "support the "+m[1];
+  if((m=q.match(/^(?:take|grab|seize|capture) (?:over )?(.+)$/))&&!/\b(from|water|grain|silver|gold|back|care|captives|prisoners|omens|auspices|census|command|control)\b/.test(m[1])){const id=landsIn(m[1])[0];if(id&&!W.includes(id)&&!wfAllied(G,P,id)&&!(typeof WF_ANCIENT_SITES!=="undefined"&&WF_ANCIENT_SITES.some(x=>[String(x.name||"").toLowerCase(),...(x.words||[])].some(w=>w&&m[1].includes(w)))))return "conquer "+name(id)}
   if(/^play (?:some )?ball$/.test(q))return "play the ball game";
   if((m=q.match(/^(?:make|help make) (.+?) (?:strong|stronger|richer|powerful|our friend)$/))){const id=landsIn(m[1])[0];if(id&&!W.includes(id))return "send envoys with gifts to "+name(id)}
   if(P==="SPA"&&/^(?:free|liberate|save|rescue) (?:the |all the |all )?(?:greeks|hellas|greece|greek cities)$/.test(q)&&W.includes("ATH")){out.notes.push("Sparta went to war saying it would free the Greeks from Athens (Thucydides 2.8).");return "win the war"}
@@ -6383,7 +6387,14 @@ function wfAncientPlainWords(text,where){const out={text,notes:[],ask:null,kill:
  const said=String(text||"").replace(/(\bsend\b[^.;!?]*?)\s*,?\s+and\s+(?=(?:the|our|my)\s+(?:army|levy|troops|fleet|ships|navy)\s+(?:to|against)\b)/i,"$1. send ");if(said!==text)hit=true;
  const parts=wfAncientSplitClauses(said),res=parts.map(c=>{const q=wfAncientNorm(c).replace(/[^a-z0-9\u00c0-\u024f\u1e00-\u1eff' -]/g," ").replace(/\s+/g," ").trim().replace(/^(?:please|now|we should|we must|let us|let's|i want to|we want to) /,"");const r=one(q);if(r===null)return c;hit=true;return r}).filter(Boolean);
  if(hit)out.text=res.join(". ");return out}
-async function wfAncientMakePlan(text,where){return wfNameWorks(await wfAncientMakePlanNamed(text,where),text)}
+async function wfAncientMakePlan(text,where){return wfOwnWay(wfNameWorks(await wfAncientMakePlanNamed(text,where),text),text,where)}
+/* G225: nothing you type is a dead end (Pax's freedom, within the rules). An instruction the game has no rule for can still be done "our own way": a small
+   creative action with your words as its name, the ordinary cost, chance and small effect of its kind, and nothing until you choose it. */
+function wfOwnWay(p,text,where){if(where!=="actions"||!p||p.orders?.length||!/^I couldn't turn that into an order/.test(p.question||""))return p;
+ const t=String(text||"").replace(/[^\p{L}\p{N}\s'’,-]/gu," ").replace(/\s+/g," ").trim().replace(/^(?:please|let us|let's|lets|i want to|we should|we must|can we|can you|now)\s+/i,"");
+ if(t.length<5||t.length>56||t.split(" ").length<2||!/[aeiouy]/i.test(t)||wfAncientFindTargetF(wfAncientNorm(t),wfAncientFacts(gameState)))return p;
+ const q=t.toLowerCase(),category=/\b(gods?|goddess|priests?|pray|temple|sacred|holy|spirits?|omens?|bless)\b/.test(q)?"religion":/\b(army|levy|warriors?|soldiers?|fighters?|guards?|spears?|swords?|archers?|train|drill)\b/.test(q)?"military":/\b(farms?|fields?|crops?|market|craft|fish|fishing|herds?|roads?|wells?)\b/.test(q)?"economy":"internal",title=wfAncientCap(t);
+ p.question="There is no fixed rule for that. Do it our own way, or did you mean one of these?";p.choices=[{label:"Do it: “"+title+"” (small)",text:t,own:{type:"custom_action",title,category,scale:"small"}},...(p.choices||[]).slice(0,3)];return p}
 async function wfAncientMakePlanNamed(text,where){const plain=wfAncientPlainWords(text,where),ruler=wfWorldRulerOf(text)||(plain.kill?{id:plain.kill,full:null}:null),p=wfWorldLabelNames(await wfAncientMakePlanRaw(wfWorldWarVerbs(wfAncientFoeText(wfWorldPhoenicianText(wfWorldOrderThrough(wfWorldRulerText(plain.text),where)),where),where),where));if(p)p.text=text;
  if(p&&(plain.ask||plain.notes.length)){if(!plain.text.trim()){p.orders=[];p.checked=[];p.question=null;p.choices=[];p.advice=[]}p.notUnderstood=plain.text.trim()?p.notUnderstood:[];p.advice=[...plain.notes,...(p.advice||[])];if(plain.ask&&!p.question){p.question=plain.ask.question;p.choices=plain.ask.choices}}
  /* G160: a leader of later years named as the one to carry out an order ("send Tissaphernes to negotiate with Sparta"): the order goes
@@ -6501,7 +6512,7 @@ async function wfAncientTranslatePanelInput(textArg){
 function wfAncientConfirmPanelOrder(){return wfAncientPlanConfirm()}
 async function wfAncientPlanChoice(j,list="choices"){const p=WFAncientPlan;const c=p?.[list]?.[j];if(!c)return;
  if(p.where.startsWith("chat:")){const box=$("ancientChatText");if(box)box.value=c.text;wfAncientSendChat();return}
- const keep=p.checked.filter(x=>!x.err).map(x=>x.order),np=await wfAncientMakePlan(c.text,"actions");
+ const keep=p.checked.filter(x=>!x.err).map(x=>x.order),np=c.own?{...p,question:null,choices:null,notUnderstood:[],advice:[],offers:[],directNote:"",orders:[wfAncientFinishOrder(c.own)]}:await wfAncientMakePlan(c.text,"actions");if(c.own)p.notUnderstood=[];
  np.text=p.text;np.orders=keep.concat(np.orders.filter(o=>!keep.some(k=>k.type===o.type&&k.targetNation===o.targetNation)));np.notUnderstood=p.notUnderstood.concat(np.notUnderstood);
  if(list==="offers"){np.offers=p.offers.filter((x,i)=>i!==j);const fresh=[],mil=wfAncientMilitaryAdvice(np.orders,gameState,fresh);np.advice=mil.length?mil:p.advice;np.offers=np.offers.map(x=>fresh.find(y=>y.text===x.text)||x);np.question=p.question;np.choices=p.choices}wfAncientPlanCheck(np);WFAncientPlan=np;renderActivePanel()}
 /* Milestone 13: typed orders, Pax-style. "Do it" reads the instruction and, when it is clear and every line passes the rules, adds it to this turn at once,
