@@ -463,14 +463,18 @@ body.wf-map-then #worldMap{filter:sepia(.35)}
   </div>
  </div>
 </section>
+<section id="modeScreen" class="wf-screen" aria-label="How will you play?">
+ <div class="wf-mode"><button class="wf-mode-back" id="modeBack" aria-label="Back to the first page">‹</button>
+  <button class="wf-mode-half wf-mode-country" id="modeCountry"><span class="wf-mode-text"><b>Rule a Nation</b><span>Take charge of a whole land: raise armies, sign treaties, grow rich on trade and change history.</span><i class="wf-mode-go">Choose your land</i></span></button>
+  <div class="wf-mode-or" aria-hidden="true">or</div>
+  <button class="wf-mode-half wf-mode-person" id="modePerson" aria-disabled="true"><span class="wf-mode-text"><b>Live a Life</b><span>Be one person in that same world: find work, raise a family and pass on what you build.</span><i class="wf-mode-soon">Coming later</i></span></button>
+ </div>
+</section>
 <section id="setupScreen" class="wf-screen">
- <div class="setup-shell ancient-setup"><div class="setup-top"><button id="cancelSetup">← Main menu</button><span class="eyebrow">ANCIENT WORLD · CAMPAIGN SETUP</span></div>
+ <div class="setup-shell ancient-setup"><div class="setup-top"><button id="cancelSetup">← Back</button><span class="eyebrow">ANCIENT WORLD · CAMPAIGN SETUP</span></div>
   <h1>Enter the Ancient World</h1><p class="muted" id="setupIntro">Begin in a historically grounded world of competing Mesopotamian city-states.</p>
   <div class="setup-grid">
    <div class="setup-card">
-    <label>GAME MODE</label>
-    <div class="mode-choice selected"><b>Play as a Country / Polity</b><small>Lead a city-state, direct its government and shape its relationships with neighbouring powers.</small></div>
-    <div class="mode-choice disabled"><b>Be a Citizen <span>COMING SOON</span></b><small>Personal life, family, work, property and succession are planned but not yet playable.</small></div>
     <label>HISTORICAL SCENARIO</label>
     <div id="wfScenarioChoices" class="wf-scenario-choices"><div class="period-choice selected"><b>Early Dynastic IIIa · c.2500 BCE</b><small>Playable Ancient Mesopotamia scenario. Other periods remain locked until their data is ready.</small></div></div>
     <label id="setupPickLabel">SELECT YOUR CITY-STATE ON THE MAP</label>
@@ -487,7 +491,7 @@ body.wf-map-then #worldMap{filter:sepia(.35)}
   </div>
  </div>
 </section>
-<section id="confirmScreen" class="wf-screen"><div class="confirm-shell"><button id="backToSetup">← Back</button><span class="eyebrow">FINAL CONFIRMATION</span><h1>Ready to enter history?</h1><div class="confirm-card"><div><small>GAME MODE</small><b id="confirmMode">Play as a Country / Polity</b></div><div><small>HISTORICAL PERIOD</small><b id="confirmPeriod">Early Dynastic IIIa · c.2500 BCE</b></div><div><small>YOUR CITY-STATE</small><b id="confirmNation">Lagash City-State</b></div></div><p class="muted">Once you start, the setup closes and the campaign opens on the map.</p><button class="primary wide start-large" id="startCampaign">START CAMPAIGN →</button></div></section>
+<section id="confirmScreen" class="wf-screen"><div class="confirm-shell"><button id="backToSetup">← Back</button><span class="eyebrow">FINAL CONFIRMATION</span><h1>Ready to enter history?</h1><div class="confirm-card"><div><small>GAME MODE</small><b id="confirmMode">Rule a Nation</b></div><div><small>HISTORICAL PERIOD</small><b id="confirmPeriod">Early Dynastic IIIa · c.2500 BCE</b></div><div><small>YOUR CITY-STATE</small><b id="confirmNation">Lagash City-State</b></div></div><p class="muted">Once you start, the setup closes and the campaign opens on the map.</p><button class="primary wide start-large" id="startCampaign">START CAMPAIGN →</button></div></section>
 <section id="gameScreen" class="wf-screen game-screen">
  <header class="game-top"><div class="game-brand"><span class="brand-mark mini">U<span>A</span></span><b>UNWRITTEN AGES</b></div><div class="top-country"><span id="hudFlag">🏺</span><div><b id="hudNation">—</b><small id="hudLeader"></small></div></div><div class="top-meta"><div><small>DATE</small><b id="hudDate">—</b></div><div><small>GOVERNMENT</small><b id="hudGovernment">—</b></div><div><small>GRAIN STORES</small><b id="hudTreasury">—</b></div><div><small>TENSION</small><b id="hudTension">0</b></div><div><small>STATUS</small><b id="hudStatus">PAUSED</b></div></div><div class="top-controls"><button id="pauseTime">▶ Resume</button><button class="primary" id="advanceTurn">Advance time</button></div></header>
  <div class="game-layout">
@@ -539,6 +543,15 @@ body.wf-bars-bronze.ancient-campaign #gameScreen .map-hint.wf-key i.k-empire,bod
 @media (orientation:landscape) and (max-height:500px){body.wf-bars-bronze.ancient-campaign #ancientDock{gap:4px}body.wf-bars-bronze.ancient-campaign #gameScreen #ancientDock button{min-height:44px;padding:4px 2px}body.wf-bars-bronze.ancient-campaign #ancientDock button[data-ancient-panel]::before{font-size:9px;margin-top:0}body.wf-bars-bronze.ancient-campaign #ancientDock button span:not(.wf-step-tag){width:18px;height:18px}body.wf-bars-bronze.ancient-campaign #ancientDock #ancientAdvance .wf-step-tag{font-size:8.5px;white-space:normal;margin-top:0}}
 </style>
 <style id="wfStartStyle">
+/* G206: play as a country or as a person, one half of the screen each. */
+#modeScreen.active{background:#120b08}.wf-mode{position:relative;height:100vh;height:100dvh;min-height:560px;display:flex;flex-direction:column;overflow:hidden}.wf-mode-half{position:relative;flex:1 1 50%;min-height:0;display:flex;align-items:flex-end;margin:0;padding:0 24px 34px;border:0;border-radius:0;text-align:left;color:#fdeec6;background-size:cover;background-repeat:no-repeat;isolation:isolate}.wf-mode-half:hover{filter:none}
+.wf-mode-country{background-image:url(relief/start/country.webp);background-position:50% 0}.wf-mode-person{background-image:url(relief/start/person.webp);background-position:50% 0;padding-bottom:calc(env(safe-area-inset-bottom) + 24px);border-top:2px solid #e0b45f}.wf-mode-half::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0a060500 34%,#0a0605c0 66%,#0a0605f2)}
+.wf-mode-text{display:block;max-width:460px}.wf-mode-text b{display:block;font:700 clamp(27px,8.4vw,38px)/1.1 WFCinzel,Georgia,serif;letter-spacing:.02em;color:#ffe7ac;text-shadow:0 2px 3px #000,0 3px 16px #000}.wf-mode-text>span{display:block;margin-top:7px;font:14.5px/1.38 Inter,Arial,sans-serif;color:#fbeecb;text-shadow:0 1px 5px #000}.wf-mode-text i{display:inline-block;margin-top:10px;font-style:normal}
+.wf-mode-go{min-height:46px;line-height:44px;padding:0 24px;border-radius:11px;font:700 16px/44px WFCinzel,Georgia,serif;letter-spacing:.04em;color:#2a1604;background:linear-gradient(#ffe6a0,#dba248 48%,#c08230 52%,#d69a3f);border:1px solid #fff0c0;box-shadow:0 0 0 2px #3a230ccc,0 6px 16px #000a}.wf-mode-soon{padding:6px 13px;border-radius:10px;font:700 13px Inter,Arial,sans-serif;color:#ffe0a0;background:#140c07d9;border:1px solid #d9ab58}
+.wf-mode-or{align-self:center;z-index:2;width:50px;height:50px;margin:-25px 0;border-radius:50%;display:grid;place-items:center;font:italic 500 21px WFCormorant,Georgia,serif;color:#2a1604;background:linear-gradient(#ffe6a0,#c08230);border:1px solid #fff0c0;box-shadow:0 0 0 3px #3a230c,0 0 0 4px #c9923c,0 6px 16px #000a}
+.wf-mode-back{position:absolute;z-index:3;left:calc(env(safe-area-inset-left) + 16px);top:calc(env(safe-area-inset-top) + 14px);width:46px;height:46px;padding:0 2px 4px 0;border-radius:12px;font:30px/1 Georgia,serif;color:#ffe9b6;background:#140c07c9;border:1.5px solid #d9ab58}
+@media (orientation:portrait) and (max-height:720px){.wf-mode-half{padding-bottom:33px}.wf-mode-person{padding-bottom:16px}.wf-mode-text b{font-size:27px}.wf-mode-text>span{font-size:14px;line-height:1.32;margin-top:4px}.wf-mode-text i{margin-top:8px}.wf-mode-half::after{background:linear-gradient(#0a060500 40%,#0a0605c0 68%,#0a0605f2)}}
+@media (orientation:landscape) and (max-height:520px){.wf-mode{flex-direction:row;min-height:0}.wf-mode-half{padding:0 24px 22px}.wf-mode-person{border-top:0;border-left:2px solid #e0b45f}.wf-mode-or{margin:0 -25px}.wf-mode-text b{font-size:23px}.wf-mode-country{padding-left:calc(env(safe-area-inset-left) + 24px)}}
 /* G205: the first page. The Earth turns slowly in space behind the gold name (the owner's pick, "Turning world"). */
 @font-face{font-family:WFCinzel;font-weight:600;font-display:swap;src:url(relief/start/cinzel-600.woff2)}@font-face{font-family:WFCinzel;font-weight:700;font-display:swap;src:url(relief/start/cinzel-700.woff2)}@font-face{font-family:WFCormorant;font-style:italic;font-weight:500;font-display:swap;src:url(relief/start/cormorant.woff2)}
 #mainMenu.active{background:#04060c}.wf-start{position:relative;min-height:100vh;min-height:100dvh;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:20px;padding:calc(env(safe-area-inset-top) + 7dvh) 28px calc(env(safe-area-inset-bottom) + 20px);box-sizing:border-box;isolation:isolate;background:radial-gradient(circle at 60% 50%,#16294a,#070b18 60%,#04060c)}
@@ -739,7 +752,7 @@ function bindStartupAndInterface(){
  $("importHtmlInput").addEventListener("change",e=>{importPlayableHtml(e.target.files?.[0]);e.target.value=""});
  $("exportGameHtml").addEventListener("click",exportPlayableHtml);
  $("wfStartMore").onclick=()=>{const f=$("wfStartFiles"),open=f.hidden;f.hidden=!open;$("wfStartMore").setAttribute("aria-expanded",String(open))};
- $("cancelSetup").onclick=showMainMenu;
+ $("newGame").onclick=()=>{setScreen("modeScreen");scrollTo(0,0)};$("modeBack").onclick=showMainMenu;$("cancelSetup").onclick=()=>setScreen("modeScreen");
  $("setupSettings").onchange=e=>{gameState.settings=gameState.settings||{};gameState.settings.difficulty=e.target.value;persist()};
  $("closeContextPanel").onclick=()=>closeContextPanel();
  $("settingsMenu").onclick=()=>{$("settingArmyMarkers").checked=!!gameState.map.showArmyMarkers;$("settingsModal").classList.add("open")};$("closeSettings").onclick=()=>$("settingsModal").classList.remove("open");
@@ -1140,7 +1153,7 @@ renderSetupSummary=function(){
  const id=$("setupCountry")?.value||WF_ANCIENT.defaultCity||"LAG",p=WF_ANCIENT.polities[id];if(!p)return;
  $("setupCountryFlag").textContent=p.icon;$("setupCountryName").textContent=p.name;$("setupCountryLeader").textContent=p.leader;$("setupCountryGovernment").textContent=p.government;
 };
-$("newGame").onclick=()=>{wfAncientPolitySetupOptions();$("setupCountry").value=WF_ANCIENT.defaultCity||"LAG";$("setupCountrySearch").value="";setScreen("setupScreen");wfAncientRenderScenarioChoices();renderSetupSummary();renderSetupMap();renderSetupCountryList()};
+$("modeCountry").onclick=()=>{wfAncientPolitySetupOptions();$("setupCountry").value=WF_ANCIENT.defaultCity||"LAG";$("setupCountrySearch").value="";setScreen("setupScreen");wfAncientRenderScenarioChoices();renderSetupSummary();renderSetupMap();renderSetupCountryList()};
 /* G2: the scenario cards on the setup screen. Choosing one swaps its data in and redraws the map and the list. */
 function wfAncientRenderScenarioChoices(){const box=$("wfScenarioChoices");if(!box)return;box.innerHTML=Object.values(WF_SCENARIOS).map(sc=>`<button type="button" class="period-choice${sc.key===WFScenarioKey?" selected":""}" data-scenario="${sc.key}" aria-pressed="${sc.key===WFScenarioKey}"><b>${escapeText(sc.title)}${sc.status==="preview"?' <span class="wf-preview-tag">PREVIEW</span>':""}</b><small>${escapeText(sc.blurb)}</small></button>`).join("")}
 /* G77: the setup screen speaks of the chosen period (it said "Mesopotamian city-states" and "c.2500 BCE" for Greece too). Sumer keeps the page's own words. */

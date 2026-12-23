@@ -11,7 +11,7 @@ ok(base&&base[0]===3000&&base[1]===1500,'the world relief is 3000 x 1500',JSON.s
 const files=['europe','steppe','eastasia','india','africa','americas','oceania'].filter(r=>!fs.existsSync(path.resolve(__dirname,'../relief/'+r+'.webp')));
 ok(!files.length,'every world region has a relief file',files.join(','));
 // a Qin campaign through the UI shows the East Asia relief, and it loads
-await p.click('#newGame');await p.waitForTimeout(300);await p.click('[data-scenario="greece"]');await p.waitForTimeout(300);await p.click('[data-ancient-select="QIN"]');await p.waitForTimeout(200);
+await p.click('#newGame');await p.click('#modeCountry');await p.waitForTimeout(300);await p.click('[data-scenario="greece"]');await p.waitForTimeout(300);await p.click('[data-ancient-select="QIN"]');await p.waitForTimeout(200);
 await p.click('#reviewCampaign');await p.waitForTimeout(200);await p.click('#startCampaign');await p.waitForTimeout(1200);
 const q=await p.evaluate(async()=>{const im=document.querySelector('#worldMap image.wf-rrelief');if(!im)return null;const href=im.getAttribute('href');const size=await new Promise(r=>{const i=new Image();i.onload=()=>r([i.naturalWidth,i.naturalHeight]);i.onerror=()=>r(null);i.src=href});
  const order=[...document.querySelectorAll('#worldMap image')].map(i=>i.classList.contains('terrain')?'base':i.classList.contains('wf-rrelief')?'region':i.classList.contains('wf-relief')?'greek':'?');return {href,size,region:im.dataset.region,order:order.join(',')}});

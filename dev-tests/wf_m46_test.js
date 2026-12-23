@@ -5,7 +5,7 @@ const file='file://'+path.resolve(__dirname,process.argv[2]||'../index.html'),de
 let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m,x||'')}};
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({...devices[dev],deviceScaleFactor:1})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto(file);await p.waitForTimeout(500);
-const start=async()=>{await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(400);await p.click('#newGame');await p.waitForTimeout(300);await p.click('#reviewCampaign');await p.waitForTimeout(300);await p.click('#startCampaign');await p.waitForTimeout(900)};
+const start=async()=>{await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(400);await p.click('#newGame');await p.click('#modeCountry');await p.waitForTimeout(300);await p.click('#reviewCampaign');await p.waitForTimeout(300);await p.click('#startCampaign');await p.waitForTimeout(900)};
 await start();
 let r=await p.evaluate(()=>{const el=$('wfActionLog'),bx=el?.getBoundingClientRect();return {vis:!!el&&!el.hidden&&el.classList.contains('wf-first'),txt:el?.innerText||'',n:el?.querySelectorAll('[data-al-idea]').length,inView:bx&&bx.top>=0&&bx.bottom<=innerHeight&&bx.left>=0&&bx.right<=innerWidth}});
 ok(r.vis&&/Your first month as ruler of Lagash/.test(r.txt)&&/press ⏳/.test(r.txt),'a new game opens with the first-turn guide',r.txt.slice(0,200));
