@@ -5,7 +5,7 @@ const {chromium,devices}=require('playwright');const path=require('path');
 const file='file://'+path.resolve(__dirname,process.argv[2]||'../index.html'),dev=process.argv[3]||'iPhone 13';
 let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m,x||'')}};
 const spa=[['ravage Attica',/^raid_fields:ATH$/],['lay waste to the farms of Athens',/^raid_fields:ATH$/],['call the Peloponnesian League to arms',/^(call_to_arms:ATH)?$/ /* G150: when the allies already fight beside Sparta, the answer says so and drafts nothing (see wf_g150_test.js) */],
- ['ask Thebes to march with us',/^call_to_arms:ATH$/],['raise the helots',/^raise_levy$/],['consult the oracle at Delphi',/^custom_action$/]];
+ ['ask Thebes to march with us',/^(call_to_arms:ATH)?$/]/* G156: Thebes already fights Athens, so the plan may answer instead of drafting a refused call */,['raise the helots',/^raise_levy$/],['consult the oracle at Delphi',/^custom_action$/]];
 const ath=[['clear more farmland',/^build_irrigation$/],['Clear and drain new farmland',/^build_irrigation$/],['plant more olive trees',/^build_irrigation$/],
  ['replant the orchards',/^build_irrigation$/],['build walls and clear more farmland',/^fortify_city,build_irrigation$/],['Expand irrigation canals',/^build_irrigation$/]];
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({...devices[dev],deviceScaleFactor:1})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
