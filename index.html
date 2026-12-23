@@ -537,7 +537,7 @@ body.wf-bars-bronze.ancient-campaign #gameScreen .map-hint.wf-key i.k-empire,bod
 <style id="wfCardStyle">
 /* G203: the event card as a papyrus roll (Greek book rolls opened sideways, so the rollers stand left and right). Sumer keeps its dark card. */
 .wf-roll{position:relative;display:flex;width:min(520px,100%);min-height:0;max-height:100%}#eventSequence .wf-roll>.event-card{width:100%}
-#wfScene{display:block;width:100%;aspect-ratio:2.4;object-fit:cover}#wfScene[hidden]{display:none}
+#wfScene{display:block;width:100%;aspect-ratio:2.4;object-fit:cover}#wfScene[hidden]{display:none}#eventSequence:not(.wf-scroll) #wfScene{border-radius:8px;margin:0 0 8px}#eventSequence.wf-side:not(.wf-scroll) #wfScene{aspect-ratio:3.8}
 #eventSequence .wf-tldr[hidden]{display:none}#eventSequence .wf-tldr{margin:4px 0 7px;font-size:14px;padding:6px 9px;border-radius:7px;background:#e4c47e1f;border:1px solid #e4c47e55;line-height:1.38}.wf-tldr>b:first-child{font-size:.78em;letter-spacing:.06em;margin-right:3px;color:#e7cf96}
 .wf-story-h{margin:10px 0 2px!important;font-weight:800;font-size:13px;color:#e7cf96}.wf-card-ideas{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.wf-card-ideas button{min-height:38px;padding:4px 12px;border-radius:19px;font-size:13px}
 #eventSequence .event-controls #wfMoreHint{flex:0 0 100%;order:-1;min-height:20px;height:20px;padding:0;border:0;background:none;box-shadow:none;font-size:11.5px;font-weight:600;color:#e2c27a}#eventSequence #wfMoreHint.wf-off{visibility:hidden}#eventSequence.wf-on-map .event-controls{flex-wrap:wrap}
@@ -5260,9 +5260,10 @@ function wfAncientSeasonHtml(d){if(typeof WFScenarioKey==="undefined"||WFScenari
  if(d.month===7&&Math.abs(d.year)%4===0)t+=" This is an Olympic year: the Games at Olympia bring a sacred truce for travellers.";
  return t?`<p class="wf-season">${escapeText(t)}</p>`:""}
 /* G203 (the owner: an old scroll with a picture that changes with the event, more detail you can scroll through, and a TL;DR at the top).
-   The pictures (relief/scenes/) are drawn in the manner of Greek painting, so they show for Greek players (the scroll is their scribe's); other lands
-   get the scroll without a Greek picture. Everything in the longer story is read from the game's own figures. */
-const WF_SCENE_LANDS=["ATH","SPA","COR","THE","ARG","CRC","SYR","MAC"];
+   Every land has its pictures in an art style of its own part of the world (relief/scenes/<style>/, G204); Greek ones lie directly in relief/scenes/.
+   Everything in the longer story is read from the game's own figures. */
+const WF_SCENE_ART={"":"ATH SPA COR THE ARG CRC SYR MAC GRK PEL",pe:"PER CAU",ni:"KUS",it:"ROM VEI ETR ITA VEN SIC",ph:"CAR",eu:"CEL ARM BRI IRE IBE CTB GER LIG SAR BAL FIN",th:"ODR ILL PAN GET EPI TRI PAE",st:"SCY SAU MAS STE TIB SIB RON ZSH",cn:"CHU YUE JIN QI YAN QIN LU SNG ZHE ZHO WEY ZHU XU SHU",ea:"MAN KOR YAY JOM AIN",se:"BYU DIA DSO SEA SHY AUN PAP",ab:"ABO",ar:"HAD QAT MAI SAB ARB DMT",li:"GAR LIB",kh:"KHS",me:"OLM ZAP MAY BOM",an:"CHV PAR NAN AND",na:"ADE EWD PLN WCO"},WF_SCENE_REGION={india:"in",africa:"af",europe:"eu",americas:"am",eastasia:"cn",steppe:"st",oceania:"se"};
+function wfSceneStyle(id){if(WFScenarioKey==="sumer")return "su";for(const k in WF_SCENE_ART)if(WF_SCENE_ART[k].split(" ").includes(id))return k;return WF_SCENE_REGION[(WF_ANCIENT.world||[]).find(w=>w.id===id)?.region]??null}
 function wfSceneFor(e){const t=((e.headline||"")+" "+(e.text||e.title||"")).toLowerCase(),has=x=>x.test(t),k=e.type;
  if(["summary","report","brief","review","before","policy"].includes(k))return "record";
  if(k==="siege"||k==="assault")return "siege";
@@ -5324,13 +5325,13 @@ function wfCardNameRe(){const key=(gameState.campaign?.id||"")+WFScenarioKey+Obj
  for(const id of Object.keys(WF_ANCIENT.polities)){add(wfShort(id));add(WF_ANCIENT.polities[id].name);add(WF_ANCIENT.polities[id].site);const l=gameState.nations[id]?.government?.leader;if(l&&!/^no single|^not |not securely|not recorded/i.test(l)){add(l);add(String(l).replace(/\s+[IVX]+\b.*$/,""))}}
  for(const x of WF_ANCIENT_SITES||[])add(x.name);for(const p of Object.values(gameState.provinces||{}))add(p.name);
  const esc=[...L].sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")),W="[A-Z\\u00C0-\\u024F][a-z\\u00C0-\\u024F]+";
- const re=new RegExp("\\([^()]*\\)|(?<![\\w\\u00C0-\\u024F])(?:"+esc.join("|")+")(?![\\w\\u00C0-\\u024F])|(?<=[a-z,;]\\s)"+W+"(?:\\s(?:of\\s)?"+W+")*|(?<![\\w.])[+\\u2212-]?\\d+(?:\\.\\d+)?(?:%| (?:grain|silver|timber|copper|labour|population|points?|months?|years?|weeks?|ships?|(?:levy |ship )?units?|out of 100)\\b)","g");WFCardNames={key,re};return re}
+ const re=new RegExp("\\([^()]*\\)|(?<![\\w\\u00C0-\\u024F])(?:"+esc.join("|")+")(?![\\w\\u00C0-\\u024F])|(?<=[a-z,;]\\s)"+W+"(?:\\s(?:of\\s)?"+W+")*|(?<![\\w.])[+\\u2212-]?\\d+(?:\\.\\d+)?(?:%| (?:grain|silver|timber|copper|labour|population|points?|months?|years?|weeks?|(?:levy |ship )?units?|ships?|out of 100)\\b)","g");WFCardNames={key,re};return re}
 function wfCardBold(root){let re;try{re=wfCardNameRe()}catch(e){return}const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),T=[];while(w.nextNode()){const n=w.currentNode;if(n.data.trim()&&!n.parentElement.closest("b,strong,button,summary,select,.wf-story-h,.wf-review-h,.wf-master-h,.muted,.wf-ev-tag"))T.push(n)}
  for(const n of T){let i=0,f=null;for(const m of n.data.matchAll(re)){if(m[0][0]==="(")continue;f=f||document.createDocumentFragment();f.append(n.data.slice(i,m.index));const b=document.createElement("b");b.className="wf-key-word";b.textContent=m[0];f.append(b);i=m.index+m[0].length}if(f){f.append(n.data.slice(i));n.replaceWith(f)}}}
 function wfCardDress(e){const es=$("eventSequence"),card=es?.querySelector(".event-card"),copy=$("eventCopy");if(!card)return;const scroll=typeof WFScenarioKey!=="undefined"&&WFScenarioKey!=="sumer"&&wfAncientMode();es.classList.toggle("wf-scroll",scroll);
  if(!card.parentElement.classList.contains("wf-roll")){const r=document.createElement("div");r.className="wf-roll";card.before(r);r.appendChild(card);const tl=document.createElement("p");tl.id="wfTldr";tl.className="wf-tldr";tl.hidden=true;$("eventTitle").after(tl);const pic=document.createElement("img");pic.id="wfScene";pic.alt="";pic.hidden=true;pic.decoding="async";pic.onerror=()=>{pic.hidden=true};card.prepend(pic);
   const more=document.createElement("button");more.type="button";more.id="wfMoreHint";more.textContent="⌄ Scroll for the full story";more.onclick=()=>card.scrollBy({top:card.clientHeight*.6,behavior:"smooth"});card.querySelector(".event-controls").prepend(more);card.addEventListener("scroll",wfCardHint,{passive:true})}
- const pic=$("wfScene"),show=scroll&&WF_SCENE_LANDS.includes(gameState.playerNation),name=show?wfSceneFor(e):"";if(show){const src="relief/scenes/"+name+".webp";if(pic.getAttribute("src")!==src)pic.src=src;pic.dataset.scene=name;pic.hidden=false}else{pic.hidden=true;delete pic.dataset.scene}
+ const pic=$("wfScene"),style=wfAncientMode()?wfSceneStyle(gameState.playerNation):null,show=style!=null,name=show?wfSceneFor(e):"";if(show){const src="relief/scenes/"+(style?style+"/":"")+name+".webp";pic.dataset.style=style||"gr";if(pic.getAttribute("src")!==src)pic.src=src;pic.dataset.scene=name;pic.hidden=false}else{pic.hidden=true;delete pic.dataset.scene}
  const tl=wfCardTldr(e);const tb=$("wfTldr");tb.hidden=!tl;tb.innerHTML=tl?"<b>TL;DR</b> "+escapeText(tl):"";wfCardBold(tb);
  const st=wfCardStory(e);if(st){const at=copy.querySelector(":scope>.wf-speak,:scope>[data-map-then]");if(at)at.insertAdjacentHTML("beforebegin",st);else copy.insertAdjacentHTML("beforeend",st)}
  wfCardBold(copy);card.scrollTop=0;requestAnimationFrame(wfCardHint)}
