@@ -5314,6 +5314,15 @@ function wfAncientFoeText(text,where){const s=gameState,P=s?.playerNation;if(!P|
  const q=" "+wfAncientNorm(text)+" ";if(!/\b(them|their|they|theirs|the enemy|our enemy|the foe|our foe|the enemy's|the foe's)\b/.test(q))return text;const F=wfAncientFacts(s);if(wfAncientFindTargetF(q,F))return text;
  const foe=wars.length===1?wars[0]:(F.mainFoe&&wars.includes(F.mainFoe)?F.mainFoe:null);if(!foe)return text;const nm=wfShort(foe); /* with several enemies, the leader of the other side in your oldest war (G55) */
  return String(text).replace(/\b(the|our) (enemy|foe)'s\b/gi,nm+"'s").replace(/\b(the|our) (enemy|foe)\b/gi,nm).replace(/\btheirs\b/gi,nm+"'s").replace(/\btheir\b/gi,nm+"'s").replace(/\bthem\b/gi,nm).replace(/\bthey\b/gi,nm)}
+/* G146: at war, "strike Veii", "hit them hard", "finish them off", "push on to Veii", "attack again", "keep fighting" did nothing: they are an attack on that enemy.
+   Only for a land you are at war with (or your one enemy / main foe when none is named), and only in the command box. */
+function wfWorldWarVerbs(text,where){const s=gameState,P=s?.playerNation;if(where!=="actions"||!P)return text;const wars=(s.nations[P]?.diplomacy?.atWarWith||[]).filter(x=>s.nations[x]);if(!wars.length)return text;
+ const T=String(text||"").trim().replace(/[.!]+$/,""),F=wfAncientFacts(s),foeOf=x=>{const t=wfAncientFindTargetF(" "+wfAncientNorm(x)+" ",F);return t&&wars.includes(t)?t:null},one=wars.length===1?wars[0]:(F.mainFoe&&wars.includes(F.mainFoe)?F.mainFoe:null);
+ let m=T.match(/^(?:strike|hit|smite|batter|hammer|harry|charge|engage)\s+(?:at\s+)?(.+?)(?:\s+(?:hard|again|once more|now|at once|with everything))*$/i);if(m&&foeOf(m[1]))return "attack "+m[1];
+ m=T.match(/^finish\s+(?:off\s+(.+)|(.+?)\s+off)$/i);if(m&&foeOf(m[1]||m[2]))return "attack "+(m[1]||m[2]);
+ m=T.match(/^(?:push|press|advance|drive|march)\s+on\s+(?:to|towards?|into)\s+(.+)$/i);if(m&&foeOf(m[1]))return "march on "+m[1];
+ if(one&&/^(?:(?:attack|strike|fight|hit|charge)\s+(?:again|once more)|keep (?:on )?fighting|fight on|press the attack|carry on the war|continue the war|attack)$/i.test(T))return "attack "+wfShort(one);
+ return text}
 /* G135: "order the satrap of Sardis to help Sparta", "tell our general to march on Athens": your own officers carry out your orders, so the words after "to" are the order.
    A named foreign land after "of" ("tell the general of Athens to ...") is left alone. */
 function wfWorldOrderThrough(text,where){
@@ -5334,7 +5343,14 @@ function wfWorldOrderThrough(text,where){
 /* G145: "Propose trade agreement to the peoples of the Ganges and Himalaya", "Declare war on the Rong and Di peoples": a plural people's name takes "the" inside an order label. */
 function wfWorldTheName(id){const n=wfAncientPolityName(id);if(/^the /i.test(n))return n;if(/^Peoples\b/.test(n))return "the p"+n.slice(1);return WF_ANCIENT.polities?.[id]?.world&&typeof wfWorldPlural==="function"&&wfWorldPlural(id)?"the "+n:n}
 function wfWorldLabelNames(p){if(!p||typeof WFScenarioKey==="undefined"||WFScenarioKey==="sumer")return p;for(const o of [...(p.orders||[]),...(p.checked||[]).map(x=>x&&x.order).filter(Boolean)]){const t=o.targetNation;if(!t||typeof o.label!=="string")continue;const n=wfAncientPolityName(t),th=wfWorldTheName(t);if(th!==n)o.label=o.label.split(" "+n).join(" "+th).replace(/\bthe the\b/g,"the")}return p}
-async function wfAncientMakePlan(text,where){const p=wfWorldLabelNames(await wfAncientMakePlanRaw(wfAncientFoeText(wfWorldPhoenicianText(wfWorldOrderThrough(text,where)),where),where));if(p)p.text=text;if(p&&typeof p.question==="string"&&WFScenarioKey!=="sumer")p.question=p.question.replace(/\b([Ww])hich city\b/g,(m,w)=>w+"hich land");
+async function wfAncientMakePlan(text,where){const p=wfWorldLabelNames(await wfAncientMakePlanRaw(wfWorldWarVerbs(wfAncientFoeText(wfWorldPhoenicianText(wfWorldOrderThrough(text,where)),where),where),where));if(p)p.text=text;
+ /* G146: "storm the walls of Veii" while the levy is at home was drafted and then refused when time advanced. The walls can only be stormed
+    from a siege, so the plan marches on the city first (or says the levy is already on its way). */
+ if(p&&where==="actions"&&p.orders.length===1&&p.orders[0].type==="assault_city"&&p.orders[0].targetNation){const P=gameState.playerNation,t=p.orders[0].targetNation,v=String(wfAncientCheckOrder(gameState,P,p.orders[0],wfAncientNewReserved())||"");
+  if(/must be besieging/.test(v)){const a=wfAncientArmy(gameState,P),nm=wfShort(t);
+   if(a&&a.destination&&a.destination===wfHome(t)){p.orders=[];p.checked=[];p.advice=["Understood: your levy is already marching on "+nm+". The walls can be stormed once it has won the field and the siege has begun."]}
+   else{const m=await wfAncientMakePlanRaw("march on "+nm,where);if(m&&m.orders.length){p.orders=m.orders;p.checked=m.checked;p.offers=m.offers||[];p.question=null;p.advice=["Understood: walls can only be stormed from a siege, so your levy marches on "+nm+" first. Once it wins the field the siege begins, and you can order the assault next month.",...(m.advice||[])]}}}}
+ if(p&&typeof p.question==="string"&&WFScenarioKey!=="sumer")p.question=p.question.replace(/\b([Ww])hich city\b/g,(m,w)=>w+"hich land");
  if(p&&!p.orders.length&&!(p.advice||[]).some(a=>/^Understood:/.test(a))&&(!p.question||/^I couldn't turn that into an order/.test(p.question)||/ (with|to) which land\?$/.test(p.question))){const u=wfWorldUnknownTarget(text);if(u){p.question=u.question;p.choices=u.choices;p.notUnderstood=[]}}return p}
 /* G115: when nothing else read it, a raid or attack on a name that is not on this game's map asks which land you mean, nearest first. */
 function wfWorldUnknownTarget(text){if(typeof WFScenarioKey==="undefined"||WFScenarioKey==="sumer")return null;const s=gameState,P=s.playerNation;if(!s.nations?.[P])return null;
