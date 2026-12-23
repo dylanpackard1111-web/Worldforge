@@ -11,7 +11,7 @@ const b=await chromium.launch();const ctx=await b.newContext({...devices[dev],de
 await p.goto(file);await p.waitForTimeout(500);
 const r=await p.evaluate(async()=>{const dims=await new Promise(res=>{const i=new Image();i.onload=()=>res([i.naturalWidth,i.naturalHeight]);i.onerror=()=>res(null);i.src=window.WF_TERRAIN_IMAGE});
  wfAncientChooseScenario('greece');wfAncientCreateCampaign('ATH');enterGameplay();await new Promise(r=>setTimeout(r,800));
- const im=[...document.querySelectorAll('#worldMap image')].map(x=>x.getAttribute('href'));return {src:window.WF_TERRAIN_IMAGE,dims,drawn:im.includes(window.WF_TERRAIN_IMAGE)}});
+ const im=[...document.querySelectorAll('#worldMap image')].map(x=>x.getAttribute('href'));return {src:window.WF_TERRAIN_IMAGE,dims,drawn:im.includes(wfMapPicture(window.WF_TERRAIN_IMAGE))}});
 ok(r.src==='relief/world.webp','terrain picture is a relief file',r.src);
 ok(r.dims&&r.dims[0]===3000&&r.dims[1]===1500,'it loads at 3000x1500',JSON.stringify(r.dims));
 ok(r.drawn,'it is drawn under the map');

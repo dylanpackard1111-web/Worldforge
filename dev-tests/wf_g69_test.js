@@ -15,7 +15,7 @@ await p.click('#newGame');await p.waitForTimeout(300);await p.click('[data-scena
 await p.click('#reviewCampaign');await p.waitForTimeout(200);await p.click('#startCampaign');await p.waitForTimeout(1200);
 const q=await p.evaluate(async()=>{const im=document.querySelector('#worldMap image.wf-rrelief');if(!im)return null;const href=im.getAttribute('href');const size=await new Promise(r=>{const i=new Image();i.onload=()=>r([i.naturalWidth,i.naturalHeight]);i.onerror=()=>r(null);i.src=href});
  const order=[...document.querySelectorAll('#worldMap image')].map(i=>i.classList.contains('terrain')?'base':i.classList.contains('wf-rrelief')?'region':i.classList.contains('wf-relief')?'greek':'?');return {href,size,region:im.dataset.region,order:order.join(',')}});
-ok(q&&q.region==='eastasia'&&q.href==='relief/eastasia.webp','the Qin map draws the East Asia relief',JSON.stringify(q));
+ok(q&&q.region==='eastasia'&&q.href==='relief/painted/eastasia.webp','the Qin map draws the East Asia relief',JSON.stringify(q));
 ok(q&&q.size&&q.size[0]>1000,'the East Asia relief loads',JSON.stringify(q&&q.size));
 ok(q&&q.order==='base,region,greek','the region relief sits between the world image and the Greek relief',q&&q.order);
 // opening contact with India adds its relief on the next redraw
