@@ -12,7 +12,7 @@ const look=id=>p.evaluate(async ID=>{wfAncientChooseScenario('greece');(gameStat
  return {n:me.length,ids:[...new Set(me.map(e=>e.dataset.control))],stroke:cs?.stroke||'',dash:cs?.strokeDasharray||'',width:cs?.strokeWidth||'',key:/Gold edge: your own land/.test(key)}},id);
 const a=await look('AUN');
 ok(a.n===1&&a.ids.join()==='AUN','the Austronesians\' territory is marked as yours',JSON.stringify(a));
-ok(/255, 210, 74/.test(a.stroke)&&a.dash==='none'&&parseFloat(a.width)>=1.8,'it has a gold edge',JSON.stringify(a));
+ok(/255, 226, 122/.test(a.stroke)&&a.dash==='none'&&parseFloat(a.width)>=1.8,'it has a gold edge',JSON.stringify(a));
 ok(a.key,'the map key explains the gold edge',JSON.stringify(a));
 const t=await look('ATH');
 ok(t.n===1&&t.ids.join()==='ATH','in Greece, Athens\' territory is marked as yours and no other land is',JSON.stringify(t));
