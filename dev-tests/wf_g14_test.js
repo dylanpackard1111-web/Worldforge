@@ -18,6 +18,6 @@ ok(r.first,'the story sits above the event list');
 r=await p.evaluate(()=>{const s=gameState;s.annalEvents=[];for(let i=0;i<700;i++)wfAncientAnnalsAdd(s,[{date:{year:-430,month:i%12},type:'war',actors:['ATH','SPA'],headline:'War '+i}]);wfAncientAnnalsAdd(s,[{date:{year:-430,month:1},type:'report',headline:'not kept'}]);return {n:s.annalEvents.length,last:s.annalEvents.at(-1).headline}});
 ok(r.n===600&&r.last==='War 699','the store keeps the newest 600 and skips minor event types',JSON.stringify(r));
 r=await p.evaluate(()=>{wfAncientUseScenario('greece');wfAncientCreateCampaign('ATH');return gameState.chronicle[0].text});
-ok(!/not yet modelled/.test(r)&&/fleets, the allies' tribute to Athens, the Long Walls/.test(r),'the Greece opening no longer says fleets and tribute are missing',r.slice(-260));
+ok(!/not yet modelled/.test(r)&&/[Ff]leets, the allies' tribute to Athens, the Long Walls/.test(r),'the Greece opening no longer says fleets and tribute are missing',r.slice(-260));
 ok(!errs.length,'no page errors',errs.join(' | '));
 await b.close();console.log(`\nG14 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
