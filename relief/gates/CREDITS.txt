@@ -41,3 +41,11 @@ pyramid.webp: "The Sphynx and Great Pyramid, Geezeh" (1857) by Francis Frith, a 
 pontdugard.webp: Pont du Gard, Edouard Baldus, ca. 1861. Object 287339, https://www.metmuseum.org/art/collection/search/287339
 baalbek.webp: The Temple of the Sun at Baalbec, Félix Bonfils, ca. 1870. Object 262989, https://www.metmuseum.org/art/collection/search/262989
 jerusalem.webp: Mount Moriah, Jerusalem, from the Well of En Rogel, Francis Frith, ca. 1857. Object 260961, https://www.metmuseum.org/art/collection/search/260961
+seacoast.webp: Johan Christian Dahl, Mother and Child by the Sea, 1830. Object 438954, https://www.metmuseum.org/art/collection/search/438954
+lindisfarne.webp: Thomas Girtin, Lindisfarne Castle, Holy Island, Northumberland, 1796–97. Object 341793, https://www.metmuseum.org/art/collection/search/341793
+norway.webp: Johan Christian Dahl, View over Hallingdal, 1844. Object 441967, https://www.metmuseum.org/art/collection/search/441967
+rhine.webp: Barend Cornelis Koekkoek, Sunset on the Rhine, 1853. Object 436827, https://www.metmuseum.org/art/collection/search/436827
+dumbarton.webp: Joseph Farington, Dumbarton Rock from the South, 1788. Object 641300, https://www.metmuseum.org/art/collection/search/641300
+wales.webp: Alfred Rosling, Near the Pass of Nant Frangen, North Wales, 1856. Object 270850, https://www.metmuseum.org/art/collection/search/270850
+seine.webp: Charles-François Daubigny, Portejoie on the Seine, 1858 or 1868. Object 436088, https://www.metmuseum.org/art/collection/search/436088
+alhambra.webp: Samuel Colman, The Hill of the Alhambra, Granada, 1865. Object 10508, https://www.metmuseum.org/art/collection/search/10508

@@ -30,3 +30,23 @@ sumer.webp: Standing male worshiper, Sumerian, ca. 2900–2600 BCE. Object 32373
 ur.webp: Headdress, Sumerian, ca. 2600–2500 BCE. Object 322903, https://www.metmuseum.org/art/collection/search/322903
 egypt.webp: Horus as a falcon protecting King Nectanebo II, 360–343 BCE. Object 544887, https://www.metmuseum.org/art/collection/search/544887
 caesar.webp: Julius Caesar, marble bust, attributed to Andrea di Pietro di Marco Ferrucci, ca. 1512–14. Object 192717, https://www.metmuseum.org/art/collection/search/192717
+vikingsword.webp: Viking Sword, European, probably Scandinavia, 10th century. Object 24832, https://www.metmuseum.org/art/collection/search/24832
+vikingbrooch.webp: Oval Brooch, Viking, 900–1000. Object 466089, https://www.metmuseum.org/art/collection/search/466089
+dublin.webp: Terminal for an Open Ring Brooch, Viking, ca. 950. Object 472550, https://www.metmuseum.org/art/collection/search/472550
+pictish.webp: Open-Ring Brooch, Pictish or Irish, early 800s. Object 466071, https://www.metmuseum.org/art/collection/search/466071
+saxon.webp: Bird-Shaped Brooch, Anglo-Saxon, 500–550. Object 464886, https://www.metmuseum.org/art/collection/search/464886
+carolingian.webp: Situla (Bucket for Holy Water), Carolingian, 860–880. Object 464438, https://www.metmuseum.org/art/collection/search/464438
+veracruz.webp: Disk, Classic Veracruz, 600–900. Object 307734, https://www.metmuseum.org/art/collection/search/307734
+wari.webp: Four-Cornered Hat, Wari, 7th–9th century. Object 308121, https://www.metmuseum.org/art/collection/search/308121
+champa.webp: Head, Vietnam (Champa), late 9th–10th century. Object 38905, https://www.metmuseum.org/art/collection/search/38905
+khmer.webp: Sculpture, Cambodia, first quarter of the 10th century. Object 38265, https://www.metmuseum.org/art/collection/search/38265
+pala.webp: Sculpture, India (Bihar), late 9th century. Object 38928, https://www.metmuseum.org/art/collection/search/38928
+java.webp: Sculpture, Indonesia (Java), 9th century. Object 39037, https://www.metmuseum.org/art/collection/search/39037
+lanka.webp: Sculpture, Sri Lanka, ca. 9th century. Object 39171, https://www.metmuseum.org/art/collection/search/39171
+tamil.webp: Sculpture, India (Tamil Nadu), 9th century. Object 39330, https://www.metmuseum.org/art/collection/search/39330
+silla.webp: Standing Buddha, Korea (Unified Silla), 8th century. Object 39886, https://www.metmuseum.org/art/collection/search/39886
+abbasid.webp: Three-color Luster Bowl with Stylized Tree, 9th century. Object 450417, https://www.metmuseum.org/art/collection/search/450417
+byzcross.webp: Processional Cross, Byzantine, ca. 1000–1050. Object 466251, https://www.metmuseum.org/art/collection/search/466251
+heian.webp: Four-Legged Jar, Japan, 9th century. Object 50316, https://www.metmuseum.org/art/collection/search/50316
+mon.webp: Buddha, Thailand, 9th century. Object 38956, https://www.metmuseum.org/art/collection/search/38956
+tangewer.webp: Ewer with dancing figures, Changsha kilns, China, ca. 9th century (tinted black-and-white photograph). Object 42395, https://www.metmuseum.org/art/collection/search/42395
