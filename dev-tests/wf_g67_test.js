@@ -11,7 +11,7 @@ await p.click('#newGame');await p.click('#modeCountry');await p.waitForTimeout(3
 const list=await p.evaluate(()=>({heads:[...document.querySelectorAll('.setup-region-head')].map(x=>x.textContent),chu:!!document.querySelector('[data-ancient-select="CHU"]'),yay:!!document.querySelector('[data-ancient-select="YAY"]'),grk:!!document.querySelector('[data-ancient-select="GRK"]'),ath:!!document.querySelector('[data-ancient-select="ATH"]')}));
 ok(list.heads.includes('China, Korea and Japan')&&list.heads.includes('India')&&list.heads.includes('Europe'),'the setup list has world regions',list.heads.join(','));
 ok(list.chu&&list.yay&&list.ath&&!list.grk,'Chu, the Yayoi and Athens can be chosen; the "other Greek cities" group cannot');
-await p.click('[data-ancient-select="QIN"]');await p.waitForTimeout(300);
+await p.click('#landFind');await p.click('[data-ancient-select="QIN"]');await p.waitForTimeout(300);
 const sum=await p.evaluate(()=>({name:$("setupCountryName").textContent,leader:$("setupCountryLeader").textContent}));
 ok(sum.name==='Qin'&&/Duke Zao of Qin/.test(sum.leader),'choosing Qin shows Duke Zao',JSON.stringify(sum));
 await p.click('#reviewCampaign');await p.waitForTimeout(300);await p.click('#startCampaign');await p.waitForTimeout(1000);

@@ -477,25 +477,17 @@ body.wf-map-then #worldMap{filter:sepia(.35)}
  </div>
 </section>
 <section id="setupScreen" class="wf-screen">
- <div class="setup-shell ancient-setup"><div class="setup-top"><button id="cancelSetup">← Back</button><span class="eyebrow">ANCIENT WORLD · CAMPAIGN SETUP</span></div>
-  <h1>Enter the Ancient World</h1><p class="muted" id="setupIntro">Begin in a historically grounded world of competing Mesopotamian city-states.</p>
-  <div class="setup-grid">
-   <div class="setup-card">
-    <label id="setupPickLabel">SELECT YOUR CITY-STATE ON THE MAP</label>
-    <div class="setup-map-wrap ancient-setup-map-wrap"><svg id="setupMap" viewBox="600 150 65 33.8" role="img" aria-label="Ancient Mesopotamia city-state selection map"></svg></div>
-    <label for="setupCountrySearch" id="setupSearchLabel">SEARCH CITY-STATES</label><input id="setupCountrySearch" type="search" placeholder="Search a city-state…" autocomplete="off">
-    <div id="setupCountryList" class="setup-country-list" aria-label="Playable city-states"></div>
-    <label for="setupCountry" id="setupSelLabel">SELECTED CITY-STATE</label><select id="setupCountry"></select>
-    <label for="setupSettings">CAMPAIGN SETTINGS</label><select id="setupSettings"><option value="standard">Standard historical simulation</option><option value="challenging">Challenging resource conditions</option></select>
-    <p class="muted tiny ancient-history-note" id="setupHistNote">Historical note: city-state locations are plotted as approximate archaeological site positions. Political boundaries in southern Mesopotamia around 2500 BCE are not sufficiently precise to draw as modern-style national borders. The map is a geographical backdrop, not a claim of exact ancient frontiers.</p>
-   </div>
-   <div class="setup-preview ancient-preview"><span class="eyebrow">YOUR POLITY</span><div class="preview-flag" id="setupCountryFlag">🏺</div><h2 id="setupCountryName">Lagash City-State</h2><p id="setupCountryLeader">Ur-Nanshe · c.2500 BCE</p><p id="setupCountryGovernment" class="muted tiny">Early dynastic city-state</p><div class="preview-divider"></div><div><small>START DATE</small><b id="setupStart">c.2500 BCE</b></div><div><small>HISTORICAL PERIOD</small><b id="setupPeriod">Early Dynastic IIIa</b></div><button class="primary wide" id="reviewCampaign">Review campaign →</button>
-    <p class="muted tiny" id="setupRulerNote">Only Lagash's ruler Ur-Nanshe is named here from evidence associated with this approximate date. Other rulers are left unidentified where the evidence is uncertain. When a ruler dies (when is a game event), Lagash's attested First Dynasty successors follow; elsewhere the heir is unnamed.</p>
-   </div>
-  </div>
+ <div class="wf-land">
+  <svg id="setupMap" viewBox="0 0 1000 520" role="group" aria-label="Map: tap a land to choose it"></svg>
+  <div class="wf-land-top"><button id="cancelSetup" class="wf-land-btn" aria-label="Back">‹</button><h1>Choose your land</h1><button id="landFind" class="wf-land-btn" aria-label="Search every land"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M14 14l6 6"/></svg></button></div>
+  <div class="wf-land-regions" id="landRegions"></div>
+  <div class="wf-land-card" id="landCard"><div class="wf-land-art" id="landArt" aria-hidden="true"></div><div class="wf-land-words"><i id="setupCountryLeader"></i><h2><span id="setupCountryFlag" hidden></span><span id="setupCountryName"></span></h2><p id="landTldr"></p><div class="wf-land-tags" id="landTags"></div></div><div class="wf-land-act"><button id="landMore">Full story</button><button id="reviewCampaign" class="wf-land-go">Rule Athens</button></div></div>
+  <div class="wf-land-sheet" id="landSheet" role="dialog" aria-modal="true" aria-label="About this land" hidden><button class="wf-land-btn wf-land-close" id="landSheetClose" aria-label="Close">×</button><div class="wf-land-scroll" id="landScroll"><div id="landStory"></div>
+    <div class="wf-land-sec"><h3>How sure are we?</h3><p id="setupIntro">Begin in a historically grounded world of competing Mesopotamian city-states.</p><p id="setupHistNote">Historical note: city-state locations are plotted as approximate archaeological site positions. Political boundaries in southern Mesopotamia around 2500 BCE are not sufficiently precise to draw as modern-style national borders. The map is a geographical backdrop, not a claim of exact ancient frontiers.</p><p id="setupRulerNote">Only Lagash's ruler Ur-Nanshe is named here from evidence associated with this approximate date. Other rulers are left unidentified where the evidence is uncertain. When a ruler dies (when is a game event), Lagash's attested First Dynasty successors follow; elsewhere the heir is unnamed.</p><p id="landArtNote"></p><p hidden>Begins <span id="setupStart">c.2500 BCE</span> · <span id="setupPeriod">Early Dynastic IIIa</span> · <span id="setupCountryGovernment"></span></p></div></div><div class="wf-land-foot"><button id="landSheetGo" class="wf-land-go"></button></div></div>
+  <div class="wf-land-sheet wf-land-search" id="landSearch" role="dialog" aria-modal="true" aria-label="Find a land" hidden><button class="wf-land-btn wf-land-close" id="landSearchClose" aria-label="Close">×</button><h2 id="setupPickLabel">SELECT YOUR CITY-STATE ON THE MAP</h2><label for="setupCountrySearch" id="setupSearchLabel">SEARCH CITY-STATES</label><input id="setupCountrySearch" type="search" placeholder="Search a city-state…" autocomplete="off"><div id="setupCountryList" class="setup-country-list" aria-label="Playable city-states"></div><label for="setupCountry" id="setupSelLabel" hidden>SELECTED CITY-STATE</label><select id="setupCountry" hidden></select></div>
  </div>
 </section>
-<section id="confirmScreen" class="wf-screen"><div class="confirm-shell"><button id="backToSetup">← Back</button><span class="eyebrow">FINAL CONFIRMATION</span><h1>Ready to enter history?</h1><div class="confirm-card"><div><small>GAME MODE</small><b id="confirmMode">Rule a Nation</b></div><div><small>HISTORICAL PERIOD</small><b id="confirmPeriod">Early Dynastic IIIa · c.2500 BCE</b></div><div><small>YOUR CITY-STATE</small><b id="confirmNation">Lagash City-State</b></div></div><p class="muted">Once you start, the setup closes and the campaign opens on the map.</p><button class="primary wide start-large" id="startCampaign">START CAMPAIGN →</button></div></section>
+<section id="confirmScreen" class="wf-screen"><div class="confirm-shell"><button id="backToSetup">← Back</button><span class="eyebrow">FINAL CONFIRMATION</span><h1>Ready to enter history?</h1><div class="confirm-card"><div><small>GAME MODE</small><b id="confirmMode">Rule a Nation</b></div><div><small>HISTORICAL PERIOD</small><b id="confirmPeriod">Early Dynastic IIIa · c.2500 BCE</b></div><div><small>YOUR CITY-STATE</small><b id="confirmNation">Lagash City-State</b></div></div><label for="setupSettings">CAMPAIGN SETTINGS</label><select id="setupSettings"><option value="standard">Standard historical simulation</option><option value="challenging">Challenging resource conditions</option></select><p class="muted">Once you start, the setup closes and the campaign opens on the map.</p><button class="primary wide start-large" id="startCampaign">START CAMPAIGN →</button></div></section>
 <section id="gameScreen" class="wf-screen game-screen">
  <header class="game-top"><div class="game-brand"><span class="brand-mark mini">U<span>A</span></span><b>UNWRITTEN AGES</b></div><div class="top-country"><span id="hudFlag">🏺</span><div><b id="hudNation">—</b><small id="hudLeader"></small></div></div><div class="top-meta"><div><small>DATE</small><b id="hudDate">—</b></div><div><small>GOVERNMENT</small><b id="hudGovernment">—</b></div><div><small>GRAIN STORES</small><b id="hudTreasury">—</b></div><div><small>TENSION</small><b id="hudTension">0</b></div><div><small>STATUS</small><b id="hudStatus">PAUSED</b></div></div><div class="top-controls"><button id="pauseTime">▶ Resume</button><button class="primary" id="advanceTurn">Advance time</button></div></header>
  <div class="game-layout">
@@ -576,6 +568,32 @@ body.wf-bars-bronze.ancient-campaign #gameScreen .map-hint.wf-key i.k-empire,bod
 .wf-start-row{display:grid;grid-template-columns:repeat(3,1fr)}.wf-start-actions .wf-start-row .menu-button{min-height:46px;font-size:14px;padding:6px 2px;letter-spacing:.03em;background:none;border:0;border-radius:0;color:#f6e0ae;text-shadow:0 1px 4px #000,0 0 8px #000}.wf-start-row .menu-button+.menu-button{border-left:1px solid #d9ab5866!important}.wf-start-files{display:grid;gap:8px}.wf-start-files[hidden]{display:none}.wf-start-actions .wf-start-files .menu-button{min-height:44px;font:600 14px Inter,Arial,sans-serif;letter-spacing:0;background:#0b0d14e0}
 @media (max-height:620px) and (orientation:portrait){.wf-start{padding-top:calc(env(safe-area-inset-top) + 24px)}.wf-start-actions{gap:11px}}
 @media (orientation:landscape) and (max-height:520px){.wf-start{flex-direction:row;align-items:center;padding:16px calc(env(safe-area-inset-right) + 28px) 16px calc(env(safe-area-inset-left) + 24px)}.wf-start-name{flex:1}.wf-start-name h1{font-size:clamp(28px,5.4vw,46px)}.wf-start-actions{width:min(320px,44%)}.wf-start-globe{width:150vh;left:36%;top:88%}.wf-start::before{background:linear-gradient(90deg,#0000 45%,#04060cc0 75%)}}
+/* G208: choose your land, a full-screen map with a card that opens into the full story. */
+#setupScreen.active{padding:0;background:#1c3c52}.wf-land{position:relative;height:100vh;height:100dvh;min-height:300px;overflow:hidden;color:#fdeec6;font-family:Inter,Arial,sans-serif}.wf-land [hidden]{display:none!important}
+#setupMap{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:#1c3c52}
+.wf-land::before{content:"";position:absolute;z-index:1;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 150px);pointer-events:none;background:linear-gradient(#0a0706d9,#0a070600)}
+.wf-land-top{position:absolute;z-index:2;top:calc(env(safe-area-inset-top) + 12px);left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}.wf-land-top h1{margin:0;font:700 clamp(17px,5.4vw,22px)/1.1 WFCinzel,Georgia,serif;color:#ffe7ac;text-shadow:0 2px 6px #000,0 0 14px #000}
+.wf-land-btn{pointer-events:auto;width:46px;height:46px;padding:0;display:grid;place-items:center;border:1.5px solid #d9ab58;border-radius:12px;background:#140c07d9;color:#ffe9b6;font:30px/1 Georgia,serif}
+.wf-land-regions{position:absolute;z-index:2;top:calc(env(safe-area-inset-top) + 68px);left:0;right:0;display:flex;gap:8px;padding:0 14px;overflow-x:auto;scrollbar-width:none}.wf-land-regions::-webkit-scrollbar{display:none}.wf-land-regions button{flex:none;min-height:40px;padding:0 15px;border:1px solid #a87f3d;border-radius:20px;background:#140c07e0;color:#f6dfa8;font:700 13px Inter,Arial,sans-serif}.wf-land-regions button:active{background:#d69a3f;color:#2a1604}
+#setupMap .wf-land-terr{fill-opacity:var(--map-fill);stroke:var(--map-line);stroke-opacity:var(--map-lineOpacity);stroke-width:var(--map-width);stroke-linejoin:round;vector-effect:non-scaling-stroke}#setupMap .wf-land-terr.wf-kind-empire{stroke-width:var(--map-wide)}#setupMap .wf-land-terr.wf-kind-people{fill-opacity:var(--map-peoples);stroke-dasharray:5 3}
+#setupMap.wf-map-styled .wf-geo-sea,#setupMap.wf-map-styled .wf-geo-sea-halo{display:none}#setupMap .wf-land-chosen{fill:#ffd873;fill-opacity:.2;stroke:#ffd45e;stroke-width:3px;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none;filter:drop-shadow(0 0 1px #5a3500)}
+#setupMap .wf-land-name{pointer-events:none}#setupMap .wf-land-off{visibility:hidden}#setupMap .wf-land-names text{font:700 13px WFCinzel,Georgia,serif;fill:#fff6da;stroke:#1a0f07;stroke-width:3.4px;stroke-linejoin:round;paint-order:stroke;letter-spacing:.02em}#setupMap .wf-land-name.wf-kind-people text{font:italic 600 13px Georgia,serif;letter-spacing:0}#setupMap .wf-land-names .selected text{font-size:18px;fill:#ffe08a}#setupMap .wf-land-city{cursor:pointer}#setupMap .wf-land-city .city-core{stroke:#1a0f07;stroke-width:2}#setupMap .wf-land-city.selected .city-core{fill:#ffd873;stroke:#2a1604;stroke-width:3}
+.wf-land-card{position:absolute;z-index:3;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:520px;margin:0 auto;padding:16px 18px 16px;border:1.5px solid #d9ab58;border-radius:20px;background:linear-gradient(#22150cf2,#100906fa);box-shadow:0 -6px 40px #000c;touch-action:pan-x}
+.wf-land-words{cursor:pointer;padding-right:38%;min-height:128px}.wf-land-words>i{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:italic 500 17px/1.1 WFCormorant,Georgia,serif;color:#f3cf86}.wf-land-words h2{margin:3px 0 0;font:700 33px/1.05 WFCinzel,Georgia,serif;color:#ffe7ac;overflow-wrap:break-word}.wf-land-words p{margin:7px 0 0;font-size:14px;line-height:1.38}
+.wf-land-tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px -56% 0 0}.wf-land-tags b{padding:5px 9px;border-radius:8px;background:#ffffff17;color:#ffe3a6;font:600 12.5px/1.25 Inter,Arial,sans-serif}.wf-land-tags .wf-tie-war{background:#8c2a1ecc;color:#ffe2d4}
+.wf-land-art{position:absolute;right:14px;top:-44px;width:36%;max-width:180px;height:200px;background:50% 60%/contain no-repeat;filter:drop-shadow(0 10px 12px #000b);pointer-events:none}.wf-land-art-scene{top:16px;height:112px;border:2px solid #d9ab58;border-radius:14px;background-size:cover;background-position:50% 50%}
+.wf-land-act{display:flex;gap:10px;margin-top:14px}.wf-land-act button{min-height:50px;border-radius:11px;font:700 16px/1.1 WFCinzel,Georgia,serif}#landMore{flex:none;padding:0 15px;white-space:nowrap;border:1.5px solid #d9ab58;background:#2a1a0e;color:#ffe7ac}.wf-land-go{flex:1;min-width:0;min-height:50px;padding:0 10px;border:1px solid #fff0c0;border-radius:11px;background:linear-gradient(#ffe6a0,#dba248 48%,#c08230 52%,#d69a3f);color:#2a1604;font:700 17px/1.1 WFCinzel,Georgia,serif;box-shadow:0 0 0 2px #3a230ccc}
+.wf-land-sheet{position:absolute;z-index:5;inset:0;display:flex;flex-direction:column;background:#120a06;animation:wfLandUp .28s ease-out}@keyframes wfLandUp{from{transform:translateY(40px);opacity:0}}@media (prefers-reduced-motion:reduce){.wf-land-sheet{animation:none}}
+.wf-land-close{background:#140c07;position:absolute;z-index:2;right:14px;top:calc(env(safe-area-inset-top) + 12px)}.wf-land-scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.wf-land-scroll>*{max-width:680px;margin-left:auto;margin-right:auto}
+.wf-land-hero{position:relative;padding:calc(env(safe-area-inset-top) + 118px) 20px 14px;background:50% 20%/cover no-repeat;isolation:isolate}.wf-land-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#120a0640,#120a0699 45%,#120a06 97%)}.wf-land-hero i{font:italic 500 20px/1.15 WFCormorant,Georgia,serif;color:#f8d894;text-shadow:0 1px 6px #000}.wf-land-hero h2{margin:3px 0 0;font:700 clamp(27px,9vw,40px)/1.06 WFCinzel,Georgia,serif;color:#ffe7ac;text-shadow:0 2px 10px #000;overflow-wrap:break-word}
+.wf-land-tldr{margin:6px 14px 0;padding:14px 16px;border:1.5px solid #d9ab58;border-radius:16px;background:#2a1a0e}.wf-land-sheet h3{margin:0 0 9px;font:700 20px/1.15 WFCinzel,Georgia,serif;color:#ffdf96}.wf-land-sheet h4{margin:16px 0 3px;font:700 16px/1.2 WFCinzel,Georgia,serif;color:#f6cf85}.wf-land-sheet p,.wf-land-sheet li,.wf-land-tie span,.wf-land-sheet dd{font-size:15.5px;line-height:1.5}.wf-land-sheet p{margin:0 0 8px}.wf-land-tldr ul{margin:0;padding:0;list-style:none}.wf-land-tldr li+li{margin-top:7px}.wf-land-sheet p b,.wf-land-tldr li b,.wf-land-people b{color:#ffe08a}
+.wf-land-sec{padding:22px 20px 2px}.wf-land-sec dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:10px 0 12px}.wf-land-sec dt{color:#d8b877;font-size:14px;line-height:1.65}.wf-land-sec dd{margin:0}.wf-land-sec small{display:block;margin-top:6px;color:#cdb48a;font-size:13px;line-height:1.4}.wf-land-bar{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:10px;margin:6px 0;font-size:14px;color:#ecd6a4}.wf-land-bar i{height:9px;border-radius:9px;background:#3a2716;overflow:hidden}.wf-land-bar em{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#b77a2c,#ffd873)}
+.wf-land-people{margin:0;padding:0;list-style:none}.wf-land-people li{padding:9px 0;border-top:1px solid #4a321c}.wf-land-people li:first-child{border:0;padding-top:0}.wf-land-people b,.wf-land-people span{display:block}.wf-land-people b{font-size:16.5px}
+.wf-land-tie{display:block;width:100%;margin:0 0 9px;padding:11px 14px;border:1px solid #6b4a26;border-radius:13px;background:#22150c;color:#fdeec6;text-align:left;font-family:inherit}.wf-land-tie:disabled{opacity:1}.wf-land-tie b{font-size:16.5px;color:#ffe7ac}.wf-land-tie i{float:right;padding:3px 9px;border-radius:8px;background:#ffffff17;color:#ffe3a6;font:600 12.5px/1.3 Inter,Arial,sans-serif}.wf-land-tie .wf-tie-war{background:#8c2a1e;color:#ffe2d4}.wf-land-tie .wf-tie-ally{background:#2f5c3a;color:#ddf5dc}.wf-land-tie span{display:block;margin-top:3px}.wf-land-nb{display:flex;flex-wrap:wrap;gap:8px}.wf-land-nb .wf-land-tie{width:auto;margin:0;min-height:44px}
+.wf-land-foot{padding:10px 14px calc(env(safe-area-inset-bottom) + 12px);border-top:1px solid #6b4a26;background:#120a06;display:flex}.wf-land-foot .wf-land-go{max-width:680px;margin:0 auto}
+.wf-land-search{padding:calc(env(safe-area-inset-top) + 20px) 14px 0}.wf-land-search h2{margin:0 60px 18px 4px;font:700 17px/1.25 WFCinzel,Georgia,serif;color:#ffe7ac}.wf-land-search label{margin:0 4px 6px;color:#d8b877;font:700 12px Inter,Arial,sans-serif;letter-spacing:.06em}.wf-land-search input{min-height:48px;font-size:16px;border:1.5px solid #a87f3d;border-radius:12px;background:#22150c;color:#fff3d2;padding:0 14px}.wf-land-search .setup-country-list{flex:1;max-height:none;overflow-y:auto;margin:10px 0 0;padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
+@media (max-height:640px) and (orientation:portrait){.wf-land-words{min-height:104px}.wf-land-words h2{font-size:27px}.wf-land-words p{font-size:13px;line-height:1.32}.wf-land-card{padding:12px 15px}.wf-land-art{height:160px;top:-34px}.wf-land-art-scene{top:14px;height:96px}.wf-land-act{margin-top:10px}.wf-land-act button{min-height:46px;font-size:15px}#landMore{padding:0 11px}}
+@media (orientation:landscape) and (max-height:520px){.wf-land-card{left:auto;right:calc(env(safe-area-inset-right) + 12px);width:46%;max-width:420px;bottom:12px;margin:0;padding:12px 15px}.wf-land-top{right:calc(46% + env(safe-area-inset-right) + 24px);left:calc(env(safe-area-inset-left) + 14px)}.wf-land-top h1{font-size:18px}.wf-land-regions{right:calc(46% + env(safe-area-inset-right) + 18px);left:env(safe-area-inset-left)}.wf-land-art{top:6px;height:150px}.wf-land-words{min-height:0}.wf-land-words>i{-webkit-line-clamp:1}.wf-land-words h2{font-size:26px}.wf-land-words p{font-size:13px}.wf-land-hero{padding-top:70px}}
 </style>
 <style id="wfCardStyle">
 /* G203: the event card as a papyrus roll (Greek book rolls opened sideways, so the rollers stand left and right). Sumer keeps its dark card. */
@@ -1133,20 +1151,57 @@ function wfApplyMapStyle(svg){const st=wfMapStyle();svg.classList.toggle("wf-map
 function wfWorldReliefImages(layer){if(typeof WFScenarioKey!=="undefined"&&WFScenarioKey==="sumer")return;const regs=typeof wfAncientActiveRegions==="function"?wfAncientActiveRegions(gameState):[];
  for(const r of regs){const b=WF_WORLD_RELIEF[r];if(!b)continue;const [x0,y0]=project(b[0],b[3]),[x1,y1]=project(b[1],b[2]);layer.appendChild(svgEl("image",{href:wfMapPicture("relief/"+r+".webp"),x:x0,y:y0,width:x1-x0,height:y1-y0,preserveAspectRatio:"none",class:"wf-rrelief","data-region":r,"pointer-events":"none"}))}}
 function wfAncientReliefImage(fixed){const R=WF_SUMER_RELIEF,[x0,y0]=project(R.lon0,R.lat1),[x1,y1]=project(R.lon1,R.lat0),vp=typeof wfAncientViewport==="function"&&typeof mapView!=="undefined"&&mapView?.w?wfAncientViewport().w/mapView.w:40;return svgEl("image",{href:wfMapPicture(R.href),x:x0,y:y0,width:x1-x0,height:y1-y0,preserveAspectRatio:"none",class:"wf-relief","pointer-events":"none",style:"opacity:"+(fixed??wfAncientReliefOpacity(vp))})}
-function wfAncientDrawSetupMap(){
- const svg=$("setupMap");if(!svg)return;svg.innerHTML="";
- /* Frame the city-state cluster to fit the box; marker bodies are drawn in screen pixels and scaled to map units. */
- const r=svg.getBoundingClientRect(),bw=r.width>20?r.width:340,bh=r.height>20?r.height:230,f=wfAncientFocusBox();let w=Math.max(f.x1-f.x0+1.5,(f.y1-f.y0+.4)*bw/bh),h=w*bh/bw;
- svg.setAttribute("viewBox",`${f.cx-w/2} ${f.cy-h/2} ${w} ${h}`);const k=w/bw;
- if(window.WF_TERRAIN_IMAGE)svg.appendChild(svgEl("image",{href:wfMapPicture(window.WF_TERRAIN_IMAGE),x:0,y:0,width:1000,height:520,preserveAspectRatio:"none"}));svg.appendChild(wfAncientReliefImage(1));wfApplyMapStyle(svg);
- wfAncientDrawGeo(svg,{labels:false});
- for(const id of WFAncientIds){const p=WF_ANCIENT.polities[id],actual=project(p.lon,p.lat),off=WFAncientOffsets[id]||[0,0],x=actual[0]+off[0],y=actual[1]+off[1];if(off[0]||off[1])svg.appendChild(svgEl("path",{d:`M${actual[0]} ${actual[1]}L${x} ${y}`,class:"ancient-site-leader"}));
-  const g=svgEl("g",{class:"ancient-map-city"+(id===$("setupCountry").value?" selected":""),"data-setup-ancient":id,transform:`translate(${x} ${y})`,tabindex:0,role:"button","aria-label":"Select "+p.name}),body=svgEl("g",{class:"wf-marker-body"});
-  body.appendChild(svgEl("circle",{class:"city-hit",r:18,fill:"transparent"}));body.appendChild(svgEl("circle",{class:"city-core",r:7,fill:p.colour}));
-  const [side,ly]=WFAncientLabels[id]||["start",4.5],t=svgEl("text",{x:side==="end"?-12:12,y:ly,"text-anchor":side});t.textContent=p.short;body.appendChild(t);g.appendChild(body);
-  g.addEventListener("click",()=>selectSetupCountry(id));g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectSetupCountry(id)}});svg.appendChild(g)}
- svg.querySelectorAll(".wf-marker-body").forEach(el=>el.setAttribute("transform",`scale(${k})`));
-}
+/* G208: the land page. A full-screen map of the whole age: drag, pinch, tap a land. The drawing is made once per scenario; choosing a land only moves the view and the gold outline.
+   WFLand: {key, v:{x,y,w} the view in map units, marks: every name and marker, anim}. */
+const WFLand={key:"",v:null,marks:[],anim:0};
+const WF_LAND_FRAMES={greece:[16,30,34,43],europe:[-11,34,35,62],steppe:[30,115,30,60],africa:[-18,55,-35,36],india:[67,92,6,33],eastasia:[98,146,18,48],americas:[-125,-35,-45,55],oceania:[95,155,-40,22]};
+function wfLandRings(id){const w=wfWorldEntry(id);if(w){if(!w._rings)w._rings=wfWorldRings(w.r);return w._rings}return WF_ANCIENT.territories?.[id]||[]}
+function wfLandPath(rings){return rings.map(r=>"M"+r.map(([lo,la])=>{const q=project(lo,la);return q[0].toFixed(2)+" "+q[1].toFixed(2)}).join("L")+"Z").join("")}
+function wfAncientDrawSetupMap(){if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",wfAncientDrawSetupMap,{once:true});return}const svg=$("setupMap");if(!svg)return;const key=WFScenarioKey;
+ if(WFLand.key!==key||!svg.childElementCount){WFLand.key=key;WFLand.marks=[];svg.innerHTML="";
+  if(window.WF_TERRAIN_IMAGE)svg.appendChild(svgEl("image",{href:wfMapPicture(window.WF_TERRAIN_IMAGE),x:0,y:0,width:1000,height:520,preserveAspectRatio:"none"}));svg.appendChild(wfAncientReliefImage(1));wfApplyMapStyle(svg);wfAncientDrawGeo(svg,{labels:false});
+  const base=WFAncientBaseIds(),lands=svgEl("g",{class:"wf-land-lands"});
+  const add=(id,kind,col)=>{const d=wfLandPath(wfLandRings(id));if(d)lands.appendChild(svgEl("path",{d,"fill-rule":"evenodd",class:"wf-land-terr wf-kind-"+kind,fill:wfMapTint(col),"data-land":id}))};
+  for(const w of wfWorldEntries())add(w.id,w.kind,wfWorldColour(w));
+  for(const id of base)add(id,WF_ANCIENT.territoryKinds?.[id]||"state",WF_ANCIENT_MAP_COLOURS[id]||WF_ANCIENT.polities[id].colour);
+  svg.appendChild(lands);svg.appendChild(svgEl("path",{id:"landChosen",class:"wf-land-chosen","fill-rule":"evenodd"}));
+  const names=svgEl("g",{class:"wf-land-names"});
+  /* a name on every land: the main powers at their city, the rest in the middle of their country */
+  for(const w of wfWorldEntries()){if(!w.region)continue;const [x,y]=project(w.lon,w.lat),g=svgEl("g",{class:"wf-land-name wf-kind-"+w.kind}),t=svgEl("text",{"text-anchor":"middle",y:4});t.textContent=wfAncientMapName(w.id);g.appendChild(t);names.appendChild(g);WFLand.marks.push({id:w.id,g,x,y,rank:(w.a||0)+(w.kind==="state"?60:0),len:t.textContent.length*(w.kind==="people"?6.9:9.6)})}
+  for(const id of base){const p=WF_ANCIENT.polities[id],at=project(p.lon,p.lat),off=WFAncientOffsets[id]||[0,0],x=at[0]+off[0],y=at[1]+off[1];if(off[0]||off[1])names.appendChild(svgEl("path",{d:`M${at[0]} ${at[1]}L${x} ${y}`,class:"ancient-site-leader"}));
+   const g=svgEl("g",{class:"ancient-map-city wf-land-city","data-setup-ancient":id,tabindex:0,role:"button","aria-label":"Select "+p.name}),[side,ly]=WFAncientLabels[id]||["start",4.5],t=svgEl("text",{x:side==="end"?-12:12,y:ly,"text-anchor":side});t.textContent=p.short;
+   g.appendChild(svgEl("circle",{class:"city-hit",r:18,fill:"transparent"}));g.appendChild(svgEl("circle",{class:"city-core",r:7,fill:p.colour}));g.appendChild(t);
+   g.addEventListener("click",()=>{if(!WFLand.moved)selectSetupCountry(id)});g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectSetupCountry(id)}});names.appendChild(g);WFLand.marks.push({id,g,x,y,rank:1000+(p.prestige||0),len:p.short.length*9.6+14,side,city:true})}
+  svg.appendChild(names);
+  const F=Object.keys(WF_ANCIENT.worldRegions||{}),short={africa:"Africa and Arabia",steppe:"The steppe",eastasia:"China and Japan",americas:"Americas",oceania:"Pacific"};
+  $("landRegions").innerHTML=F.length?["greece","europe","africa","eastasia","india","steppe","americas","oceania"].filter(k=>k==="greece"||F.includes(k)).map(k=>`<button type="button" data-region="${k}">${escapeText(k==="greece"?"Greece":short[k]||WF_ANCIENT.worldRegions[k])}</button>`).join(""):"";
+  WFLand.v=null}
+ wfLandGoTo($("setupCountry").value,true)}
+/* the part of the screen the map can really be seen in: below the top row, above (or beside) the card */
+function wfLandFree(){const W=innerWidth||390,R=$("setupMap").getBoundingClientRect(),w=R.width||W,h=R.height||innerHeight||660,c=$("landCard").getBoundingClientRect(),t=$("landRegions").getBoundingClientRect();
+ const side=c.height&&c.left>w*.3;return {w,h,x0:14,x1:side?c.left-10:w-14,y0:(t.bottom||70)+8,y1:side||!c.height?h-20:c.top-14}}
+function wfLandMinW(){const f=wfLandFree();return Math.max(1,f.w/70)}
+function wfLandMaxW(){const f=wfLandFree();return Math.min(1000,520*f.w/f.h)}
+function wfLandFrame(lon0,lon1,lat0,lat1,pad){const f=wfLandFree(),[a,b]=project(lon0,lat1),[c,d]=project(lon1,lat0),fw=Math.max(60,f.x1-f.x0),fh=Math.max(60,f.y1-f.y0),k=Math.max((c-a)*pad/fw,(d-b)*pad/fh),w=clamp(k*f.w,wfLandMinW(),wfLandMaxW()),u=w/f.w;return {w,x:(a+c)/2-(f.x0+f.x1)/2*u,y:(b+d)/2-(f.y0+f.y1)/2*u}}
+function wfLandGoTo(id,now){if(!WF_ANCIENT.polities[id])id=WF_ANCIENT.defaultCity||"LAG";const svg=$("setupMap");if(!WFLand.marks.length||!$("setupScreen").classList.contains("active")&&!now)return;
+ const p=WF_ANCIENT.polities[id];let v;if(WFScenarioKey==="sumer"){const b=wfAncientFocusBox(),f=wfLandFree(),k=Math.max((b.x1-b.x0+1)/(f.x1-f.x0),(b.y1-b.y0)/(f.y1-f.y0));v={w:k*f.w,x:b.cx-(f.x0+f.x1)/2*k,y:b.cy-(f.y0+f.y1)/2*k}}
+ else{let r=wfLandRings(id).flat();if(p&&!p.world&&WF_ANCIENT.territoryKinds?.[id]!=="empire"||!r.length)r=[[p.lon-6,p.lat-5],[p.lon+6,p.lat+5]];else if(id==="ATH")r=[[19.5,34.8],[28,41]];else if(id==="PER")r=[[23,22],[62,46]];
+  const X=r.map(q=>q[0]),Y=r.map(q=>q[1]);v=wfLandFrame(Math.min(...X),Math.max(...X),Math.min(...Y),Math.max(...Y),1.35)}
+ $("landChosen")?.setAttribute("d",wfLandPath(wfLandRings(id)));for(const m of WFLand.marks)m.g.classList.toggle("selected",m.id===id);
+ wfLandMove(v,now||!WFLand.v)}
+function wfLandMove(to,now){cancelAnimationFrame(WFLand.anim);const from=WFLand.v;if(now||!from||matchMedia("(prefers-reduced-motion:reduce)").matches){WFLand.v=to;wfLandView();return}
+ const t0=performance.now(),W=$("setupMap").getBoundingClientRect(),cx=v=>v.x+v.w/2,cy=v=>v.y+v.w*W.height/W.width/2,far=Math.hypot(cx(to)-cx(from),cy(to)-cy(from)),hop=Math.min(wfLandMaxW(),Math.max(from.w,to.w,far*.9)),T=far>30?900:450;
+ const step=t=>{const k=clamp((t-t0)/T,0,1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,up=Math.sin(Math.PI*k),w0=Math.exp(Math.log(from.w)*(1-e)+Math.log(to.w)*e),w=w0+(Math.max(w0,hop)-w0)*up,x=cx(from)+(cx(to)-cx(from))*e,y=cy(from)+(cy(to)-cy(from))*e;
+  WFLand.v=k<1?{w,x:x-w/2,y:y-w*W.height/W.width/2}:to;wfLandView();if(k<1)WFLand.anim=requestAnimationFrame(step)};WFLand.anim=requestAnimationFrame(step)}
+/* Sets the view and keeps names readable: the chosen land first, then the main powers, then by size; a name that would touch another waits until you zoom in. */
+function wfLandView(){const svg=$("setupMap"),v=WFLand.v,R=svg.getBoundingClientRect();if(!v)return;const W=R.width||innerWidth||390,H=R.height||innerHeight||660,h=v.w*H/W;
+ v.w=clamp(v.w,wfLandMinW(),wfLandMaxW());v.x=clamp(v.x,-v.w*.35,1000-v.w*.65);v.y=clamp(v.y,-h*.3,520-h*.6);svg.setAttribute("viewBox",`${v.x} ${v.y} ${v.w} ${h}`);
+ const F=wfLandFree(),u=v.w/W,boxes=[],sel=$("setupCountry").value,far=v.w>150,order=WFLand.order=WFLand.order?.of===WFLand.marks?WFLand.order:Object.assign(WFLand.marks.slice().sort((a,b)=>b.rank-a.rank),{of:WFLand.marks});
+ const put=(m,must)=>{const sx=(m.x-v.x)/u,sy=(m.y-v.y)/u,on=sx>-40&&sx<W+40&&sy>F.y0&&sy<F.y1&&(F.x1>W-40||sx<F.x1+20),hw=m.len/2*(must?1.35:1),mid=m.city?(m.side==="end"?-1:1)*(hw+4):0,b=[sx+mid-hw,sy-9,sx+mid+hw,sy+9];
+  let show=on&&(must||WFScenarioKey==="sumer"||!boxes.some(q=>q[0]<b[2]&&q[2]>b[0]&&q[1]<b[3]&&q[3]>b[1]));
+  if(show&&!must&&!m.city&&!far){const w=wfWorldEntry(m.id);if(w&&Math.sqrt(w.a||1)*2.78/u<26)show=false}
+  m.g.classList.toggle("wf-land-off",!show);if(show){boxes.push(b);m.g.setAttribute("transform",`translate(${m.x} ${m.y}) scale(${u})`)}};
+ const chosen=order.find(m=>m.id===sel);if(chosen)put(chosen,true);for(const m of order)if(m!==chosen)put(m)}
 function WFAncientBaseIds(){return WFAncientIds.filter(id=>!WF_ANCIENT.polities[id]?.world)}
 function wfAncientRenderSetupList(){
  const box=$("setupCountryList");if(!box)return;const q=String($("setupCountrySearch")?.value||"").toLowerCase().trim();
@@ -1161,14 +1216,199 @@ function wfAncientRenderSetupList(){
 }
 function renderSetupCountryList(){wfAncientRenderSetupList()}
 function renderSetupMap(){wfAncientDrawSetupMap()}
-function selectSetupCountry(id){if(typeof wfWorldEntry==="function"&&WFScenarioKey!=="sumer"){const we=wfWorldEntry(id);if(we&&we.region)wfAncientSetWorldRegion(we.region);else if(WF_ANCIENT.polities[id]&&!WF_ANCIENT.polities[id].world)wfAncientSetWorldRegion(null);wfAncientPolitySetupOptions()}if(!WF_ANCIENT.polities[id])return;$("setupCountry").value=id;renderSetupSummary();wfAncientDrawSetupMap();wfAncientRenderSetupList()}
+function selectSetupCountry(id){if(typeof wfWorldEntry==="function"&&WFScenarioKey!=="sumer"){const we=wfWorldEntry(id);if(we&&we.region)wfAncientSetWorldRegion(we.region);else if(WF_ANCIENT.polities[id]&&!WF_ANCIENT.polities[id].world)wfAncientSetWorldRegion(null);wfAncientPolitySetupOptions()}if(!WF_ANCIENT.polities[id])return;$("setupCountry").value=id;renderSetupSummary();wfLandGoTo(id);wfLandClose();wfAncientRenderSetupList()}
 renderSetupSummary=function(){
  const id=$("setupCountry")?.value||WF_ANCIENT.defaultCity||"LAG",p=WF_ANCIENT.polities[id];if(!p)return;
- $("setupCountryFlag").textContent=p.icon;$("setupCountryName").textContent=p.name;$("setupCountryLeader").textContent=p.leader;$("setupCountryGovernment").textContent=p.government;
+ $("setupCountryFlag").textContent=p.icon;$("setupCountryName").textContent=p.name;$("setupCountryLeader").textContent=p.leader;$("setupCountryGovernment").textContent=p.government;wfLandCard(id);
 };
 $("modeCountry").onclick=()=>{setScreen("ageScreen");scrollTo(0,0);wfAncientRenderScenarioChoices();$("wfScenarioChoices").scrollLeft=0;wfAgeDots()};
 $("ageBack").onclick=()=>setScreen("modeScreen");$("agePrev").onclick=()=>wfAgeGo(-1);$("ageNext").onclick=()=>wfAgeGo(1);$("wfScenarioChoices").addEventListener("scroll",wfAgeDots,{passive:true});
 /* G2: the scenario cards on the setup screen. Choosing one swaps its data in and redraws the map and the list. */
+/* G208: what a player reads before choosing a land. t = the short version; p = [name, who they are] with the source; n = the situation, for the lands with a fuller record.
+   A name marked "earlier" lived before the campaign opens. Where the sources name nobody, the page says so and nothing is invented. */
+const WF_LAND_INFO={greece:{
+ATH:{t:"The greatest fleet in Greece, a silver treasury and an empire of islands. Sparta has just gone to war to break it.",n:"Long Walls join the city to its harbour, so Athens can live from the sea while an army stands in its fields. Silver from the allies pays for the ships, and those allies do not all love you. The plan of **Pericles** is to avoid a great land battle, keep the fleet strong and wait (Thucydides 1.143, 2.13).",p:[["Pericles","elected general and leading voice of the assembly (Thucydides 2.65)"],["Phormio","general, away with the army near Potidaea (Thucydides 1.64)"],["Cleon","rising politician and critic of Pericles (Plutarch, Pericles 33)"],["Socrates","philosopher who served as a soldier at Potidaea (Plato, Symposium 219e)"],["Euripides and Sophocles","playwrights; Euripides staged Medea this very spring"],["Thucydides","began writing the history of this war as it broke out (Thucydides 1.1)"]]},
+SPA:{t:"The best soldiers in Greece, leading the war against Athens. Strong on land, but short of ships and money.",n:"Sparta heads the **Peloponnesian League** and can march into Attica every spring. At home the helots, who work the land for you, far outnumber the citizens and must always be watched (Thucydides 4.80). Your allies want results.",p:[["Archidamus II","king who warned against rushing into this war, and now leads the army (Thucydides 1.80–85, 2.10)"],["Sthenelaidas","ephor whose short, angry speech won the vote for war (Thucydides 1.86)"],["Pleistoanax","the other royal house's king, living in exile while his young son **Pausanias** holds the title (Thucydides 2.21, 3.26)"],["Brasidas","a bold officer who makes his name in the first summer of the war (Thucydides 2.25)"]]},
+COR:{t:"A rich trading city between two seas, with one of the biggest navies in Greece and a deep grudge against Athens.",n:"Corinth sits on the **Isthmus**, the land bridge every army and cargo must pass. It pushed Sparta into this war after losing its quarrel with Corcyra and seeing its daughter city **Potidaea** besieged (Thucydides 1.66–71).",p:[["Aristeus","son of Adeimantus, holding out in besieged Potidaea (Thucydides 1.60–65)"],["Xenocleides","commanded the Corinthian fleet at Sybota in 433 (Thucydides 1.46)"]]},
+THE:{t:"Head of the Boeotian league, right on Athens' border. Your night attack on Plataea has just started the war.",n:"Boeotia's fields feed good infantry and some of the best cavalry in Greece. The attack on **Plataea** failed and the prisoners were killed, so the small city on your southern border is now an open wound (Thucydides 2.2–6).",p:[["Pythangelus and Diemporus","the boeotarchs who led the men into Plataea (Thucydides 2.2)"],["Eurymachus","son of Leontiades, a leading Theban who arranged the attack and was killed there (Thucydides 2.2, 2.5)"]]},
+ARG:{t:"A proud old city that stayed out of the war. Sparta's rival, tied by a truce until 421.",n:"Argos is rested and rich while the others fight (Thucydides 5.28). The Thirty Years' Truce with Sparta ends in 421. Until then you can grow, bargain and choose your moment.",p:[["Polykleitos","the famous Argive sculptor, at work in these years"]]},
+CRC:{t:"An island with one of the biggest navies in Greece, on the sea road to Italy. Allied to Athens, hated by Corinth.",n:"Corinth founded the city, and Corcyra has quarrelled with it ever since. The defensive pact with Athens in 433 saved you at **Sybota** (Thucydides 1.44–55). Inside the city, the friends of Corinth and the friends of Athens distrust each other.",p:[["Miciades, Aisimides and Eurybatus","the three admirals at Sybota (Thucydides 1.47)"]]},
+MAC:{t:"A northern kingdom of timber, horses and shifting loyalties, squeezed between Athens and Thrace.",n:"Athens needs your timber for its ships, and backed your brother against you. You answered by stirring up **Potidaea** and the Chalcidians to revolt (Thucydides 1.56–58). Thrace, to the east, is far stronger than you.",p:[["Perdiccas II","king, a master of changing sides"],["Philip","the king's brother and rival (Thucydides 1.57, 2.95)"],["Derdas","lord in the uplands who sided with Philip (Thucydides 1.57)"],["Archelaus","the king's son (Thucydides 2.100)"]]},
+ODR:{t:"The biggest kingdom in the Balkans: thousands of horsemen, tribute in gold, and everyone wants your friendship.",n:"The Odrysian kings rule from the Aegean coast to the Danube and live on tribute and gifts (Thucydides 2.96–97). Athens is courting you. Macedon next door owes you promises.",p:[["Sitalces","king, son of Teres (Thucydides 2.29)"],["Sadocus","his son, soon made a citizen of Athens (Thucydides 2.29)"],["Seuthes","his ambitious nephew (Thucydides 2.97, 2.101)"],["Nymphodorus of Abdera","the king's brother-in-law and go-between with Athens (Thucydides 2.29)"]]},
+PER:{t:"The largest empire on earth, from the Aegean to the Indus. At peace, very rich, and watching the Greeks fight.",n:"The Great King rules through governors called satraps. In this game you govern the west from **Sardis**, facing Greece. Persian silver could decide the Greek war, and the Greek cities of Asia, lost to Athens, once paid tribute to you.",p:[["Artaxerxes I","Great King since 465"],["Xerxes","the crown prince (Ctesias)"],["Amestris","the king's powerful mother (Ctesias)"],["Pissuthnes","satrap at Sardis, no friend of Athens (Thucydides 1.115)"],["Arsames","satrap of Egypt, known from his own letters"]]},
+SYR:{t:"The strongest Greek city of Sicily, rich in grain. Carthage lies west and restless neighbours lie all around.",n:"Syracuse threw out its tyrants in 466 and is now a democracy. It beat Carthage at **Himera** in 480 and broke the Sicel leader Ducetius. Both sides in the Greek war would love your ships and grain.",p:[["Hermocrates","statesman, first heard of a few years later urging the Sicilian Greeks to unite (Thucydides 4.58)"]]},
+CAR:{t:"The great sea power of the west, rich from trade in metals. It has kept out of Greek Sicily since a disaster in 480.",n:"Carthage was founded by Phoenicians from Tyre. It holds western Sicily, southern Sardinia and trading posts as far as Spain. Its people sail beyond the Pillars of Heracles.",p:[["The house of Mago","the leading family; its general **Hamilcar** fell at Himera in 480 (Herodotus 7.165–167)"],["Hanno and Himilco","captains famous for voyages down Africa and up the Atlantic coast (their dates are uncertain)"]]},
+ROM:{t:"A small republic on the Tiber, always at war with its neighbours. Nobody yet guesses what it will become.",n:"Two consuls are chosen every year. This year's have been fighting over how to face the **Aequi and Volsci**, so a dictator takes command (Livy 4.26). The Etruscan city of **Veii** lies only a morning's walk away.",p:[["Titus Quinctius Cincinnatus and Gnaeus Julius Mento","consuls of the year (Livy 4.26)"],["Aulus Postumius Tubertus","dictator chosen to face the Aequi and Volsci (Livy 4.26–29)"],["Aulus Cornelius Cossus","the hero who killed King Tolumnius of Veii in single combat (Livy 4.19)"]]},
+VEI:{t:"A wealthy Etruscan city on a cliff, a few hours from Rome. The two have fought for generations.",n:"Rome and Veii both want the lower Tiber, its salt and its crossing at **Fidenae**. Livy says the last war began when Fidenae joined Veii and Roman envoys were murdered (Livy 4.17).",p:[["Lars Tolumnius","king of Veii killed by the Roman Cossus; the date in Livy is disputed (Livy 4.17–20)"]]},
+SCY:{t:"Lords of the grass sea north of the Black Sea. Mounted archers nobody has ever managed to conquer.",n:"When the Persian king Darius invaded, the Scythians simply rode away and let the steppe beat him (Herodotus 4.120–142). Your grain and slaves go south to the Greeks. Scythian archers even keep order in Athens.",p:[["Octamasades","king who killed his brother Scyles for living like a Greek; the last king Herodotus names (Herodotus 4.78–80)"]]},
+MAG:{t:"The rising kingdom of the Ganges plain, with elephants, iron and a strong capital.",p:[["Nagadasaka","king by the chronicle of Lanka (the Mahavamsa); the dates are disputed"]]},
+KUS:{t:"Kings of the Nile south of Egypt, heirs of the Black Pharaohs, rich in gold and ivory.",p:[["Malewiebamani","perhaps the king at this time; the dates are uncertain"],["Taharqa","earlier: a king of Kush who ruled Egypt too, about 690–664"]]},
+HAD:{t:"The land of frankincense in southern Arabia, ruled from Shabwa."},
+QAT:{t:"A young Arabian kingdom breaking free of Saba, on the incense road."},
+MAI:{t:"A small merchant kingdom whose caravans carry incense north to the Mediterranean."},
+SAB:{t:"The old power of southern Arabia. Its great dam at Marib turns desert into gardens.",p:[["Karib'il Watar","earlier: the ruler who made Saba master of southern Arabia, about 685 BCE"]]},
+ETR:{t:"A dozen rich cities of metalworkers and sailors that rarely act together. Rome is growing to the south."},
+OLM:{t:"The last of the Olmec world, makers of colossal stone heads, now fading."},
+ZAP:{t:"Builders of a new hilltop capital, Monte Albán, and among the first in the Americas to write."},
+CHU:{t:"The giant of the south, with a king of its own and more land than any other Chinese state.",p:[["King Jian","new on the throne this year"]]},
+YUE:{t:"Swordsmiths and boatmen of the south-east coast who destroyed the great state of Wu in 473.",p:[["King Weng","king of Yue (dates uncertain)"],["Goujian","earlier: the king who conquered Wu (Shiji 41)"]]},
+JIN:{t:"The strongest state of the north, on the edge of splitting. Three great families hold the real power.",n:"In 453 the houses of **Zhao, Han and Wei** destroyed their rival Zhi and shared out its land. The duke is left with little more than his title (Shiji 39).",p:[["Duke You","duke in name (Shiji 39)"],["Zhao Xiangzi","head of the house of Zhao and survivor of the siege of Jinyang"],["Wei Si","head of the house of Wei, later Marquess Wen, a great reformer"],["Zixia","a disciple of Confucius who taught in Wei (Shiji 67)"]]},
+QI:{t:"The rich eastern state of salt and silk, where the Tian family has taken over in all but name.",p:[["Duke Xuan","duke in name"],["Tian Zhuangzi","head of the Tian family, who really governs (Shiji 46)"]]},
+YAN:{t:"The far north-eastern state, guarding the road to Korea. Poor, cold and mostly left alone.",p:[["Duke Min","duke of Yan by the game's chronology; the early list of Yan's dukes is confused"]]},
+ZSH:{t:"A tough hill people who built a state of their own in the middle of the Chinese world."},
+QIN:{t:"The hard frontier state of the west. The others call it half barbarian; one day it will rule them all.",p:[["Duke Zao","duke of Qin since 442 (Shiji 5)"]]},
+LU:{t:"The small state of Confucius, famous for old rites and learning, and pressed by bigger neighbours.",p:[["Duke Dao","duke, weaker than his own great families"],["The Three Huan","the Jisun, Mengsun and Shusun families, who hold the power"],["Zisi","grandson of Confucius and a famous teacher"],["Mozi","the thinker who preached against war; linked with Lu or Song, born about 470"]]},
+SNG:{t:"Heirs of the ancient Shang kings, caught in the middle of bigger states.",p:[["Duke Zhao","duke of Song"],["Mozi","the thinker who preached against war; linked with Song or Lu"]]},
+ZHE:{t:"A small state at the crossroads of China. Every army marches through it.",p:[["Duke Gong","duke of Zheng"],["Zichan","earlier: the wise minister who published the laws of Zheng in 536 (Zuo zhuan, Zhao 6)"]]},
+ZHO:{t:"The Son of Heaven himself. Every state honours him and almost none obeys.",p:[["King Kao","king of Zhou since 440 (Shiji 4)"]]},
+WEY:{t:"A small old state between giants, living by clever diplomacy."},
+ZHU:{t:"A tiny state in the hills beside Lu. Staying alive is already a victory."},
+XU:{t:"A small eastern land between Lu, Qi and Song. Its rulers' names are not recorded in the game's sources."},
+ASM:{t:"The southernmost of India's great realms, in the Deccan."},
+MAT:{t:"A cattle-rich kingdom on the edge of the Rajasthan desert."},
+AVA:{t:"A strong kingdom of western India and an old rival of Magadha.",p:[["Pradyota","earlier: the fierce king of Avanti in the Buddha's time (Buddhist texts)"]]},
+SUR:{t:"The land around Mathura, on the busy road down the Yamuna."},
+KUR:{t:"A famous old Vedic kingdom, now past its greatest days. The Mahabharata is set among its kings."},
+PAN2:{t:"A Vedic kingdom of the upper Ganges, known for its learned men."},
+CEL:{t:"Many warrior tribes from Gaul to the Danube, with fine iron, chariots and wine traded from the south."},
+ARM:{t:"Seafaring peoples of the Atlantic coast of Gaul, on the tin route."},
+BRI:{t:"Farmers and hillfort builders of a misty island at the edge of the known world. Your tin travels far."},
+IRE:{t:"The far western island. Cattle country, with no written record at all."},
+IBE:{t:"Peoples of Spain's Mediterranean coast: silver, horses and curved swords, courted by Carthage and Greeks.",p:[["Arganthonios","earlier: the famously long-lived king of Tartessos (Herodotus 1.163)"]]},
+CTB:{t:"Hardy highland and Atlantic tribes of inner Spain and Portugal."},
+GER:{t:"Farming tribes of the northern plains and Denmark, unknown to the writers of the south."},
+LIG:{t:"Tough mountain people of the coast between Gaul and Italy, often hired as soldiers."},
+ITA:{t:"The hill peoples of Italy: Samnites, Sabines, Volsci and more, pushing down into the plains.",p:[["Vettius Messius","a Volscian noble who fights the Romans this year (Livy 4.28)"]]},
+VEN:{t:"Horse breeders at the head of the Adriatic, where the amber road ends."},
+SIC:{t:"The native peoples of inland Sicily, squeezed between Greek cities and Carthage.",p:[["Ducetius","earlier: the leader who united the Sicels; he died about 440 (Diodorus 12.29)"],["Archonides","a Sicel king and friend of Athens (Thucydides 7.1)"]]},
+ILL:{t:"Many tribes of the Adriatic mountains, raiders that Macedon fears."},
+PAN:{t:"Peoples of the middle Danube plain, on the roads between north and south."},
+GET:{t:"Horse archers between the Balkan mountains and the Danube who believe they never truly die.",p:[["Zalmoxis","the god or holy man they pray to (Herodotus 4.94–96)"]]},
+SAR:{t:"Islanders of the mountain interior, living among thousands of ancient stone towers, free of Carthage."},
+EPI:{t:"Mountain kingdoms and tribes around Dodona, the oldest oracle in Greece.",p:[["Tharyps","boy king of the Molossians (Thucydides 2.80)"],["Sabylinthus","his guardian (Thucydides 2.80)"]]},
+TRI:{t:"A fierce, free Thracian people to the west of the Odrysian kingdom."},
+PAE:{t:"Tribes of the river valleys above Macedon, some free and some under Thrace."},
+BAL:{t:"Forest peoples of the eastern Baltic. Your amber reaches the Mediterranean."},
+FIN:{t:"Hunters and fishers of the lakes, forests and long winters of the far north."},
+SAU:{t:"Steppe riders beyond the Don. The Greeks say their women ride and fight, daughters of the Amazons (Herodotus 4.110–117)."},
+CAU:{t:"Peoples of Colchis and the high Caucasus, land of the Golden Fleece, sending gifts to Persia but no tax."},
+MAS:{t:"Nomads beyond the Caspian who beat the great Cyrus of Persia.",p:[["Tomyris","earlier: the queen whose army killed Cyrus the Great, about 530 (Herodotus 1.205–214)"]]},
+STE:{t:"Horse peoples of Mongolia and the Altai, who bury their chiefs with gold, felt and horses."},
+TIB:{t:"Herders and barley farmers on the roof of the world."},
+SIB:{t:"Hunters and fishers of the endless northern forest."},
+RON:{t:"Free peoples on the edge of China. The farming states call you barbarians and fear your raids."},
+SHU:{t:"Two old kingdoms hidden behind the mountains of Sichuan, with their own bronze and their own ways."},
+BYU:{t:"The hundred Yue peoples of the hot southern coast and rivers: boats, tattoos and bronze."},
+DIA:{t:"Bronze workers around a mountain lake in Yunnan, far from any empire."},
+DSO:{t:"Rice farmers of the Red River, makers of the great bronze drums."},
+SEA:{t:"Rice villages and bronze and iron workers from Burma to Cambodia."},
+SHY:{t:"Sailors and traders of the Vietnamese coast who bury their dead in great jars."},
+MAN:{t:"Farmers, pig-keepers and hunters of the cold rivers beyond Korea."},
+KOR:{t:"Peoples of Korea and the Liao river, with bronze daggers and great stone tombs."},
+YAY:{t:"Rice farmers of western Japan, whose new way of life is spreading east."},
+JOM:{t:"Hunters, fishers and gifted potters of eastern Japan, an ancient way of life meeting a new one."},
+AIN:{t:"Hunters and fishers of Japan's far northern island."},
+SIN:{t:"Peoples of the south Indian hills, with iron tools and great stone graves."},
+KAL:{t:"A coastal land of eastern India that Magadha already has its eye on."},
+LKA:{t:"The island of Lanka, where tradition puts the first great city at Anuradhapura.",p:[["Pandukabhaya","traditional founder-king of Anuradhapura (Mahavamsa; dates uncertain)"]]},
+GAN:{t:"The clans and republics of northern India, the world where the Buddha taught.",p:[["The Buddha and Mahavira","earlier, or perhaps still in living memory: their dates are disputed"]]},
+ARB:{t:"Camel nomads and oasis towns on the caravan roads, friends of Persia but not its subjects."},
+GAR:{t:"People of the Sahara oases who hunt with four-horse chariots (Herodotus 4.183)."},
+LIB:{t:"The many peoples of North Africa beyond Carthage's walls. Carthage buys, bullies and hires you."},
+DMT:{t:"A kingdom in the Ethiopian highlands with stone temples and links across the Red Sea."},
+NOK:{t:"Makers of haunting clay figures and among West Africa's early iron workers."},
+SAH:{t:"Farmers and herders of the savanna, from the Niger to Lake Chad."},
+ADE:{t:"Mound builders of the Ohio valley, trading copper and shells over great distances."},
+CHV:{t:"Keepers of a great temple in the Andes that draws pilgrims from far away, though its power is fading."},
+PAR:{t:"People of the desert coast of Peru, famous for the finest woven cloth."},
+MAY:{t:"Farmers of the rainforest raising their first great pyramids."},
+BOM:{t:"Farming towns around the lakes where Mexico City stands today."},
+EWD:{t:"Hunters, fishers and gardeners of the great eastern forests of North America."},
+PLN:{t:"Bison hunters of the open plains, on foot, long before the horse."},
+WCO:{t:"Salmon fishers, acorn gatherers and desert foragers of the Pacific side."},
+NAN:{t:"Farmers and potters from the Ecuador coast to the Colombian mountains."},
+AND:{t:"Llama herders and terrace farmers of the high Andes and the coast."},
+AMZ:{t:"River peoples and forest gardeners of the greatest forest on earth."},
+BRA:{t:"Hunters of the highlands and builders of huge shell mounds on the coast."},
+SAN:{t:"From mountain farmers to guanaco hunters at the far end of the world."},
+CRB:{t:"Island peoples of the Caribbean, with new farming settlers arriving by canoe."},
+URE:{t:"Iron workers and potters around Lake Victoria."},
+HRN:{t:"Herders and farmers of the Horn of Africa, near the fabled land of Punt."},
+EAF:{t:"Cattle herders of the high grasslands of Kenya and Tanzania."},
+BAN:{t:"Farmers spreading through the great rainforest, carrying new crops and iron."},
+KHS:{t:"Hunters and artists of southern Africa, with one of the oldest ways of life on earth."},
+WAF:{t:"Farmers and fishers of the West African coast and rivers."},
+AUN:{t:"The boldest sailors on earth, settled across the islands from Taiwan to Java."},
+PAP:{t:"Gardeners of New Guinea, whose farming is thousands of years old."},
+ABO:{t:"Hundreds of nations across a whole continent, with songs, law and trade older than any city."}},
+sumer:{
+LAG:{t:"A rising city with a building king, canals to dig and a bitter border quarrel with Umma.",n:"Lagash is really three towns in one: Girsu, Lagash and Nina. The rich fields of the **Gu'edena**, on the border with Umma, are worth fighting for.",p:[["Ur-Nanshe","king, a great builder of temples and canals, whose boats brought timber from Dilmun (his inscriptions)"],["Akurgal","his son, shown beside him on a carved plaque"]]},
+UMM:{t:"Lagash's neighbour upstream and its enemy for generations. Whoever holds the canal holds the harvest.",p:[["Pabilgagaltuku","ruler of Umma whom Ur-Nanshe says he captured (the date within his reign is unknown)"]]},
+URK:{t:"The oldest great city, home of Inanna and of Gilgamesh in the stories.",p:[["Gilgamesh","earlier: the king of legend, said to have built the walls"]]},
+UR:{t:"The rich southern port of the moon god, trading with the lands across the Gulf.",p:[["Meskalamdug and Puabi","a king and a queen buried with gold in the Royal Cemetery, about this age"],["Mesannepada","king who founded Ur's famous dynasty; his exact date is uncertain"]]},
+KIS:{t:"The great city of the north. \"King of Kish\" is the proudest title in the land.",p:[["Mesalim","king of Kish who set the border between Lagash and Umma, a little before this time"]]},
+NIP:{t:"The holy city of Enlil. It has few soldiers, but everyone wants its blessing."},
+ADA:{t:"A middling city between bigger ones, once under the shadow of Kish.",p:[["Nin-kisalsi","governor of Adab under Mesalim of Kish, known from a bowl; his exact date is uncertain"]]},
+SHU:{t:"A city of clerks: its clay tablets are among the oldest archives in the world.",p:[["Ziusudra","the king who survived the Flood in Sumerian story"]]},
+ERI:{t:"The oldest sacred city, home of Enki, god of sweet water. Small, holy and slowly shrinking."}}};
+/* Ties between lands: [a, b, kind, why]. war, ally and truce must match how the campaign starts (test g208); rival and friend are the history behind it. */
+const WF_LAND_TIES={greece:[
+["ATH","SPA","war","Sparta's assembly voted that Athens had broken the Thirty Years' Peace (Thucydides 1.87)"],
+["ATH","COR","war","they fought at Sybota in 433, and Athens is besieging Potidaea, a town Corinth founded (Thucydides 1.46–66)"],
+["ATH","THE","war","Thebes attacked Plataea, the friend of Athens, by night this spring (Thucydides 2.2–6)"],
+["ATH","CRC","ally","a defensive alliance since 433 (Thucydides 1.44)"],
+["SPA","COR","ally","leading members of the Peloponnesian League; Corinth pressed hardest for war (Thucydides 1.67–71)"],
+["SPA","THE","ally","Boeotia fights beside Sparta and sends cavalry (Thucydides 2.9)"],
+["COR","THE","ally","partners in the war against Athens (Thucydides 2.9)"],
+["SPA","ARG","truce","old enemies, bound by a thirty-year truce that ends in 421 (Thucydides 5.14)"],
+["ATH","PER","truce","at peace after long wars; Greeks burned Sardis and Persians burned Athens"],
+["COR","CRC","rival","mother city and daughter city, at blows over Epidamnus since 435 (Thucydides 1.24–55)"],
+["COR","SYR","friend","Corinth founded Syracuse and the two stay close (Thucydides 6.3)"],
+["COR","ARG","rival","neighbours with an old border rivalry"],
+["ATH","ODR","friend","Athens is courting King Sitalces and wins his alliance this summer (Thucydides 2.29)"],
+["ATH","MAC","rival","Athens backed the king's brother; the king stirred up revolt against Athens (Thucydides 1.57)"],
+["ATH","SCY","friend","Scythian archers serve as police in Athens, and grain sails south from the Black Sea"],
+["MAC","ODR","rival","Perdiccas made Sitalces promises that he did not keep (Thucydides 2.95)"],
+["MAC","ILL","rival","Illyrian raids are an old danger to Macedon"],
+["ODR","SCY","friend","the royal houses are joined by marriage (Herodotus 4.80)"],
+["ODR","TRI","rival","the Triballi stay free and fight for it (Thucydides 2.96, 4.101)"],
+["ODR","GET","friend","the Getae ride in the Odrysian king's army (Thucydides 2.96)"],
+["ODR","PAE","rival","some Paeonians are Odrysian subjects and others free (Thucydides 2.96)"],
+["PER","SCY","rival","Darius invaded Scythia about 513 and came home with nothing (Herodotus 4.120–142)"],
+["PER","MAS","rival","Cyrus the Great died fighting them about 530 (Herodotus 1.214)"],
+["PER","KUS","rival","Herodotus tells of a failed Persian march on Kush (3.25), though gifts came north later (3.97)"],
+["PER","ARB","friend","the Arabs helped Persia cross the desert to Egypt and were never made subjects (Herodotus 3.88)"],
+["PER","CAU","friend","Colchis sends the Great King gifts instead of tax (Herodotus 3.97)"],
+["SCY","SAU","friend","they fought beside the Scythians against Darius (Herodotus 4.119–120)"],
+["CAR","SYR","rival","Syracuse destroyed a Carthaginian army at Himera in 480 (Herodotus 7.165–167)"],
+["CAR","ROM","friend","an old treaty shares out the sea and the coasts (Polybius 3.22)"],
+["CAR","ETR","friend","allies at sea against the Greeks for a century (Herodotus 1.166)"],
+["CAR","LIB","rival","Carthage grows by taking Libyan land and hiring Libyan soldiers"],
+["CAR","SAR","rival","a line of Carthaginian forts faces the free mountain peoples"],
+["SYR","SIC","rival","Syracuse broke the Sicel league of Ducetius"],
+["SYR","ETR","rival","Syracuse beat the Etruscan fleet at Cumae in 474 (Diodorus 11.51)"],
+["ROM","VEI","rival","old enemies across the Tiber, fighting over Fidenae (Livy 4.17–19)"],
+["ROM","ITA","rival","the Aequi and Volsci are in the field against Rome this year (Livy 4.26–29)"],
+["VEI","ETR","friend","one of the Etruscan cities, though the league does not always send help (Livy 4.24)"],
+["JIN","CHU","rival","the two giants fought at Chengpu (632), Bi (597) and Yanling (575) (Zuo zhuan)"],
+["JIN","QIN","rival","enemies since the battle of Xiao in 627 (Zuo zhuan, Xi 33)"],
+["JIN","ZSH","rival","the sources first name Zhongshan as a danger to Jin, in 506 (Zuo zhuan, Ding 4)"],
+["QIN","CHU","friend","Qin's army helped save Chu from Wu in 505 (Zuo zhuan, Ding 5)"],
+["QIN","RON","rival","Qin captured the king of the Yiqu Rong in 444, and they strike back (Shiji 5)"],
+["QI","LU","rival","mighty Qi has often taken towns from little Lu (Zuo zhuan)"],
+["CHU","YUE","rival","neighbours since Yue swallowed the state of Wu in 473 (Shiji 41)"],
+["MAG","GAN","rival","Magadha made war on the Vajji clans of the Ganges (Buddhist texts)"],
+["MAG","AVA","rival","rivals for the leadership of northern India (Buddhist texts)"],
+["SAB","QAT","rival","Qataban is shaking off Saba's lordship"],
+["SAB","MAI","rival","rivals along the incense road"]],
+sumer:[["LAG","UMM","rival","the fields of the Gu'edena and the water that feeds them; Ur-Nanshe fought Umma"],["LAG","UR","rival","Ur-Nanshe's own inscription boasts of beating Ur as well as Umma"],["KIS","ADA","friend","the governor of Adab honoured Mesalim, king of Kish"]]};
+/* The world of each age, as [heading, text]; the region chapters of 431 BCE come from WF_ANCIENT.worldIntro. */
+const WF_LAND_WORLD={greece:{tldr:"**Athens** and **Sparta** have just gone to war and Greece is splitting in two. **Persia** is the giant to the east. **Carthage** rules the western sea, and **Rome** is still small. In China the old order is breaking up, and in India **Magadha** is rising.",
+ parts:[["Greece and the Aegean","The Thirty Years' Peace lasted fourteen years. **Sparta** leads the Peloponnesian League with **Corinth** and **Thebes**; **Athens** leads an empire of islands and coastal cities, with **Corcyra** at its side. **Argos** stays out. **Macedon** and **Thrace** bargain with both sides."],["Persia and the East","The empire of **Artaxerxes I** runs from the Aegean to the Indus and holds Egypt, Babylon and Phoenicia. It has made peace with Athens and can wait."],["Italy and the West","**Rome** fights its neighbours **Veii**, the Aequi and the Volsci. The **Etruscan** cities are past their peak at sea. In Sicily **Syracuse** leads the Greeks, and **Carthage** holds the west of the island."]],
+ regions:["europe","steppe","africa","india","eastasia","americas","oceania"],
+ names:"Alive in these years: **Socrates**, **Herodotus**, **Thucydides**, **Sophocles** and **Euripides** in the Greek world, the doctor **Hippocrates** of Cos, **Democritus**, who said that everything is made of atoms, and in China **Mozi** and Confucius' grandson **Zisi**."},
+sumer:{tldr:"**Sumer** is a land of rival cities that share gods, writing and rivers but no single king. **Kish** has the proudest title, **Lagash** and **Umma** quarrel over fields and water. Far away, **Egypt** builds pyramids and the **Indus** cities flourish.",
+ parts:[["The cities of Sumer","Each city belongs to its god and is run by a ruler and the great temples. Barley, wool and canals make them rich; timber, stone and metal must come from far away."],["The north and the hills","**Kish** leads the northern plain. **Mari** guards the road up the Euphrates and **Ebla** grows rich in Syria. To the east lies **Elam**, a trading partner and a raider."],["The Gulf","Ships from **Dilmun** (around Bahrain) bring copper and timber to the southern ports."],["Egypt","The age of the **Giza pyramids**: Khufu, Khafre and Menkaure built them within a few generations of this time."],["The Indus and beyond","The cities of **Harappa** and **Mohenjo-daro** have straight streets, drains and seals that reach Mesopotamia. In China, late Stone Age towns have walls of rammed earth."],["The far west","In Britain the great stones of **Stonehenge** go up at about this time. In Peru people build platform mounds at **Caral**."]],regions:[],names:"Dates this early can be wrong by a century or more, so treat every neighbour in time as approximate."}};
 /* The "Choose your age" page: one full page per time period, swiped sideways. A new period needs an entry in WF_SCENARIOS and, for its picture and words, one here. */
 const WF_AGE_PAGES={greece:{year:"431 BCE",name:"Athens against Sparta",text:"Athens and Sparta go to war, and the whole world is in play: over 100 lands, from Britain to Japan."},sumer:{year:"About 2500 BCE",name:"The First Cities",text:"Nine city-states fight over water, grain and silver on the plains of the first cities."}};
 function wfAncientRenderScenarioChoices(){const box=$("wfScenarioChoices");if(!box)return;const order=Object.keys(WF_AGE_PAGES),list=Object.values(WF_SCENARIOS).sort((a,b)=>(order.indexOf(a.key)+99)%99-(order.indexOf(b.key)+99)%99);
@@ -1189,11 +1429,69 @@ function wfAncientSetupTexts(key){const ids=["setupIntro","setupPickLabel","setu
  if(!WFSetupOrig){WFSetupOrig={placeholder:$("setupCountrySearch")?.placeholder||""};for(const id of ids)WFSetupOrig[id]=document.getElementById(id)?.textContent||""}
  const T=WF_SETUP_TEXT[key]||WFSetupOrig;for(const id of ids){const el=document.getElementById(id);if(el&&T[id]!=null)el.textContent=T[id]}const sr=$("setupCountrySearch");if(sr)sr.placeholder=T.placeholder||WFSetupOrig.placeholder}
 function wfAncientChooseScenario(key){if(!WF_SCENARIOS[key])return;wfAncientUseScenario(key);try{wfAncientSetupTexts(key)}catch(e){}wfAncientPolitySetupOptions();$("setupCountry").value=WF_ANCIENT.defaultCity||"LAG";$("setupCountrySearch").value="";wfAncientRenderScenarioChoices();renderSetupSummary();renderSetupMap();renderSetupCountryList()}
-$("wfScenarioChoices")?.addEventListener("click",e=>{const b=e.target.closest("[data-scenario]");if(!b)return;setScreen("setupScreen");scrollTo(0,0);wfAncientChooseScenario(b.dataset.scenario)});
+$("wfScenarioChoices")?.addEventListener("click",e=>{const b=e.target.closest("[data-scenario]");if(!b)return;setScreen("setupScreen");scrollTo(0,0);wfLandClose();wfAncientChooseScenario(b.dataset.scenario)});
 $("setupCountry").onchange=()=>{renderSetupSummary();renderSetupMap();renderSetupCountryList()};
 $("setupCountrySearch").oninput=wfAncientRenderSetupList;
-$("reviewCampaign").onclick=()=>{const id=$("setupCountry").value,p=WF_ANCIENT.polities[id];$("confirmNation").textContent=p.name;$("confirmPeriod").textContent=WF_SCENARIOS[WFScenarioKey]?.title||"Early Dynastic IIIa · c.2500 BCE";$("confirmMode").textContent="Play as a Country / Polity";setScreen("confirmScreen")};
-$("backToSetup").onclick=()=>setScreen("setupScreen");
+$("reviewCampaign").onclick=()=>{const id=$("setupCountry").value,p=WF_ANCIENT.polities[id];$("confirmNation").textContent=p.name;$("confirmPeriod").textContent=WF_SCENARIOS[WFScenarioKey]?.title||"Early Dynastic IIIa · c.2500 BCE";$("confirmMode").textContent="Rule a Nation";setScreen("confirmScreen")};
+$("backToSetup").onclick=()=>{setScreen("setupScreen");wfLandView()};
+/* G208: the land page's card, its full story and its touch handling. */
+const WF_LAND_ART={ATH:"athens",SPA:"sparta",COR:"corinth",THE:"thebes",ARG:"argos",MAC:"macedon",ILL:"macedon",SYR:"sicily",SCY:"scythia",ITA:"italic",IBE:"iberian",JOM:"jomon",AIN:"jomon",YAY:"yayoi",KOR:"korea",CHV:"andes",ODR:"thrace",GET:"thrace",TRI:"thrace",UR:"ur"},WF_LAND_ART_STYLE={"":"athens",pe:"persia",ni:"kush",it:"etruscan",ph:"phoenician",eu:"celtic",st:"steppe",cn:"china",ar:"arabia",me:"olmec",an:"paracas",na:"woodland",su:"sumer"},WF_LAND_ART_NOT=["CAU","MAN","NAN","DMT","TIB","SIB","FIN"];
+const WF_LAND_ART_NOTE={athens:"a mixing bowl from Attica, about 450 BCE",sparta:"a Greek bronze helmet of Corinthian type, 6th century BCE",corinth:"a Corinthian mixing bowl, about 630–615 BCE",thebes:"a Boeotian mixing bowl, late 5th century BCE",argos:"a bronze water jar from Argos, mid-5th century BCE",macedon:"a bronze helmet of Illyrian type, the kind worn in Macedon and Illyria, early 5th century BCE",sicily:"a terracotta head from Sicily or southern Italy, early 5th century BCE",persia:"a gold drinking vessel of Achaemenid Persia, about the 5th century BCE",kush:"a kneeling king of Kush, about 721–664 BCE",etruscan:"an Etruscan roof ornament with a satyr's head, 4th century BCE",italic:"a bronze helmet of the Picenes of Italy, early 6th century BCE",celtic:"a Celtic neck ring, 4th–3rd century BCE",iberian:"an Iberian falcata sword, 5th–1st century BCE",phoenician:"a glass perfume bottle, probably Phoenician, about 625–600 BCE",thrace:"a silver beaker from Thrace, about the 4th century BCE",scythia:"gold for a Scythian sword scabbard, about 340–320 BCE",steppe:"a finial with an ibex from the steppe edge of North China, 7th–6th century BCE",china:"a bronze wine vessel of Zhou China, early 5th century BCE",jomon:"a Jōmon pot, about 3500–2500 BCE, far older than this campaign",yayoi:"a Yayoi bronze bell, 1st–2nd century CE, later than this campaign",korea:"a red burnished jar from Korea, about the 4th century BCE",arabia:"an alabaster figure from southern Arabia, late 1st millennium BCE",olmec:"an Olmec jade face, 900–400 BCE",paracas:"a Paracas bottle from Peru, 7th–5th century BCE",andes:"a Cupisnique bottle from Peru, 1000–800 BCE",woodland:"a stone pipe of the Hopewell culture of North America, 100 BCE–300 CE, later than this campaign",sumer:"a Sumerian worshipper, about 2900–2600 BCE",ur:"a Sumerian gold headdress, about 2600–2500 BCE"};
+function wfLandArt(id){const st=wfSceneStyle(id);return WF_LAND_ART[id]||(WF_LAND_ART_NOT.includes(id)?null:WF_LAND_ART_STYLE[st])||null}
+function wfLandScene(id,name){const st=wfSceneStyle(id);return "relief/scenes/"+(st?st+"/":"")+name+".webp"}
+function wfLandInfo(id){return WF_LAND_INFO[WFScenarioKey]?.[id]||{}}
+function wfLandNice(t){return escapeText(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}
+function wfLandName(id){return WF_ANCIENT.polities[id]?wfShort(id):wfAncientMapName(id)}
+function wfLandTies(id){return (WF_LAND_TIES[WFScenarioKey]||[]).filter(t=>t[0]===id||t[1]===id).map(t=>({id:t[0]===id?t[1]:t[0],kind:t[2],why:t[3]}))}
+function wfLandGoText(id){const p=WF_ANCIENT.polities[id],n=wfTheShort(id),people=wfWorldEntry(id)?.kind==="people";return n.length>22?(people?"Lead this people":"Rule this land"):(people?"Lead ":"Rule ")+n}
+const WF_LAND_KIND={war:"At war",ally:"Ally",truce:"Truce",rival:"Rival",friend:"Friendly"};
+function wfLandCard(id){if(document.readyState==="loading")return; /* later scripts (the scene pictures) are not loaded yet; choosing an age draws the card */
+ const I=wfLandInfo(id),p=WF_ANCIENT.polities[id],T=wfLandTies(id),art=wfLandArt(id);
+ {const h=$("setupCountryName").parentElement,room=$("setupScreen").classList.contains("active")?($("landCard").clientWidth-36)*.62:200,long=Math.max(...p.name.split(/[ -]/).map(x=>x.length));h.style.fontSize=Math.round(Math.min(p.name.length>26?20:p.name.length>15?25:innerHeight<640?27:33,room/(long*.8)))+"px"}$("landTldr").textContent=I.t||wfWorldEntry(id)?.note||"";
+ const say=(k,w)=>{const L=T.filter(t=>t.kind===k).map(t=>wfTheShort2(t.id));return L.length?`<b class="wf-tie-${k}">${escapeText(w+" "+wfLandList(L))}</b>`:""};
+ $("landTags").innerHTML=say("war","At war with")||say("rival","Rival of")||'<b>At peace</b>';const more=say("ally","Ally of");if(more)$("landTags").innerHTML+=more;
+ const a=$("landArt");a.className="wf-land-art"+(art?"":" wf-land-art-scene");a.style.backgroundImage=`url(${art?"relief/lands/"+art+".webp":wfLandScene(id,"assembly")})`;
+ $("reviewCampaign").textContent=$("landSheetGo").textContent=wfLandGoText(id)}
+function wfTheShort2(id){return WF_ANCIENT.polities[id]?wfTheShort(id):wfWorldEntry(id)?.kind==="people"&&!/^the /i.test(wfAncientMapName(id))?"the "+wfAncientMapName(id):wfAncientMapName(id)}
+function wfLandList(L){return L.length<2?L.join(""):L.slice(0,-1).join(", ")+" and "+L[L.length-1]}
+/* The full story: the short version first, then the land, its people, friends, enemies and neighbours, then the whole world of the age. Every word comes from WF_LAND_INFO, WF_LAND_TIES, WF_LAND_WORLD and the world data. */
+function wfLandStory(id){const p=WF_ANCIENT.polities[id],w=wfWorldEntry(id),I=wfLandInfo(id),T=wfLandTies(id),W=WF_LAND_WORLD[WFScenarioKey],S=WF_ANCIENT_START[id]||{},when=WFScenarioKey==="sumer"?"about 2500 BCE":WF_ANCIENT.dateLabel||"this age";
+ const of=(...k)=>T.filter(t=>k.includes(t.kind)),names=L=>wfLandList(L.map(t=>wfTheShort2(t.id))),row=(a,b)=>`<li><b>${a}</b> ${b}</li>`,link=(o,tag,why)=>`<button type="button" class="wf-land-tie" ${WFAncientIds.includes(o)||wfWorldEntry(o)?.region?`data-land-go="${o}"`:"disabled"}><b>${escapeText(wfLandName(o))}</b>${tag?`<i class="wf-tie-${tag}">${WF_LAND_KIND[tag]}</i>`:""}${why?`<span>${escapeText(why[0].toUpperCase()+why.slice(1))}.</span>`:""}</button>`;
+ const good=of("ally","friend"),bad=of("war","rival"),truce=of("truce"),people=I.p||[],now=people.filter(q=>!/^earlier/.test(q[1])),sec=(h,b)=>b?`<div class="wf-land-sec"><h3>${escapeText(h)}</h3>${b}</div>`:"";
+ const tl=`<div class="wf-land-tldr"><h3>TL;DR</h3><ul>${row("Your land:",wfLandNice(I.t||""))}${row("Key people:",now.length?escapeText(wfLandList(now.slice(0,3).map(q=>q[0])))+".":"no names survive from this time.")}${row("Friends:",good.length?escapeText(names(good))+".":"none recorded.")}${row("Enemies and rivals:",bad.length?escapeText(names(bad))+".":"none recorded.")}${truce.length?row("Truce with:",escapeText(names(truce))+"."):""}${row("The world:",wfLandNice(W.tldr))}</ul></div>`;
+ const all=Object.values(WF_ANCIENT_START),bar=(n,k)=>{const m=Math.max(1,...all.map(x=>x[k]||0)),v=S[k]||0;return `<div class="wf-land-bar"><span>${n}</span><i><em style="width:${Math.round(100*Math.sqrt(v/m))}%"></em></i></div>`};
+ const facts=`<dl><dt>Leader</dt><dd>${escapeText(p.leader)}</dd><dt>Government</dt><dd>${escapeText(p.government)}</dd><dt>Seat</dt><dd>${escapeText(/^heartland|^capital \(approx/.test(p.site)?"not known":p.site)}</dd></dl>${bar("People","population")}${bar("Silver","silver")}${S.ships!=null&&WF_ANCIENT.fleets?bar("Ships","ships"):""}<small>The bars compare lands in this game. They are game estimates, not ancient figures.</small>`;
+ const nb=(w?w.nb||[]:WFAncientEdges.filter(e=>e.includes(id)).map(e=>e[0]===id?e[1]:e[0])).filter(x=>!T.some(t=>t.id===x)).filter((x,i,a)=>a.indexOf(x)===i);
+ const world=W.parts.map(([h,t])=>[h,t]).concat(W.regions.map(r=>[WF_ANCIENT.worldRegions[r],WF_ANCIENT.worldIntro?.[r]||"",r])).filter(x=>x[1]);world.sort((a,b)=>(b[2]&&b[2]===w?.region?1:0)-(a[2]&&a[2]===w?.region?1:0));
+ return `<div class="wf-land-hero" style="background-image:url(${wfLandScene(id,"assembly")})"><i>${escapeText(p.leader)}</i><h2>${escapeText(p.name)}</h2></div>${tl}`+
+  sec("Your land",`<p>${wfLandNice(I.n||w?.note||"")}</p>${facts}`)+
+  sec("Who matters",people.length?`<ul class="wf-land-people">${people.map(q=>`<li><b>${escapeText(q[0])}</b><span>${escapeText(q[1][0].toUpperCase()+q[1].slice(1))}</span></li>`).join("")}</ul>`:"<p>No leader's name survives from this time, so the game does not invent one. Your council speaks for your people.</p>")+
+  sec("Allies and friends",good.length?good.map(t=>link(t.id,t.kind,t.why)).join(""):"<p>No alliance is recorded. Your first friend is yours to find.</p>")+
+  sec("Enemies and rivals",(bad.length?bad.map(t=>link(t.id,t.kind,t.why)).join(""):"<p>No named enemy is recorded for this time.</p>")+truce.map(t=>link(t.id,t.kind,t.why)).join(""))+
+  sec("Other neighbours",nb.length?`<div class="wf-land-nb">${nb.map(x=>link(x)).join("")}</div>`:"")+
+  sec("The world, "+when,`<p class="wf-land-lead">${wfLandNice(W.tldr)}</p>`+world.map(([h,t])=>`<h4>${escapeText(h)}</h4><p>${wfLandNice(t)}</p>`).join("")+`<h4>${WFScenarioKey==="sumer"?"About the dates":"Famous names of the age"}</h4><p>${wfLandNice(W.names)}</p>`)}
+function wfLandOpen(){const id=$("setupCountry").value,art=wfLandArt(id);$("landStory").innerHTML=wfLandStory(id);$("landArtNote").textContent=art?"Picture on the card: "+WF_LAND_ART_NOTE[art]+" (The Metropolitan Museum of Art, public domain).":"The picture is drawn for the game in the style of the region's own art.";$("landSheet").hidden=false;$("landScroll").scrollTop=0;$("landSheetClose").focus({preventScroll:true})}
+function wfLandClose(){$("landSheet").hidden=$("landSearch").hidden=true}
+$("landMore").onclick=wfLandOpen;$("landSheetClose").onclick=()=>{wfLandClose();$("landMore").focus({preventScroll:true})};$("landSheetGo").onclick=()=>$("reviewCampaign").click();
+$("landFind").onclick=()=>{$("landSearch").hidden=false;wfAncientRenderSetupList();$("setupCountryList").querySelector(".selected")?.scrollIntoView({block:"center"})};$("landSearchClose").onclick=wfLandClose;
+$("landStory").addEventListener("click",e=>{const b=e.target.closest("[data-land-go]");if(!b)return;selectSetupCountry(b.dataset.landGo);wfLandOpen()});
+$("landRegions").addEventListener("click",e=>{const k=e.target.closest("[data-region]")?.dataset.region;if(!k)return;const f=WF_LAND_FRAMES[k];wfLandMove(wfLandFrame(f[0],f[1],f[2],f[3],1.02))});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("setupScreen").classList.contains("active"))wfLandClose()});
+{const card=$("landCard");let y=null;card.addEventListener("pointerdown",e=>{y=e.clientY});card.addEventListener("pointerup",e=>{if(y!=null&&y-e.clientY>36)wfLandOpen();y=null});card.querySelector(".wf-land-words").addEventListener("click",wfLandOpen)}
+{const svg=$("setupMap"),P=new Map();let g=null;const mid=()=>{const a=[...P.values()];return a.length>1?{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.max(20,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y))}:{x:a[0].x,y:a[0].y,d:0}},grab=()=>{g=P.size?{...mid(),v:{...WFLand.v},n:P.size}:null};let raf=0;
+ svg.addEventListener("pointerdown",e=>{cancelAnimationFrame(WFLand.anim);if(!P.size)WFLand.moved=false;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(WFLand.v)grab()});
+ addEventListener("pointermove",e=>{if(!P.has(e.pointerId)||!g)return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});const m=mid(),R=svg.getBoundingClientRect();if(!WFLand.moved&&Math.hypot(m.x-g.x,m.y-g.y)<7&&g.n<2)return;WFLand.moved=true;
+  const w=clamp(g.n>1&&m.d?g.v.w*g.d/m.d:g.v.w,wfLandMinW(),wfLandMaxW()),u0=g.v.w/R.width,u=w/R.width;WFLand.v={w,x:g.v.x+(g.x-R.left)*u0-(m.x-R.left)*u,y:g.v.y+(g.y-R.top)*u0-(m.y-R.top)*u};if(!raf)raf=requestAnimationFrame(()=>{raf=0;wfLandView()})});
+ const up=e=>{if(P.delete(e.pointerId))grab()};addEventListener("pointerup",up);addEventListener("pointercancel",up);
+ svg.addEventListener("wheel",e=>{e.preventDefault();if(!WFLand.v)return;const R=svg.getBoundingClientRect(),v=WFLand.v,w=clamp(v.w*Math.exp(e.deltaY*.0016),wfLandMinW(),wfLandMaxW()),fx=(e.clientX-R.left)/R.width,fy=(e.clientY-R.top)/R.width;WFLand.v={w,x:v.x+fx*(v.w-w),y:v.y+fy*(v.w-w)};wfLandView()},{passive:false});
+ /* a tap: the nearest city marker within a fingertip, else the land under the finger */
+ svg.addEventListener("click",e=>{if(WFLand.moved||!WFLand.v||e.target.closest("[data-setup-ancient]"))return;const R=svg.getBoundingClientRect(),v=WFLand.v,u=v.w/R.width,x=v.x+(e.clientX-R.left)*u,y=v.y+(e.clientY-R.top)*u;let best=null;
+  for(const m of WFLand.marks)if(m.city){const d=Math.hypot(m.x-x,m.y-y)/u;if(d<24&&(!best||d<best.d))best={id:m.id,d}}
+  let id=best?.id;if(!id){const hits=[...svg.querySelectorAll(".wf-land-terr")].reverse(),pt=new DOMPoint(x,y);id=hits.find(q=>q.isPointInFill(pt))?.dataset.land}
+  if(!id)return;if(WF_ANCIENT.polities[id]||wfWorldEntry(id)?.region)selectSetupCountry(id);else wfLandSay(id==="PEL"?"Sparta's smaller allies fight at Sparta's side in this game. Choose Sparta to lead them.":"These smaller Greek cities are on the map but cannot be chosen yet.")});
+ addEventListener("resize",()=>{if($("setupScreen").classList.contains("active")&&$("landSearch").hidden&&$("landSheet").hidden)wfLandGoTo($("setupCountry").value,true)})}
+function wfLandSay(t){$("landTldr").textContent=t}
+
 $("startCampaign").onclick=()=>{gameState.settings={difficulty:$("setupSettings").value,unitSystem:"ancient resource points"};wfAncientCreateCampaign($("setupCountry").value);enterGameplay()};
 wfAncientPolitySetupOptions();renderSetupSummary();renderSetupMap();renderSetupCountryList();
 
