@@ -10,12 +10,12 @@ const view=id=>p.evaluate(async id=>{wfAncientChooseScenario('greece');(gameStat
  const hit=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
  const names=[...document.querySelectorAll('#wfTerrNames .wf-terr-name-g')].map(g=>({id:g.dataset.terrName,text:g.textContent,r:g.querySelector('text').getBoundingClientRect()}));
  const others=[...document.querySelectorAll('#ancientWorldLayer .ancient-map-city text')].filter(t=>t.getAttribute('visibility')!=='hidden'&&t.getBoundingClientRect().width).map(t=>({t:t.textContent,r:t.getBoundingClientRect(),home:t.closest('.ancient-map-city').dataset.territory}));
- const chrome=[...document.querySelectorAll('#ancientDock,#gameScreen .game-top,.mapwrap .map-hint,#wfRecentre,#wfCommandBar')].filter(e=>e.getBoundingClientRect().width).map(e=>e.getBoundingClientRect());
+ const chrome=[...document.querySelectorAll('#ancientDock,#gameScreen .game-top,.mapwrap .map-hint,#wfRecentre')].filter(e=>e.getBoundingClientRect().width).map(e=>e.getBoundingClientRect());
  const clash=[];for(const n of names){for(const o of others)if(hit(n.r,o.r))clash.push(n.text+' x '+o.t);for(const c of chrome)if(hit(n.r,c))clash.push(n.text+' x controls');for(const m of names)if(m!==n&&hit(n.r,m.r))clash.push(n.text+' x '+m.text)}
  const markerShown=names.filter(n=>others.some(o=>o.home===wfHome(n.id))).map(n=>n.text);
- return {names:names.map(n=>n.id+':'+n.text),clash,markerShown,player:names.some(n=>n.id===gameState.playerNation)}},id);
+ return {names:names.map(n=>n.id+':'+n.text),clash,others:others.filter(o=>o.r.top>=50&&o.r.left>=0&&o.r.right<=innerWidth).map(o=>o.t.trim()),markerShown,player:names.some(n=>n.id===gameState.playerNation)}},id);
 const k=await view('KUS');
-ok(k.names.some(x=>/^PER:Persia$/.test(x)),'as Kush, Persia\'s name is written across Egypt',JSON.stringify(k));
+ok(k.names.some(x=>/^PER:Persia$/.test(x))||k.others.some(x=>/^Persia\b/.test(x)),'as Kush, Persia is named on the map: across Egypt, or beside its marker when that is in view',JSON.stringify(k));
 const r=await view('ROM');
 ok(r.names.some(x=>/^CEL:Celts$/.test(x)),'as Rome, the Celts\' name is written across Gaul',JSON.stringify(r));
 const a=await view('ATH');

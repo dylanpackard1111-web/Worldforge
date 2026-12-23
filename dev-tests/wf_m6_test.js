@@ -115,7 +115,7 @@ for(const w of ['George V','PLAYABLE','MAJOR','FEATURE_FLAGS','July Crisis','adm
  const off=await und('Make offerings to Ningirsu');ok(off.types.length===1&&off.types[0]==='custom_action'&&!off.q,'"Make offerings to Ningirsu" still makes one order straight away',JSON.stringify(off.types));
  const tw=await und('Build a temple for Ningirsu');ok(tw.types.length===1&&tw.types[0]==='build_temple','"Build a temple for Ningirsu" is still temple works',JSON.stringify(tw.types));
  /* tapping a choice in the plan card drafts that order */
- await p.fill('#wfCommandText','Make Ningirsu glad');await p.click('#wfCommandSend');await p.waitForTimeout(250);
+ await p.evaluate(async()=>{if(gameState.ui.activePanel!=='actions'){openContextPanel('actions');await new Promise(r=>setTimeout(r,300))}});await p.fill('#ancientPrompt','Make Ningirsu glad');await p.click('#wfCommandSend');await p.waitForTimeout(250);
  ok(await p.locator('[data-plan-choice]').count()===3,'plan card shows three choices for "Make Ningirsu glad"');
  await p.locator('[data-plan-choice]').nth(1).click();await p.waitForTimeout(250);
  ok(await ev(p,()=>WFAncientPlan.orders.some(o=>o.type==='custom_action'&&/Festival for Ningirsu/.test(o.title))),'tapping "Festival for Ningirsu" drafts the festival');
@@ -129,7 +129,7 @@ for(const w of ['George V','PLAYABLE','MAJOR','FEATURE_FLAGS','July Crisis','adm
  ok(g.types.includes('improve_harvest')&&g.types.includes('set_policy'),'"Increase grain stores" keeps field work and the 3-month grain reserve',JSON.stringify(g.types));
  ok(g.offers.some(o=>/release .* levy/i.test(o)&&/grain a month/.test(o)&&/strength/.test(o))&&g.offers.some(o=>/trade agreement/.test(o)&&/silver a month/.test(o)),'"Increase grain stores" offers the levy and a trade deal as tappable choices with numbers',g.offers.join(' | '));
  const ec=await und('Grow the economy');ok(ec.offers.some(o=>/trade agreement/.test(o)),'"Grow the economy" offers the trade deal instead of queuing it',ec.offers.join(' | '));
- await p.fill('#wfCommandText','Increase grain stores');await p.click('#wfCommandEnhance');await p.waitForTimeout(250);
+ await p.evaluate(async()=>{if(gameState.ui.activePanel!=='actions'){openContextPanel('actions');await new Promise(r=>setTimeout(r,300))}});await p.fill('#ancientPrompt','Increase grain stores');await p.click('#ancientTranslate');await p.waitForTimeout(250);
  const n0=await ev(p,()=>WFAncientPlan.orders.length);
  ok(await p.locator('[data-plan-offer]').count()===2,'plan card shows the two offers as buttons');
  await p.locator('[data-plan-offer]').first().click();await p.waitForTimeout(250);
@@ -142,7 +142,7 @@ for(const w of ['George V','PLAYABLE','MAJOR','FEATURE_FLAGS','July Crisis','adm
  ok(z.labels[0]==='Temple works (temple on a raised platform)','ziggurat label says temple on a raised platform',z.labels.join(' '));
  ok(/about 400 years later \(Ur-Nammu of Ur, c\. 2100 BCE\)/.test(z.expl)&&/raised platforms/.test(z.expl),'ziggurat note gives the Ur-Nammu date',z.expl);
  ok(!/Attested/i.test(z.expl),'ziggurat is not labelled as attested');
- await p.fill('#wfCommandText','Build a great ziggurat');await p.click('#wfCommandEnhance');await p.waitForTimeout(250);
+ await p.evaluate(async()=>{if(gameState.ui.activePanel!=='actions'){openContextPanel('actions');await new Promise(r=>setTimeout(r,300))}});await p.fill('#ancientPrompt','Build a great ziggurat');await p.click('#ancientTranslate');await p.waitForTimeout(250);
  ok(/Ur-Nammu of Ur, c\. 2100 BCE/.test(await p.textContent('#contextContent')),'the plan card shows the ziggurat note');await ev(p,()=>{WFAncientPlan=null;closeContextPanel()});
  const tag=await ev(p,()=>wfAncientHistoryTag({title:'A great ziggurat for Ningirsu'}));ok(tag.attested===false&&/Ur-Nammu/.test(tag.text),'history tag: ziggurat is not in the attested list',JSON.stringify(tag));
  const zEff=await ev(p,()=>{const a=wfAncientUnderstand('Build a great ziggurat',gameState).orders[0],b=wfAncientUnderstand('Build temple works',gameState).orders[0],c=wfAncientUnderstand('Build a grand ziggurat',gameState).orders[0];

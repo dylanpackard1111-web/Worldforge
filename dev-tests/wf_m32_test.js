@@ -14,15 +14,15 @@ await p.evaluate(()=>{for(const [a,b] of [['LAG','UMM'],['UMM','LAG']])gameState
 r=await plan("march the levy to the Gu'edena");ok(r.o.join()==='march_levy:UMM'&&/change hands through peace terms/.test(r.adv),'in a war, "march the levy to the Gu\'edena" marches on Umma, with the reason',JSON.stringify(r));
 r=await plan("seize the Gu'edena");ok(/already hold/.test(r.q),'"seize the Gu\'edena" while holding them still asks how to keep them',JSON.stringify(r));
 await p.evaluate(()=>{for(const [a,b] of [['LAG','UMM'],['UMM','LAG']])gameState.nations[a].diplomacy.atWarWith=gameState.nations[a].diplomacy.atWarWith.filter(x=>x!==b);gameState.ui.advisorLog=[];closeContextPanel()});
-await p.fill('#wfCommandText','How are we doing?');await p.click('#wfCommandSend');await p.waitForTimeout(400);
+await p.evaluate(async()=>{if(gameState.ui.activePanel!=='actions'){openContextPanel('actions');await new Promise(r=>setTimeout(r,300))}});await p.fill('#ancientPrompt','How are we doing?');await p.click('#wfCommandSend');await p.waitForTimeout(400);
 r=await p.evaluate(()=>({panel:gameState.ui.activePanel,log:(gameState.ui.advisorLog||[]).map(m=>m.title),q:gameState.pendingOrders.length,txt:document.querySelector('.wf-adv-log')?.innerText||''}));
 ok(r.panel==='advisor'&&r.log.join()==='Game summary'&&r.q===0&&/Storehouses:/.test(r.txt),'a question in the order box opens the Advisor with a game summary; nothing is queued',JSON.stringify(r).slice(0,300));
-await p.evaluate(()=>closeContextPanel());await p.fill('#wfCommandText','What does Umma want?');await p.click('#wfCommandSend');await p.waitForTimeout(400);
+await p.evaluate(()=>closeContextPanel());await p.evaluate(async()=>{if(gameState.ui.activePanel!=='actions'){openContextPanel('actions');await new Promise(r=>setTimeout(r,300))}});await p.fill('#ancientPrompt','What does Umma want?');await p.click('#wfCommandSend');await p.waitForTimeout(400);
 r=await p.evaluate(()=>{const m=(gameState.ui.advisorLog||[]).at(-1);return {panel:gameState.ui.activePanel,t:m?.title,l:(m?.lines||[]).join(' | ')}});
 ok(r.panel==='advisor'&&r.t==='What Umma wants'&&/Its relations with you: -?\d+/.test(r.l)&&/claims the Gu'edena border fields, which you hold/.test(r.l)&&/levy strength/.test(r.l),'"What does Umma want?" answers with relations, its claim on the Gu\'edena and its strength',JSON.stringify(r).slice(0,500));
 await p.fill('#wfAdvText','what is Ur up to');await p.click('#wfAdvSend');await p.waitForTimeout(300);
 r=await p.evaluate(()=>(gameState.ui.advisorLog||[]).at(-1)?.title);ok(r==='What Ur wants','the Advisor box also answers questions about a named city',r);
-await p.evaluate(()=>{closeContextPanel();gameState.ui.advisorLog=[]});await p.fill('#wfCommandText',"Can we take the Gu'edena?");await p.click('#wfCommandSend');await p.waitForTimeout(400);
+await p.evaluate(()=>{closeContextPanel();gameState.ui.advisorLog=[]});await p.evaluate(async()=>{if(gameState.ui.activePanel!=='actions'){openContextPanel('actions');await new Promise(r=>setTimeout(r,300))}});await p.fill('#ancientPrompt',"Can we take the Gu'edena?");await p.click('#wfCommandSend');await p.waitForTimeout(400);
 r=await p.evaluate(()=>({panel:gameState.ui.activePanel,adv:(gameState.ui.advisorLog||[]).length}));ok(r.panel==='actions'&&r.adv===0,'a question the rules can answer with choices ("Can we take the Gu\'edena?") stays in Actions',JSON.stringify(r));
 r=await p.evaluate(()=>{const s=resolveTurn(structuredClone(gameState),[{type:'propose_treaty',treatyType:'alliance',targetNation:'UR',nationId:'LAG',label:'x'}]);return s.lastTurnEvents.map(e=>e.text).find(t=>/proposes/.test(t)&&/Ur City/.test(t))||''});
 ok(/proposes an alliance agreement/.test(r),'"proposes an alliance" (not "a alliance")',r);
