@@ -38,3 +38,6 @@ andes.webp: "Heart of the Andes" (1859) by Frederic Edwin Church. Object 10481.
 valley.webp: "Merced River, Yosemite Valley" (1866) by Albert Bierstadt. Object 10150.
 plains.webp: "The Rocky Mountains, Lander's Peak" (1863) by Albert Bierstadt. Object 10154.
 pyramid.webp: "The Sphynx and Great Pyramid, Geezeh" (1857) by Francis Frith, a photograph. Object 271101.
+pontdugard.webp: Pont du Gard, Edouard Baldus, ca. 1861. Object 287339, https://www.metmuseum.org/art/collection/search/287339
+baalbek.webp: The Temple of the Sun at Baalbec, Félix Bonfils, ca. 1870. Object 262989, https://www.metmuseum.org/art/collection/search/262989
+jerusalem.webp: Mount Moriah, Jerusalem, from the Well of En Rogel, Francis Frith, ca. 1857. Object 260961, https://www.metmuseum.org/art/collection/search/260961

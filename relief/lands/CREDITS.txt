@@ -29,3 +29,4 @@ woodland.webp: Pipe, Hopewellian, 100 BCE–300 CE. Object 319178, https://www.m
 sumer.webp: Standing male worshiper, Sumerian, ca. 2900–2600 BCE. Object 323735, https://www.metmuseum.org/art/collection/search/323735
 ur.webp: Headdress, Sumerian, ca. 2600–2500 BCE. Object 322903, https://www.metmuseum.org/art/collection/search/322903
 egypt.webp: Horus as a falcon protecting King Nectanebo II, 360–343 BCE. Object 544887, https://www.metmuseum.org/art/collection/search/544887
+caesar.webp: Julius Caesar, marble bust, attributed to Andrea di Pietro di Marco Ferrucci, ca. 1512–14. Object 192717, https://www.metmuseum.org/art/collection/search/192717
