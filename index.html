@@ -3318,6 +3318,9 @@ function wfWorldApplyTruces(s){for(const t of WF_WORLD_TRUCES)if(s.nations[t.a]&
 /* G75: event wording for the wider world. Plural peoples take plural verbs ("Jōmon peoples storm"), and an attack on a people with no
    city ("the walls of heartland (approx.)") reads as an attack on its villages and strongholds. */
 function wfWorldVerbPlural(v){return /(ch|sh|ss|x)es$/.test(v)?v.slice(0,-2):/[^aeiou]ies$/.test(v)?v.slice(0,-3)+"y":/s$/.test(v)&&!/ss$/.test(v)?v.slice(0,-1):v}
+/* G175: "Matsya ships grain to Peoples of the Ganges" -> "to the peoples of the Ganges"; a sentence that opens with the name reads "The peoples of the Ganges ...". */
+function wfWorldPeoplesCase(list){if(!Array.isArray(list))return list;const fx=t=>typeof t!=="string"||!t.includes("Peoples of ")?t:t.replace(/(^|[.!?:;]\s+|\n)Peoples of /g,"$1The peoples of ").replace(/([a-z\u00e0-\u017e,]\s)Peoples of /g,"$1the peoples of ").replace(/\bthe the peoples/g,"the peoples");
+ for(const e of list){if(!e||typeof e!=="object")continue;for(const k of ["text","headline","meaning"])if(typeof e[k]==="string")e[k]=fx(e[k])}return list}
 function wfWorldPolishEvents(s,events){if(!Array.isArray(events))return;
  /* G107: the Scythians are plural too ("Scythians clear and drain new farmland"), in every Greek game. */
  if(WF_ANCIENT.polities?.SCY?.name==="Scythians")for(const e of events){if(e?.nationId!=="SCY"||typeof e.text!=="string"||!e.text.startsWith("Scythians "))continue;const rest=e.text.slice(10),m=/^(\w+)\b/.exec(rest);
@@ -4097,7 +4100,9 @@ function wfWorldPhrases(q,F,C,sh,t){const P=F.player?.id;if(!P||typeof WFScenari
   return {question:"Land changes hands in this game only by war: a city taken, or a defeated state made tributary. What should we ask of "+sh(t)+"?",choices:[{label:"Demand tribute from "+sh(t),text:"Demand tribute from "+sh(t)},...(C[t].atWar?[{label:"Win the war against "+sh(t),text:"Win the war against "+sh(t)}]:[{label:"Prepare for war with "+sh(t),text:"Prepare for war with "+sh(t)}]),{label:"Warn "+sh(t)+" to keep away",text:"Warn "+sh(t)+" to keep away"}]};
  /* Moving the capital. */
  if(/\b(move|moving|shift|transfer|relocate)\b[^.]*\b(capital|court|seat of government)\b/.test(qq)||/\b(build|found) a new capital\b/.test(qq))
-  return {orders:[],advice:["Understood: in this game each state or people has one seat and it cannot move (game rule). Building up the land you hold (“clear new farmland”, “strengthen the walls”) is the nearest order."]};
+  return {orders:[],advice:["Understood: in this game each state or people has one seat and it cannot move (game rule). Building up the land you hold (“clear new farmland”, “strengthen the walls”) is the nearest order."+(P==="MAG"?" Later Jain and Puranic tradition says Ajatashatru's son Udayin made Pataliputra on the Ganges the capital instead of Rajagriha; the date is uncertain.":"")]};
+ /* G175: Magadha's fort at Pataligama, built against the Vajji in the Buddhist tradition (Mahaparinibbana Sutta). */
+ if(P==="MAG"&&/\b(build|fortify|raise|strengthen|wall|make)\b[^.]*\b(fort|fortress|walls?|stronghold|citadel)\b/.test(qq)&&/\b(pataligrama|pataligama|pataliputra|ganges|ganga)\b/.test(qq))return {orders:[{type:"fortify_city"}],advice:["Read as stronger walls and forts. In the Buddhist Mahaparinibbana Sutta, Magadha's ministers Sunidha and Vassakara were building a fortress at Pataligama on the Ganges to hold back the Vajji; the dates are uncertain."]};
  /* "Send explorers west": the nearest land in that direction that you have no contact with yet. */
  /* G98: "Send Himilco to explore the Atlantic": the Ocean beyond the Pillars of Heracles lies west of every Mediterranean land. */
  const dm=qq.match(/\b(west|east|north|south)(ward|wards|ern)?\b/)||(/\b(atlantic|the ocean|outer (sea|ocean)|pillars of (heracles|hercules|melqart)|gibraltar|gades|tartessos)\b/.test(qq)&&wfWorldPos(P)[0]>-6?[null,"west"]:null);
@@ -4632,7 +4637,7 @@ function wfAncientPlaybackEvents(events,P){
   /* only field work to tell: one line for all of it (with other news, field work keeps its place at the end, G79) */
   if(!busy.length&&hl.length>1&&hl.every(quiet)){const who=hl.map(x=>x.h.replace(/ organi[sz]es? field work$/,""));hl=[{h:"A quiet month: "+who.slice(0,-1).join(", ")+" and "+who.at(-1)+" organise field work",n:hl.reduce((a,x)=>a+x.n,0)}]}
   const top=hl.slice(0,4);shown.push({date:{...elsewhere[0].date},type:"summary",text:top.map(x=>x.h).join(". ")+".",headlines:top.map(x=>x.h),more:Math.max(0,elsewhere.length-top.reduce((a,x)=>a+x.n,0)),pins:wfAncientNewsPins(elsewhere),nationId:null,provinceId:null,actors:[]})}
- if(report)shown.push(report);return wfAncientGroupRepeats(wfAncientMergeSiegeLifts(wfAncientMergeGifts(shown)));
+ if(report)shown.push(report);return wfWorldPeoplesCase(wfAncientGroupRepeats(wfAncientMergeSiegeLifts(wfAncientMergeGifts(shown))));
 }
 /* G129: "Syracuse ships grain to Sparta. Syracuse ships grain to Corinth." becomes "Syracuse ships grain to Sparta and Corinth", and
    "Sparta sends gifts to Corinth. Corinth sends gifts to Sparta." becomes "Sparta and Corinth exchange gifts". Returns [{h,n}] (n = headlines merged). */
