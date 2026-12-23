@@ -34,7 +34,7 @@ for(const w of ['George V','PLAYABLE','MAJOR','FEATURE_FLAGS','July Crisis','adm
  {const {ctx,p,errs}=await fresh();
   await p.goto(url);await p.waitForTimeout(600);
   ok(await ev(p,()=>document.querySelector('.wf-screen.active')?.id)==='mainMenu','opens on the main menu');
-  await p.click('#newGame');await p.click('#reviewCampaign');
+  await p.click('#newGame');await p.click('#modeCountry');await p.click('#reviewCampaign');
   ok(/2500 BCE/.test(await p.textContent('#confirmPeriod')),'confirm screen shows c.2500 BCE',await p.textContent('#confirmPeriod'));
   await p.click('#startCampaign');await p.waitForTimeout(500);
   ok(await ev(p,()=>gameState.campaign?.era==='ancient'&&gameState.date.year===-2500),'campaign starts in January 2500 BCE');
@@ -104,7 +104,7 @@ for(const w of ['George V','PLAYABLE','MAJOR','FEATURE_FLAGS','July Crisis','adm
  /* ---------- Stage 3 parser fixes ---------- */
  const {ctx,p,errs}=await fresh();
  await p.goto(url);await p.waitForTimeout(500);
- await p.click('#newGame');await p.click('#reviewCampaign');await p.click('#startCampaign');await p.waitForTimeout(400);
+ await p.click('#newGame');await p.click('#modeCountry');await p.click('#reviewCampaign');await p.click('#startCampaign');await p.waitForTimeout(400);
  const und=t=>ev(p,t=>{const r=wfAncientUnderstand(t,gameState);return {types:r.orders.map(o=>o.type),labels:r.orders.map(o=>o.label||''),expl:r.orders.map(o=>o.explanation||'').join(' '),q:r.question,choices:(r.choices||[]).map(c=>c.label),offers:(r.offers||[]).map(c=>c.label)}},t);
  /* 1: pleasing the city god asks one question with costed choices, never picks silently */
  for(const t of ['Make Ningirsu glad','Please Ningirsu','Honour Ningirsu','Win the favour of Ningirsu','Worship Ningirsu','Appease Ningirsu']){

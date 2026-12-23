@@ -5,7 +5,7 @@ const file='file://'+path.resolve(__dirname,process.argv[2]||'../index.html'),de
 let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m,x||'')}};
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({...devices[dev],deviceScaleFactor:1})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto(file);await p.waitForTimeout(500);
-await p.evaluate(()=>localStorage.clear());await p.click('#newGame');await p.waitForTimeout(200);
+await p.evaluate(()=>localStorage.clear());await p.click('#newGame');await p.click('#modeCountry');await p.waitForTimeout(200);
 let r=await p.evaluate(()=>({cards:[...document.querySelectorAll('#wfScenarioChoices [data-scenario]')].map(x=>x.dataset.scenario),sel:document.querySelector('#wfScenarioChoices .selected')?.dataset.scenario,n:(()=>{let c=0;for(const el of document.querySelectorAll('#setupCountryList > *')){if(el.classList.contains('setup-region-head'))break;if(el.dataset.ancientSelect)c++}return c})() /* G67: world regions are listed after the main powers */}));
 ok(r.cards.join()==='sumer,greece','the setup screen offers Sumer and Greece',r.cards);ok(r.sel==='sumer'&&r.n===9,'Sumer is chosen by default with nine city-states',JSON.stringify(r));
 await p.click('#wfScenarioChoices [data-scenario="greece"]');await p.waitForTimeout(200);

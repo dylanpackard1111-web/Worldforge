@@ -7,7 +7,7 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fai
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices[dev],deviceScaleFactor:1});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto(file);await p.waitForTimeout(500);await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(500);
 // setup screen through the UI
-await p.click('#newGame');await p.waitForTimeout(300);await p.click('[data-scenario="greece"]');await p.waitForTimeout(300);
+await p.click('#newGame');await p.click('#modeCountry');await p.waitForTimeout(300);await p.click('[data-scenario="greece"]');await p.waitForTimeout(300);
 const list=await p.evaluate(()=>({heads:[...document.querySelectorAll('.setup-region-head')].map(x=>x.textContent),chu:!!document.querySelector('[data-ancient-select="CHU"]'),yay:!!document.querySelector('[data-ancient-select="YAY"]'),grk:!!document.querySelector('[data-ancient-select="GRK"]'),ath:!!document.querySelector('[data-ancient-select="ATH"]')}));
 ok(list.heads.includes('China, Korea and Japan')&&list.heads.includes('India')&&list.heads.includes('Europe'),'the setup list has world regions',list.heads.join(','));
 ok(list.chu&&list.yay&&list.ath&&!list.grk,'Chu, the Yayoi and Athens can be chosen; the "other Greek cities" group cannot');

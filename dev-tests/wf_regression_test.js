@@ -25,8 +25,8 @@ const ok=(c,m,detail='')=>{results.push([!!c,m,detail]);if(c){pass++;console.log
  /* ---------- Setup and Milestone 1 behaviour ---------- */
  ok(await active()==='mainMenu','starts on main menu');
  ok(await ev(()=>{try{renderLedger();translatePlayerPromptToOrders('improve relations with umma',gameState);renderMapSelection();return true}catch(e){return e.message}})===true,'main-menu render/translate calls are safe before a campaign starts');
- await p.click('#newGame');await p.waitForTimeout(200);
- ok(await active()==='setupScreen','New Game opens setup');
+ await p.click('#newGame');await p.click('#modeCountry');await p.waitForTimeout(200);
+ ok(await active()==='setupScreen','New Game, then Play as a country, opens setup');
  ok(await p.locator('#setupCountryList button').count()===9,'9 city-states listed');
  const sz=await ev(()=>document.querySelector('#setupMap .city-core').getBoundingClientRect().width);ok(sz>=10&&sz<=20,'setup map markers tappable size',sz.toFixed(1)+'px');
  await p.click('#setupMap [data-setup-ancient="UR"]');ok(await ev(()=>$('setupCountry').value)==='UR','tapping setup map selects Ur');

@@ -5,7 +5,7 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fai
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices[dev],deviceScaleFactor:1});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto(file);await p.waitForTimeout(500);await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(600);
 const menu=await p.evaluate(()=>document.getElementById('mainMenu').textContent);
-await p.click('text=New Game');await p.waitForTimeout(500);
+await p.click('text=New Game');await p.click('#modeCountry');await p.waitForTimeout(500);
 const T=()=>p.evaluate(()=>{const t=id=>document.getElementById(id)?.textContent||'';const list=document.getElementById('setupCountryList').getBoundingClientRect();
  const spill=[...document.querySelectorAll('.setup-country-option')].filter(o=>{const r=o.getBoundingClientRect();return [...o.querySelectorAll('b,small')].some(x=>x.getBoundingClientRect().right>r.right+1)}).length;
  const heads=[...document.querySelectorAll('.setup-region-head')].map(h=>h.getBoundingClientRect().width/list.width);
