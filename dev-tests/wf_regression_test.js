@@ -43,7 +43,7 @@ const ok=(c,m,detail='')=>{results.push([!!c,m,detail]);if(c){pass++;console.log
  ok(await visibleCities()===9,'all 9 cities visible on first view');
  const msz=await ev(()=>document.querySelector('#worldMap .city-core').getBoundingClientRect().width);ok(msz>=12&&msz<=22,'city markers ~16px on screen',msz.toFixed(1)+'px');
  await p.screenshot({path:`game-${tag}.png`});
- for(const [k,t] of [['actions','Your orders'],['chats','Your chats'],['advisor','Royal and temple advisor'],['ancientSettings','World settings']]){await p.click(`[data-ancient-panel="${k}"]`);await p.waitForTimeout(100);ok(await ev(()=>$('contextPanel').classList.contains('open'))&&await p.textContent('#contextTitle')===t,'dock '+k+' opens');await p.click(`[data-ancient-panel="${k}"]`);await p.waitForTimeout(60);ok(!await ev(()=>$('contextPanel').classList.contains('open')),'dock '+k+' closes')}
+ for(const [k,t] of [['actions','Your orders'],['chats','Your chats'],['advisor','Royal and temple advisor'],['ancientSettings','Game menu']]){await p.click(`[data-ancient-panel="${k}"]`);await p.waitForTimeout(100);ok(await ev(()=>$('contextPanel').classList.contains('open'))&&await p.textContent('#contextTitle')===t,'dock '+k+' opens');await p.click(`[data-ancient-panel="${k}"]`);await p.waitForTimeout(60);ok(!await ev(()=>$('contextPanel').classList.contains('open')),'dock '+k+' closes')}
  const gameFonts=[];for(const k of ['actions','chats']){await openPanel(k);gameFonts.push(...await ev(()=>[...document.querySelectorAll('#contextContent input,#contextContent select,#contextContent textarea')].map(e=>e.id+':'+parseFloat(getComputedStyle(e).fontSize))))}
  ok(["ancientPrompt","ancientChatText"].every(i=>gameFonts.some(x=>x.startsWith(i)))&&gameFonts.every(x=>parseFloat(x.split(':')[1])>=16),'in-game text fields are at least 16px',gameFonts.join(' '));
  await ev(()=>closeContextPanel());
@@ -757,7 +757,7 @@ const ok=(c,m,detail='')=>{results.push([!!c,m,detail]);if(c){pass++;console.log
  ok(ai.off.e==='rules'&&/^Offline: used the built-in parser/.test(ai.off.n)&&ai.off.o.join()==='build_irrigation'&&ai.off.shape,'M4-17 an unreachable proxy falls back to the built-in parser and the game keeps working',ai.off.n);
 
  /* Item 15 / 18: settings switch, passphrase never stored in the page, gameState, saves or exports */
- await qe(()=>openContextPanel('ancientSettings'));await q.waitForTimeout(150);
+ await qe(()=>openContextPanel('ancientSettings','ai'));await q.waitForTimeout(150);
  ok(await qe(()=>!!$('wfAIOn')&&$('wfAIOn').checked===false&&!!$('wfAIUrl')&&!!$('wfAIPass')&&$('wfAIPass').type==='password'),'M4-18 Settings has the AI switch (off), proxy URL and passphrase fields');
  const PASS='Zebra-Lantern-7731';
  await qe(()=>{$('wfAIOn').checked=true;$('wfAIEngine').value='mock'});await q.fill('#wfAIPass',PASS);await q.click('#wfAISave');await q.waitForTimeout(150);
