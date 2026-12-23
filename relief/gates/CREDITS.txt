@@ -1,15 +1,17 @@
-Pictures on the last page before the game: works in The Metropolitan Museum of Art, New York, released as public domain (CC0). Cropped and made smaller for the game; the photographs are tinted.
+Pictures on the last page before the game: works in The Metropolitan Museum of Art, New York, released as public domain (CC0). Cropped and made smaller for the game; the photographs and the Chinese scroll are tinted, savanna and cave are brightened.
 
 temple.webp: "Columns of the Temple of Neptune at Paestum" (1838) by Constantin Hansen. Object 438949.
 persepolis.webp: "Gate of all Nations, Persepolis, Fars" (1840s-60s) by Luigi Pesce. Object 652161.
 nile.webp: "East Entrance, Room of Tiberius, Temple of Isis, Philae" (1905) by Henry Roderick Newman. Object 13399.
 cave.webp: "The Mouth of a Cave" (1784) by Hubert Robert. Object 437470.
-forest.webp: "A Forest at Dawn with a Deer Hunt" (ca. 1635) by Peter Paul Rubens. Object 437526.
 sunset.webp: "Red Sunset" (1905-8) by Arkhyp Kuindzhi. Object 436833.
 pillars.webp: "Pillars in the Monolithic Temple at Elephanta, Near Bombay" (1860s-70s), photographer unknown. Object 264518.
 china.webp: "Spring Mountains over Warm Greenery" (dated 1630) by Dong Qichang. Object 48951.
-palms.webp: "Tropical Scenery, Forest Near Turbo" (1871) by John Moran. Object 286560.
 savanna.webp: "Sunset near Arbonne" (ca. 1860-65) by Theodore Rousseau. Object 437520.
-rock.webp: "Landscape with a Cave" by Theodore Caruelle d'Aligny. Object 435857.
 andes.webp: "Heart of the Andes" (1859) by Frederic Edwin Church. Object 10481.
+rainforest.webp: see andes.webp.
 valley.webp: "Merced River, Yosemite Valley" (1866) by Albert Bierstadt. Object 10150.
+plains.webp: "The Rocky Mountains, Lander's Peak" (1863) by Albert Bierstadt. Object 10154.
+cliffs.webp: "Cliffs at Deir el Bahri, Egypt" (1890–91) by John Singer Sargent. Object 12061.
+bengal.webp: "[View of the Jungle, Bengal]" (1850s) by Captain R. B. Hill. Object 287859.
+woods.webp: "Sunrise" (possibly 1646–47) by Claude Lorrain (Claude Gellée). Object 435907.
