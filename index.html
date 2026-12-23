@@ -3887,7 +3887,7 @@ function wfWorldPhrases(q,F,C,sh,t){const P=F.player?.id;if(!P||typeof WFScenari
   return {orders:[{type:"custom_action",title:"Workshops and crafts",category:"economy",scale:"small"}]};
  /* bronze and iron weapons for the levy */
  if(/\b(forge|make|cast|smith|craft)\b[^.]*\b(swords?|spears?|weapons?|arms|armou?r|bronze|iron|arrows?|halberds?|daggers?|axes)\b/.test(qq))
-  return {orders:[{type:"custom_action",title:"Forge weapons for the levy",category:"military",scale:"small"}]};
+  return {orders:[{type:"custom_action",title:"Forge weapons for the levy",category:"military",scale:"small"}],advice:P==="YUE"&&/\bgoujian/.test(qq)?["A bronze sword inscribed for Goujian, king of Yue (died 465 BCE), was found in a Chu tomb at Wangshan in Hubei in 1965."]:[]};
  /* G90: a new town grows out of new farmland in this game (Pataliputra began as a fort and village on the Ganges); */
  if(/\b(found|build|establish|settle|plant|start)\b[^.]*\b(new\s+)?(city|town|settlement|colony|village|outpost)\b/.test(qq)&&!/\b(capital|moat|moated|walled|fortified|palisaded|ditched)\b/.test(qq))
   return {orders:[{type:"build_irrigation"}],advice:["Understood: in this game new towns and villages are part of your farmland, so the order clears and settles new land (farmland +1). Your seat stays where it is (game rule)."]};
@@ -4101,6 +4101,12 @@ function wfWorldPhrases(q,F,C,sh,t){const P=F.player?.id;if(!P||typeof WFScenari
  /* G178: Syracuse calling the Sicilian Greeks together against Athens (Hermocrates at the congress of Gela, 424: Thucydides 4.58-65). */
  if(P==="SYR"&&/\b(unite|rally|gather|call|bring together|summon|league)\b[^.]*\b(sicilian greeks|sicilians|siceliots|greeks of sicily|sicilian cities|cities of sicily|sicily)\b/.test(qq)&&!/\b(attack|conquer|invade|war on)\b/.test(qq))
   return {orders:[{type:"custom_action",title:"Call a congress of the Greek cities of Sicily",category:"internal",scale:"medium"}],advice:["Read as a custom action at home: in this game the other Sicilian cities are places on the map, not powers, so it works on Syracuse's standing and stability. At the congress of Gela in 424 the Syracusan Hermocrates urged the Sicilians to settle their own quarrels and keep Athens out; peace was made and the Athenian fleet went home (Thucydides 4.58\u201365)."]};
+ /* G183: "build war boats" for the river navies of China (Chu and Wu fought on the Yangtze: Zuo zhuan, Duke Zhao 17, 525 BCE). */
+ if(typeof WF_WORLD_NAVIES!=="undefined"&&WF_WORLD_NAVIES.includes(P)&&/\b(war ?boats?|warboats|fighting boats|battle boats|boats? (of|for) war|river fleet|war fleet)\b/.test(qq)&&/\b(build|make|construct|launch|more|new|need|want)\b/.test(qq))
+  return {orders:[{type:"build_ships"}],advice:["Read as building war boats for the fleet."+(P==="CHU"?" Chu fought Wu on the Yangtze with war boats; at Changan in 525 Chu took the Wu king's own boat, the Yuhuang (Zuo zhuan, Duke Zhao 17).":"")]};
+ /* G183: tattooed warriors (Yue: Shiji 41; Thracians: Herodotus 5.6)  */
+ if(/\b(tattoo|tattoos|tattooed|tattooing|paint|mark)\b[^.]*\b(warriors?|men|soldiers|fighters|levy|bodies|ourselves|our people)\b/.test(qq)&&!/\b(walls?|temples?|shields?)\b/.test(qq))
+  return {orders:[{type:"custom_action",title:"Tattoo the warriors",category:"military",scale:"small"}],advice:P==="YUE"?["Chinese writers describe the people of Yue as tattooed and short-haired (Shiji 41)."]:["ODR","SCY","THR"].includes(P)?["Herodotus says that among the Thracians tattooing marked noble birth (5.6)."]:[]};
  /* G182: the twelve peoples of Etruria met at the shrine of Voltumna (Livy 4.23, 4.61); Celts crossing the Alps (Livy 5.34-35; Polybius 2.17). */
  if(P==="ETR"&&/\b(unite|unify|gather|call|summon|convene|assemble|rally|lead)\b[^.]*\b(twelve|12|etruscan|league|cities|peoples|voltumna)\b/.test(qq)&&!/\b(attack|war|raid|conquer)\b/.test(qq))
   return {orders:[{type:"custom_action",title:"Call the twelve peoples to the shrine of Voltumna",category:"internal",scale:"medium"}],advice:["Read as a custom action at home. The twelve peoples of Etruria held councils at the shrine of Voltumna; in 434 they refused Veii and Falerii help against Rome (Livy 4.23\u201325), so a league meeting gives standing, not an army."+(C.VEI?" Veii is a separate power on this map.":"")]};
