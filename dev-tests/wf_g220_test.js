@@ -1,0 +1,40 @@
+// G220: rulers in chats speak like people (no "game persona", no "Relations stand at" after every line), small talk gets an answer, and in a shared chat only the nation spoken to replies.
+// Run: node dev-tests/wf_g220_test.js ../index.html "iPhone 13"
+const {chromium,devices}=require('playwright');const path=require('path');
+const file='file://'+path.resolve(__dirname,process.argv[2]||'../index.html'),dev=process.argv[3]||'iPhone 13';
+let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m,x||'')}};
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({...devices[dev]})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(file);await p.waitForTimeout(600);
+const start=(sc,id)=>p.evaluate(([sc,id])=>{wfAncientChooseScenario(sc);(gameState.settings??={}).useAI=false;wfAncientCreateCampaign(id)},[sc,id]);
+await p.evaluate(()=>{wfAncientChooseScenario('greece');(gameState.settings??={}).useAI=false;wfAncientCreateCampaign('ARG');gameState.ui.guideOff=true;enterGameplay()});await p.waitForTimeout(400);
+const open=ids=>p.evaluate(ids=>{gameState.ui.chatTarget=ids.length>1?wfGroupFor(ids):ids[0];openContextPanel('chats')},ids);
+const say=async t=>{const n=await p.evaluate(()=>document.querySelectorAll('.wf-bubble').length);await p.fill('#ancientChatText',t);await p.click('#ancientSendChat');await p.waitForFunction(()=>!WFAncientChatWaiting&&!document.querySelector('.wf-typing'));await p.waitForTimeout(120);
+ return p.evaluate(n=>[...document.querySelectorAll('.wf-bubble')].slice(n+1).map(x=>({who:x.querySelector('small').innerText,say:x.querySelector('p')?.innerText||'',figs:x.querySelector('.wf-figs')?.innerText||''})),n)};
+const all=[];const one=async(t,re,no)=>{const r=await say(t);all.push(...r);const x=r.at(-1);ok(x&&re.test(x.say)&&!(no&&no.test(x.say)),t+' -> '+(x?.say||'nothing').slice(0,90),JSON.stringify(r).slice(0,400));return r};
+await open(['COR','THE','ATH']);
+let r=await say('Hello everyone');all.push(...r);ok(r.length===3&&r.every(x=>/^(Greetings|Welcome)/.test(x.say)),'All three greet us',JSON.stringify(r));
+r=await say('Corinth, will you trade with me?');all.push(...r);ok(r.length===1&&/Corinth/.test(r[0].who),'Only the nation spoken to answers',JSON.stringify(r));
+ok(/agree/.test(r[0].say)&&!/\d/.test(r[0].say)&&/at 0 or more/.test(r[0].figs),'A proposal is answered in words, its figures below',JSON.stringify(r));
+r=await say('Let us all attack Sparta');all.push(...r);ok(r.length===3&&/allied with Sparta/.test(r[0].say)&&/already at war with Sparta/.test(r[2].say),'"Let us all attack Sparta" is put to each of them',JSON.stringify(r));
+await open(['SPA']);
+await one('hi',/What do you want|bold to write|Greetings|Welcome/);
+await one('do you like me',/^No\./);
+await one('what are you planning',/fighting: Athens/);
+await one('if you leave Athens alone I will give you 10 silver',/between the two of us/);
+await one('lol ok',/smile politely/);
+await one('who are you',/Archidamus/);
+await one('propose an alliance',/Not yet|too soon|not friends yet/);
+r=await one('you are weak',/strength to frighten us/,/\d/);ok(/behind our walls/.test(r[0].figs),'The levy figures are kept in small print');
+await say('propose trade');ok(await p.isVisible('#wfDraftGo'),'A draft below the fold has a button that leads to it');await p.click('#wfDraftGo');await p.waitForTimeout(700);
+ok(await p.evaluate(()=>{const a=document.querySelector('.wf-chat-draft')?.getBoundingClientRect(),c=document.getElementById('contextContent').getBoundingClientRect();return a&&a.top<c.bottom-80&&!document.querySelector('#wfDraftGo:not([hidden])')}),'It brings the draft into view');
+await open(['PER']);
+await one('give me money to fight Sparta',/give silver only as a gift/);
+await one('do you want to buy grain',/trade/i);
+await one('what do you think of Sparta',/no quarrel with Sparta/);
+await one('asdf qwer',/\w{4}/);
+ok(all.length>18&&!all.some(x=>/game persona|Relations stand at|draft below|orders drafted|remains guarded/.test(x.say+x.figs)),'No game jargon in any answer',JSON.stringify(all.find(x=>/game persona|Relations stand at|draft below|orders drafted|remains guarded/.test(x.say+x.figs))));
+ok(await p.evaluate(()=>Object.values(gameState.chats).flat().some(m=>/Relations stand at/.test(m.text))),'The stored answers keep their figures');
+await p.evaluate(()=>openContextPanel('chats','list'));ok(!/game persona|Relations stand at/.test(await p.innerText('#contextContent')),'The list of chats shows the same words');
+/* other lands and an enemy: no jargon, no empty answers, grammar holds */
+const w=await p.evaluate(async()=>{const bad=[];for(const [me,to] of [['ATH','SPA'],['ROM','VEI'],['QIN','RON'],['CHU','YUE'],['MAY','OLM'],['CEL','LIG'],['KUS','PER']]){wfAncientChooseScenario('greece');wfAncientCreateCampaign(me);if(!gameState.nations[to])continue;for(const t of ['hello','tell me about your king','trade with us','make peace','you are weak','blah blah','sorry','what do you want','ally with us','goodbye']){const pl=await wfAncientMakePlan(t,'chat:'+to),m={speaker:to,text:wfAncientChatReply(to,pl)},x=wfChatSpeak(m);if(!x.say||x.say.length<4||/game persona|Relations stand|undefined|NaN|draft below|^[a-z]/.test(x.say+x.figs))bad.push(me+'>'+to+' '+t+': '+x.say)}}return bad});ok(!w.length,'Seven other pairs of lands speak the same way',w.slice(0,4).join(' | '));
+ok(!errs.length,'No page errors',errs.join(' | '));
+console.log(pass+' passed, '+fail+' failed');await b.close();process.exit(fail?1:0)})();
