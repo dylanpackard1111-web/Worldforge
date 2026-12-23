@@ -15,7 +15,7 @@ const tr=s['trade horses for wine'];
 ok(/one agreement for all goods/.test(tr.q)&&tr.choices.length>=1&&tr.choices.every(c=>/^Propose trade with /.test(c)),'goods with no partner ask which land',JSON.stringify(tr));
 ok(s['sell grain to the Greeks'].orders==='sell_grain','"sell grain" still sells to traders');
 const m=await plan('MAC',['make the Lyncestians submit']);
-ok(/the Lyncestians are already part of Macedon/.test(m['make the Lyncestians submit'].adv),'the Lyncestians are part of Macedon',JSON.stringify(m['make the Lyncestians submit']));
+ok(/the Lyncestians are already part of Macedon/.test(m['make the Lyncestians submit'].adv)||/counted as part of Macedon/.test(m['make the Lyncestians submit'].q)/* G158: upland kingdoms get a fuller answer */,'the Lyncestians are part of Macedon',JSON.stringify(m['make the Lyncestians submit']));
 const c=await plan('CAR',['attack the Greek cities']);
 ok(/led on this game's map by Syracuse/.test(c['attack the Greek cities'].q),'for Carthage, the Greek cities are led by Syracuse');
 ok(!errs.length,'no page errors',errs.join(' | '));
