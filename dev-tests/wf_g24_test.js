@@ -14,7 +14,7 @@ ok(r[0].startsWith('LAG|')&&r[1].startsWith('ERI|')&&r[2].startsWith('KIS|'),'th
 ok(r[0]==='LAG|Asks a question · now','an open question shows as the topic, dated now',r[0]);
 ok(r[1]==='ERI|Gifts · 3 mo ago','gifts three months ago',r[1]);
 ok(r[2]==='KIS|Trade offer · 1 yr ago','a trade offer over a year ago',r[2]);
-ok(r.slice(3,-1).every(x=>/\|$/.test(x))&&r.at(-1)==='group|'&&r.length>=8,'cities you have not talked to show no topic, in the usual order',JSON.stringify(r));
+ok(r.length===3,'cities you have not talked to are not in the list',JSON.stringify(r));
 r=await p.evaluate(()=>{gameState.chats.LAG[0].asked='Fight on';return wfAncientChatTopic('LAG')});
 ok(r==='Peace feelers','once answered, the question becomes its subject',r);
 ok(!errs.length,'no page errors',errs.join(' | '));
