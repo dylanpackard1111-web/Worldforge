@@ -3,3 +3,4 @@ person.webp: detail of "Abraham's Parting from the Family of Lot" (c. 1655-65) b
 age-greece.webp: detail of "The Death of Socrates" (1787) by Jacques Louis David. The Metropolitan Museum of Art, object 436105. Public domain (CC0).
 age-sumer.webp: "Standing male worshiper", Sumerian, c. 2900-2600 BCE. The Metropolitan Museum of Art, object 323735. Public domain (CC0).
 age-alexander.webp: detail of "Alexander the Great" (19th century) by Viktor Brodzki, a modern bust, not a portrait from life. The Metropolitan Museum of Art, object 188488. Public domain (CC0). Colours warmed.
+age-caesar.webp: The Triumph of Marius, Giovanni Battista Tiepolo, 1729 (it shows Marius, the husband of Caesar's aunt, in 104 BCE). Object 437788, https://www.metmuseum.org/art/collection/search/437788
