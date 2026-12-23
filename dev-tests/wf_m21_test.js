@@ -6,8 +6,8 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fai
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({...devices[dev],deviceScaleFactor:1})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto(file);await p.waitForTimeout(500);
 /* M20 */
-const ng=await p.evaluate(()=>{const c=getComputedStyle($('newGame'));return {bg:c.backgroundColor,color:c.color}});
-ok(ng.bg==='rgb(184, 138, 67)'&&ng.color==='rgb(20, 32, 42)','New Game is a gold button with dark text',JSON.stringify(ng));
+const ng=await p.evaluate(()=>{const c=getComputedStyle($('newGame'));return {bg:c.backgroundImage,color:c.color}});
+ok(/rgb\(219, 162, 72\)/.test(ng.bg)&&ng.color==='rgb(42, 22, 4)','New Game is a gold button with dark text',JSON.stringify(ng));
 await p.evaluate(()=>{localStorage.clear();gameState.settings={difficulty:'standard'};wfAncientCreateCampaign('LAG');enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents()});await p.waitForTimeout(300);
 let k=await p.evaluate(()=>{const h=document.querySelector('#gameScreen .map-hint'),r=h.getBoundingClientRect();return {t:h.textContent,vis:getComputedStyle(h).opacity,w:r.width}});
 ok(/Map key/.test(k.t)&&k.vis==='1'&&k.w<140,'map shows a small "Map key" pill',JSON.stringify(k));
