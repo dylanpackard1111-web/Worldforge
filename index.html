@@ -1820,7 +1820,10 @@ function wfAncientApplyOrder(s,actorId,o,record,reserved){
     record(t.name+" refuses "+n.name+"'s peace proposal ("+wfAncientTermsText(s,terms)+"). "+(ct?"It answers with its own terms: "+wfAncientTermsText(s,ct)+". Answer in Chats within 3 months.":actorId===s.playerNation?"It would not make peace now on any terms you could offer. The war goes on.":"The war goes on."),t.id,null,"peace-refused",[actorId,t.id],{headline:wfShort(t.id)+(ct?" refuses "+me+"'s terms and names its own":" refuses "+me+"'s peace terms"),why:ev.why.length?ev.why.map(x=>"Its council weighed that "+x+"."):["Its council saw no reason to accept."]});
     if(ct){w.lastOffer[t.id]=s.date.turn;s.treaties.push({id:"PC-"+s.date.turn+"-"+s.treaties.length+"-"+t.id,type:"peace",parties:[t.id,actorId],proposedBy:t.id,proposedTo:actorId,terms:ct,warId:w.id,createdTurn:s.date.turn,expiresTurn:s.date.turn+3,status:"proposed",counter:true})}}}}
  else if(o.type==="march_levy"){const dest=wfHome(t.id);if(a.status==="besieging"&&a.provinceId!==dest){a.siegeMonths=0}a.destination=a.provinceId===dest?null:dest;if(a.destination)a.status=a.status==="besieging"?"marching":a.status==="home"?"marching":a.status;const steps=(wfAncientPath(s,a.provinceId,dest)||[]).length-1;record(n.name+" orders its levy to march on "+s.provinces[dest].name+" ("+steps+" month"+(steps===1?"":"s")+" away). While away the men eat campaign rations and cannot work the fields.",actorId,a.provinceId,"march",[actorId,t.id],{headline:me+"'s levy marches on "+wfShort(t.id)})}
- else if(o.type==="recall_levy"){a.destination=a.provinceId===a.homeId?null:a.homeId;a.status=a.provinceId===a.homeId?"home":"returning";a.siegeMonths=0;a.assault=false;record(n.name+" calls its levy home.",actorId,a.provinceId,"march",[actorId],{headline:me+" recalls its levy"})}
+ else if(o.type==="recall_levy"){const was=a.status==="besieging"?wfCityOf(a.provinceId):null;a.destination=a.provinceId===a.homeId?null:a.homeId;a.status=a.provinceId===a.homeId?"home":"returning";a.siegeMonths=0;a.assault=false;
+  /* G164: lifting a siege is news for the besieged land (the Peloponnesians left Attica in 431 when their supplies ran low: Thucydides 2.23). */
+  if(was&&was!==actorId&&s.nations[was])record(n.name+" lifts the siege of "+s.provinces[wfHome(was)].name+" and calls its levy home."+(was==="ATH"&&["SPA","COR","THE"].includes(actorId)&&typeof WFScenarioKey!=="undefined"&&WFScenarioKey==="greece"?" The Peloponnesians stayed in Attica while their supplies lasted, then went home through Boeotia (Thucydides 2.23).":""),actorId,a.provinceId,"march",[actorId,was],{headline:me+" lifts the siege of "+wfShort(was)});
+  else record(n.name+" calls its levy home.",actorId,a.provinceId,"march",[actorId],{headline:me+" recalls its levy"})}
  else if(o.type==="assault_city"){a.assault=true;record(n.name+" orders an assault on the walls of "+s.provinces[wfHome(t.id)].name+".",actorId,wfHome(t.id),"march",[actorId,t.id],{headline:me+" prepares to storm "+wfShort(t.id)})}
  else if(o.type==="sally_out"){a.sally=t.id;record(n.name+"'s levy prepares to sally out against "+t.name+"'s besiegers.",actorId,home,"march",[actorId,t.id],{headline:me+" sallies out"})}
  else if(o.type==="custom_action")wfAncientCustomApply(s,actorId,o,record);
@@ -2209,7 +2212,9 @@ function wfAncientMonthlyEconomy(s,id,record,o={}){
  /* Milestone 4: lean rations. When the stores will not last until the harvest, the city eats 20% less and pauses temple offerings
     (automatic unless the ruler has set rations to full or lean). Full rations return when the stores again cover the months to the harvest. */
  {const toH=Math.max(0.25,wfAncientMonthsToHarvest(s.date.month,id)-wk*0.25),full=wfAncientConsumption(e)+(e.temples||0)*wfR.templeUpkeepGrain,mode=e.rationMode||"auto",was=e.rations||"full";
-  const want=mode==="lean"?"lean":mode==="full"?"full":was==="lean"?(e.grain>=full*toH*1.05?"full":"lean"):(e.grain<full*toH?"lean":"full");
+  /* G164: a player's sea city that buys grain by sea every month (Athens with its fleet and Long Walls) does not need lean rations while it can pay for the shortfall. AI cities keep the old rule (the G51 war-length balance depends on it). */
+  const FL=typeof WF_ANCIENT_FLEET!=="undefined"?WF_ANCIENT_FLEET:null,seaFed=!!(FL&&id===s.playerNation&&(WF_ANCIENT.longWalls||[]).includes(id)&&(Number(e.ships)||0)>=FL.minRaid&&(!e.blockaded||wfAncientFedBySea(s,id))&&e.silver*FL.seaGrain>=Math.max(0,full*toH-e.grain));
+  const want=mode==="lean"?"lean":mode==="full"?"full":seaFed?"full":was==="lean"?(e.grain>=full*toH*1.05?"full":"lean"):(e.grain<full*toH?"lean":"full");
   e.rations=want;if(want!==was&&(id===s.playerNation||want==="lean"))record(want==="lean"?(mode==="lean"?n.name+" goes onto lean rations by the ruler's order.":"The stores of "+n.name+" ("+wfFmt(e.grain)+" grain) will not last the "+wfFmt(toH,toH%1?2:0)+" month"+(toH===1?"":"s")+" to the harvest at full rations ("+wfFmt(full*toH)+" needed). The stewards put the city on lean rations: people eat "+Math.round(wfR.leanRationCut*100)+"% less, temple offerings pause, and stability slips by "+wfR.leanStability+" a month."):n.name+" returns to full rations: the stores cover the months to the harvest again.",id,home,"economy",null,{headline:want==="lean"?me+" goes on lean rations":me+" returns to full rations"})}
  const offerings=(e.rations==="lean"?0:(e.temples||0)*wfR.templeUpkeepGrain)*f,offerSilver=(e.rations==="lean"?0:(e.temples||0)*wfR.templeUpkeepSilver)*f;
  if(offerings>0){if(e.grain>=offerings+wfAncientConsumption(e)*f&&e.silver>=offerSilver){e.grain-=offerings;e.silver-=offerSilver}else{n.stats.stability=clamp(n.stats.stability-1*f,0,100);if(wk===0)record(n.name+" cannot afford its temple offerings "+word+"; the priests complain and stability falls by "+wfFmt(f,f<1?2:0)+".",id,home,"politics",null,{headline:me+" skimps on temple offerings"})}}
@@ -4568,7 +4573,7 @@ function wfAncientPlaybackEvents(events,P){
   /* only field work to tell: one line for all of it (with other news, field work keeps its place at the end, G79) */
   if(!busy.length&&hl.length>1&&hl.every(quiet)){const who=hl.map(x=>x.h.replace(/ organi[sz]es? field work$/,""));hl=[{h:"A quiet month: "+who.slice(0,-1).join(", ")+" and "+who.at(-1)+" organise field work",n:hl.reduce((a,x)=>a+x.n,0)}]}
   const top=hl.slice(0,4);shown.push({date:{...elsewhere[0].date},type:"summary",text:top.map(x=>x.h).join(". ")+".",headlines:top.map(x=>x.h),more:Math.max(0,elsewhere.length-top.reduce((a,x)=>a+x.n,0)),pins:wfAncientNewsPins(elsewhere),nationId:null,provinceId:null,actors:[]})}
- if(report)shown.push(report);return wfAncientGroupRepeats(wfAncientMergeGifts(shown));
+ if(report)shown.push(report);return wfAncientGroupRepeats(wfAncientMergeSiegeLifts(wfAncientMergeGifts(shown)));
 }
 /* G129: "Syracuse ships grain to Sparta. Syracuse ships grain to Corinth." becomes "Syracuse ships grain to Sparta and Corinth", and
    "Sparta sends gifts to Corinth. Corinth sends gifts to Sparta." becomes "Sparta and Corinth exchange gifts". Returns [{h,n}] (n = headlines merged). */
@@ -4585,6 +4590,15 @@ function wfAncientMergeHeadlines(list){const re=/^(.+?) ((?:ships?|sends?|propos
    Wars, battles, sieges, demands and anything that needs an answer are never grouped. */
 const WF_ANCIENT_NO_GROUP=["war","peace","surrender","battle","assault","siege","demand","call","revolt","shortage","summary","report","brief","review","before","ambition","reign","custom","rejected-order"];
 /* G97: with many neighbours, envoys with gifts from several lands in one month make one card instead of a card each. */
+/* G164: "Sparta, Corinth and Thebes lift the siege of Athens" on one card instead of three. */
+function wfAncientMergeSiegeLifts(list){if(!Array.isArray(list))return list;const by={};
+ for(const e of list){const m=e&&e.type==="march"&&String(e.headline||"").match(/^(.*) lifts the siege of (.+)$/);if(m){(by[m[2]]=by[m[2]]||[]).push(e)}}
+ const drop=new Set(),swap=new Map();
+ for(const [city,evs] of Object.entries(by)){if(evs.length<2)continue;const ids=evs.map(e=>e.nationId),names=ids.map(x=>typeof wfTheShort==="function"?wfTheShort(x):wfShort(x)),lst=names.slice(0,-1).join(", ")+" and "+names.at(-1);
+  const note=(String(evs[0].text).match(/ The Peloponnesians .*$/)||[""])[0],prov=(String(evs[0].text).match(/lifts the siege of (.*?) and calls/)||[])[1]||city;
+  swap.set(evs[0],{...evs[0],actors:[...new Set(evs.flatMap(e=>e.actors||[]))],headline:wfAncientCap(lst)+" lift the siege of "+city,text:wfAncientCap(lst)+" lift the siege of "+prov+" and call their levies home."+note});
+  for(const e of evs.slice(1))drop.add(e)}
+ return drop.size?list.filter(e=>!drop.has(e)).map(e=>swap.get(e)||e):list}
 function wfAncientMergeGifts(list,s=gameState){const P=s?.playerNation,nm=s?.nations?.[P]?.name;if(!P||!nm||!Array.isArray(list))return list;
  const re=/^(.*?) sends? envoys with gifts to (.*?) \(1 silver\)\. Relations improve by (\d+) points\.$/,by={};
  for(const e of list)if(e&&e.type==="diplomacy"&&e.nationId&&e.nationId!==P&&(e.actors||[]).includes(P)&&String(e.text||"").match(re)?.[2]===nm){const k=(e.date?.year??"")+"/"+(e.date?.month??"");const b=by[k]=by[k]||{};if(!b[e.nationId])b[e.nationId]=e}
