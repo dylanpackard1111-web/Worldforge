@@ -10,7 +10,7 @@ const is=async(t,title,re=/./)=>{const g=await ask(t);ok(g.adv&&g.n===0&&g.q===t
 await start('greece','ATH');
 await is('who should I attack first',/^Who could we attack/,/Corinth \(at war with you\): .*%.*Thebes/);
 await is('how do i win',/^How to win$/,/ambitions/);
-await is('am i winning',/^How to win the war/,/war score/);
+await is('am i winning',/^Are we winning/,/war score/); /* G221: the state of the war first */
 await is('im losing what do i do',/^How to win the war/);
 await is('what do i do',/^Strategic advice/);
 await is('how do i get more money',/^More silver/,/trade agreement/);

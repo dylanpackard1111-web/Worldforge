@@ -18,7 +18,7 @@ let pass=0,fail=0;const ok=(c,m,d='')=>{if(c){pass++;console.log('PASS',m,d)}els
    return {n:pins.length,vis:vis.length,cover:vis.some(v=>labels.some(l=>hit(v,l))),self:vis.some((v,i)=>vis.some((w,j)=>i<j&&hit(v,w))),copy:$('eventCopy').textContent}});
   ok(r.pins.length>=1&&r.pins.length<=5&&m.n===r.pins.length,`seed ${seed}: "Elsewhere in Sumer" tags up to 5 cities on the map`,`${m.n} tags, ${m.vis} shown`);
   ok(m.vis>=1&&!m.cover&&!m.self,`seed ${seed}: no tag covers a city name or another tag`);
-  ok(/tagged on the map/.test(m.copy)&&/As a list/.test(m.copy),`seed ${seed}: the card says the news is on the map and keeps the list folded`);
+  ok(/tagged on the map/.test(m.copy)&&/tagged on the map\.\s*(?!\s|Read everything)\S/.test(m.copy)&&!/As a list/.test(m.copy),`seed ${seed}: the card says the news is on the map and shows the list (G222)`);
   ok(await ev(()=>{wfAncientDismissEvents();return document.querySelectorAll('#worldMap .wf-news-pin').length===0}),`seed ${seed}: the tags go when playback closes`);
  }
  ok(tested>=2,'at least two seeds produced news elsewhere',String(tested));

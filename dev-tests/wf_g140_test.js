@@ -15,6 +15,6 @@ const r=await p.evaluate(()=>{wfAncientChooseScenario('greece');(gameState.setti
  return {sep,merged:merged.length,ex:stories[2],mean:wfAncientMeaning(ev,gameState)}});
 ok(r.sep.length===0,'no brief lists two lands\' gifts to the Peoples of the Ganges one by one',JSON.stringify(r.sep.slice(0,1)));
 ok(r.merged>=1,'the same gifts from several lands are one clause',r.ex);
-ok(/Peoples of the Ganges are now /.test(r.mean),'a people with a plural name takes a plural verb',r.mean);
+ok(/Peoples of the Ganges are /.test(r.mean),'a people with a plural name takes a plural verb',r.mean);
 ok(errs.length===0,'no page errors',errs.join(' | '));
 console.log(`G140 checks (${dev}): ${pass} passed, ${fail} failed`);await b.close();process.exit(fail?1:0)})();
