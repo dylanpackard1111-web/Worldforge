@@ -1,0 +1,44 @@
+// G198: casual words are read as the order they mean, and asking another land to fight is never read as attacking it (or as our own march).
+// Run: node dev-tests/wf_g198_test.js ../index.html "iPhone 13"
+const {chromium,devices}=require('playwright');const path=require('path');
+const file='file://'+path.resolve(__dirname,process.argv[2]||'../index.html'),dev=process.argv[3]||'iPhone 13';
+let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m,x||'')}};
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({...devices[dev]})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(file);await p.waitForTimeout(600);
+const start=(sc,id)=>p.evaluate(([sc,id])=>{wfAncientChooseScenario(sc);(gameState.settings??={}).useAI=false;wfAncientCreateCampaign(id)},[sc,id]);
+const plan=t=>p.evaluate(async t=>{const q=await wfAncientMakePlan(t,'actions');return {o:q.orders.map(o=>o.type+(o.targetNation?':'+o.targetNation:'')+(o.ally?'<'+o.ally:'')).join(' '),q:q.question||'',a:(q.advice||[]).join(' '),c:(q.choices||[]).length,said:q.text}},t);
+const is=async(t,w,q)=>{const g=await plan(t);ok(g.o===w&&(!q||q.test(g.q+' '+g.a))&&g.said===t,t+' -> '+(w||'no order')+(q?', explained':''),JSON.stringify(g).slice(0,400))};
+await start('greece','ATH');
+await is('Ask Corcyra to join our war against Sparta','call_to_arms:SPA<CRC');
+await is('Call Corcyra to war against Sparta','call_to_arms:SPA<CRC');
+await is('Tell all our allies to attack Sparta','call_to_arms:SPA<CRC');
+await is('Ask Macedon to attack Sparta','improve_relations:MAC',/only an ally can be called/);
+await is('Ask Macedon and Persia to join our war against Sparta','improve_relations:MAC improve_relations:PER',/only an ally/);
+await is('Ask Macedon to attack Persia','',/not at war with Persia/);
+await is('Give Argos 5 silver to attack Sparta','give_gift:ARG',/does not send Argos to war/);
+await is('Send an assassin to Sparta','',/Assassination is not an order/);
+await is('Kill the king of Sparta','',/Assassination is not an order/);
+await is('Build a wall around the city and train soldiers','fortify_city custom_action');
+await is('Attack Corinth by sea and land','sea_raid:COR march_levy:COR');
+await is('Send the fleet to Corinth and the army to Thebes','sea_raid:COR march_levy:THE');
+await is('Move the army home','recall_levy');
+await is('Make my army bigger','raise_levy');
+await is('Make a navy','build_ships');
+await is('End the war with everyone','make_peace:SPA make_peace:COR make_peace:THE');
+await is('Make a deal with Thebes to leave the war','make_peace:THE');
+await is('Start a revolution in Sparta','custom_action:SPA');
+await is("Block Corinth's trade",'sea_raid:COR');
+await is('Close the port to Corinth','',/no trade agreement/);
+await is('Get more silver','',/bring in more silver/);
+await is('Make everyone happy','',/raise stability/);
+await is("I'm running out of food",'',/stores already reach the harvest/);
+await is('Tax the rich','',/no tax rate/);
+await is('Get rid of the plague','',/No order ends a sickness/);
+await is('Raise the levy, make a navy, and ask Corcyra to attack Sparta','raise_levy build_ships call_to_arms:SPA<CRC');
+/* the plain orders these rules sit next to are unchanged */
+await is('March on Corinth','march_levy:COR');await is('Raise the levy','raise_levy');await is('Declare war on Macedon','declare_war:MAC');await is('Fortify the city','fortify_city');await is('Make peace with Sparta','make_peace:SPA');
+await start('sumer','LAG');
+await is('Move the army home','recall_levy');await is('Ask Ur to attack Umma','',/not at war with Umma/);
+await start('greece','QIN');
+await is('Make my army bigger','raise_levy');await is('Build a wall around the city','fortify_city');
+ok(errs.length===0,'no page errors',errs.join('; '));
+console.log(`G198 checks (${dev}): ${pass} passed, ${fail} failed`);await b.close();process.exit(fail?1:0)})();
