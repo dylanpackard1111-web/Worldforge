@@ -1,0 +1,34 @@
+// G227: matters at home: every few months a card asks the player to choose between two orders, or let it be. Rules decide cost and effect.
+// Run: node dev-tests/wf_g227_test.js ../index.html "iPhone 13"
+const {chromium,devices}=require('playwright');const path=require('path');
+const file='file://'+path.resolve(__dirname,process.argv[2]||'../index.html'),dev=process.argv[3]||'iPhone 13';
+let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m,x||'')}};
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({...devices[dev]})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(file);await p.waitForTimeout(600);
+const start=(id,sc='greece')=>p.evaluate(([id,sc])=>{wfAncientChooseScenario(sc);(gameState.settings??={}).useAI=false;wfAncientCreateCampaign(id);gameState.settings.stewards=false;gameState.ui.guideOff=true;enterGameplay()},[id,sc]);
+const run=n=>p.evaluate(n=>{const o=[];for(let i=0;i<n;i++){wfAncientDismissEvents();wfAncientAdvance({force:true,fresh:true});const e=gameState.ui.eventPlayback?.events?.find(e=>e.type==='matter');if(e)o.push(e)}return o},n);
+await start('ROM');let m=await run(24);const heads=m.map(e=>e.headline);
+ok(m.length>=5&&m.length<=12,'Rome gets a matter to decide every few months',m.length);
+ok(new Set(heads).size===heads.length,'None repeats within two years',heads.join(' | '));
+ok(m.every(e=>e.opts.length>=1&&!/undefined|null|\{N\}|the the/i.test(JSON.stringify(e.opts)+e.text+e.headline)),'Every card has answers and clean words');
+await start('ROM');ok(await p.evaluate(()=>gameState.matters===undefined),'A new campaign forgets the matters of the old one');
+const again=(await run(24)).map(e=>e.headline);ok(JSON.stringify(again)===JSON.stringify(heads),'The same game brings the same matters');
+let bad=await p.evaluate(()=>{const o=[];for(const id of ['JOM','MAS','CHU','KUS','MAY','PER','ATH','PLN','CAR']){wfAncientChooseScenario('greece');wfAncientCreateCampaign(id);for(const m of WF_MATTERS){const [k]=m[1].split('+');if(!wfMatterFits(id,k))continue;const N=wfAncientNeighbourIds(gameState,id);const n=[...N].find(x=>gameState.nations[x]&&!wfAtWar(gameState,x,id));for(const a of [m[5],m[6]]){const e=wfAncientCheckOrder(gameState,id,{...wfMatterOrder(a,n),nationId:id},wfAncientNewReserved());if(e)o.push(id+' '+m[0]+': '+e)}}}return o});
+ok(bad.length===0,'Every answer is an order the rules accept at the start',bad.slice(0,6).join(' | '));
+const fit=await p.evaluate(()=>{wfAncientChooseScenario('greece');const f=id=>WF_MATTERS.filter(m=>wfMatterFits(id,m[1].split('+')[0])).map(m=>m[0]);return {J:f('JOM'),M:f('MAS'),R:f('ROM')}});
+ok(fit.J.includes('hunting')&&!fit.J.includes('mice')&&fit.M.includes('well')&&!fit.M.includes('boundary')&&fit.R.includes('boundary')&&!fit.R.includes('well'),'Hunters, herders and farmers get their own',JSON.stringify(fit));
+await start('ROM');const k=await p.evaluate(()=>{for(let i=0;i<8;i++){wfAncientDismissEvents();wfAncientAdvance({force:true,fresh:true});const pb=gameState.ui.eventPlayback,k=pb?.events.findIndex(e=>e.type==='matter');if(k>=0){wfAncientStopAuto();wfAncientShowEvent(k);return k}}return -1});await p.waitForTimeout(700);
+let t=await p.innerText('#eventSequence');ok(k>=0&&/A MATTER FOR YOU/i.test(t)&&/Costs /.test(t)&&/Let it be/.test(t)&&/game event, not a recorded one/.test(t),'The card shows the answers, their price and that it is a game event',t.slice(0,300));
+ok(await p.evaluate(()=>{const b=[...document.querySelectorAll('[data-matter]')];return b.length===3&&b.every(x=>x.offsetHeight>=44)&&$('eventSequence').scrollWidth<=innerWidth}),'Three easy buttons that fit the phone');
+ok(await p.evaluate(()=>wfAncientNeedsMe(gameState.ui.eventPlayback.events[gameState.ui.eventPlayback.index])),'Auto-play waits for the answer');
+const before=await p.evaluate(()=>JSON.stringify([gameState.nations.ROM.stats,gameState.nations.ROM.economy]));
+await p.click('[data-matter="0"]');await p.waitForTimeout(300);
+let r=await p.evaluate(()=>({n:gameState.pendingOrders.length,t:$('eventCopy').innerText,b:document.querySelectorAll('[data-matter]').length,s:JSON.stringify([gameState.nations.ROM.stats,gameState.nations.ROM.economy])}));
+ok(r.n===1&&!r.b&&/when time moves on/.test(r.t)&&r.s===before,'An answer becomes one order, and nothing changes until time moves',JSON.stringify(r).slice(0,300));
+r=await p.evaluate(()=>{const t=gameState.pendingOrders[0].title;wfAncientDismissEvents();wfAncientAdvance({force:true,fresh:true});return {t,done:!t||(gameState.customLog||[]).some(x=>x.title===t)||gameState.chronicle.some(e=>String(e.text).includes(t)),p:gameState.pendingOrders.length}});ok(r.done&&!r.p,'The order is carried out',JSON.stringify(r));
+const k2=await p.evaluate(()=>{for(let i=0;i<8;i++){wfAncientDismissEvents();wfAncientAdvance({force:true,fresh:true});const pb=gameState.ui.eventPlayback,k=pb?.events.findIndex(e=>e.type==='matter');if(k>=0){wfAncientStopAuto();wfAncientShowEvent(k);return k}}return -1});await p.waitForTimeout(400);await p.evaluate(()=>document.querySelector('[data-matter="-1"]').click());
+r=await p.evaluate(()=>({n:gameState.pendingOrders.length,t:$('eventCopy').innerText}));ok(k2>=0&&r.n===0&&/left alone/.test(r.t),'"Let it be" costs nothing',JSON.stringify(r));
+r=await p.evaluate(()=>{const e=gameState.nations.ROM.economy,b=e.blockaded;e.blockaded=true;gameState.date.turn+=6;const x=wfMatterNext(gameState);e.blockaded=b;const y=wfMatterNext(gameState);gameState.date.turn-=6;return [x===null,!!y]});ok(r[0]&&r[1],'None comes while the land is under siege',JSON.stringify(r));
+await start('LAG','sumer');m=await run(18);ok(m.length>=2,'Sumer gets them too',m.length);
+r=await p.evaluate(()=>{const s=JSON.parse(JSON.stringify(gameState));return !!s.matters?.used?.length});ok(r,'The list is kept in the save');
+ok(!errs.length,'No page errors',errs.join(' | '));
+console.log(pass+' passed, '+fail+' failed');await b.close();process.exit(fail?1:0)})();
