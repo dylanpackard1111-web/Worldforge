@@ -3843,6 +3843,12 @@ function wfWorldPhrases(q,F,C,sh,t){const P=F.player?.id;if(!P||typeof WFScenari
  /* G155: torcs, brooches and gold work for the chiefs (the La Tène style of the Celts begins in the 5th century BCE). */
  if(/\b(make|forge|cast|craft|produce|give|present|commission)\b[^.]*\b(torcs?|brooch(es)?|fibulae?|jewell?ery|necklaces?|armlets?|arm-rings?|bracelets?|gold ornaments?|gold work)\b/.test(qq)&&!/\b(swords?|spears?|weapons?)\b/.test(qq))
   return {orders:[{type:"custom_action",title:"Fine metalwork for the chiefs and warriors",category:"internal",scale:"small"}],advice:["CEL","ARM","BRI","IRE","CTB"].includes(P)?["Gold neck-rings (torcs) and brooches were marks of rank among the Celtic peoples; the La Tène art style begins in the 5th century BCE."]:[]};
+ /* G165: "cut down their olive trees" at war was read as clearing forest for farmland: cutting or burning a named enemy's trees, vines
+    or crops is a raid on its fields (the Peloponnesians ravaged Attica's land in 431: Thucydides 2.19-20). */
+ {const tgt=tGiven&&C[tGiven]&&tGiven!==P?tGiven:(/\b(their|enemy|enemy's|foe's)\b/.test(qq)&&F.mainFoe&&C[F.mainFoe]?.atWar?F.mainFoe:null);
+  if(tgt&&!/\b(sail|sails|sailing|fleet|ships?|navy|triremes?|by sea|coast|coasts)\b/.test(qq)&&/\b(cut down|cut|burn|fell|uproot|chop down|destroy|ravage|hack down|trample)\b/.test(qq)&&/\b(olive trees?|olives?|olive groves?|vines?|vineyards?|orchards?|groves?|fruit trees?|trees|crops|harvest|grain fields?|farms?)\b/.test(qq)){
+   if(C[tgt].atWar)return {orders:[{type:"raid_fields",targetNation:tgt}],advice:tgt==="ATH"&&["SPA","COR","THE"].includes(P)?["The Peloponnesians ravaged the land of Attica around Acharnae in 431 (Thucydides 2.19\u201320)."]:[]};
+   return {question:"You are not at war with "+wfWorldTheName(tgt)+". Laying waste "+(wfWorldPlural(tgt)?"their":"its")+" fields means war. What should we do?",choices:[{label:"Declare war on "+sh(tgt),text:"Declare war on "+sh(tgt)},{label:"Warn "+sh(tgt),text:"Warn "+sh(tgt)+" to keep away"}]}}}
  /* G163: "hold a spring hunt": a great hunt doubles as a drill of the levy. The Zhou courts held the four seasonal hunts between the farm seasons (Zuo zhuan, Duke Yin 5). */
  if(/\b(hold|organi[sz]e|lead|go on|have|order|stage)\b[^.]*\b(great |royal |spring |summer |autumn |winter |seasonal )?(hunts?|hunting)\b/.test(qq)&&!/\b(hunt down|hunt for|bandits?|rebels?|enemy|their)\b/.test(qq)&&!tGiven){const zhou=wfWorldMacro(P)==="eastasia";
   return {orders:[{type:"custom_action",title:"A great hunt and drill of the levy",category:"military",scale:"small"}],advice:zhou?["The Zhou courts held a hunt in each of the four seasons as a drill for war, in the intervals of farm work (Zuo zhuan, Duke Yin 5)."]:[]}}
@@ -5474,7 +5480,10 @@ function wfWorldRulerOf(text){const G=gameState,P=G.playerNation;if(!G.nations||
  for(const [id,n] of Object.entries(G.nations)){if(id===P)continue;const l=String(n.government?.leader||"");if(!l||/^no single ruler|not securely identified|not recorded|unknown/i.test(l))continue;
   const full=l.replace(/\s*\(.*$/,"").trim(),base=full.replace(/\s+(I|II|III|IV|V|VI|VII|VIII)$/,"");if(base.length<4)continue;
   const m=String(text).match(new RegExp("\\b"+esc(base)+"(\\s+(I|II|III|IV|V|VI|VII|VIII))?\\b","i"));if(m)return {id,base,full,match:m[0]}}return null}
-function wfWorldRulerText(text){const r=wfWorldRulerOf(text);let t=r?String(text).replace(r.match+"'s",wfShort(r.id)+"'s").replace(r.match,wfShort(r.id)):String(text);
+function wfWorldRulerText(text){const r=wfWorldRulerOf(text);let t0=String(text);
+ /* G165: "the Great King", "the Persian king", "ask the King for gold": to Greeks "the King" was the king of Persia. */
+ if(typeof WFScenarioKey!=="undefined"&&WFScenarioKey==="greece"&&gameState.playerNation!=="PER"&&gameState.nations?.PER){t0=t0.replace(/\b(the great king|the king of kings|the persian king|the king of persia)\b/gi,"the court of Persia");if(!wfWorldRulerOf(t0))t0=t0.replace(/\bthe king\b(?=[^.]*\bfor (gold|silver|money|darics|help|ships|a fleet)\b)/i,"the court of Persia")}
+ text=t0;let t=r?String(text).replace(r.match+"'s",wfShort(r.id)+"'s").replace(r.match,wfShort(r.id)):String(text);
  /* G159: "Sitalces leads the army to Macedon" (the player's own ruler) / "lead the army to Macedon" = send the army there. */
  const G=gameState,own=String(G.nations?.[G.playerNation]?.government?.leader||"").replace(/\s*\(.*$/,"").replace(/\s+(I|II|III|IV|V|VI|VII|VIII)$/,"").trim();
  const who="(i|we|the king|our king|the queen|our queen"+(own.length>3&&!/^no single|not securely/i.test(own)?"|"+own.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"):"")+")";
