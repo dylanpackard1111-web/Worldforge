@@ -30,7 +30,7 @@ const ok=(c,m,detail='')=>{results.push([!!c,m,detail]);if(c){pass++;console.log
  ok(await p.locator('#setupCountryList button').count()===9,'9 city-states listed');
  const sz=await ev(()=>document.querySelector('#setupMap .city-core').getBoundingClientRect().width);ok(sz>=10&&sz<=20,'setup map markers tappable size',sz.toFixed(1)+'px');
  await p.click('#setupMap [data-setup-ancient="UR"]');ok(await ev(()=>$('setupCountry').value)==='UR','tapping setup map selects Ur');
- await p.fill('#setupCountrySearch','lag');ok(await p.locator('#setupCountryList button').count()===1,'search filters list');
+ await p.click('#landFind');await p.fill('#setupCountrySearch','lag');ok(await p.locator('#setupCountryList button').count()===1,'search filters list');
  await p.click('#setupCountryList button');ok(await ev(()=>$('setupCountry').value)==='LAG','list selection works after typing in search');
  /* 1.5 item 1: inputs at least 16px (iOS zooms the page when a smaller field gets focus) */
  const setupFonts=await ev(()=>[...document.querySelectorAll('#setupScreen input,#setupScreen select,#setupScreen textarea')].map(e=>parseFloat(getComputedStyle(e).fontSize)));

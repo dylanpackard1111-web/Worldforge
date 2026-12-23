@@ -1,0 +1,30 @@
+Pictures on the land cards: photographs of objects in The Metropolitan Museum of Art, New York, released as public domain (CC0). Backgrounds removed and pictures made smaller for the game.
+
+athens.webp: Terracotta volute-krater (bowl for mixing wine and water), Greek, Attic, ca. 450 BCE. Object 247964, https://www.metmuseum.org/art/collection/search/247964
+sparta.webp: Bronze helmet of the Corinthian type, Greek, 6th century BCE. Object 251033, https://www.metmuseum.org/art/collection/search/251033
+corinth.webp: Terracotta dinos (mixing bowl), Greek, Corinthian, ca. 630–615 BCE. Object 256846, https://www.metmuseum.org/art/collection/search/256846
+thebes.webp: Terracotta calyx-krater (bowl for mixing wine and water), Greek, Boeotian, late 5th century BCE. Object 244822, https://www.metmuseum.org/art/collection/search/244822
+argos.webp: Bronze hydria (water jar), Greek, Argive, mid-5th century BCE. Object 252452, https://www.metmuseum.org/art/collection/search/252452
+macedon.webp: Bronze helmet of Illyrian type, Greek, early 5th century BCE. Object 257638, https://www.metmuseum.org/art/collection/search/257638
+sicily.webp: Terracotta head of a youth, Greek, Sicilian or South Italian, early 5th century BCE. Object 255197, https://www.metmuseum.org/art/collection/search/255197
+persia.webp: Vessel terminating in the forepart of a fantastic leonine creature, Achaemenid, ca. 5th century BCE. Object 324291, https://www.metmuseum.org/art/collection/search/324291
+kush.webp: Statue of a kneeling Kushite king, Egypt and Sudan, ca. 721–664 BCE. Object 545027, https://www.metmuseum.org/art/collection/search/545027
+etruscan.webp: Terracotta antefix (roof tile) with head of a satyr, Etruscan, Cerveteri, 4th century BCE. Object 246655, https://www.metmuseum.org/art/collection/search/246655
+italic.webp: Bronze helmet, Italic, Picene, early 6th century BCE. Object 248010, https://www.metmuseum.org/art/collection/search/248010
+celtic.webp: Torc, Celtic, 4th–3rd century BCE. Object 464904, https://www.metmuseum.org/art/collection/search/464904
+iberian.webp: Sword (Falcata), Iberian, 5th–1st century BCE. Object 32256, https://www.metmuseum.org/art/collection/search/32256
+phoenician.webp: Glass alabastron (perfumebottle), Probably Phoenician, ca. 625–600 BCE. Object 239897, https://www.metmuseum.org/art/collection/search/239897
+thrace.webp: Beaker with birds and animals, Thrace, ca. 4th century BCE. Object 324029, https://www.metmuseum.org/art/collection/search/324029
+scythia.webp: Sheet-gold decoration for a sword scabbard, Greek or Scythian, ca. 340–320 BCE. Object 253056, https://www.metmuseum.org/art/collection/search/253056
+steppe.webp: Finial with Standing Ibex, North China, 7th–6th century BCE. Object 59464, https://www.metmuseum.org/art/collection/search/59464
+china.webp: Wine container (hu), China, early 5th century BCE. Object 45634, https://www.metmuseum.org/art/collection/search/45634
+jomon.webp: Deep Vessel with Decorative Handles, Japan, ca. 3500–2500 BCE. Object 45529, https://www.metmuseum.org/art/collection/search/45529
+yayoi.webp: Dōtaku (Bronze Bell), Japan, 1st–2nd century. Object 44831, https://www.metmuseum.org/art/collection/search/44831
+korea.webp: Jar, Korea, ca. 4th century BCE. Object 40095, https://www.metmuseum.org/art/collection/search/40095
+arabia.webp: Standing male figure, Southwestern Arabia, ca. late 1st millennium BCE. Object 326695, https://www.metmuseum.org/art/collection/search/326695
+olmec.webp: Face, Olmec, 900–400 BCE. Object 310279, https://www.metmuseum.org/art/collection/search/310279
+paracas.webp: Double Spout and Bridge Bottle, Paracas, 7th–5th century BCE. Object 307622, https://www.metmuseum.org/art/collection/search/307622
+andes.webp: Bottle with caiman, Cupisnique, 1000–800 BCE. Object 310652, https://www.metmuseum.org/art/collection/search/310652
+woodland.webp: Pipe, Hopewellian, 100 BCE–300 CE. Object 319178, https://www.metmuseum.org/art/collection/search/319178
+sumer.webp: Standing male worshiper, Sumerian, ca. 2900–2600 BCE. Object 323735, https://www.metmuseum.org/art/collection/search/323735
+ur.webp: Headdress, Sumerian, ca. 2600–2500 BCE. Object 322903, https://www.metmuseum.org/art/collection/search/322903
