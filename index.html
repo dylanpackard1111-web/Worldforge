@@ -5623,7 +5623,7 @@ function wfCardTldr(e){const P=gameState.playerNation,me=gameState.nations[P],id
  if(e.type==="summary"){const L=(e.headlines||[]).slice().sort((a,b)=>/\b(gifts?|trade)\b/.test(a)-/\b(gifts?|trade)\b/.test(b)).filter((x,i)=>!i||!/\b(gifts?|trade)\b/.test(x)).slice(0,2);return (L.length&&L.join(" ").length<170?L.map(cap).join(". ")+". ":"News from other lands. ")+"Nothing here needs an answer from you."} /* G222: says what happened */
  if(["brief","review"].includes(e.type)){if(e.stop)return wfCardFirst(e.stop.text.replace(/\.*$/,"."));return cap(wfCardCover())+" in store, "+wfCardWars()+"."}
  if(e.type==="before")return "";
- const mine=ids.includes(P);let t=wfCardFirst(e.text);
+ if(/\blapses?$/.test(e.headline||""))return e.headline+" without an answer. Nothing changes between you."; const mine=ids.includes(P);let t=wfCardFirst(e.text);
  if(mine&&/\b(offers?|proposes?|asks?|demands?|calls? on)\b/.test(t)&&t.length<150){const o=gameState.treaties.find(x=>x.status==="proposed"&&x.proposedTo===P&&ids.includes(x.proposedBy)&&!/\blapses?\b/.test(e.text)&&(x.type==="pact"?/\boath\b/:x.type==="trade"?/\btrade\b/:x.type==="alliance"?/\balliance\b/:/./).test(e.text)); /* G222: the offer this card is about, not another one from the same land */if(o){const l=wfAncientOfferLine(gameState,o);return (l.length<170?l+". ":"")+"Answer in Chats."}}
  if(e.mergedGifts?.length){const m=String(e.text).replace(/\s*\([^()]*\)/g,"").match(/Relations [^.]*\./);if(m)return "Friendly gifts. "+m[0]}
  if(e.meaning){const m=wfCardFirst(cap(String(e.meaning).replace(/^For [^:]{2,60}:\s*/,""))),q=m+(/[.!?…]$/.test(m)?"":".");return m.length<60&&t.length<90?t+" "+q:q}

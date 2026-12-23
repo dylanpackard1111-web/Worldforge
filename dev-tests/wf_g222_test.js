@@ -12,6 +12,7 @@ const lapse=ev.filter(e=>/lapse/.test(e.h));ok(lapse.length===1&&/Sparta/.test(l
 ok(lapse.every(e=>/lapse/.test(e.tl)),'Its short version speaks of the lapse',JSON.stringify(lapse.map(e=>e.tl)));
 const sum=ev.filter(e=>e.type==='summary');ok(sum.some(e=>/besiege/.test(e.tl))&&sum.every(e=>/Nothing here needs an answer/.test(e.tl)),'News from elsewhere says what happened',JSON.stringify(sum.map(e=>e.tl)));
 ok(!ev.some(e=>/ now (your ally|wary|hostile|friendly)/.test(e.meaning)),'An unchanged attitude is not called new');
+{const one=(await play('SCY',4)).filter(e=>/lapses$/.test(e.h));ok(one.length&&one.every(e=>/offer.*lapses without an answer/.test(e.tl)),'A single lapsed offer is summed up as a lapse',JSON.stringify(one.map(e=>e.tl)))}
 ev=ev.concat(await play('SCY',3),await play('YUE',3));
 const bad=ev.filter(e=>/proposes? (a )?trade/.test(e.h)&&/oath/.test(e.tl)||/oath of peace/.test(e.h)&&/trade/.test(e.tl));ok(!bad.length,'The short version matches the card\'s own offer',JSON.stringify(bad[0]||''));
 ok(ev.length>15&&!ev.some(e=>/undefined|NaN/.test(e.h+e.t+e.tl)),'Ten months of cards read cleanly',String(ev.length));
