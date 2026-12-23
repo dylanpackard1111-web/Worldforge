@@ -24,8 +24,8 @@ ok(r.ok1&&r.ships===31,'Athens can build warships (+1 unit, about 10 triremes)',
 r=await p.evaluate(()=>{let A=structuredClone(gameState);A.nations.ATH.economy.ships=0;A.pendingOrders=[];const a0=A.nations.ATH.economy.silver;for(let i=0;i<12;i++)A=resolveTurn(A,[]);
  let B=structuredClone(gameState);B.nations.SPA.economy.ships=0;const b0=B.nations.SPA.economy.silver;return {athGain:A.nations.ATH.economy.silver-a0}});
 console.log('  info: Athens silver change over a year with no fleet (tribute in, trade, AI spending):',r.athGain.toFixed(1));
-r=await p.evaluate(()=>{enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents();openContextPanel('actions');return document.body.innerText.match(/⛵ [\d.]+ ships/)?.[0]||''});
-ok(/⛵ 30(\.0)? ships/.test(r),'the Actions panel shows the fleet next to grain and silver',r);
+r=await p.evaluate(()=>{enterGameplay();if(!$('eventSequence').hidden)wfAncientDismissEvents();openContextPanel('actions');return $('contextPanel').innerText.match(/[\d.]+\s*ships/)?.[0]||''});
+ok(/30(\.0)?\s*ships/.test(r),'the Actions panel shows the fleet next to grain and silver',r);
 r=await p.evaluate(()=>{wfAncientUseScenario('sumer');wfAncientCreateCampaign('LAG');const s=gameState;return {e:wfAncientCheckOrder(s,'LAG',{nationId:'LAG',type:'build_ships'}),ships:s.nations.LAG.economy.ships,hm:WF_ANCIENT_RULES.harvestMonth,txt:document.body.innerText.includes('⛵')}});
 ok(/no war fleets in this period/.test(r.e||'')&&!r.ships&&r.hm===3,'Sumer has no war fleets and keeps its April harvest',JSON.stringify(r));
 ok(!errs.length,'no page errors',errs.join(' | '));
