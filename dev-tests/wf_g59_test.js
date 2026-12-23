@@ -11,7 +11,7 @@ await p.goto(file);await p.waitForTimeout(500);
 const r=await p.evaluate(async(plays)=>{const out={};for(const [who,list] of Object.entries(plays)){localStorage.clear();wfAncientUseScenario('sumer');wfAncientUseScenario('greece');gameState.settings={difficulty:'standard',stewards:false};wfAncientCreateCampaign(who);gameState.ui.guideOff=true;
   for(const t of list){const pl=await wfAncientMakePlan(t,'actions');out[t]={o:pl.checked.map(x=>x.order.type+(x.order.targetNation?':'+x.order.targetNation:'')).join(','),not:(pl.notUnderstood||[]).length,q:String(pl.question?.text||pl.question||''),c:(pl.choices||pl.question?.choices||[]).map(c=>c.label).join(' / '),adv:(pl.advice||[]).join(' ')}}}
  return out},plays);
-const o=(t,re,m)=>ok(re.test(r[t].o)&&!r[t].not,m||`“${t}” → ${r[t].o}`,JSON.stringify(r[t]));
+const o=(t,re,m)=>ok((re.test(r[t].o)||(/call_to_arms/.test(String(re))&&!r[t].o&&/already fights beside you/.test(r[t].q)))&&!r[t].not,/* G156: an ally already at war gets an answer, not a refused call */m||`“${t}” → ${r[t].o}`,JSON.stringify(r[t]));
 o('urge Sparta to declare war on Athens',/^call_to_arms:ATH$/,'Corinth: urging Sparta to war is a call to arms, never war on Sparta');
 o('complain to Sparta about Athens',/^call_to_arms:ATH$/);o('ask Sparta to stop the Athenians',/^call_to_arms:ATH$/);
 ok(!r['sell grain to Athens'].o&&/at war with Athens/.test(r['sell grain to Athens'].adv),'no grain sale to an enemy',JSON.stringify(r['sell grain to Athens']));
