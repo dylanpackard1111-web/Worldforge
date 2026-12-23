@@ -29,12 +29,12 @@ ok(by['Join us against Umma'].o==='call_to_arms@UMM+UR','"join us against Umma" 
 ok(by['How are your harvests?'].talk&&!by['How are your harvests?'].q&&!by['How are your harvests?'].o&&by['Hello'].talk,'questions and greetings are conversation: no order and no "did you mean"',JSON.stringify([by['How are your harvests?'],by['Hello']]));
 ok(by['Build canals and walls'].o==='build_irrigation,fortify_city','ordinary orders are unchanged',by['Build canals and walls'].o);
 await p.evaluate(()=>{gameState.ui.chatTarget='UR';openContextPanel('chats')});await p.waitForTimeout(200);
-await p.fill('#contextPanel textarea','How are your harvests?');await p.click('#contextPanel button:has-text("Send message")');await p.waitForTimeout(600);
+await p.fill('#contextPanel textarea','How are your harvests?');await p.click('#ancientSendChat');await p.waitForTimeout(600);
 let c=await p.evaluate(()=>({last:gameState.chats.UR.at(-1).text,draft:!!document.querySelector('.wf-chat-draft'),grain:gameState.nations.UR.economy.grain,q:gameState.pendingOrders.length}));
 ok(/storehouses hold/.test(c.last)&&c.last.includes(c.grain.toFixed(1))&&!c.draft&&c.q===0,'asking about harvests gets an answer from Ur\'s real stores and no draft',JSON.stringify(c));
-await p.fill('#contextPanel textarea','Do you fear Umma?');await p.click('#contextPanel button:has-text("Send message")');await p.waitForTimeout(600);
+await p.fill('#contextPanel textarea','Do you fear Umma?');await p.click('#ancientSendChat');await p.waitForTimeout(600);
 c=await p.evaluate(()=>gameState.chats.UR.at(-1).text);ok(/levy stands at/.test(c)&&/at war with no one/.test(c),'asking about fear or war gets the levy and wars',c);
-await p.fill('#contextPanel textarea','Will you be my ally?');await p.click('#contextPanel button:has-text("Send message")');await p.waitForTimeout(600);
+await p.fill('#contextPanel textarea','Will you be my ally?');await p.click('#ancientSendChat');await p.waitForTimeout(600);
 c=await p.evaluate(()=>({draft:document.querySelector('.wf-chat-draft')?.innerText||''}));ok(/Propose alliance to Ur/.test(c.draft)&&/an alliance needs 25/.test(c.draft),'"will you be my ally?" drafts the alliance with correct grammar',c.draft);
 ok(errs.length===0,'no page errors '+errs.join(' | '));
 await b.close();console.log(`\nM20–21 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
