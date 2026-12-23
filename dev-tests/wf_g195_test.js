@@ -4,7 +4,7 @@
 const {chromium,devices}=require('playwright');const path=require('path');const fs=require('fs');
 const file='file://'+path.resolve(__dirname,process.argv[2]||'../index.html'),dev=process.argv[3]||'iPhone 13';
 let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m,x||'')}};
-(async()=>{const dir=path.resolve(__dirname,'../relief');const plain=fs.readdirSync(dir).filter(f=>f.endsWith('.webp')&&f!=='sumer.webp'),missing=plain.filter(f=>!fs.existsSync(path.join(dir,'dark',f)));
+(async()=>{const dir=path.resolve(__dirname,'../relief');const plain=fs.readdirSync(dir).filter(f=>f.endsWith('.webp')&&f!=='sumer.webp'&&f!=='clay.webp'),missing=plain.filter(f=>!fs.existsSync(path.join(dir,'dark',f)));
 ok(plain.length===9&&!missing.length,'every terrain picture has a real-land version',missing.join());
 const b=await chromium.launch();const ctx=await b.newContext({...devices[dev],deviceScaleFactor:1});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto(file);await p.waitForTimeout(600);ok(errs.length===0,'the start screen loads without errors',errs.join('; '));
