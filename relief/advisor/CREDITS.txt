@@ -9,3 +9,5 @@ china.webp: "The Scholar Fu Sheng Transmitting the Book of Documents" (15th-mid-
 olmec.webp: "Figure seated on a bench" (1000-400 BCE), Olmec. Object 313138.
 andes.webp: "Portrait Head Bottle" (5th-6th century CE), Moche. Object 308527.
 arabia.webp: "Head of a man" (ca. 3rd-4th century CE), South Arabian. Object 326693.
+samurai.webp: Portrait of a Warrior, Japan, late 16th century. Object 72570, https://www.metmuseum.org/art/collection/search/72570
+scholar.webp: Guillaume Budé (1467–1540), Jean Clouet, ca. 1536. Object 435914, https://www.metmuseum.org/art/collection/search/435914

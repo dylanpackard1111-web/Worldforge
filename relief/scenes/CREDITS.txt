@@ -1,0 +1,49 @@
+Card pictures of the samurai period (jp, re, mu): details of works in The Metropolitan Museum of Art, public domain (CC0). Old prints were given a warm paper tone.
+jp/battle.webp: The Battle of Yashima, from The Tale of the Heike (Heike monogatari), Tosa School, 17th century. Object 45182, https://www.metmuseum.org/art/collection/search/45182
+jp/sea.webp: The Battle of Yashima, from The Tale of the Heike (Heike monogatari), Tosa School, 17th century. Object 45182, https://www.metmuseum.org/art/collection/search/45182
+jp/siege.webp: The Rebellions of the Hōgen and Heiji Eras, Japan, 17th century. Object 44853, https://www.metmuseum.org/art/collection/search/44853
+jp/revolt.webp: The Rebellions of the Hōgen and Heiji Eras, Japan, 17th century. Object 44853, https://www.metmuseum.org/art/collection/search/44853
+jp/war.webp: Scene from “Imperial Visit to Rokuhara,” from The Tale of the Heiji Rebellion (Heiji monogatari), Japan, 18th century. Object 45368, https://www.metmuseum.org/art/collection/search/45368
+jp/muster.webp: The Battle of Yashima, from The Tale of the Heike (Heike monogatari), Tosa School, 17th century. Object 45182, https://www.metmuseum.org/art/collection/search/45182
+jp/envoys.webp: “An Imperial Excursion” (Miyuki), “A Boat Cast Adrift” (Ukifune), and “The Barrier Gate” (Sekiya), Tosa Mitsuyoshi, mid-16th–early 17th century. Object 39665, https://www.metmuseum.org/art/collection/search/39665
+jp/assembly.webp: A Nenbutsu Gathering at Ichiya, Kyoto, Japan, late 14th century. Object 45633, https://www.metmuseum.org/art/collection/search/45633
+jp/peace.webp: Amusements at Higashiyama in Kyoto, Studio of Kano Sadanobu, early 1620s. Object 653246, https://www.metmuseum.org/art/collection/search/653246
+jp/festival.webp: Horse Racing at Kamo Shrine, Japan, late 17th–early 18th century. Object 667353, https://www.metmuseum.org/art/collection/search/667353
+jp/trade.webp: Arrival of the Europeans, Japan, first quarter 17th century. Object 65417, https://www.metmuseum.org/art/collection/search/65417
+jp/build.webp: Scenes in and around the Capital, Japan, 17th century. Object 53428, https://www.metmuseum.org/art/collection/search/53428
+jp/funeral.webp: Death of the Historical Buddha (Nehan-zu), Japan, 14th century. Object 44841, https://www.metmuseum.org/art/collection/search/44841
+jp/harvest.webp: Orchid Pavilion Gathering; Autumn Harvest Festival, Ike no Taiga, ca. 1763. Object 53456, https://www.metmuseum.org/art/collection/search/53456
+jp/hunger.webp: Landscape, Maejima Sōyū, 16th century. Object 42342, https://www.metmuseum.org/art/collection/search/42342
+jp/record.webp: Courtiers Visit Sugawara no Michizane’s Mortuary Temple, from Illustrated Legends of the Kitano Tenjin Shrine, Japan, ca. 1300. Object 53188, https://www.metmuseum.org/art/collection/search/53188
+re/battle.webp: The Battle of Mühlberg with the army of Charles V crossing the Elbe River, Enea Vico, 1551. Object 368496, https://www.metmuseum.org/art/collection/search/368496
+re/siege.webp: Soldiers Besieging a Castle, Anonymous, Swiss, 16th Century, ca. 1530. Object 335038, https://www.metmuseum.org/art/collection/search/335038
+re/sea.webp: Armed Three-master with Daedalus and Icarus in the Sky from The Sailing Vessels, Frans Huys, 1561–65. Object 338707, https://www.metmuseum.org/art/collection/search/338707
+re/trade.webp: Village Fair, Master of the Hermitage Sketchbook, 16th century. Object 370465, https://www.metmuseum.org/art/collection/search/370465
+re/harvest.webp: The Harvesters, Pieter Bruegel the Elder, 1565. Object 435809, https://www.metmuseum.org/art/collection/search/435809
+re/war.webp: Entry of Charles V into Munich, June 10, 1530, Sebald Beham, 16th century. Object 341682, https://www.metmuseum.org/art/collection/search/341682
+re/muster.webp: Soldiers at Rest (Milites Requiescentes), from "The Large Landscapes", Pieter Bruegel the Elder, ca. 1555–56. Object 337344, https://www.metmuseum.org/art/collection/search/337344
+re/envoys.webp: Doge Alvise Mocenigo (1507–1577) Presented to the Redeemer, Jacopo Tintoretto (Jacopo Robusti), probably 1577. Object 437819, https://www.metmuseum.org/art/collection/search/437819
+re/assembly.webp: Joseph Interpreting the Dreams of Pharaoh, Jörg Breu the Younger, ca. 1534–47. Object 435776, https://www.metmuseum.org/art/collection/search/435776
+re/festival.webp: Peasant Fair, Peeter van der Borcht, 1559. Object 342616, https://www.metmuseum.org/art/collection/search/342616
+re/peace.webp: A Woodland Road with Travelers, Jan Brueghel the Elder, 1607. Object 435810, https://www.metmuseum.org/art/collection/search/435810
+re/revolt.webp: The Battle about Money, Pieter van der Heyden, after 1570. Object 338702, https://www.metmuseum.org/art/collection/search/338702
+re/build.webp: The Story of Joseph, Biagio d'Antonio, . Object 435666, https://www.metmuseum.org/art/collection/search/435666
+re/funeral.webp: The Entombment, Moretto da Brescia (Alessandro Bonvicino), 1554. Object 437156, https://www.metmuseum.org/art/collection/search/437156
+re/hunger.webp: The Miracle of the Loaves and Fishes, Jacopo Tintoretto (Jacopo Robusti), ca. 1545–50. Object 437821, https://www.metmuseum.org/art/collection/search/437821
+re/record.webp: Erasmus of Rotterdam, Albrecht Dürer, 1526. Object 336231, https://www.metmuseum.org/art/collection/search/336231
+mu/battle.webp: "Hamza's Heroes Fight in Support of Qasim and Badi'uzzaman", Folio from a Hamzanama (The Adventures of Hamza), Shravana, ca. 1564–69. Object 447051, https://www.metmuseum.org/art/collection/search/447051
+mu/sea.webp: "Alexander Fights a Sea Battle", Folio from a Khamsa (Quintet) of Amir Khusrau Dihlavi, Dharmadas, 1597–98. Object 446566, https://www.metmuseum.org/art/collection/search/446566
+mu/siege.webp: "Assad Ibn Kariba Launches a Night Attack on the Camp of Malik Iraj", Folio from a Hamzanama (The Adventures of Hamza), Basavana, ca. 1564–69. Object 447050, https://www.metmuseum.org/art/collection/search/447050
+mu/war.webp: "Surkha Captured by Faramarz is Condemned by Rustam", Folio 204v from the Shahnama (Book of Kings) of Shah Tahmasp, Qasim ibn 'Ali, ca. 1525–30. Object 452140, https://www.metmuseum.org/art/collection/search/452140
+mu/muster.webp: "Shangul Stirs the Khaqan's Council to War on Rustam", Folio 276v from the Shahnama (Book of Kings) of Shah Tahmasp, 'Abd al-Vahhab, ca. 1525–30. Object 452150, https://www.metmuseum.org/art/collection/search/452150
+mu/envoys.webp: "The Emperor Humayun Returning from a Journey Greets his Son", Folio from a Manuscript of the Akbarnama. Folio from the Davis Album, Abu'l Fazl, ca. 1604. Object 448472, https://www.metmuseum.org/art/collection/search/448472
+mu/assembly.webp: "Sultan Bayazid before Timur", Folio from an Akbarnama  (History of Akbar), Dharam Das, ca. 1600. Object 449027, https://www.metmuseum.org/art/collection/search/449027
+mu/festival.webp: "Entertainment in a Garden", Folio from a Khamsa of Amir Khusrau Dihlavi, Matla' al-Anvar, Amir Khusrau Dihlavi, second half 16th century. Object 451394, https://www.metmuseum.org/art/collection/search/451394
+mu/peace.webp: "Meeting between Babur and Sultan 'Ali Mirza near Samarqand", Folio from a Baburnama (The Book of Babur), ca. 1590. Object 451958, https://www.metmuseum.org/art/collection/search/451958
+mu/harvest.webp: "Three Trees of India", Folio from a Baburnama (Autobiography of Babur), late 16th century. Object 458378, https://www.metmuseum.org/art/collection/search/458378
+mu/build.webp: "Farhad Carves a Milk Channel for Shirin", Folio 74 from a Khamsa (Quintet) of Nizami of Ganja, Sultan Muhammad Nur, dated 931 AH/1524–25 CE. Object 446595, https://www.metmuseum.org/art/collection/search/446595
+mu/trade.webp: "Misbah the Grocer Brings the Spy Parran to his House", Folio from a Hamzanama (The Adventures of Hamza), Dasavanta, ca. 1570. Object 447752, https://www.metmuseum.org/art/collection/search/447752
+mu/funeral.webp: "The Iranians Mourn Farud and Jarira", Folio 236r from the Shahnama (Book of Kings) of Shah Tahmasp, Mirza Muhammad Qabahat, ca. 1525–30. Object 452144, https://www.metmuseum.org/art/collection/search/452144
+mu/hunger.webp: "A Muslim Pilgrim Learns a Lesson in Piety from a Brahman", Folio from a Khamsa (Quintet) of Amir Khusrau Dihlavi, Basawan, 1597–98. Object 446563, https://www.metmuseum.org/art/collection/search/446563
+mu/revolt.webp: "The Besotted Iranian Camp Attacked by Night", Folio 241r from the Shahnama (Book of Kings) of Shah Tahmasp, Qadimi, ca. 1525–30. Object 452145, https://www.metmuseum.org/art/collection/search/452145
+mu/record.webp: "Laila and Majnun in School", Folio 129 from a Khamsa (Quintet) of Nizami of Ganja, Sultan Muhammad Nur, dated 931 AH/1524–25 CE. Object 446603, https://www.metmuseum.org/art/collection/search/446603

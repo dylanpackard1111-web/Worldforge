@@ -50,3 +50,27 @@ byzcross.webp: Processional Cross, Byzantine, ca. 1000–1050. Object 466251, ht
 heian.webp: Four-Legged Jar, Japan, 9th century. Object 50316, https://www.metmuseum.org/art/collection/search/50316
 mon.webp: Buddha, Thailand, 9th century. Object 38956, https://www.metmuseum.org/art/collection/search/38956
 tangewer.webp: Ewer with dancing figures, Changsha kilns, China, ca. 9th century (tinted black-and-white photograph). Object 42395, https://www.metmuseum.org/art/collection/search/42395
+domaru.webp: Armor (Dō-maru), Japanese, armor, ca. 1550; helmet, 18th century. Object 22505, https://www.metmuseum.org/art/collection/search/22505
+haramaki.webp: Cuirass of a Haramaki, Japanese, 15th century. Object 22496, https://www.metmuseum.org/art/collection/search/22496
+gusoku.webp: Armor (Gusoku), Saotome Ietada, 16th and 18th centuries. Object 22521, https://www.metmuseum.org/art/collection/search/22521
+yoroi.webp: Armor (Yoroi) of Ashikaga Takauji (1305–1358), Japanese, early 14th century. Object 22506, https://www.metmuseum.org/art/collection/search/22506
+jinbaori.webp: Surcoat (Jinbaori), Japanese, 17th century. Object 32638, https://www.metmuseum.org/art/collection/search/32638
+minglacquer.webp: Dish with character for longevity (shou), China, mid-16th century. Object 40226, https://www.metmuseum.org/art/collection/search/40226
+joseon.webp: Large jar decorated with peonies, Korea, late 15th century. Object 42309, https://www.metmuseum.org/art/collection/search/42309
+vietjar.webp: Jar, Vietnam, 15th–16th century. Object 37563, https://www.metmuseum.org/art/collection/search/37563
+nepal.webp: Mask, Nepal, Kathmandu Valley, 16th century. Object 78187, https://www.metmuseum.org/art/collection/search/78187
+tibethelm.webp: Multi-Plate Helmet of Thirty-One Lames, Mongolian or Tibetan, possibly 15th–16th century. Object 26597, https://www.metmuseum.org/art/collection/search/26597
+katar.webp: Dagger (Katar) with Sheath, Indian, Vijayanagara, second half 16th century. Object 31541, https://www.metmuseum.org/art/collection/search/31541
+deccan.webp: Dagger with Zoomorphic Hilt, second half 16th century. Object 457730, https://www.metmuseum.org/art/collection/search/457730
+mughaldagger.webp: Dagger with Scabbard, Indian, Mughal, 1605–27. Object 24907, https://www.metmuseum.org/art/collection/search/24907
+iznik.webp: Plate with Grapes, ca. 1570. Object 444455, https://www.metmuseum.org/art/collection/search/444455
+safavidhelm.webp: Turban Helmet, Iranian, late 15th century. Object 22015, https://www.metmuseum.org/art/collection/search/22015
+hispano.webp: Deep Dish, Spanish, first half 16th century. Object 471748, https://www.metmuseum.org/art/collection/search/471748
+burgonet.webp: Burgonet, French, ca. 1550. Object 21979, https://www.metmuseum.org/art/collection/search/21979
+italhelm.webp: Burgonet, Italian, Milan, ca. 1550–55. Object 21981, https://www.metmuseum.org/art/collection/search/21981
+alba.webp: Armor of the Dukes of Alba, Lucio Piccinino, ca. 1575–85. Object 22184, https://www.metmuseum.org/art/collection/search/22184
+aztec.webp: Cihuateotl, Mexica (Aztec), 15th–early 16th century. Object 307634, https://www.metmuseum.org/art/collection/search/307634
+inca.webp: Female figurine, Inca, 1400–1533. Object 313251, https://www.metmuseum.org/art/collection/search/313251
+ethiocross.webp: Mäsqälä qǝddase (liturgical cross), Ezra, ca. 1500. Object 317196, https://www.metmuseum.org/art/collection/search/317196
+benin.webp: Pendant mask of Ìyọ́bà Idià, Ìgbèsànmwà (ivory- and wood- carving guild) artists, 16th century. Object 318622, https://www.metmuseum.org/art/collection/search/318622
+lankabuddha.webp: Figure, Sri Lanka. western regions, 16th century. Object 72301, https://www.metmuseum.org/art/collection/search/72301
