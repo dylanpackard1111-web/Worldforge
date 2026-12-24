@@ -14,7 +14,7 @@ const r=await p.evaluate(async(IDS)=>{wfAncientChooseScenario('greece');(gameSta
  const who=(x,y)=>W.filter(w=>(wfWorldRings(w.r)||[]).some(r=>inPoly(x,y,r))).map(w=>w.id);
  out.pts={congo:who(20,-3),peru:who(-76,-10),thailand:who(101,15),siberia:who(85,58),mexico:who(-99,19.5),tibet:who(91,31)};
  for(const [id,rg] of [['KHS','africa'],['SIB','steppe'],['CRB','americas'],['KAL','india']]){wfAncientSetWorldRegions([rg]);wfAncientCreateCampaign(id);for(let m=0;m<3;m++){const S=resolveTurn(gameState,[]);Object.assign(gameState,S)}out.run[id]=gameState.nations[id]?.economy?.grain}
- const pops=['SIB','PLN','CEL'].map(id=>wfWorldPolity(W.find(x=>x.id===id)).pop);out.pops=pops;
+ const popOf=id=>wfWorldPolity(W.find(x=>x.id===id)).pop,of=WF_BORDERS.greece.lands,pops=[popOf('SIB'),popOf('PLN'),W.filter(x=>x.id==='CEL'||of[x.id]?.of==='CEL').reduce((n,x)=>n+popOf(x.id),0)];out.pops=pops;
  wfAncientSetWorldRegions(['americas']);wfAncientCreateCampaign('MAY');const pl=await wfAncientMakePlan('send envoys to Cuba','actions');out.alias=(pl.orders||[]).map(o=>o.targetNation).join(',');
  return out},IDS);
 ok(r.bad.length===0,'23 new peoples, each with neighbours and an honest note',r.bad.join(','));

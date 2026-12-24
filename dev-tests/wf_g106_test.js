@@ -10,8 +10,8 @@ await p.goto(file);await p.waitForTimeout(500);await p.evaluate(()=>localStorage
 const run=(sc,id,lines)=>p.evaluate(async([sc,id,lines])=>{wfAncientChooseScenario(sc);(gameState.settings??={}).useAI=false;wfAncientCreateCampaign(id);const out={};
  for(const t of lines){const pl=await wfAncientMakePlan(t,'actions');out[t]={o:(pl.orders||[]).map(o=>o.type+(o.targetNation?':'+o.targetNation:'')+(o.treatyType?':'+o.treatyType:'')).join(','),q:pl.question||'',a:(pl.advice||[]).join(' ')}}return out},[sc,id,lines]);
 const m=await run('greece','MAG',['ally with the Licchavis','offer elephants to Kuru','build a stupa','attack Anga','make an alliance','attack the Mallas']);
-ok(m['ally with the Licchavis'].o==='propose_treaty:GAN:alliance','the Licchavis are among the Ganges peoples',JSON.stringify(m['ally with the Licchavis']));
-ok(m['attack the Mallas'].o.includes('declare_war:GAN'),'so are the Mallas',JSON.stringify(m['attack the Mallas']));
+ok(m['ally with the Licchavis'].o==='propose_treaty:VRJ:alliance','the Licchavis are among the Vajji',JSON.stringify(m['ally with the Licchavis']));
+ok(m['attack the Mallas'].o.includes('declare_war:VRJ'),'so are the Mallas',JSON.stringify(m['attack the Mallas']));
 ok(m['offer elephants to Kuru'].o==='improve_relations:KUR','elephants offered to Kuru go as gifts',JSON.stringify(m['offer elephants to Kuru']));
 ok(m['build a stupa'].o==='build_temple','a stupa is temple works',JSON.stringify(m['build a stupa']));
 ok(!m['attack Anga'].o&&/Anga is already part of Magadha/.test(m['attack Anga'].a+m['attack Anga'].q),'Anga is already part of Magadha',JSON.stringify(m['attack Anga']));

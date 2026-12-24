@@ -9,7 +9,7 @@ await p.goto(file);await p.waitForTimeout(500);await p.evaluate(()=>localStorage
 const dig=(sc,me,who)=>p.evaluate(([sc,me,who])=>{wfAncientChooseScenario(sc);(gameState.settings??={}).useAI=false;gameState.settings.stewards=false;wfAncientCreateCampaign(me);const s=gameState;s.nations[who].economy.grain+=20;s.nations[who].economy.labour=(s.nations[who].economy.labour||0)+20;
  const out=[];wfAncientApplyOrder(s,who,{type:'build_irrigation',nationId:who},(t,a,pr,ty,n,x)=>out.push({text:t,headline:x?.headline||''}));const ev=out.map(x=>({nationId:who,actors:[who],text:x.text,headline:x.headline}));wfWorldPolishEvents(s,ev);return ev.map(x=>x.text+' || '+x.headline).join(' ## ')},[sc,me,who]);
 const mas=await dig('greece','MAS','MAS');
-ok(/Massagetae and Saka improve pastures and wells/.test(mas)&&/Pasture rises to level/.test(mas)&&!/farmland/i.test(mas),'the Massagetae improve pastures and wells',mas);
+ok(/Massagetae improve pastures and wells/.test(mas)&&/Pasture rises to level/.test(mas)&&!/farmland/i.test(mas),'the Massagetae improve pastures and wells',mas);
 const jom=await dig('greece','JOM','JOM');
 ok(/clear new garden plots/.test(jom)&&!/drain/.test(jom),'the Jōmon clear new garden plots',jom);
 const scy=await dig('greece','ATH','SCY');

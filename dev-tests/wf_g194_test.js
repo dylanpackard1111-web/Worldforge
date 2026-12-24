@@ -18,7 +18,7 @@ const look=(lon,lat,w)=>p.evaluate(async([lon,lat,w])=>{const [cx,cy]=project(lo
 await start('greece','ATH');
 const mid=await look(24,39,105),far=await look(24,20,420),asia=await look(108,33,150);
 const px=(v,id)=>v.names.find(n=>n.id===id)?.px||0;
-ok(['PER','CEL','LIB','ARB'].every(id=>px(mid,id)>=12),'zoomed out, Persia, the Celts, the Libyans and the Arabs carry big names across their land',JSON.stringify(mid.names));
+ok(['PER','SCY','FIN','MCA'].every(id=>px(mid,id)>=12),'zoomed out, Persia, Scythia and the wide peoples carry big names across their land',JSON.stringify(mid.names));
 ok(far.names.length>=8&&far.names.some(n=>n.id==='PER'),'the whole-world view names the big lands too',JSON.stringify(far.names));
 ok(px(mid,'PER')>px(mid,'GAR'),'a big land gets a bigger name than a small one',JSON.stringify(mid.names));
 ok(asia.names.length>=4&&asia.names.every(n=>!/^[A-Z]{3}$/.test(n.text)||/^(QIN|CHU|YAN|YUE|JIN)$/.test(n.text)),'the far east shows real names, no land codes',JSON.stringify(asia.names));

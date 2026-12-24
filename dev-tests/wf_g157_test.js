@@ -20,7 +20,7 @@ N.CRC.ai.partners=['SYR'];N.CRC.diplomacy.tradePartners=['SYR'];for(const x of O
  N.CRC.diplomacy.relations.COR=-60;out.off=offers();N.CRC.diplomacy.relations.COR=0;N.COR.diplomacy.relations.CRC=0;out.offNoFeud=offers();out.allied=wfAllied(S,'SYR','COR');return out});
 ok(r.leo.o===''&&/^Leontini is a place on the map, not a separate power in this game: Chalcidian Greek city and ally of Athens.*\(Thucydides 3\.86\)\. It stands with Athens/.test(r.leo.q)&&!/\)\)/.test(r.leo.q),'"attack Leontini": a marker town, ally of Athens (Thucydides 3.86)',r.leo.q);
 ok(/^Leontini is a place on the map/.test(r.fr.q),'"make friends with Leontini" gets the same answer, not "which land?"',r.fr.q.slice(0,120));
-ok(/^Selinus is a place on the map.*Thucydides 6\.6\)\. The nearest power you can act on is the Sicels\./.test(r.sel.q),'"trade with Selinus": nearest power named with "the"',r.sel.q);
+ok(/^propose_treaty:AKR/.test(r.sel.o),'"trade with Selinus" reaches Akragas and Selinus, now a land of their own',JSON.stringify(r.sel));
 ok(r.ort.o==='fortify_city:'||(/^fortify_city/.test(r.ort.o)&&r.ort.nu===0),'"fortify Ortygia" fortifies Syracuse with no leftover word',JSON.stringify(r.ort));
 ok(/^custom_action/.test(r.del.o),'"consult the oracle at Delphi" keeps its religion order',JSON.stringify(r.del));
 ok(r.ids===4&&r.al==='COR,THE,SYR','four Sicilian towns on the map; Acrocorinth, Cadmea, Epipolae aliases',r.ids+' '+r.al);

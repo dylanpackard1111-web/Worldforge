@@ -19,7 +19,8 @@ ok(ev.some(e=>/peace offer lapses.*The war goes on/.test(e.tl)),'When a peace of
 ev=await war('MAC',{0:'attack Thrace',3:'make peace with Thrace'},5);
 ok(!ev.some(e=>/(^|[^e] )Odrysian kingdom/.test(e.t+e.tl)),'"the Odrysian kingdom"',JSON.stringify(ev.find(e=>/(^|[^e] )Odrysian kingdom/.test(e.t+e.tl))||''));
 ok(!ev.some(e=>/Scythians (proposes|offers)/.test(e.t+e.tl)),'Scythians propose');
-ok(ev.some(e=>/lands propose trade to Macedon/.test(e.h)&&/want to trade\. Answer in Chats/.test(e.tl))&&ev.filter(e=>/propose[s]? trade to Macedon/.test(e.h)).length<=3,'Many trade proposals in a month share one card',JSON.stringify(ev.filter(e=>/trade/.test(e.h)).map(e=>e.h)));
+ev=await war('ODR',{},2);
+ok(ev.some(e=>/lands propose trade to Thrace/.test(e.h)&&/want to trade\. Answer in Chats/.test(e.tl))&&ev.filter(e=>/propose[s]? trade to Thrace/.test(e.h)).length<=3,'Many trade proposals in a month share one card',JSON.stringify(ev.filter(e=>/trade/.test(e.h)).map(e=>e.h)));
 r=await p.evaluate(async()=>{wfAncientChooseScenario('greece');wfAncientCreateCampaign('CAR');gameState.ui.guideOff=true;enterGameplay();await wfAncientDoIt('attack Syracuse by sea');await new Promise(r=>setTimeout(r,300));const q=WFAncientPlan,c=q.choices[0],n=await wfAncientMakePlan(c.text,'actions');return {txt:$('contextContent').innerText,hid:$('ancientConfirm').offsetParent===null,c:c.label,o:n.checked.map(x=>x.order.type+(x.err?'!':'')).join(' ')}});
 ok(r.o==='declare_war'&&/raid next month/.test(r.c)&&r.hid&&!/I'll do/i.test(r.txt),'An attack by sea says the raid comes after the war is declared, with no empty plan below the question',JSON.stringify({...r,txt:r.txt.slice(0,200)}));
 ok(require('fs').statSync(path.resolve(path.dirname(file.slice(7)),'relief/clay.webp')).size>1000,'The clay picture is there');

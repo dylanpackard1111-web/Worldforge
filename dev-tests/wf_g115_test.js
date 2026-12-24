@@ -22,7 +22,7 @@ ok(/“Blemmyes” is not a state or people on this game's map/.test(rb.q)&&rb.c
 ok(k['smelt iron at Meroe'].titles==='Mines and smelting','smelting iron is mines and smelting',JSON.stringify(k['smelt iron at Meroe']));
 ok(/Raiding its lands means war/.test(k['raid Egypt'].q),'a raid on a land on the map is unchanged',JSON.stringify(k['raid Egypt']));
 const dig=await p.evaluate(()=>{wfAncientChooseScenario('greece');(gameState.settings??={}).useAI=false;wfAncientCreateCampaign('CAR');let S=gameState;for(const id of ['ARB','GAR']){S.nations[id].economy.grain=99;S.nations[id].economy.labour=20}
- Object.assign(gameState,S);S=resolveTurn(S,['ARB','GAR'].map(id=>({type:'build_irrigation',nationId:id})));return (S.lastTurnEvents||[]).filter(e=>/rises to level/.test(e.text||'')&&/^(Arab peoples|Garamantes)/.test(e.text)).map(e=>e.text)});
-ok(dig.some(t=>/^Arab peoples improve pastures and wells .*Pasture rises/.test(t))&&dig.some(t=>/^Garamantes improve wells and oasis fields .*Farmland rises/.test(t)),'Arabs improve pastures and wells; the Garamantes their oasis fields',JSON.stringify(dig));
+ Object.assign(gameState,S);S=resolveTurn(S,['QDR','GAR'].map(id=>({type:'build_irrigation',nationId:id})));return (S.lastTurnEvents||[]).filter(e=>/rises to level/.test(e.text||'')&&/^(Qedar|Garamantes)/.test(e.text)).map(e=>e.text)});
+ok(dig.some(t=>/^Qedar improves? pastures and wells .*Pasture rises/.test(t))&&dig.some(t=>/^Garamantes improve wells and oasis fields .*Farmland rises/.test(t)),'Qedar improves pastures and wells; the Garamantes their oasis fields',JSON.stringify(dig));
 ok(!errs.length,'no page errors',errs.join(' | '));
 console.log(`G115 checks (${dev}): ${pass} passed, ${fail} failed`);await b.close();process.exit(fail?1:0)})();

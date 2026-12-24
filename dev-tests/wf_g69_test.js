@@ -23,8 +23,8 @@ const two=await p.evaluate(()=>{wfAncientOpenRegion('india');renderMap();return 
 ok(two==='eastasia,india','opening a second region adds its relief',two);
 // rounded peoples: a hand-drawn people gets many more points; a dense researched outline does not change
 const sm=await p.evaluate(()=>{const raw=r=>String(r).split('|').map(s=>s.split(',').length/2);const out={};for(const w of wfWorldEntries()){const n0=raw(w.r).reduce((a,b)=>a+b,0),n1=wfWorldRings(w.r).reduce((a,r)=>a+r.length,0);out[w.id]=[n0,n1]}return out});
-const smooth=Object.values(sm).filter(([a,b])=>b>=a*3.5).length,same=Object.values(sm).filter(([a,b])=>a===b).length;
-ok(smooth>=10&&same>=5,'hand-drawn areas are rounded, dense outlines kept ('+smooth+' rounded, '+same+' kept)');
+const smooth=Object.values(sm).filter(([a,b])=>b<6).length,same=Object.values(sm).filter(([a,b])=>b>=40).length,near=Object.values(sm).length;
+ok(smooth===0&&same>=near*.7,'since G235 every land has a real outline with many points, none is a rounded patch ('+same+' of '+near+' with 40 points or more)');
 // a Greek campaign has no region relief; the map key credits the river data and the ancient changes
 const g=await p.evaluate(()=>{wfAncientCreateCampaign('ATH');renderMap();wfAncientMapKey(true);return {n:document.querySelectorAll('#worldMap image.wf-rrelief').length,key:document.querySelector('.map-hint.wf-key')?.textContent||''}});
 ok(g.n===0,'an Athens campaign loads no region relief',g.n);

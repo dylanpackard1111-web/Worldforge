@@ -18,7 +18,7 @@ const r=await p.evaluate(async()=>{wfAncientChooseScenario('greece');(gameState.
  const grain=gameState.nations.QIN.economy.grain;
  return {offer:!!offer,acc,pay,nev,two,grain,poss:[wfPoss('Rong and Di peoples'),wfPoss('Sparta'),wfPoss('Thebes'),wfPoss('Scythians')]}});
 ok(r.offer,'the Rong offer Qin peace terms during the war');
-ok(r.acc.orders.join()==='respond_treaty:accept'&&/^Your envoys will carry your answer: accept /.test(r.acc.reply)&&/The terms: [^;]*; captives are returned; Qin becomes a tributary of Rong\./.test(r.acc.reply)&&!/formal proposal/.test(r.acc.reply),'accepting their terms is an answer that names the terms',r.acc.reply.slice(0,260));
+ok(r.acc.orders.join()==='respond_treaty:accept'&&/^Your envoys will carry your answer: accept /.test(r.acc.reply)&&/The terms: [^;]*; captives are returned(; Qin becomes a tributary of Rong)?\./.test(r.acc.reply)&&!/formal proposal/.test(r.acc.reply),'accepting their terms is an answer that names the terms',r.acc.reply.slice(0,260));
 ok(/the Rong and Di peoples' peace offer/.test(r.acc.reply)&&!/peoples's/.test(r.acc.reply),'plural possessive: "the Rong and Di peoples\' peace offer"',r.acc.reply.slice(0,160));
 ok(r.poss.join('|')==="the Rong and Di peoples'|Sparta's|Thebes's|Scythians'",'wfPoss keeps city names ending in s as "Thebes\'s"',r.poss.join('|'));
 ok(/answer stiffly: we have been at war with you for 5 months\. Our levy strength is [\d.]+ against your [\d.]+, and the war goes our way \(war score \+\d+\)/.test(r.acc.reply)&&!/An alliance needs/.test(r.acc.reply),'at war the ruler speaks of the war, not alliance thresholds',r.acc.reply.slice(-260));

@@ -14,7 +14,7 @@ const r=await p.evaluate(async()=>{const plan=async t=>{const pl=await wfAncient
  // a far pair still travels, but only one embassy at a time
  const pair=Object.keys(S.nations).find(x=>x!=='PER'&&wfWorldFarMonths(S,x,'PER'));out.pair=pair||'';
  if(pair){S.expeditions=[{from:pair,to:'PER',start:S.date.turn,arrive:S.date.turn+9,months:9}];out.second=String(wfAncientCheckOrder(S,pair,{type:'improve_relations',targetNation:'PER'},wfAncientNewReserved())||'');S.expeditions=[]}
- let longRoad=0,gifts=[];for(let m=0;m<6;m++){const T=wfAncientResolveTurn?null:null;const ns=resolveTurn(S);Object.assign(gameState,ns);const ev=gameState.lastTurnEvents||[];
+ let longRoad=0,gifts=[];for(let m=0;m<18;m++){const T=wfAncientResolveTurn?null:null;const ns=resolveTurn(S);Object.assign(gameState,ns);const ev=gameState.lastTurnEvents||[];
   longRoad+=ev.filter(e=>/on the long road to Achaemenid Persia/.test(e.text||'')&&['KUS','ARB','MAS'].includes(e.nationId)).length;
   gifts.push(...wfAncientMergeGifts(ev).filter(e=>e.mergedGifts).map(e=>e.text))}
  out.longRoad=longRoad;out.gifts=gifts.slice(0,3);
@@ -22,7 +22,7 @@ const r=await p.evaluate(async()=>{const plan=async t=>{const pl=await wfAncient
  wfAncientCreateCampaign('SPA');out.lys=await plan('ask Lysander to command the fleet');return out});
 ok(/^KUS:0,ARB:0,MAS:0$/.test(r.far),'Kush, the Arabs and the Saka are Persia\'s neighbours, not far courts',r.far);
 ok(r.pair&&/already on the long road/.test(r.second),'a far court gets one embassy at a time',r.pair+' '+r.second);
-ok(r.longRoad===0,'six months as Persia: no "long road" embassies from its neighbours',String(r.longRoad));
+ok(r.longRoad===0,'eighteen months as Persia: no "long road" embassies from its neighbours',String(r.longRoad));
 ok(r.gifts.length&&r.gifts.every(t=>!/\b(from|, )(Massagetae|Arabs)\b/.test(t)),'merged gift news says "the Massagetae", "the Arabs"',JSON.stringify(r.gifts));
 ok(r.tis.o===''&&/Tissaphernes first appears as satrap at Sardis about 413 BCE \(Thucydides 8\.5\)/.test(r.tis.adv),'Tissaphernes is not yet in office',r.tis.adv);
 ok(r.lys.o===''&&/Lysander first commands the Spartan fleet in 407 BCE/.test(r.lys.adv),'Lysander is not yet in command',r.lys.adv);
