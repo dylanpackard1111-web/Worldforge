@@ -47,7 +47,7 @@ function wfBordersUpdateSave(s){const L=window.WF_BORDERS?.[WFScenarioKey]?.land
 /* A named people is many people, whatever its last letter: "the Aedui are", "the Cherokee send". */
 function wfBordersPlural(id){const b=WFScenarioKey!=="sumer"&&window.WF_BORDERS?.[WFScenarioKey]?.lands?.[id];return !!b?.name&&(b.kind||wfWorldEntry(id)?.kind)==="people"&&!/(land|delag|^Maka)$/.test(b.name)}
 /* Typed orders: "attack the Volsci" means the Volsci, no longer the lumped people that once held the name; every people in a joint name answers to its own. */
-const WF_BORDERS_LISTED=[],WF_BORDERS_ALIAS={greece:{VRJ:["vajji","vajjis","vajjians","licchavi","licchavis","vaishali","vesali","malla","mallas"],KSL:["ganges","shravasti","ayodhya"],LUS:["lusitanians"],SKA:["saka"],QDR:["qedarites"],EST:["finns"],CRE:["crete","cretans"],AKR:["selinus"]},alexander:{LUS:["lusitanians"],SKA:["saka"],QDR:["qedarites"],EST:["finns"],CRE:["crete","cretans"]}};
+const WF_BORDERS_LISTED=[],WF_BORDERS_ALIAS={greece:{VRJ:["vajji","vajjis","vajjians","licchavi","licchavis","vaishali","vesali","malla","mallas"],KSL:["ganges","shravasti","ayodhya"],LUS:["lusitanians"],SKA:["saka"],QDR:["qedarites"],EST:["finns"],CRE:["crete","cretans"],AKR:["selinus"]},alexander:{DRD:["cleitus"],LUS:["lusitanians"],SKA:["saka"],QDR:["qedarites"],EST:["finns"],CRE:["crete","cretans"]}};
 function wfBordersNames(L,key){const X=WF_WORLD_ALIAS_EXTRA,A=WF_BORDERS_ALIAS[key]||{},parts=n=>String(n||"").replace(/\(.*?\)/g,"").split(/, | and /).map(x=>x.trim()).filter(x=>/^[^\s]{4,}$/.test(x)&&/^[^a-z]/.test(x)&&!/^(Peoples|Hunters)$/.test(x)).map(x=>x.toLowerCase());
  const own={};for(const id in L)if(L[id].name)for(const x of parts(L[id].name))(own[x]??=[]).push(id);
  for(const id in L){const b=L[id];if(!b.of)continue;const mine=[...parts(b.name).filter(x=>own[x].length===1),...(A[id]||[])];X[id]=[...new Set([...(X[id]||[]),...mine])];
@@ -57,7 +57,7 @@ function wfBordersInherit(key){const L=window.WF_BORDERS?.[key]?.lands;if(!L||ke
  const people=x=>{const m=/^([^()]+?)\s*(?:\((.+)\))?$/.exec(x||"");return !m||/^No single|not recorded|name is uncertain|^Four kings|^Two kings/.test(x)?null:m[1].split(/ and |, /).map(n=>[n.trim(),m[2]||"leader"])};
  for(const [id,b] of Object.entries(L)){
   if(b.name&&!core(id))delete WF_WORLD_SHORT[id];if(b.s)WF_WORLD_SHORT[id]=b.s;
-  if(b.t){const p=people(b.leader);if(!b.of)I[id]={...(I[id]||{}),t:b.t};else I[id]={t:b.t,...(p?{p}:{})}}
+  if(b.t){const p=people(b.leader);if(!b.of){I[id]={...(I[id]||{}),t:b.t};if(b.leader){if(p)I[id].p=p;else delete I[id].p}}else I[id]={t:b.t,...(p?{p}:{})}}
   const up=b.of;if(!up)continue;
   for(const T of [WF_WORLD_HARVEST,WF_WORLD_GODS,WF_GATE_LAND,WF_LAND_ART])if(T[up]!=null&&T[id]==null)T[id]=T[up];
   for(const k in WF_SCENE_ART){const l=WF_SCENE_ART[k].split(" ");if(l.includes(up)&&!l.includes(id))WF_SCENE_ART[k]+=" "+id}
