@@ -728,6 +728,8 @@ window.WF_TERRAIN_IMAGE="relief/world.webp";</script>
 <script src="relief/lands/lands.js?v=219"></script>
 <script src="relief/world431.js?v=228"></script>
 <script src="relief/borders.js?v=235"></script>
+<script>/* An exported single file has no relief folder: the game then draws its plain outlines. */
+if(!window.wfBordersApply)Object.assign(window,{wfBordersApply:(k,D)=>D,wfBordersInherit(){},wfBordersUpdateSave(){},wfBorderSync(){},wfBorderRings:()=>[],wfCityRings:()=>null,wfBorderDraw:R=>{const d=R.map(r=>"M"+r.map(q=>project(q[0],q[1]).map(v=>v.toFixed(2)).join(" ")).join("L")+"Z").join("");return {fine:d,light:d}},wfBorderPath:(e,R)=>{e.setAttribute("d",wfBorderDraw(R).fine);return e}});</script>
 <script src="relief/borders/sumer.js?v=235"></script>
 <script src="relief/borders/greece.js?v=235"></script>
 <script src="relief/borders/alexander.js?v=235"></script>
