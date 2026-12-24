@@ -9,7 +9,7 @@ const WF_WHATIF={
   {k:"south",t:"Uruk rules Ur and Eridu",d:"A later king of Uruk, Lugal-kiginne-dudu, did hold both Uruk and Ur.",need:["URK","UR"],do:[["vassal","UR","URK"],["vassal","ERI","URK"]]}],
  greece:[
   {k:"plague",t:"No plague comes to Athens",d:"It broke out in 430, came back in 427 and killed perhaps a quarter of the city. Pericles died in that time too.",need:["ATH"],do:[["skip","plague430","plague427","pericles429"],["spare","ATH",-420]]},
-  {k:"peace",t:"Athens and Sparta keep the peace",d:"The Thirty Years’ Peace of 446 broke after fifteen years.",need:["ATH","SPA"],do:[["peace","SPA","ATH"],["truce","SPA","ATH",16],["truce","COR","ATH",16],["truce","THE","ATH",16],["skip","potidaea429","plataea429","mytilene428","pylos425","delium424","amphipolis424","nicias421"]]},
+  {k:"peace",t:"Athens and Sparta keep the peace",d:"The Thirty Years’ Peace of 446 broke after fifteen years.",need:["ATH","SPA"],do:[["peace","SPA","ATH"],["truce","SPA","ATH",16],["truce","COR","ATH",16],["truce","THE","ATH",16],["skip","potidaea429","plataea429","mytilene428","pylos425","delium424","amphipolis424","nicias421","decelea413"]]},
   {k:"persia",t:"Persia joins Sparta from the start",d:"Persian silver did reach Sparta, but only near the end of the war, and it paid for the fleet that beat Athens.",need:["PER","SPA","ATH"],do:[["ally","PER","SPA"],["war","PER","ATH"],["skip","envoys430"]]},
   {k:"veii",t:"Veii, not Rome, leads on the Tiber",d:"Rome took Veii in 396 after a long siege.",need:["VEI","ROM"],do:[["vassal","ROM","VEI"]]},
   {k:"west",t:"Carthage and Syracuse stand together",d:"They were rivals for Sicily and fought there again and again.",need:["CAR","SYR"],do:[["ally","CAR","SYR"]]}],
