@@ -17,7 +17,7 @@ const WF_WHATIF={
   {k:"old",t:"Alexander lives to be old",d:"He died in Babylon in 323, not yet 33, and his empire broke apart.",need:["MAC"],do:[["spare","MAC",-300],["skip","exiles324","lamian323","crannon322"]]},
   {k:"greeks",t:"The Greeks rise together",d:"Thebes rose alone in 335, and Alexander destroyed it.",need:["ATH","SPA","THE","MAC"],do:[["ally","ATH","THE"],["ally","ATH","SPA"],["ally","THE","SPA"],["war","ATH","MAC"],["war","THE","MAC"],["war","SPA","MAC"],["skip","thebes335","agis331"]]},
   {k:"memnon",t:"Memnon of Rhodes lives and leads Persia’s armies",d:"Persia’s best general fell ill and died in 333, in the middle of his sea war.",need:["PER"],do:[["skip","memnon333"],["general","PER","Memnon of Rhodes"],["strong","PER",1.25]]},
-  {k:"samnites",t:"Rome and the Samnites are friends",d:"They fought three wars, and Rome came out of them ruler of central Italy.",need:["ROM","SMN"],do:[["ally","ROM","SMN"],["skip","samnite326","caudine321"]]},
+  {k:"samnites",t:"Rome and the Samnites are friends",d:"They fought three wars, and Rome came out of them ruler of central Italy.",need:["ROM","SAM"],do:[["ally","ROM","SAM"],["skip","samnite326","caudine321"]]},
   {k:"porus",t:"Porus and Taxila forget their quarrel",d:"Taxila helped Alexander against its neighbour Porus.",need:["PAU","TAX"],do:[["ally","PAU","TAX"],["skip","taxila326"]]}],
  caesar:[
   {k:"gaul",t:"All Gaul stands together in 58",d:"Vercingetorix brought most of the Gauls together only in 52, when Caesar already held the land.",need:["ARV","ROM"],do:[["league","gauls","ROM","ARV"]]},
