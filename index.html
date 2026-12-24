@@ -728,7 +728,7 @@ window.WF_TERRAIN_IMAGE="relief/world.webp";</script>
 <script src="relief/world431.js?v=228"></script>
 <script src="relief/ages/alexander.js?v=231"></script>
 <script src="relief/ages/caesar.js?v=231"></script>
-<script src="relief/ages/vikings.js?v=231"></script>
+<script src="relief/ages/vikings.js?v=232"></script>
 <script src="relief/ages/samurai.js?v=231"></script>
 <script src="relief/rules.js?v=231"></script>
 <script id="worldforge-core">
@@ -1158,7 +1158,7 @@ function wfAncientCreateCampaign(id){
  gameState.ui={selectedProvinceId:"ancient:"+id.toLowerCase(),selectedNationId:id,activePanel:null,draftOrders:[],speed:0,paused:true,eventPlayback:{active:false,index:0,events:[]},selectedAncientPolity:id};
  gameState.pendingOrders=[];gameState.treaties=[];gameState.chronicle=[];gameState.divisions=[];gameState.chats={};
  /* Milestone 3.5 fix: a new campaign starts clean; wars, the Gu'edena holder, the ledger and grievances of an earlier campaign in the same page are not carried over. */
- for(const k of ["wars","borderFields","ledger","grievances","lastTurnEvents","policies","customLog","personas","ambitions","lastMoves","truces","rulers","warnings","matters",
+ for(const k of ["wars","borderFields","ledger","grievances","lastTurnEvents","policies","customLog","personas","ambitions","lastMoves","truces","rulers","warnings","matters","life",
   /* G109: later state that a new game in the same page also must not inherit (history already played, plague, tribute changes, contacts made, insults, the map log). */
   "historyDone","plague","invasionsOff","tributeScale","tributeCut","tributeLow","seaImports","contacts","expeditions","insults","chatClosed","mapLog","annalEvents"])delete gameState[k];
  gameState.nations={};gameState.provinces={};
@@ -7169,3 +7169,8 @@ restore=function(){if(wfAncientSaveRestore())return true;return WFAncientBaseRes
 Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOrders,validateOrders,advance,restore,persist,ancientScenario:WF_ANCIENT,ancientCreateCampaign:wfAncientCreateCampaign,restoreAncientCampaign:wfAncientSaveRestore,renderMap,renderActivePanel,aiAdapter:window.WorldForgeAI});
 
 </script>
+<script src="relief/life/names.js?v=232"></script>
+<script src="relief/life/cards.js?v=232"></script>
+<script src="relief/life/life.js?v=232"></script>
+<script src="relief/life/acts.js?v=232"></script>
+<script src="relief/life/ui.js?v=232"></script>
