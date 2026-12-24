@@ -16,7 +16,7 @@ ok(j['enfeoff my brother with land'].titles==='Grant a fief','granting a fief is
 ok(j['punish the Zhao clan'].titles==='Curb the great clans'&&!/declare_war/.test(j['punish the Zhao clan'].o)&&/destroyed the Zhi in 453 BCE/.test(j['punish the Zhao clan'].adv),'the Zhao clan is curbed at home, not a war on the Rong',JSON.stringify(j['punish the Zhao clan']));
 ok(j['appoint a chancellor'].titles==='Appoint officials','a chancellor is an official',JSON.stringify(j['appoint a chancellor']));
 ok(j['build a long wall on our border'].o==='fortify_city'&&!j['build a long wall on our border'].nu,'a long border wall leaves no words over',JSON.stringify(j['build a long wall on our border']));
-const k=await p.evaluate(()=>{wfAncientChooseScenario('greece');wfAncientCreateCampaign('GAN');const a=wfWorldContact(gameState,'PER','GAN');wfAncientCreateCampaign('MAG');return {gan:a,mag:wfWorldContact(gameState,'PER','GAN'),magPer:wfWorldContact(gameState,'PER','MAG')}});
+const k=await p.evaluate(()=>{wfAncientChooseScenario('greece');wfAncientCreateCampaign('PNJ');const a=wfWorldContact(gameState,'PER','PNJ');wfAncientCreateCampaign('MAG');return {gan:a,mag:wfWorldContact(gameState,'PER','PNJ'),magPer:wfWorldContact(gameState,'PER','MAG')}});
 ok(k.gan&&k.mag&&!k.magPer,'Persia starts in contact with the northern Indian peoples (and only them)',JSON.stringify(k));
 ok(!errs.length,'no page errors',errs.join(' | '));
 console.log(`G119 checks (${dev}): ${pass} passed, ${fail} failed`);await b.close();process.exit(fail?1:0)})();
