@@ -5,7 +5,7 @@ const {chromium,devices}=require('playwright');const path=require('path');
 const file='file://'+path.resolve(__dirname,process.argv[2]||'../index.html'),dev=process.argv[3]||'iPhone 13';
 let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m,x||'')}};
 const places={Euboea:[23.85,38.6,'ATH'],Aegina:[23.49,37.72,'ATH'],Naxos:[25.42,37.05,'ATH'],Andros:[24.85,37.86,'ATH'],Lesbos:[26.25,39.2,'ATH'],Chios:[26.06,38.36,'ATH'],Samos:[26.75,37.73,'ATH'],
- Rhodes:[28.0,36.2,'ATH'],Lemnos:[25.25,39.9,'ATH'],Thasos:[24.7,40.68,'ATH'],Zacynthus:[20.85,37.78,'ATH'],Halicarnassus:[27.43,37.06,'ATH'],Miletus:[27.28,37.53,'ATH'],
+ Rhodes:[28.0,36.2,'ATH'],Lemnos:[25.12,39.9,'ATH'],Thasos:[24.7,40.68,'ATH'],Zacynthus:[20.85,37.78,'ATH'],Halicarnassus:[27.43,37.06,'ATH'],Miletus:[27.28,37.53,'ATH'],
  Melos:[24.42,36.71,null],Thera:[25.43,36.4,null],Crete:[24.9,35.25,null],Corsica:[9.1,42.1,null],Leucas:[20.65,38.7,'COR'],SardiniaSW:[8.75,39.15,'CAR'],Malta:[14.43,35.88,'CAR'],Cyprus:[33.2,35.1,'PER']};
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({...devices[dev],deviceScaleFactor:1})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto(file);await p.waitForTimeout(500);

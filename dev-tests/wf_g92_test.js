@@ -12,7 +12,7 @@ const a=await chat('MAG','AVA',['who rules you','tell me about your land','we sh
 ok(/our ruler is (the )?King of Avanti \(name uncertain\)/.test(a['who rules you'].reply)&&/The court remains guarded/.test(a['who rules you'].reply),'Avanti: ruler "(name uncertain)", "the court"',a['who rules you'].reply);
 ok(/our people honour their gods/.test(a['tell me about your land'].reply)&&!/the city honours/.test(a['tell me about your land'].reply),'"our people honour their gods"',a['tell me about your land'].reply);
 ok(a['we should marry our houses'].orders.some(x=>/custom_action:AVA\(Diplomatic marriage with Avanti\)/.test(x)),'a marriage proposed in the chat is with Avanti',JSON.stringify(a['we should marry our houses'].orders));
-ok(/if Peoples of the Ganges attacked you/.test(a['will you help us if Kosala attacks'].reply),'"Kosala" is understood as the Ganges peoples',a['will you help us if Kosala attacks'].reply);
+ok(/if Kosala attacked you/.test(a['will you help us if Kosala attacks'].reply),'"Kosala" is understood as Kosala',a['will you help us if Kosala attacks'].reply);
 ok(/words do not move the court/.test(a['your elephants are weak'].reply)&&!/council/.test(JSON.stringify(a)),'no "council" anywhere in Avanti\'s replies');
 const r=await chat('QIN','RON',['who leads you','we demand 5 grain']);
 ok(/The chiefs remain guarded/.test(r['who leads you'].reply),'the Rong speak of their chiefs',r['who leads you'].reply);

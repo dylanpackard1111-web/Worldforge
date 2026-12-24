@@ -30,7 +30,7 @@ ok(r.rice.orders.some(x=>x.type==='build_irrigation'),'"plant rice" clears new f
 ok(r.sail.orders.some(x=>x.type==='improve_relations'&&x.t==='ZHO'),'as the Yayoi, "sail to China" sends envoys by sea',all(r.sail));
 ok(r.korCheck==='OK','the Yayoi can trade with Korea across the strait',r.korCheck);
 ok(/heading east from Athens/.test(r.east.q)&&!/feast/.test(r.east.fixes+r.east.q),'as Athens, "send explorers east" is not read as "feast"',all(r.east).slice(0,200));
-ok(/Illyrians are beyond the lands you know/.test(r.ill.q)&&/with them yet/.test(r.ill.q),'near unopened peoples are "beyond the lands you know", with plural wording',r.ill.q.slice(0,120));
+ok(/(?:Illyrians|Dalmatian peoples) are beyond the lands you know/.test(r.ill.q)&&/with them yet/.test(r.ill.q),'near unopened peoples are "beyond the lands you know", with plural wording',r.ill.q.slice(0,120));
 ok(r.wine.orders.some(x=>x.type==='propose_treaty'&&x.t==='CRC')&&!/win /.test(r.wine.fixes),'"trade wine with Corcyra" is trade, not "win"',all(r.wine).slice(0,200));
 ok(r.eleph.orders.some(x=>x.type==='raise_levy'),'as Magadha, "train war elephants" raises the levy',all(r.eleph.orders));
 ok(/with whom/.test(r.goldq.q)&&r.goldq.ch.length>0,'"trade gold with the Greeks" asks which state to trade with',r.goldq.q);

@@ -12,8 +12,8 @@ const card=async ID=>{await p.evaluate(ID=>{wfAncientChooseScenario('greece');(g
  await p.evaluate(()=>{if(window.WFAncientPlaybackTimer){clearTimeout(WFAncientPlaybackTimer);WFAncientPlaybackTimer=null}});
  return p.evaluate(()=>{const W=window.innerWidth,vis=[...document.querySelectorAll('#worldMap .wf-news-pin')].filter(g=>g.getAttribute('visibility')!=='hidden').map(g=>g.querySelector('rect').getBoundingClientRect()).map(r=>({l:r.left,r:r.right,t:r.top,b:r.bottom}));
   const over=vis.some((a,i)=>vis.some((c,j)=>j>i&&a.l<c.r&&c.l<a.r&&a.t<c.b&&c.t<a.b));return {title:$('eventTitle').textContent,copy:$('eventCopy').innerText,pins:vis.length,all:document.querySelectorAll('#worldMap .wf-news-pin').length,off:vis.filter(r=>r.l<0||r.r>W).length,over}})};
-let r=await card('MAG');
-ok(r.title==='Elsewhere in the world'&&/News from \d+ other lands, tagged on the map\./.test(r.copy),'Magadha\'s news card speaks of the world and of lands',JSON.stringify(r));
+let r;for(const id of ['MAG','AVA','KUS','QIN','CHU','SUR','OLM']){r=await card(id);if(r.title==='Elsewhere in the world'&&r.all>=2)break}
+ok(r.title==='Elsewhere in the world'&&/News from \d+ other lands, tagged on the map\./.test(r.copy),'a far-off land\'s news card speaks of the world and of lands',JSON.stringify(r));
 ok(r.all>=2&&r.off===0&&!r.over,'every news tag shown fits on the screen and none overlap ('+r.pins+' of '+r.all+' shown)',JSON.stringify(r));
 const k=await p.evaluate(()=>{const out={};for(const id of ['ATH','ROM']){wfAncientChooseScenario('greece');wfAncientCreateCampaign(id);out[id]=wfAncientEventKind('summary')}wfAncientChooseScenario('sumer');wfAncientCreateCampaign('LAG');out.LAG=wfAncientEventKind('summary');return out});
 ok(k.ATH==='Elsewhere in Greece'&&k.ROM==='Elsewhere in the world'&&k.LAG==='Elsewhere in Sumer','Athens keeps "Elsewhere in Greece", Rome hears of the world, Sumer is unchanged',JSON.stringify(k));

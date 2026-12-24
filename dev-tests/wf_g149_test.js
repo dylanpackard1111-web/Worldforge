@@ -11,7 +11,7 @@ const r=await p.evaluate(async()=>{const plan=async t=>{const pl=await wfAncient
  wfAncientChooseScenario('greece');(gameState.settings??={}).useAI=false;gameState.settings.stewards=false;wfAncientCreateCampaign('CAR');
  return {him:await plan('send Himilco to explore the northern ocean'),nl:await plan('explore the northern lands'),nw:await plan('explore northward'),cot:await plan('build a cothon harbour'),har:await plan('build a harbour'),baal:await plan('sacrifice to Baal Hammon')}});
 ok(/^improve_relations:/.test(r.him.o)&&!r.him.q&&/Himilco's to the north \(Pliny, Natural History 2\.169/.test(r.him.adv),'"explore the northern ocean" sends explorers past the Pillars with the Himilco note',JSON.stringify(r.him).slice(0,300));
-ok(r.him.o==='improve_relations:ARM','the northern Ocean way reaches the Atlantic Gauls first',r.him.o);
+ok(r.him.o==='improve_relations:CON','the northern Ocean way reaches the Celtici and Conii of the Atlantic coast first',r.him.o);
 ok(r.nl.o&&r.nl.o===r.nw.o&&!r.nl.q,'"the northern lands" reads as north, like "northward"',r.nl.o+' / '+r.nw.o+' '+r.nl.q);
 ok(r.cot.o==='build_ships:'&&/round war harbour \(the cothon\).*2nd century BCE/.test(r.cot.adv)&&!/cothon/.test(r.har.adv),'a cothon harbour carries the dating note; a plain harbour does not',r.cot.adv);
 ok(/tophet/.test(r.baal.ex)&&/Baal Hammon and Tanit/.test(r.baal.ex),'rites to Baal Hammon carry the tophet note',r.baal.ex.slice(0,300));

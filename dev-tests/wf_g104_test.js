@@ -13,7 +13,7 @@ const r=await p.evaluate(()=>{wfAncientChooseScenario('greece');(gameState.setti
 ok(r.tp<=8,'no more than eight trade partners in a year',r.tp);
 ok(r.ahead.some(t=>/^Ligurians offer an oath of peace\./.test(t)),'decisions ahead use plural verbs',r.ahead.join(' | '));
 ok(!/Across Greece/.test(r.story)&&(/Across the known world|Elsewhere/.test(r.story)||!/,/.test(r.story)),'the story does not say "Across Greece" for the Celts',r.story);
-ok(/Celts' storehouses/.test(r.story)&&!/Celts's/.test(r.story),'"Celts\' storehouses"',r.story.slice(-160));
+ok(/Bituriges' storehouses/.test(r.story)&&!/Bituriges's/.test(r.story),'"Bituriges\' storehouses"',r.story.slice(-160));
 ok(/Farmland /.test(r.sections)&&!/Irrigation /.test(r.sections),'the review counts farmland, not irrigation',r.sections.slice(0,300));
 ok(r.ven===true,'the Veneti are plural');
 const w=await p.evaluate(()=>{wfAncientChooseScenario('greece');wfAncientCreateCampaign('QIN');const id=Object.keys(gameState.nations).find(x=>WF_ANCIENT.polities[x]?.world&&x!=='QIN');gameState.personas[id]='ambitious';return String(wfAncientPersonaVoice(gameState,id,'QIN')||'')});

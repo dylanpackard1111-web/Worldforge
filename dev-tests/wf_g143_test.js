@@ -8,8 +8,8 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fai
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices[dev],deviceScaleFactor:1});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto(file);await p.waitForTimeout(500);await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(500);
 const r=await p.evaluate(async()=>{wfAncientChooseScenario('greece');(gameState.settings??={}).useAI=false;gameState.settings.stewards=false;wfAncientCreateCampaign('QIN');
- const orders={0:['declare war on the Rong','raise the levy'],1:['march on the Rong'],3:['march on the Rong']},texts=[],heads=[];
- for(let m=0;m<5;m++){const os=[];for(const t of orders[m]||[]){const pl=await wfAncientMakePlan(t,'actions');for(const o of pl.orders||[])os.push(wfAncientFinishOrder(o))}
+ const orders={0:['declare war on the Rong','raise the levy'],1:['march on the Rong'],3:['march on the Rong'],5:['march on the Rong']},texts=[],heads=[];
+ for(let m=0;m<9;m++){const os=[];for(const t of orders[m]||[]){const pl=await wfAncientMakePlan(t,'actions');for(const o of pl.orders||[])os.push(wfAncientFinishOrder(o))}
   const S=resolveTurn(gameState,os);Object.assign(gameState,S);for(const e of gameState.lastTurnEvents){texts.push(e.text||'');if(e.type==='battle')heads.push(e.headline)}}
  const pl=await wfAncientMakePlan('offer the Rong peace','actions');
  const olive={QIN:wfOliveLand('QIN'),RON:wfOliveLand('RON'),ATH:wfOliveLand('ATH'),ROM:wfOliveLand('ROM')};

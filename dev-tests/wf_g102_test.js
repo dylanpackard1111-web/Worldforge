@@ -1,4 +1,4 @@
-// G102: wars with peoples read properly: a people's seat is named ("march on the Rong heartland", "the Celts' heartland"), plural peoples
+// G102: wars with peoples read properly: a people's seat is named ("march on the Rong heartland", "the Bituriges' heartland"), plural peoples
 // surrender and keep their own rulers, ask to reduce their tribute, and a people's war is declared "by decision of the chiefs".
 // Run: node dev-tests/wf_g102_test.js ../index.html "iPhone 13"
 const {chromium,devices}=require('playwright');const path=require('path');
@@ -17,7 +17,7 @@ ok(!q.some(t=>/(^|[^a-zA-Z'])heartland \(approx\.\)/.test(t.replace(/the [A-Z][\
 const rm=await war('ROM','VEI');ok(rm.some(t=>/Reason: by decision of the council and assembly\./.test(t)),'a republic declares war by decision of the council and assembly',rm.filter(t=>/declare/.test(t)).join(' | '));
 const l=await war('LIG','CEL');
 ok(l.some(t=>/Reason: by decision of the chiefs\./.test(t)),'a people declares war by decision of the chiefs',l.filter(t=>/declare/.test(t)).join(' | '));
-ok(l.some(t=>/Ligurians order their levy to march on the Celts' heartland/.test(t)),'the Ligurians order their levy to the Celts\' heartland',l.filter(t=>/march/.test(t)).join(' | '));
+ok(l.some(t=>/Ligurians order their levy to march on the Bituriges' heartland/.test(t)),'the Ligurians order their levy to the Celts\' heartland',l.filter(t=>/march/.test(t)).join(' | '));
 const syn=await p.evaluate(()=>{wfAncientChooseScenario('greece');wfAncientCreateCampaign('QIN');const d={...gameState.date};const ev=[
  {type:'surrender',nationId:'RON',actors:['RON','QIN'],date:d,text:'Rong and Di peoples surrenders to Qin after a blockade cuts it off from its fields. Rong and Di peoples becomes a tributary of Qin: it keeps its own rulers but pays 15% of each harvest.'},
  {type:'diplomacy',nationId:'RON',actors:['RON','QIN'],date:d,text:'Rong and Di peoples ask you to reduce its tribute for the coming harvest (to 8% instead of 15%). Answer in Chats.'}];wfWorldPolishEvents(gameState,ev);return ev.map(e=>e.text)});

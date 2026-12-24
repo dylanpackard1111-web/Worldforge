@@ -14,7 +14,7 @@ for(const id of ['KUS','MAG','QIN','YAY']){const r=await look(id);
  ok(r.fx>0.3&&r.fx<0.7,id+' sits near the middle of the screen across',r.fx.toFixed(2));
  ok(r.fy>0.1&&r.fy<r.guideY-0.05,id+' sits above the first-month guide',r.fy.toFixed(2)+' guide '+r.guideY.toFixed(2));
  ok(r.pxPerUnit>=r.names,id+' opens close enough for names to show',r.pxPerUnit.toFixed(2));if(id==='YAY')ok(r.ideas.length>=2&&/leading the Yayoi/.test(r.head),'small Yayoi start with a guide and work they can afford',r.ideas.join(' | ')+' / '+r.head)}
-const c=await look('CEL');ok(/leading the Celtic peoples/.test(c.head),'the Celtic guide says "leading the Celtic peoples"',c.head);
+const c=await look('CEL');ok(/leading the Bituriges/.test(c.head),'the Celtic guide says "leading the Bituriges"',c.head);
 ok(c.ideas.some(x=>/hillforts/.test(x))||!c.ideas.some(x=>/city walls/.test(x)),'peoples are offered hillforts, not city walls',c.ideas.join(' | '));
 const m=await look('MAG');ok(/as ruler of Magadha/.test(m.head),'a kingdom keeps "as ruler of"',m.head);
 const a=await look('ATH');ok(a.ath,'the Greek home view still frames Athens and Sparta');
