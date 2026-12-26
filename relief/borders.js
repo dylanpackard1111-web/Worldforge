@@ -35,6 +35,7 @@ function wfBordersApply(key,D){const B=window.WF_BORDERS?.[key];if(!B||!D?.WF_AN
  for(const [id,e] of Object.entries(B.EDIT||{})){const w=W.find(x=>x.id===id);if(w)Object.assign(w,e);else if(A.polities?.[id])Object.assign(A.polities[id],e)}
  A.world=B.OUT?W.filter(w=>!B.OUT.includes(w.id)):W;
  if(D.WF_WORLD_HISTORY||B.HIST){let H=D.WF_WORLD_HISTORY||[];if(B.RET)H=H.map(h=>B.RET[h.id]?JSON.parse(JSON.stringify(h).replaceAll('"'+B.RET[h.id][0]+'"','"'+B.RET[h.id][1]+'"')):h);D.WF_WORLD_HISTORY=H.concat(B.HIST||[])}
+ if(typeof wfBordersWords==="function")wfBordersWords(key,D);
  return D}
 /* Zoomed out, the markers of small neighbours would cover each other: the bigger land keeps its marker, the others come back as you zoom in. Their land can still be tapped. */
 function wfBordersCrowd(svg,order,must){if(WFScenarioKey==="sumer")return;const k=mapView.w/wfAncientViewport().w,gap=(1/k<3.5?14:28)*k,shown=[];
@@ -43,7 +44,9 @@ function wfBordersCrowd(svg,order,must){if(WFScenarioKey==="sumer")return;const 
 function wfBordersUpdateSave(s){const L=window.WF_BORDERS?.[WFScenarioKey]?.lands;if(WFScenarioKey==="sumer"||!L||!s?.nations)return;const added=WFAncientIds.filter(id=>!s.nations[id]&&L[id]);
  if(added.length)wfAncientAddLands(s,added);
  for(const id of added){const up=s.nations[L[id].of],n=s.nations[id];if(!up||!n)continue;if(up.governedBy&&s.nations[up.governedBy]){n.governedBy=up.governedBy;n.overlord=null;const v=s.provinces[wfHome(id)];if(v)v.controller=up.governedBy}else if(up.overlord&&up.overlord!==id)n.overlord=up.overlord}
- for(const id of WFAncientIds){const n=s.nations[id],p=WF_ANCIENT.polities[id];if(!n||!p||!L[id]?.name||n.name===p.name)continue;n.name=p.name;if(p.leader&&/^No single ruler|not recorded/.test(n.government?.leader||""))n.government.leader=p.leader;const v=s.provinces?.[wfHome(id)];if(v){v.name=p.site;v.lat=p.lat;v.lon=p.lon}}}
+ for(const id of WFAncientIds){const n=s.nations[id],p=WF_ANCIENT.polities[id];if(!n||!p||!L[id]?.name||n.name===p.name)continue;n.name=p.name;if(p.leader&&/^No single ruler|not recorded/.test(n.government?.leader||""))n.government.leader=p.leader;const v=s.provinces?.[wfHome(id)];if(v){v.name=p.site;v.lat=p.lat;v.lon=p.lon}}
+ /* G239: seats and rulers that a saved game only knew as "many chiefs" at a "heartland". */
+ for(const id of WFAncientIds){const n=s.nations[id],p=WF_ANCIENT.polities[id],v=s.provinces?.[wfHome(id)];if(!n||!p)continue;if(/^No single ruler \(many (chiefs|peoples)\)$/.test(n.government?.leader||"")&&p.leader)n.government.leader=p.leader;if(v&&/^heartland/.test(v.name||"")&&!/^heartland/.test(p.site||"heartland")){v.name=p.site;v.lat=p.lat;v.lon=p.lon}}}
 /* A named people is many people, whatever its last letter: "the Aedui are", "the Cherokee send". */
 function wfBordersPlural(id){const b=WFScenarioKey!=="sumer"&&window.WF_BORDERS?.[WFScenarioKey]?.lands?.[id];return !!b?.name&&(b.kind||wfWorldEntry(id)?.kind)==="people"&&!/(land|delag|^Maka)$/.test(b.name)}
 /* Typed orders: "attack the Volsci" means the Volsci, no longer the lumped people that once held the name; every people in a joint name answers to its own. */
