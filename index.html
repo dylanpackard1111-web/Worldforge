@@ -728,7 +728,7 @@ window.WF_TERRAIN_IMAGE="relief/world.webp";</script>
 <script src="relief/lands/lands.js?v=219"></script>
 <script src="relief/world431.js?v=228"></script>
 <script src="relief/war431.js?v=238"></script>
-<script src="relief/borders.js?v=239"></script>
+<script src="relief/borders.js?v=241"></script>
 <script>/* An exported single file has no relief folder: the game then draws its plain outlines. */
 if(!window.wfBordersApply)Object.assign(window,{wfBordersApply:(k,D)=>D,wfBordersInherit(){},wfBordersUpdateSave(){},wfBorderSync(){},wfBorderRings:()=>[],wfCityRings:()=>null,wfBorderDraw:R=>{const d=R.map(r=>"M"+r.map(q=>project(q[0],q[1]).map(v=>v.toFixed(2)).join(" ")).join("L")+"Z").join("");return {fine:d,light:d}},wfBorderPath:(e,R)=>{e.setAttribute("d",wfBorderDraw(R).fine);return e}});</script>
 <script src="relief/borders/notes.js?v=239"></script>
@@ -742,7 +742,8 @@ if(!window.wfBordersApply)Object.assign(window,{wfBordersApply:(k,D)=>D,wfBorder
 <script src="relief/ages/caesar.js?v=237"></script>
 <script src="relief/ages/vikings.js?v=236"></script>
 <script src="relief/ages/samurai.js?v=237"></script>
-<script src="relief/rules.js?v=238"></script>
+<script src="relief/later.js?v=241"></script>
+<script src="relief/rules.js?v=241"></script>
 <script src="relief/unions.js?v=236"></script>
 <script src="relief/whatif.js?v=240"></script>
 <script src="relief/whattype.js?v=240"></script>
@@ -2464,7 +2465,7 @@ function wfAncientHistoryEvents(s,record0){const record=(t,a,b,c,d,x)=>record0(t
   else if(ev.kind==="leader"){n.government.leader=ev.leader;if(ev.government)n.government.name=ev.government;record(ev.text+" (Historical event.)",ev.target,wfHome(ev.target),"politics",[ev.target],{headline:ev.headline})}
   else if(ev.kind==="news"){const fx=[];for(const [id,d] of Object.entries(ev.stability||{})){const m=s.nations[id];if(!m?.stats)continue;m.stats.stability=clamp(m.stats.stability+d,0,100);fx.push(wfShort(id)+" stability "+(d>0?"+":"−")+Math.abs(d))}
    for(const [a,b,d] of (ev.rel||[]))if(s.nations[a]&&s.nations[b]){for(const [x,y] of [[a,b],[b,a]])s.nations[x].diplomacy.relations[y]=clamp(wfRel(s,x,y)+d,-100,100);fx.push(wfShort(a)+"–"+wfShort(b)+" relations "+(d>0?"+":"−")+Math.abs(d))}
-   for(const [id,d] of Object.entries(ev.silver||{})){const m=s.nations[id];if(!m?.economy)continue;m.economy.silver+=d;fx.push(wfShort(id)+" silver +"+d)}
+   for(const [id,d] of Object.entries(ev.silver||{})){const m=s.nations[id];if(!m?.economy)continue;m.economy.silver+=d;fx.push(wfShort(id)+" silver "+(d>0?"+":"−")+Math.abs(d))}
    for(const [id,k] of Object.entries(ev.tributeScale||{}))if(s.nations[id]){s.tributeScale=s.tributeScale||{};s.tributeScale[id]=k;fx.push(k<.1?wfShort(id)+"'s allies stop paying":wfShort(id)+"'s tribute ×"+k)}
    /* G37: the later war. Spartan invasions stop, captives change hands, a side's war resolve is reset, or an AI war ends by treaty. */
    for(const [a,b] of (ev.invasionsOff||[])){s.invasionsOff=s.invasionsOff||{};s.invasionsOff[a+">"+b]=true;fx.push(wfShort(a)+"'s yearly invasions of "+wfShort(b)+"'s land stop")}
@@ -2476,6 +2477,7 @@ function wfAncientHistoryEvents(s,record0){const record=(t,a,b,c,d,x)=>record0(t
    if(ev.settle&&typeof wfVikingSettle==="function"&&ev.settle[0]!==s.playerNation&&wfVikingSettle(s,...ev.settle))fx.push(wfShort(ev.settle[0])+" now holds "+WF_ANCIENT.rivals.lands[ev.settle[1]].name);
    for(const [k,f] of [["fallen","levy"],["ships","ships"]])for(const [id,d] of Object.entries(ev[k]||{})){const m=s.nations[id]?.economy;if(m?.[f]>0){m[f]=Math.round(m[f]*(1-d)*10)/10;fx.push(wfShort(id)+" loses "+Math.round(d*100)+"% of its "+f)}} /* G238 */
    for(const [id,d] of Object.entries(ev.prestige||{}))if(s.nations[id]?.stats)s.nations[id].stats.prestige=clamp(s.nations[id].stats.prestige+d,0,100);
+   if(ev.free&&s.nations[ev.free]?.governedBy&&s.nations[ev.free].governedBy!==s.playerNation){const m=s.nations[ev.free];fx.push(wfShort(ev.free)+" throws off the rule of "+wfShort(m.governedBy));m.governedBy=null;s.provinces[wfHome(ev.free)].controller=ev.free;m.stats.stability=Math.max(m.stats.stability,55)} /* G241 */
    if(ev.free&&s.nations[ev.free]?.overlord){wfAncientLedgerClose(s,"tribute",ev.free,s.nations[ev.free].overlord,"ended",wfShort(ev.free)+" shook off its overlord.");s.nations[ev.free].overlord=null;fx.push(wfShort(ev.free)+" pays tribute to nobody now")}
    /* G238: friends who turn on each other in history leave the wars they share and end their alliance; the player's own alliances are left to the player. */
   for(const [a,b] of (ev.breaks||[]))if(a!==s.playerNation&&b!==s.playerNation&&wfAllied(s,a,b)){for(const w of (s.wars||[]))if(!w.ended&&wfAncientSide(w,a)&&wfAncientSide(w,a)===wfAncientSide(w,b)){wfAncientLeaveWar(s,w,a);if(!w.sides.A.length||!w.sides.B.length)w.ended=s.date.turn}wfAncientBreakAlliance(s,a,b,"",()=>{},a);fx.push(wfShort(a)+" ends its alliance with "+wfShort(b))}

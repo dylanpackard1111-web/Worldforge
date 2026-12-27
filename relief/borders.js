@@ -34,7 +34,7 @@ function wfBordersApply(key,D){const B=window.WF_BORDERS?.[key];if(!B||!D?.WF_AN
  if(["vikings","samurai"].includes(key)&&D.WF_SUMER_2500_GEO?.water)D.WF_SUMER_2500_GEO={...D.WF_SUMER_2500_GEO,water:D.WF_SUMER_2500_GEO.water.filter(w=>w.id!=="latmian_gulf")};
  for(const [id,e] of Object.entries(B.EDIT||{})){const w=W.find(x=>x.id===id);if(w)Object.assign(w,e);else if(A.polities?.[id])Object.assign(A.polities[id],e)}
  A.world=B.OUT?W.filter(w=>!B.OUT.includes(w.id)):W;
- if(D.WF_WORLD_HISTORY||B.HIST){let H=D.WF_WORLD_HISTORY||[];if(B.RET)H=H.map(h=>B.RET[h.id]?JSON.parse(JSON.stringify(h).replaceAll('"'+B.RET[h.id][0]+'"','"'+B.RET[h.id][1]+'"')):h);D.WF_WORLD_HISTORY=H.concat(B.HIST||[])}
+ if(D.WF_WORLD_HISTORY||B.HIST){let H=D.WF_WORLD_HISTORY||[];if(B.RET)H=H.map(h=>B.RET[h.id]?JSON.parse(JSON.stringify(h).replaceAll('"'+B.RET[h.id][0]+'"','"'+B.RET[h.id][1]+'"')):h);const own=new Set((B.HIST||[]).map(h=>h.id));D.WF_WORLD_HISTORY=H.filter(h=>!own.has(h.id)).concat(B.HIST||[])}
  if(typeof wfBordersWords==="function")wfBordersWords(key,D);
  return D}
 /* Zoomed out, the markers of small neighbours would cover each other: the bigger land keeps its marker, the others come back as you zoom in. Their land can still be tapped. */

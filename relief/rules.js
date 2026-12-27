@@ -288,6 +288,8 @@ function wfSamHtml(s=gameState){const P=s.playerNation;if(!wfSamIn(P)||!s.nation
  return `<section class="wf-rivals wf-sam" aria-label="Your retainers"><h3>${L.length?"Your retainers":"Guns"}</h3>${L.map(m=>row(wfSamMan(m).n,wfSamMan(m).c+" · "+wfSamWord(m.l)+(m.hostage?" · hostage":""),m.l)).join("")}${row("Guns",g+" of 5",g*20)}<small>${L.length?"The bars show loyalty, a game figure. Below 25 a man may open his castle to a rival. Try “Send a gift to "+escapeText(wfSamMan(L[L.length-1]).n)+"”. ":""}Guns make the levy stronger, but not in the June rains.</small></section>`}
 /* G238: a computer-run land sends its army only to a neighbour, or to a place within 900 km of land it rules or taxes (a game limit; Athens to Syracuse is 750 km).
    Before this, Carthage could answer an ally's call by storming Macedon. Wars history says were fought to the end keep their long roads. */
-function wfTooFar(s,id,t){if(typeof wfWorldKm!=="function"||WFScenarioKey==="sumer"||wfWarFated(s,id,t)||WF_ANCIENT.depth?.[t])return false;
+function wfTooFar(s,id,t){if(typeof wfWorldKm!=="function"||WFScenarioKey==="sumer"||wfWarFated(s,id,t))return false;if((WF_ANCIENT.tradeOnly||[]).some(([a,b])=>a===id&&b===t))return true;
  const own=[id,...WFAncientIds.filter(x=>s.nations[x]&&(s.nations[x].governedBy===id||s.nations[x].overlord===id))];
- return !own.some(x=>WFAncientEdges.some(([a,b])=>a===x&&b===t||b===x&&a===t)||wfWorldKm(x,t)<=900)}
+ /* G241: a wide empire (depth) can be reached through any land it rules, but not from the other side of the world: a revolt in Mozambique stormed Madrid. */
+ const to=WF_ANCIENT.depth?.[t]?[t,...WFAncientIds.filter(x=>x!==id&&s.nations[x]?.governedBy===t)]:[t];
+ return !to.some(t=>own.some(x=>WFAncientEdges.some(([a,b])=>a===x&&b===t||b===x&&a===t)||wfWorldKm(x,t)<=900))}
