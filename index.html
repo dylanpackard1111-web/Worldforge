@@ -741,9 +741,9 @@ if(!window.wfBordersApply)Object.assign(window,{wfBordersApply:(k,D)=>D,wfBorder
 <script src="relief/ages/alexander.js?v=235"></script>
 <script src="relief/ages/caesar.js?v=237"></script>
 <script src="relief/ages/vikings.js?v=236"></script>
-<script src="relief/ages/samurai.js?v=237"></script>
+<script src="relief/ages/samurai.js?v=246"></script>
 <script src="relief/later.js?v=243"></script>
-<script src="relief/rules.js?v=241"></script>
+<script src="relief/rules.js?v=246"></script>
 <script src="relief/unions.js?v=236"></script>
 <script src="relief/whatif.js?v=240"></script>
 <script src="relief/whattype.js?v=240"></script>
@@ -5184,7 +5184,7 @@ function wfAncientFinishOrder(o,s=gameState){
  else if(o.type==="take_control"){label="Impose direct rule on "+nm(t);ex="Only for a city that has paid you tribute for 12 months. Direct rule is a game choice: poorly attested for c.2500 BCE."}
  else if(o.type==="march_levy"){label="March the levy on "+nm(t);ex="The levy moves one step a month (four game weeks)."}
  else if(o.type==="raid_fields"){label=(o.mode==="water"?"Cut the canals of ":"Raid the fields of ")+nm(t);ex="Cost: 1 grain. "+(o.mode==="water"?"Cuts "+Math.round(WF_ANCIENT_RAID.waterHarvest*100)+"% from its coming harvest.":"Burns up to "+WF_ANCIENT_RAID.burnMax+" grain and "+Math.round(WF_ANCIENT_RAID.burnHarvest*100)+"% of its coming harvest.")+" War score +"+WF_ANCIENT_RAID.score+"; a 1 in 4 chance of losing half a levy unit. Once every "+WF_ANCIENT_RAID.gap+" months. Only in a war."}
- else if(o.type==="sea_raid"){label="Send the fleet to raid "+nm(t)+(wfWorldPlural(t)?"'":"'s")+" coast";ex=WF_ANCIENT.rivals?.vikings&&!wfAtWar(gameState,gameState.playerNation,t)?"Cost: 1 grain · 1 silver. A raid without a war: about "+Math.round(wfVikingChance(gameState,gameState.playerNation,t)*100)+"% chance, about "+wfFmt(wfVikingLoot(gameState,t))+" silver to win. If it fails you lose ships.":"Cost: 1 grain · 1 silver. Burns up to "+WF_ANCIENT_FLEET.burnMax+" grain and "+Math.round(WF_ANCIENT_FLEET.harvest*100)+"% of its coming harvest; war score +"+WF_ANCIENT_FLEET.score+". If its fleet comes out, a sea battle decides it (odds follow fleet sizes). Once every "+WF_ANCIENT_FLEET.gap+" months. Only in a war."}
+ else if(o.type==="sea_raid"){label="Send the fleet to raid "+nm(t)+(wfWorldPlural(t)&&/s$/i.test(nm(t))?"'":"'s")+" coast";ex=WF_ANCIENT.rivals?.vikings&&!wfAtWar(gameState,gameState.playerNation,t)?"Cost: 1 grain · 1 silver. A raid without a war: about "+Math.round(wfVikingChance(gameState,gameState.playerNation,t)*100)+"% chance, about "+wfFmt(wfVikingLoot(gameState,t))+" silver to win. If it fails you lose ships.":"Cost: 1 grain · 1 silver. Burns up to "+WF_ANCIENT_FLEET.burnMax+" grain and "+Math.round(WF_ANCIENT_FLEET.harvest*100)+"% of its coming harvest; war score +"+WF_ANCIENT_FLEET.score+". If its fleet comes out, a sea battle decides it (odds follow fleet sizes). Once every "+WF_ANCIENT_FLEET.gap+" months. Only in a war."}
  else if(o.type==="build_ships"){label="Build warships (about "+WF_ANCIENT_FLEET.build*10+" "+wfShipWord(gameState.playerNation)+")";ex="Cost: 4 labour · 4 silver · 2 timber. Each ship unit costs "+WF_ANCIENT_FLEET.upkeep+" silver a month in pay; unpaid ships are laid up."}
  else if(o.type==="propose_pact"){label="Swear an oath of peace with "+nm(t)+" ("+WF_ANCIENT_PACT.months+" months)";ex="Cost: 1 silver. Neither side may start a war on the other for "+WF_ANCIENT_PACT.months+" months; breaking the oath costs "+WF_ANCIENT_PACT.breakStability+" stability and "+WF_ANCIENT_PACT.breakRel+" relations with every city. Oaths before the gods are attested (Eannatum's Stele of the Vultures)."}
  else if(o.type==="issue_warning"&&o.protects){label="Warn "+nm(t)+" away from your ally "+nm(o.protects);ex="No cost. "+nm(t)+" weighs your levy against its own: if yours is strong enough, it will not move against "+nm(o.protects)+" for 12 months; if not, it scoffs and relations fall by 8."}
@@ -6575,7 +6575,7 @@ function wfAncientPlainWords(text,where){const out={text,notes:[],ask:null,kill:
   if((m=q.match(/^(?:ask|tell|order|make|force|demand that) (.+?) (?:to )?(?:surrender|submit|give up|kneel|bow down|obey us|bend the knee)$/))){const id=landsIn(m[1])[0];if(id&&!W.includes(id))return "demand tribute from "+name(id)}
   if(/^(?:make|train|get|use|breed|we need|i want)(?: us| me)? (?:some |more |our )*(?:war |battle |fighting )?elephants(?: for (?:war|battle|the (?:army|levy)))?$/.test(q)&&typeof wfWorldEntry==="function"&&["india","africa"].includes(wfWorldEntry(P)?.region)&&P!=="CAR")return "train war elephants";
   if((m=q.match(/^(?:make|keep|please|honou?r) (?:the |our |my )?(brahmins?|druids?|priests?|priestesses|monks?|holy men|shamans?)(?: happy| pleased| content| loyal)?$/)))return "support the "+m[1];
-  if((m=q.match(/^(?:take|grab|seize|capture) (?:over )?(.+)$/))&&!/\b(from|water|grain|silver|gold|back|care|captives|prisoners|omens|auspices|census|command|control)\b/.test(m[1])){const id=landsIn(m[1])[0];if(id&&!W.includes(id)&&!wfAllied(G,P,id)&&!(typeof WF_ANCIENT_SITES!=="undefined"&&WF_ANCIENT_SITES.some(x=>[String(x.name||"").toLowerCase(),...(x.words||[])].some(w=>w&&m[1].includes(w)))))return "conquer "+name(id)}
+  if((m=q.match(/^(?:take|grab|seize|capture) (?:over )?(.+)$/))&&!/\b(from|water|grain|silver|gold|back|care|captives|slaves|thralls|prisoners|omens|auspices|census|command|control)\b/.test(m[1])){const id=landsIn(m[1])[0];if(id&&!W.includes(id)&&!wfAllied(G,P,id)&&!(typeof WF_ANCIENT_SITES!=="undefined"&&WF_ANCIENT_SITES.some(x=>[String(x.name||"").toLowerCase(),...(x.words||[])].some(w=>w&&m[1].includes(w)))))return "conquer "+name(id)}
   if(/^play (?:some )?ball$/.test(q))return "play the ball game";
   if((m=q.match(/^(?:make|help make) (.+?) (?:strong|stronger|richer|powerful|our friend)$/))){const id=landsIn(m[1])[0];if(id&&!W.includes(id))return "send envoys with gifts to "+name(id)}
   if(P==="SPA"&&/^(?:free|liberate|save|rescue) (?:the |all the |all )?(?:greeks|hellas|greece|greek cities)$/.test(q)&&W.includes("ATH")){out.notes.push("Sparta went to war saying it would free the Greeks from Athens (Thucydides 2.8).");return "win the war"}
@@ -7215,6 +7215,7 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 
 </script>
 <script src="relief/pace.js?v=245"></script>
+<script src="relief/words.js?v=246"></script>
 <script src="relief/intervene.js?v=234"></script>
 <script src="relief/life/names.js?v=232"></script>
 <script src="relief/life/cards.js?v=232"></script>
