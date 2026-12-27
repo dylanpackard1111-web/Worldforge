@@ -23,4 +23,7 @@ ok("everyday wishes have their own scene",W.slice(0,6).every(q=>/^\[(You|A night
 ok("nobody swims in the ice, and the Inuit know the sea",/Nobody swims/.test(w2["go swimming"])&&/reaches down to the sea/.test(w2["how far is the sea"])&&/long way off/.test(w4["how far is the sea"]),[w2,w4]);
 ok("no bears in Australia",/no bears/.test(w3["fight a bear"]),w3);
 ok("a child's questions are answered, not acted out",/still open/.test(k2["what will i be when i grow up"])&&/You are 9/.test(k2["how old am i"])&&/grown-ups/.test(k2["throw a party"])&&/no bears/.test(k2["fight a bear"])&&/^\[Learn to swim\]/.test(k2["learn to swim"]),k2);
+const C=["play hide and seek","help in the fields","dig a hole","make a bow and arrow","eat something sweet","go to bed","go to school"],k3=await live("vikings","WES",null,6,C),k4=await live("samurai","WRD",null,6,["help in the fields","go to school"]);
+ok("seven more things for a child, each with its own story",C.every(q=>/^\[/.test(k3[q])&&!/You set out/.test(k3[q])&&k3[q].length>200),k3);
+ok("no fields and no school among hunters",/Nobody here has fields/.test(k4["help in the fields"])&&/no school/.test(k4["go to school"]),k4);
 ok("no script errors",!errs.length,errs);await b.close();console.log(fail?fail+" FAILED":"ALL PASSED");process.exit(fail?1:0)})();
