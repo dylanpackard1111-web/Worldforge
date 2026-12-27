@@ -61,3 +61,5 @@ const WF_HOME_FOOD=(()=>{const wild="gathering of game, fish and wild plants",no
 const WFHomeWays=wfWaysApply;wfWaysApply=function(key){WFHomeWays(key);const F=WF_HOME_FOOD[key];for(const crop in F||{})for(const id of F[crop].split(" "))if(wfWorldEntry(id)||WF_ANCIENT.polities[id]){const h=WF_WORLD_HARVEST[id];WF_WORLD_HARVEST[id]={m:h?h.m:WF_SCENARIOS[key]?.data?.rules?.harvestMonth??4,crop}}};
 Object.assign(WF_HOME_SHORT.samurai,{FRC:"Franconia and Nuremberg",WUR:"Württemberg and Swabia",NAP:"Naples and Sicily",NAV:"Navarre and Béarn",HRE:"Brandenburg and Pomerania",WLF:"Jolof and Serer"});
 for(const k of ["greece","alexander","caesar"])WF_HOME_SHORT[k]={...WF_HOME_SHORT[k],GRR:"Gerrha and Dilmun",DDN:"Lihyan and Dedan",...(k==="greece"?{VRJ:"Videha and Vajji"}:{}),...(k==="caesar"?{GRR:"Gerrha"}:{})};
+/* G299: two peoples of these periods are both called Brigantes; the ones in Ireland say where they live */
+for(const k of ["greece","alexander","caesar"]){const b=window.WF_BORDERS?.[k]?.lands?.BGI;if(b)b.s="Brigantes of Leinster"}

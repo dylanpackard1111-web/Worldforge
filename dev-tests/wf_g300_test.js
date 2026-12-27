@@ -1,0 +1,10 @@
+// G300 (relief/rules.js wfNamesIn): the name of every known land, typed in an order, means that land and no other ("Attack Roman Syria" had been a war on Rome)
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch();let ok=0,bad=0;const t=(c,m)=>{c?ok++:bad++;console.log((c?"PASS ":"FAIL ")+m)};
+const p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"]})).newPage(),errs=[];p.on("pageerror",e=>errs.push(e.message));await p.goto("file://"+path.resolve(process.argv[2]||"../index.html"));await p.waitForTimeout(900);
+for(const [K,P] of [["alexander","MAC"],["caesar","EGY"],["vikings","WES"],["samurai","ODA"],["samurai","INU"]]){const r=await p.evaluate(async([K,P])=>{persist=()=>{};wfAncientChooseScenario(K);wfAncientCreateCampaign(P);gameState.ui.guideOff=true;enterGameplay();const bad=[];let n=0;
+  for(const id of WFAncientIds){if(id===P||!gameState.nations[id])continue;const nm=wfTheShort(id);for(const v of ["Send gifts to ","Attack "]){n++;const x=await wfAncientMakePlan(v+nm,"actions"),T=[...new Set(x.checked.map(c=>c.order.targetNation).filter(Boolean))],said=(x.question||"")+(x.choices||[]).map(c=>c.text||"").join("|")+(x.advice||[]).join(" ");if(T.length?T.join()!==id:!said.includes(wfShort(id)))bad.push(v+nm+" => "+T+" "+said.slice(0,80))}}return {n,bad}},[K,P]);
+ t(r.n>20&&!r.bad.length,K+" "+P+": "+r.n+" orders reach the land they name "+r.bad.slice(0,6).join("; "))}
+const s=await p.evaluate(async()=>{wfAncientChooseScenario("caesar");wfAncientCreateCampaign("EGY");const F=wfAncientFacts(gameState),n=q=>wfNamesIn(q,F).map(x=>x.id).join();return [n("roman syria"),n("rome and roman syria"),n("the romans"),n("judea, rome and kush"),wfNamesOut("raid roman syria",F)]});
+t(s[0]==="SYA"&&s[1]==="ROM,SYA"&&s[2]==="ROM"&&s[3]==="JUD,ROM,KUS"&&s[4]==="raid x","names are read whole and in order "+s.join(" / "));t(!errs.length,"no page errors "+errs.join("; "));
+console.log(ok+" passed, "+bad+" failed");await b.close();process.exit(bad?1:0)})()
