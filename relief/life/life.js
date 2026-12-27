@@ -225,8 +225,7 @@ function wfLifeAdvance(kind=wfLifeStepKind(),after,live){if(WFAncientBusy)return
 function* wfLifeAdvanceRun(kind,after){const L0=gameState.life;
  try{closeContextPanel();wfAncientSnapshot();const n=typeof kind==="number"?kind:WF_LIFE_STEPS[kind][1],until=kind==="next",was={c:L0.c,h:L0.h,s:L0.s,j:L0.j,age:wfLifeAge(L0),place:L0.land};let own=[],news=[],card=null,m=0;
   for(;m<n;){const prev=wfLifeLandNow(),ev=wfLifeWorldMonth(),L=gameState.life;m++;news=news.concat(ev);const r=wfLifeMonth(L,prev,ev);own=own.concat(r.out);if(L.dying)break;if(r.card){card=r.card;break}if(until&&r.out.length)break;if(m<n&&(yield {done:m,count:until?0:n,unit:"month"}))break}
-  const L=gameState.life,list=wfLifeNews(news,L).map(e=>({...e,headline:wfAncientHeadline(e)})),seq=[...list,...own];gameState.lastTurnEvents=news;wfAncientMapLogAdd(gameState);
-  if(after&&!L.dying)seq.push(...[].concat(after()||[]));
+  const L=gameState.life,list=wfLifeNews(news,L).map(e=>({...e,headline:wfAncientHeadline(e)})),first=after&&!L.dying?[].concat(after()||[]):[],seq=[...first,...list,...own]; /* G257: what you did yourself comes before the news */gameState.lastTurnEvents=news;wfAncientMapLogAdd(gameState);
   if(L.dying)seq.push(wfLifeDie(L));else if(card)seq.push(card);
   if(!seq.length||!card&&!L.dead&&!after)seq.push(wfLifeSummary(L,was,m));
   wfLifeShow(seq)}
