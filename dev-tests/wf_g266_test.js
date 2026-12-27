@@ -1,0 +1,16 @@
+// G266 (relief/life/then.js): war, siege, plague and hunger, the wishes of your family, debts and promises also tell what came of your answer
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const file="file://"+path.resolve(process.argv[2]||"../index.html"),b=await chromium.launch();let ok=0,bad=0;const t=(c,m)=>{c?ok++:bad++;console.log((c?"PASS ":"FAIL ")+m)};
+const p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"]})).newPage(),errs=[];p.on("pageerror",e=>errs.push(e.message));await p.goto(file);await p.waitForTimeout(900);
+const r=await p.evaluate(()=>{persist=()=>{};const o={short:[],broken:[],n:0,long:[]},mr=Math.random;
+ const mk=()=>{wfAncientChooseScenario("vikings");wfAncientCreateCampaign("WES");const L=gameState.life=wfLifeNew({land:"WES",sex:"m",name:"Leof",age:30,work:"farmer"});L.c=9;for(const [rel,g,a] of [["friend","f",30],["brother","m",33]])if(!L.people.some(q=>q.alive&&q.rel===rel))wfLifeAdd(L,rel,g,a);wfLifeBody();enterGameplay();return L},one=(L,rel)=>L.people.find(q=>q.alive&&q.rel===rel);
+ const world=(L,k)=>wfLifeCard(WF_LIFE_SPECIAL[k],{N:wfLifeNear(L),foe:"DUB",foeName:"The enemy",foeMid:"the enemy",foeIs:"is",foeHas:"has",lord:"DUB",lordName:"The enemy"},L);
+ const debt=(L,mine)=>{const q=one(L,"friend"),D={id:"d9",who:q.id,n:2,due:0,mine};L.debts=[D];return D};
+ const make={};for(const k of Object.keys(WF_LIFE_SPECIAL))make[k]=L=>world(L,k);
+ for(const k of Object.keys(WF_LIFE_WISHES))make["wish-"+k]=L=>{for(const q of L.people)q.bond=60;return wfLifeWishCard(L,one(L,"friend"),k)};
+ for(const [k,f] of Object.entries(make))for(let i=0;i<4;i++)for(const z of [.02,.97]){const L=mk(),e=f(L);if(!e.opts[i])continue;o.n++;wfLifeShow([e]);Math.random=()=>z;try{wfLifePickAnswer(i)}catch(x){o.broken.push(k+i+" "+x.message)}finally{Math.random=mr}const s=e.said||"";if(L.dead||L.dying)continue;if(s.length<150)o.short.push(k+" "+i+(z<.5?"+":"-")+" "+s);if(/undefined|null|\{\w+\}|\.\./.test(s))o.broken.push(k+i+" "+s);if(L.log.some(l=>/[\u2060\u2061]/.test(l.t)))o.long.push(k+i)}
+ /* debts and promises: read from the cards as the game makes them */
+ for(const k of ["debt","vow"])for(const c of k==="debt"?[{k,x:"You borrowed x",o:[["a","",{say:"A"}],["b","",{yes:{say:"B"},no:{say:"C"}}],["c","",{say:"D"}]]},{k,x:"The day has come",o:[["a","",{say:"A"}],["b","",{say:"B"}],["c","",{say:"C"}]]}]:[{k,x:"x",o:[["a","",{say:"A"}],["b","",{say:"B"}],["c","",{yes:{say:"C"},no:{say:"D"}}]]}]){const e=wfLifeCard({t:"t",scene:"record",...c},{who:"**Eda**"},mk());for(const q of e.opts)for(const x of [q.r,q.r.yes,q.r.no])if(x?.say){o.n++;if(x.say.length<150)o.short.push(k+" "+x.say)}}
+ for(const c of WF_LIFE_CARDS)if(/^c-/.test(c.k))(c.o||[]).forEach((q,i)=>{for(const x of [q[2],q[2]?.yes,q[2]?.no])if(x?.say)for(const s of [].concat(x.say))if(s.length<125)o.short.push(c.k+i+" "+s)});return o});
+t(r.n>90&&!r.short.length,r.n+" answers, each with a story "+r.short.slice(0,5).join(" | "));t(!r.broken.length,"nothing half-filled "+r.broken.slice(0,4).join(" | "));t(!r.long.length,"the diary stays short "+r.long.slice(0,5));t(!errs.length,"no page errors "+errs[0]);
+console.log(ok+" passed, "+bad+" failed");await b.close();process.exit(bad?1:0)})()
