@@ -3311,7 +3311,7 @@ function wfAncientCreativeClause(q,F,ctx){
  if(has(/\b(games|contest|contests|wrestling|races?|tournament)\b/))return add({title:(gName?"Games for "+gName:"City games"),category:"religion",targetNation:godTarget||undefined});
  if(has(/\b(granar(y|ies)|storehouses?|store ?rooms?|silos?)\b/)&&has(/\b(build|make|raise|construct|dig|new|more|add)\b/))return add({title:"New storehouses",category:"economy"});
  /* G121: carved stones and calendar keeping (no particular monument is claimed). */
- if(has(/\b(carve|carving|carvings|carved|reliefs?|danzantes|colossal heads?)\b/)&&!has(/\b(temple|shrine|boats?|ships?|canals?|stele|stela|stelae|steles|inscriptions?)\b/))return add({title:"Carved stone monuments",category:"internal"});
+ if(has(/\b(carve|carving|carvings|carved|reliefs?(?! (for|to|from)\b)|danzantes|colossal heads?)\b/)&&!has(/\b(temple|shrine|boats?|ships?|canals?|stele|stela|stelae|steles|inscriptions?)\b/))return add({title:"Carved stone monuments",category:"internal"});
  if(has(/\b(calendars?|count (the )?days|astronom\w*|stargaz\w*|watch the (stars|sky|heavens)|observe the (stars|sky|heavens)|observator(y|ies))\b/))return add({title:"Keep the calendar and watch the sky",category:"religion",scale:scale||"small"});
  if(has(/\b(stele|stela|stelae|steles|monument|inscriptions?|inscribe|scribes?|record (our |my |the )?(deeds|victories|reign)|victory (monument|stele))\b/))return add({title:has(/\bscribes?\b/)?"Scribes record the ruler's deeds":"A stele recording the ruler's deeds",category:"internal"});
  if(has(/\b(taxe?s?|levies on the people|debts?|remit|relief for (the )?(people|households|poor)|help the poor|feed the poor)\b/)&&!has(/\blevy\b/))return add({title:"Relief for the households",category:"internal"});
@@ -7219,7 +7219,7 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 
 </script>
 <script src="relief/pace.js?v=245"></script>
-<script src="relief/words.js?v=259"></script>
+<script src="relief/words.js?v=269"></script>
 <script src="relief/talk.js?v=249"></script>
 <script src="relief/ifthen.js?v=250"></script>
 <script src="relief/polish.js?v=256"></script>
