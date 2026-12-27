@@ -1,5 +1,9 @@
 /* G251: the last touch on the words of a report (relief/polish.js): plural peoples and clans keep plural verbs in every line, sentences start with a capital,
    and "0.0 grain" and "0%" are said in words. Dated historical events are left as written. */
+const wfPolishOne=v=>v==="are"?"is":v==="have"?"has":/(s|x|sh|ch|o)$/.test(v)?v+"es":/[^aeiou]y$/.test(v)?v.slice(0,-1)+"ies":v+"s";
+/* G305: peoples whose names are plural in English although they do not end in s */
+const WF_PLURAL_MORE={greece:["TRI"],alexander:["TRI","TAU"],caesar:["WUS","YUZ","XIO"],vikings:["DOR","MDG","MAN"],samurai:["ARB"]};
+const WFPolishPlural=wfWorldPlural;wfWorldPlural=function(id){return !!WF_PLURAL_MORE[WFScenarioKey]?.includes(id)||WFPolishPlural(id)};
 const WFPolishBase=wfWorldPolishEvents;wfWorldPolishEvents=function(s,events){WFPolishBase(s,events);if(!Array.isArray(events))return;
  for(const e of events){if(typeof e?.text!=="string"||/\(Historical event/.test(e.text))continue;let t=e.text,h=typeof e.headline==="string"?e.headline:null;
   for(const x of new Set([e.nationId,...(e.actors||[])])){const n=x&&WF_ANCIENT.polities?.[x];if(!n||!wfWorldPlural(x))continue;
@@ -19,6 +23,11 @@ const WFPolishBase=wfWorldPolishEvents;wfWorldPolishEvents=function(s,events){WF
   t=t.replace(/ and its coming harvest falls by 0%/,"").replace(/ Its coming harvest falls by 0%\./i," There is nothing left there to burn.").replace(/ lose 0\.0 grain\./," have nothing left to take.").replace(/ loses 0\.0 grain\./," has nothing left to take.").replace(/brings 0\.0 grain into (.+?) storehouses \([^)]*\)/,"brings nothing into $1 storehouses");if(h)h=h.replace(/ harvest: 0 grain$/," harvest: nothing");
   t=t.replace(/\ban alliance agreement\b/g,"an alliance").replace(/([.!?] )(its|the|their) (?=coming harvest|\S+ and river|\S+ |\S+$)/g,(m,a,b)=>a+b[0].toUpperCase()+b.slice(1)+" ")
    .replace(/: no field work, 0\.0 grain a month lost from outlying stores and refugees to feed, and/,": no field work, the outlying stores are empty, refugees must be fed, and").replace(/carry off 0\.0 grain,/,"find no grain to carry off,").replace(/only 0% of this month's needs could be met/,"none of this month's needs could be met");
+  /* G305: the long name of Algiers joins two places and takes a plural verb (its short name does not); churches and mosques are not "temples"; a clan or kingdom is not "the city" */
+  t=t.replace(/^(Algiers and Tripoli) (\w+s)\b( and (\w+s)\b)?/,(m,a,b,c,d)=>/^(is|has|was)$/.test(b)?m:a+" "+wfWorldVerbPlural(b)+(c?" and "+wfWorldVerbPlural(d):""));
+  /* the long names of these lands join two places ("Neapolis and Cumae send"), their short names are one place ("Neapolis sends") */
+  if(h)h=h.replace(/^(Neapolis|Phocis|Akragas|Calicut|Kartli|Allada|Brunswick|Vidisha|Gojoseon) ([a-z]+)( and ([a-z]+))?(?= |$)(.*)$/,(m,n,v,x,v2,rest)=>/^(and|of|can|could|will|would|may|must|to|in|at|on|is|has|was)$|ss?$/.test(v)?m:n+" "+wfPolishOne(v)+(v2&&!/^(the|its|a)$/.test(v2)?" and "+wfPolishOne(v2):x||"")+rest.replace(/^( \w+)? their /,"$1 its "));
+  if(/temple offerings pause/.test(t)){if(WFScenarioKey==="vikings"||WFScenarioKey==="samurai")t=t.replace("temple offerings pause","gifts to holy places pause");if(WFScenarioKey!=="sumer"&&/ (Clan|Empire|kingdom|Kingdom)\b/.test(t.slice(0,60)))t=t.replace("put the city on lean rations","put the people on lean rations")}
   e.text=t;if(h)e.headline=h}};
 /* G252: the full story on a card says "the Byzantine Empire", "the Arverni", "the Oda Clan". Only what is shown changes: the stored text keeps the plain names, which other rules look for. Headlines stay short. */
 function wfPolishThe(id){const n=wfAncientPolityName(id),w=wfWorldTheName(id);if(/^(Croton|Phocis|Neapolis|Hongan-ji|Gerrha)\b/.test(n))return n;if(/^the /i.test(w))return w;return /^(High kingship|Emirate|Papal Lands|Scythians)\b| culture$/.test(n)||wfWorldPlural(id)?"the "+n:n}

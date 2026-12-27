@@ -742,7 +742,7 @@ if(!window.wfBordersApply)Object.assign(window,{wfBordersApply:(k,D)=>D,wfBorder
 <script src="relief/ages/alexander.js?v=235"></script>
 <script src="relief/ages/caesar.js?v=237"></script>
 <script src="relief/ages/vikings.js?v=251"></script>
-<script src="relief/ages/samurai.js?v=246"></script>
+<script src="relief/ages/samurai.js?v=305"></script>
 <script src="relief/later.js?v=243"></script>
 <script src="relief/rules.js?v=299"></script>
 <script src="relief/unions.js?v=236"></script>
@@ -3259,7 +3259,7 @@ function wfAncientCreativeClause(q,F,ctx){
  const scale=has(/\b(small|modest|little|simple|quick|brief)\b/)?"small":has(/\b(grand|great|lavish|large|big|huge|magnificent|splendid|mighty)\b/)?"large":null;
  const out={orders:[],question:null,choices:null,advice:[],goal:"custom"},add=o=>{out.orders.push({type:"custom_action",...o,scale:o.scale||scale||"medium"});return out};
  const god=Object.entries(WF_ANCIENT_GODS).find(([id,g])=>new RegExp("(^|[^a-z])"+g.toLowerCase()+"($|[^a-z])").test(q));const godCity=god?god[0]:null,godName=god?god[1]:WF_ANCIENT_GODS[P];
- const godTarget=godCity&&godCity!==P?godCity:(t&&t!==P&&WF_ANCIENT_GODS[t]?t:null),gName=godTarget?WF_ANCIENT_GODS[godTarget]:godName;
+ const godTarget=godCity&&godCity!==P?godCity:(t&&t!==P&&WF_ANCIENT_GODS[t]?t:null),gName=String((godTarget?WF_ANCIENT_GODS[godTarget]:godName)||"").replace(/, called.*$/,"");
  if(has(/\b(festival|celebration|procession|feast day)\b/)&&!has(/\b(envoys?|ambassadors?|guests)\b/))return add({title:(gName?"Festival for "+gName:"City festival"),category:"religion",targetNation:godTarget||undefined});
  /* G120: rites and ceremonies (the ancestral rites of the Zhou world; "the rites of Zhou are all in Lu", Zuo zhuan, Duke Zhao 2). */
  if(has(/\b(rites?|rituals?|ceremon(y|ies))\b/)&&!has(/\b(funeral|burial|marriage|wedding|coronation)\b/)){const zhou=has(/\bof zhou\b|\bzhou rites\b/);if(zhou&&P==="LU")out.advice.push("Lu was known for keeping the Zhou rites: an envoy of Jin said in 540 BCE that “the rites of Zhou are all in Lu” (Zuo zhuan, Duke Zhao 2).");
@@ -3955,7 +3955,7 @@ function wfWorldFloods(s,record,fires){for(const F of WF_WORLD_FLOODS){if(!F.mon
 /* G78: a world polity that reaps later than the Greek May is given stores to reach its own harvest, plus a month (game estimate). */
 function wfWorldHarvestStores(s,ids){for(const id of ids||[]){const n=s.nations[id],e=n?.economy;const world=!!WF_ANCIENT.polities[id]?.world;if(!e||(!world&&!WF_ANCIENT.coreStores))continue; /* G228: a period that opens in autumn (coreStores) fills every storehouse to the next harvest */
  /* G85: a small people (Yayoi, population 30) starts with enough hands for one work order (walls, fields or temple), as larger lands do; the store still fills only month by month. */
- e.labour=Math.max(Number(e.labour)||0,Math.min(6,wfAncientLabourCap(e)));if(world&&!WF_WORLD_HARVEST[id])continue;
+ e.labour=Math.max(Number(e.labour)||0,Math.min(6,wfAncientLabourCap(e)));if(world&&!WF_WORLD_HARVEST[id]&&!WF_ANCIENT.coreStores)continue;
  const need=wfAncientConsumption(e)*(wfAncientMonthsToHarvest(s.date.month,id)+1);if(e.grain<need)e.grain=Math.round(need*10)/10}}
 function wfAncientOpenRegion(region,s=gameState){if(!region||!WF_ANCIENT.worldRegions?.[region])return [];const list=wfAncientActiveRegions(s);if(list.includes(region))return [];const before=new Set(WFAncientIds);
  s.campaign.worldRegions=[...list,region];s.campaign.worldRegion=s.campaign.worldRegions[0];wfAncientSetWorldRegions(s.campaign.worldRegions);return wfAncientAddLands(s,WFAncientIds.filter(id=>!before.has(id)))}
@@ -7224,7 +7224,7 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 </script>
 <script src="relief/pace.js?v=245"></script>
 <script src="relief/words.js?v=303"></script>
-<script src="relief/homeland.js?v=299"></script>
+<script src="relief/homeland.js?v=305"></script>
 <script src="relief/talk.js?v=249"></script>
 <script src="relief/voice.js?v=295"></script>
 <script src="relief/advise.js?v=303"></script>
@@ -7232,7 +7232,7 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/group.js?v=275"></script>
 <script src="relief/lords.js?v=302"></script>
 <script src="relief/ifthen.js?v=250"></script>
-<script src="relief/polish.js?v=301"></script>
+<script src="relief/polish.js?v=305"></script>
 <script src="relief/replay.js?v=254"></script>
 <script src="relief/signs.js?v=255"></script>
 <script src="relief/intervene.js?v=234"></script>
