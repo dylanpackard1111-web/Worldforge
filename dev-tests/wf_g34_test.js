@@ -6,7 +6,7 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fai
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({...devices[dev],deviceScaleFactor:1})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto(file);await p.waitForTimeout(500);
 const run=ships=>p.evaluate(ships=>{localStorage.clear();wfAncientUseScenario('greece');gameState.settings={difficulty:'standard',stewards:false};wfAncientCreateCampaign('COR');gameState.worldState.randomSeed=3;
- let S=structuredClone(gameState);const a=wfAncientArmy(S,'SPA');a.provinceId='ancient:ath';a.status='besieging';a.destination=null;a.siegeMonths=3;S.nations.SPA.economy.levy=12;
+ let S=structuredClone(gameState);S.date.year=-420; /* G242: from 431 to 421 this war goes on to its historical end, so the rule is tested in 420 */const a=wfAncientArmy(S,'SPA');a.provinceId='ancient:ath';a.status='besieging';a.destination=null;a.siegeMonths=3;S.nations.SPA.economy.levy=12;
  const e=S.nations.ATH.economy;e.blockaded=true;e.blockadedBy='SPA';e.grain=0;e.shortageMonths=2;e.ships=ships;e.silver=ships?20:0;S.nations.ATH.stats.stability=40;const fed=wfAncientFedBySea(S,'ATH');
  wfAncientMilitaryPhase(S,()=>{});return {fed,overlord:S.nations.ATH.overlord||null,blk:S.nations.ATH.economy.blockaded}},ships);
 let r=await run(30);ok(r.fed&&r.overlord!=='SPA','Athens, fed by its fleet, does not surrender to a hungry blockade',JSON.stringify(r));
