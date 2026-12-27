@@ -315,3 +315,6 @@ const WF_CALL_KM=1500;
 function wfCallTooFar(s,ally,enemy){if(typeof wfWorldKm!=="function"||WFScenarioKey==="sumer"||typeof wfWarFated==="function"&&wfWarFated(s,ally,enemy))return false;
  const own=x=>[x,...WFAncientIds.filter(y=>y!==x&&s.nations[y]?.governedBy===x)],A=own(ally),B=own(enemy);
  return !A.some(a=>B.some(b=>wfWorldKm(a,b)<=WF_CALL_KM||WFAncientEdges.some(([x,y])=>x===a&&y===b||y===a&&x===b)))}
+/* G296: with 160 lands 400 lines are one or two months, and the player's own battles were gone from the Chronicle. What happened to the player's land stays longer: up to 250 older lines, without the monthly reports, offers and harvests. */
+const WF_CHRON={keep:400,own:250,skip:/^(report|harvest|economy|tribute|weather|trade)$/,small:/\b(proposes?|propose|offers?|lapses?|sends? gifts|asks? for)\b/};
+function wfChronTrim(s){const C=s.chronicle||[],P=s.playerNation,cut=C.length-WF_CHRON.keep;if(cut<=0)return C;return C.slice(0,cut).filter(e=>e&&(e.nationId===P||(e.actors||[]).includes(P))&&!WF_CHRON.skip.test(e.type||"")&&!(e.type==="diplomacy"&&WF_CHRON.small.test(e.headline||e.text||""))).slice(-WF_CHRON.own).concat(C.slice(cut))}

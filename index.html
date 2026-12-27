@@ -744,7 +744,7 @@ if(!window.wfBordersApply)Object.assign(window,{wfBordersApply:(k,D)=>D,wfBorder
 <script src="relief/ages/vikings.js?v=251"></script>
 <script src="relief/ages/samurai.js?v=246"></script>
 <script src="relief/later.js?v=243"></script>
-<script src="relief/rules.js?v=288"></script>
+<script src="relief/rules.js?v=296"></script>
 <script src="relief/unions.js?v=236"></script>
 <script src="relief/whatif.js?v=240"></script>
 <script src="relief/whattype.js?v=240"></script>
@@ -2958,7 +2958,7 @@ function wfAncientResolveTurn(s,orders,opts){
  wfAncientClearBlockades(next);
  for(const id of WFAncientIds){const a=wfAncientArmy(next,id);if(a)a.strength=Math.round(next.nations[id].economy.levy*10)/10}
  if(!monthEnd){next.date.week=wk+1;next.worldState.weeksResolved=(next.worldState.weeksResolved||0)+1;for(const err of errors)record(err,P,null,"rejected-order");
-  if(typeof wfWorldPolishEvents==="function")wfWorldPolishEvents(next,events);next.chronicle=Array.isArray(next.chronicle)?next.chronicle:[];next.chronicle.push(...events);next.chronicle=next.chronicle.slice(-400);next.lastTurnEvents=events;validateState(next);return next}
+  if(typeof wfWorldPolishEvents==="function")wfWorldPolishEvents(next,events);next.chronicle=Array.isArray(next.chronicle)?next.chronicle:[];next.chronicle.push(...events);next.chronicle=wfChronTrim(next);next.lastTurnEvents=events;validateState(next);return next}
  if(weekly)next.worldState.weeksResolved=(next.worldState.weeksResolved||0)+1;
  wfAncientResolveAllianceConflicts(next,record);wfAncientClearBlockades(next);
  for(const e of next.ledger||[])if(e.status==="active"&&e.expiresTurn!=null&&next.date.turn>e.expiresTurn&&["call","demand"].includes(e.kind)){e.status=e.kind==="demand"?"refused":"broken";e.closedTurn=next.date.turn}
@@ -2969,7 +2969,7 @@ function wfAncientResolveTurn(s,orders,opts){
  record(next.nations[P].name+" ate "+wfFmt(pe.monthEaten??pe.lastConsumption)+" grain this month"+(pe.rations==="lean"?" on lean rations":"")+(pe.levyAway?" (the levy on campaign eats extra rations)":"")+" and lost "+wfFmt(pe.monthSpoiled??pe.lastSpoilage??0)+" to storage spoilage. Stores: "+wfFmt(pe.grain)+" grain ("+wfFmt(pf.cover)+" months"+mv(pe.grain,lr?.grain)+")."+(()=>{/* G138: how far off the next harvest is, beside how long the stores last. */const hm=wfAncientMonthsToHarvest((next.date.month+1)%12,P),cr=typeof WF_WORLD_HARVEST!=="undefined"&&WF_WORLD_HARVEST[P]?.crop||"harvest";return " The next "+cr+" is "+(hm===1?"next month":hm+" months away")+"."})()+" Labour available: "+wfFmt(pe.labour)+". Silver: "+wfFmt(pe.silver)+(lr&&Math.abs(pe.silver-lr.silver)>=0.05?" ("+(pe.silver>lr.silver?"up ":"down ")+wfFmt(Math.abs(pe.silver-lr.silver))+")":"")+"."+(wars.length?" At war with "+(()=>{const w=wars.map(wfShort);return w.length>1?w.slice(0,-1).join(", ")+" and "+w.at(-1):w[0]})()+"; the levy ("+wfFmt(pe.levy)+") is "+(pa&&pa.provinceId!==pa.homeId?"at "+next.provinces[pa.provinceId].name:"at home")+".":""),P,wfHome(P),"report");next.worldState.lastReport={id:P,turn:next.date.turn,grain:pe.grain,silver:pe.silver};
  next.date.month++;if(next.date.month>11){next.date.month=0;next.date.year++}next.date.turn++;next.date.week=0;next.worldState.turnsResolved=(next.worldState.turnsResolved||0)+1;
  for(const err of errors)record(err,P,null,"rejected-order");
- if(typeof wfWorldPolishEvents==="function")wfWorldPolishEvents(next,events);next.chronicle=Array.isArray(next.chronicle)?next.chronicle:[];next.chronicle.push(...events);next.chronicle=next.chronicle.slice(-400);next.lastTurnEvents=events;
+ if(typeof wfWorldPolishEvents==="function")wfWorldPolishEvents(next,events);next.chronicle=Array.isArray(next.chronicle)?next.chronicle:[];next.chronicle.push(...events);next.chronicle=wfChronTrim(next);next.lastTurnEvents=events;
  validateState(next);return next;
 }
 const WFAncientBaseResolve=resolveTurn;
