@@ -3937,6 +3937,7 @@ function wfWorldPolishEvents(s,events){if(!Array.isArray(events))return;
   for(const x of new Set([a,...(e.actors||[])])){const px=WF_ANCIENT.polities[x];if(!px||!wfWorldPlural(x))continue;const esc=px.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
    t=t.replace(new RegExp("("+esc+") orders? its levy","g"),"$1 order their levy").replace(new RegExp("("+esc+") becomes? a tributary of ([^:]+): it keeps its own rulers but pays","g"),"$1 become a tributary of $2: they keep their own rulers but pay").replace(new RegExp("("+esc+") (ask|asks) you to reduce its tribute","g"),"$1 ask you to reduce their tribute").replace(new RegExp("("+esc+") surrenders? to ([^.]+?) after a blockade cuts it off from its fields","g"),"$1 surrender to $2 after a blockade cuts them off from their fields").replace(new RegExp("cutting ("+esc+") off from its fields","g"),"cutting $1 off from their fields")
     .replace(new RegExp("("+esc+") send no tribute to ([^:]+?) this year: all ([\\d.]+) grain due is held back so that the city keeps","g"),"$1 send no tribute to $2 this year: all $3 grain due is held back so that they keep")}
+  if(pa&&wfWorldPlural(a))t=t.replace(/is held back so that the city keeps/g,"is held back so that they keep");
   if(pa?.world&&!wfWorldPlural(a))t=t.replace(/is held back so that the city keeps/g,"is held back so that it keeps");
   if(hd!==null)e.headline=hd;
   t=t.replace(/\bpeoples's\b/g,"peoples'");
@@ -7222,11 +7223,11 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 
 </script>
 <script src="relief/pace.js?v=245"></script>
-<script src="relief/words.js?v=302"></script>
+<script src="relief/words.js?v=303"></script>
 <script src="relief/homeland.js?v=299"></script>
 <script src="relief/talk.js?v=249"></script>
 <script src="relief/voice.js?v=295"></script>
-<script src="relief/advise.js?v=296"></script>
+<script src="relief/advise.js?v=303"></script>
 <script src="relief/swap.js?v=274"></script>
 <script src="relief/group.js?v=275"></script>
 <script src="relief/lords.js?v=302"></script>
@@ -7243,7 +7244,7 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/life/times.js?v=233"></script>
 <script src="relief/life/ask.js?v=280"></script>
 <script src="relief/life/child.js?v=287"></script>
-<script src="relief/life/wishes.js?v=281"></script>
+<script src="relief/life/wishes.js?v=304"></script>
 <script src="relief/life/wishes2.js?v=271"></script>
 <script src="relief/life/speak.js?v=277"></script>
 <script src="relief/life/craft.js?v=280"></script>
@@ -7252,5 +7253,5 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/life/cards2.js?v=268"></script>
 <script src="relief/life/after.js?v=263"></script>
 <script src="relief/life/local.js?v=285"></script>
-<script src="relief/life/place.js?v=297"></script>
+<script src="relief/life/place.js?v=304"></script>
 <script src="relief/life/ui.js?v=276"></script>
