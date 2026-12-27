@@ -1,0 +1,26 @@
+/* G285: a life fits the land it is lived in: no horses or letters where there were none, own words for houses, boats and stories, and answers about food, gods and clothes. */
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch(),p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"]})).newPage(),errs=[];p.on("pageerror",e=>errs.push(e.message));
+let fail=0;const ok=(n,c,d)=>{console.log((c?"PASS ":"FAIL ")+n+(c?"":" :: "+JSON.stringify(d).slice(0,500)));if(!c)fail++};
+await p.goto("file://"+path.resolve(process.argv[2]||"../index.html"));await p.waitForTimeout(900);
+const live=(K,P,work,age,qs)=>p.evaluate(([K,P,work,age,qs])=>{persist=()=>{};wfAncientChooseScenario(K);const o={};for(const q of qs){wfAncientCreateCampaign(P);const L=gameState.life=wfLifeNew({land:P,sex:"m",name:"Test",age,work});L.c=6;wfLifeBody();const r=wfLifeRead(q);if(r?.run){const s=r.run();o[q]="["+r.head+"] "+String(gameState.life.told?.say||s)}else o[q]=r?.say||JSON.stringify(r)}return o},[K,P,work,age,qs]);
+const Q=["what do we eat","who are our gods","what do i wear","who rules us","learn to read","ride a horse","visit the next village","learn the old songs by heart","build a house"];
+const inu=await live("samurai","INU","hunter",30,Q),wes=await live("vikings","WES","farmer",30,Q),lag=await live("sumer","LAG","potter",30,Q),amz=await live("greece","AMZ","farmer",30,Q),kid=await live("samurai","WRD",null,9,["learn to read","learn the old songs by heart","ride a horse"]);
+ok("the Inuit eat seal, fish and caribou",/seal, fish and caribou/.test(inu[Q[0]]),inu);
+ok("Wessex eats barley, oats and rye",/barley, oats and rye/.test(wes[Q[0]]),wes);
+ok("gods: Ningirsu in Lagash, none made up for the Amazon",/Ningirsu/.test(lag[Q[1]])&&/not come down to us/.test(amz[Q[1]]),[lag,amz]);
+ok("fur on the ice only",/Fur and skins/.test(inu[Q[2]])&&!/Fur/.test(wes[Q[2]]),[inu,wes]);
+ok("leaders rule, a king rules",/leaders of the Inuit rule /.test(inu[Q[3]])&&/Æthelred I rules /.test(wes[Q[3]]),[inu,wes]);
+ok("no letters where nobody wrote",/Nobody in .* writes/.test(inu[Q[4]])&&/Nobody in .* writes/.test(kid["learn to read"])&&/^\[You learn to read\]/.test(wes[Q[4]]),[inu,kid,wes]);
+ok("no horses in the Americas, Australia and Sumer",[inu[Q[5]],amz[Q[5]],lag[Q[5]],kid["ride a horse"]].every(t=>!/^\[/.test(t))&&/^\[You ride out\]/.test(wes[Q[5]]),[inu,amz,lag,kid,wes]);
+ok("the neighbours are visited, with a real story",[inu,wes,lag,amz].every(x=>/^\[You go over to the neighbours\] .{150}/.test(x[Q[6]])),inu);
+ok("songs are learned by heart, also by a child",/^\[You learn it by heart\]/.test(inu[Q[7]])&&/^\[Learn a song by heart\]/.test(kid["learn the old songs by heart"]),[inu,kid]);
+ok("no wooden door on the ice",!/door sticks/.test(inu[Q[8]])&&/door sticks/.test(wes[Q[8]]),[inu,wes]);
+const w=await p.evaluate(()=>{persist=()=>{};const o={};for(const [K,i] of [["greece","AMZ"],["samurai","WRD"],["vikings","WES"],["caesar","EGY"],["greece","KUS"]]){wfAncientChooseScenario(K);wfAncientCreateCampaign(Object.keys(WF_ANCIENT.polities)[0]);o[i]=wfLifeLocal("A wolf and two wolves.",i)}return o});
+ok("the story has the animal of the land",w.AMZ==="A jaguar and two jaguars."&&w.WRD==="A wild dog and two wild dogs."&&w.WES==="A wolf and two wolves."&&/hyena/.test(w.KUS),w);
+const W=["go swimming","make a fire","sleep under the stars","make some music","get a tattoo","fight a bear","how far is the sea"],w1=await live("vikings","MGY","herder",25,W),w2=await live("samurai","INU","hunter",30,["go swimming","how far is the sea"]),w4=await live("caesar","HEL","farmer",30,["how far is the sea"]),w3=await live("samurai","WRD","hunter",30,["fight a bear"]),k2=await live("samurai","WRD",null,9,["what will i be when i grow up","throw a party","how old am i","fight a bear","learn to swim"]);
+ok("everyday wishes have their own scene",W.slice(0,6).every(q=>/^\[(You|A night) (go into the water|sit by|under|make music|are marked|go after)/.test(w1[q])&&w1[q].length>200),w1);
+ok("nobody swims in the ice, and the Inuit know the sea",/Nobody swims/.test(w2["go swimming"])&&/reaches down to the sea/.test(w2["how far is the sea"])&&/long way off/.test(w4["how far is the sea"]),[w2,w4]);
+ok("no bears in Australia",/no bears/.test(w3["fight a bear"]),w3);
+ok("a child's questions are answered, not acted out",/still open/.test(k2["what will i be when i grow up"])&&/You are 9/.test(k2["how old am i"])&&/grown-ups/.test(k2["throw a party"])&&/no bears/.test(k2["fight a bear"])&&/^\[Learn to swim\]/.test(k2["learn to swim"]),k2);
+ok("no script errors",!errs.length,errs);await b.close();console.log(fail?fail+" FAILED":"ALL PASSED");process.exit(fail?1:0)})();
