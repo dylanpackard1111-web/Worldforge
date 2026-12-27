@@ -55,6 +55,8 @@ function wfSwapRead(text,F){const s=gameState,P=s.playerNation,q=" "+String(text
  if(!c.length&&/cold/.test(w.why))c.push({label:"Send envoys with gifts",text:"Send envoys to "+wfShort(X)});
  return out([],{question:N+" would say no to "+wfSwapNum(g[1])+" "+wfSwapWord(g[0])+" for "+wfSwapNum(h[1])+" "+wfSwapWord(h[0])+": "+w.why+".",choices:c,swap:{X,no:w}})}
 const WFSwapRules=wfAncientRulesInterpret;wfAncientRulesInterpret=function(text,F){let r=null;try{r=wfSwapRead(text,F)}catch(e){console.warn("swap",e)}return r||WFSwapRules(text,F)};
+/* with the AI on, a swap is still read here: it costs no call, and the Worker's order list stays as it is */
+const WFSwapInterpret=wfAncientInterpret;wfAncientInterpret=async function(text,opts={}){let r=null;try{r=wfSwapRead(text,wfAncientFacts(gameState,opts))}catch(e){console.warn("swap",e)}return r?{...r,engine:"rules",offline:false,note:null,understood:null,rejected:[]}:WFSwapInterpret(text,opts)};
 /* the ruler answers in their own words */
 const WFSwapReply=wfAncientChatReply;wfAncientChatReply=function(id,plan){const r=WFSwapReply(id,plan),o=(plan?.checked||[]).find(x=>!x.err&&x.order.type==="swap_goods"&&x.order.targetNation===id)?.order;if(/does not answer/.test(r))return r;
  if(o)return "Agreed: "+wfSwapNum(Number(o.amount))+" "+wfSwapWord(o.kind)+" from you, and "+wfSwapNum(Number(o.want.amount))+" "+wfSwapWord(o.want.kind)+" from us. Confirm it below, and the carts will leave when the month turns.";

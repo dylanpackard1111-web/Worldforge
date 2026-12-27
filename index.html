@@ -2979,7 +2979,7 @@ function validateOrders(s,orders){if(wfAncientMode(s))return wfAncientValidateOr
    {orders, notUnderstood, question, reply}. Engines are swappable: "rules" (built in), "mock" (canned AI replies for testing, no network)
    and "remote" (an AI model behind the player's own proxy). Whatever the engine, every order is filtered to the known order types and
    checked by wfAncientCheckOrder before it can be queued; words never change the game state. ===== */
-const WF_ANCIENT_PLAYER_ORDER_TYPES=Object.keys(WF_ANCIENT_ORDERS).filter(t=>t!=="send_demand"&&t!=="end_agreement"); /* G127: end_agreement is read by the built-in parser only, so the Worker's order list is unchanged */
+const WF_ANCIENT_PLAYER_ORDER_TYPES=Object.keys(WF_ANCIENT_ORDERS).filter(t=>t!=="send_demand"&&t!=="end_agreement"&&t!=="swap_goods"); /* G127: end_agreement is read by the built-in parser only, so the Worker's order list is unchanged */
 /* G127: relations lost when you end an agreement yourself (game rule). */
 const WF_ANCIENT_BREAK={alliance:20,trade:8};
 const WF_ANCIENT_ORDER_FIELDS=["type","targetNation","ally","title","category","scale","treatyType","terms","kind","amount","policy","policyKind","policyId","treatyId","decision","mode"];
