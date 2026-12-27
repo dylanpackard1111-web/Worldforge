@@ -1,0 +1,22 @@
+/* G313 (relief/life/not.js): words that say what the player does NOT want. "Never steal again" had stolen something, "do not go to war" had made a soldier and "leave my wife alone" had ended the marriage,
+   because only the deed in the sentence was read. Loaded after place.js, so it reads first. What has its own older answer (taxes, chores, silence towards somebody, asking) is passed on. */
+WF_GROWN_DO.unshift({k:"habit",re:/^break a bad habit$/,t:"You break with an old habit",sc:"home",m:0,r:{p:.6,up:"wits",yes:{h:3,s:2,j:3,k:1,say:["The first evening is easy, because you are proud of yourself. The second is long. On the third you walk round the house until the dog no longer gets up to look. You had not known how many hours there are in an evening, and how many of your friends you only knew from there. Then comes a morning on which you notice that you did not think of it yesterday, not once. You tell nobody. Somebody has noticed all the same, and has put the better piece on your plate"]},no:{j:-3,s:-1,say:["You hold out for eleven days. You know that it is eleven, because you have made a mark on the post for each of them. On the twelfth there is a reason, and it is a good one, and the next day you cannot remember what it was. Nobody says anything, and that is worse than if they had. In the evening you stand in front of the post for a while. Then you scratch the eleven marks out, and make one new one"]}}});
+const WF_NOT_LEAD=/^(?:(?:i|we) )?(?:(?:will|shall|should|would|must|can|could|do) not|don't|dont|won't|wont|can't|cant|shouldn't|mustn't|never|refuse to|no longer|not)(?: (?:ever|even|really|again|want to|wish to|have to|need to|going to))* (.+)$/;
+const WF_NOT_PASS=/\b(tax(es)?|tribute|sleep|chores?|help|water|lessons|love|like|hate|know|understand|care|believe|trust|remember|feel|have|be|am|die|live|eat|breathe|exist|matter|deserve|anymore)\b/;
+const WF_NOT_HABIT=/\b(drink(ing)?|drunk|wine|beer|ale|mead|sake|gambl(e|ing)|dice|betting|bet|steal(ing)?|rob(bing)?|thieving|cheat(ing)?|lie|lies|lying|swear(ing)?|curs(e|ing)|shout(ing)?|smok(e|ing)|boast(ing)?|gossip(ing)?|fight with everybody|bad habits?)\b/;
+const WFNotRead=wfLifeRead;wfLifeRead=function(text){const L=gameState.life,a=wfLifeAge(L),raw=String(text||"").replace(/\s+/g," ").trim().slice(0,240),q=raw.toLowerCase().replace(/[’]/g,"'").replace(/^(please|so|well|ok|hey|and|but),? /,"").replace(/[?!.\s]+$/,"");
+ if(!q||a<5||wfCareFor(raw)||/\b(myself|suicide|my (own )?life|rape|molest)\b/.test(q)||WF_LIFE_ASKING.test(q))return WFNotRead(text);
+ const alone=q.match(/^(?:just )?leave (.+?) (?:alone|in peace)$/),who=()=>wfLifeFind(L,q);
+ if(alone&&alone[1]!=="me"&&alone[1]!=="us"){const P=who();return {say:"You leave "+(P?"**"+P.name+"**":alone[1].replace(/^my /,"your "))+" in peace. No time goes by."}}
+ const m=q.match(WF_NOT_LEAD),st=q.match(/^(?:i (?:will |want to )?)?(?:stop|quit|give up|end) ((?:all |the |my |this )?[a-z]+ing\b.*|(?:the )?(?:drink|wine|beer|dice|gambling)s?)$/);
+ if(!m&&!st)return WFNotRead(text);
+ const x=(m||st)[1].replace(/ (again|any ?more|ever)$/,"");
+ if(/\b(give up|despair|worry|be afraid|be sad|lose hope)\b/.test(x)&&m)return {say:"Good. Then go on: write what you want to do next."};
+ if(/^(?:see|seeing|talk|talking|speak|speaking|meet|meeting|visit|visiting)\b/.test(x)&&who())return WFNotRead("stop talking to "+who().name);
+ if(/^(work|working|do (my|any) (work|job))\b/.test(x))return st?WFNotRead(text):WFNotRead(a<15?"skip my chores":"skip work");
+ if(a<15&&/^(help|helping|do (my|the|any) (chores?|work|jobs?)|carry water)\b/.test(x))return WFNotRead("skip my chores");
+ if(/\b(go to (the )?war|fight|join the (army|levy)|be a soldier|become a soldier|serve)\b/.test(x)&&a>=15&&!who())return {say:L.levy?"You have been called up, so staying away means running away. Write “desert”, if you dare.":L.work==="soldier"?"Fighting is your trade. Write “leave the army”, or say what you want to become.":"Nobody has called you up, so you stay at home."};
+ if(WF_NOT_HABIT.test(x)&&!who()&&(st||/\bnever\b|\bno longer\b|\b(again|any ?more)$/.test(q)||a<15))return a>=15?WFNotRead("break a bad habit"):{say:"You promise it, with your hand on your heart. No time goes by."};
+ const be={say:"Then you let it be. Nothing happens, and no time goes by. Write what you do want to do."};
+ if(m&&WF_NOT_PASS.test(x)){const A=WFNotRead(text);return /^You set out to\b/.test(A?.head||"")?be:A}
+ return be};
