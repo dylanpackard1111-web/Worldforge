@@ -57,7 +57,9 @@ function wfLifeYear(y){return Math.abs(y)+(typeof wfEra==="function"?wfEra(y):""
 function wfLifeAge(p,s=gameState){return Math.max(0,Math.floor(((s.date.year-p.born.year)*12+s.date.month-p.born.month)/12))}
 function wfLifeBorn(age,s=gameState){const m=s.date.year*12+s.date.month-age*12-(age?Math.floor(Math.random()*12):0);return {year:Math.floor(m/12),month:((m%12)+12)%12}}
 function wfLifePlace(id){const p=WF_ANCIENT.polities[id];let t=wfTheShort(id).replace(/^The /,"the ");if(/\b(Empire|Horde|Army|Sultanate|Caliphate|Khanate|Confederacy|League|Dominate|Republic)$/.test(t)&&!/^the /.test(t))t="the "+t;if(WF_ANCIENT.homeRegion!==undefined&&WFScenarioKey==="samurai"&&!p?.world)return "the land of the "+wfShort(id);/* a people is not a place: you live in its land */return /^the /.test(t)&&wfWorldPlural(id)&&!/netherlands|isles|islands|cities|clans|kingdoms|states|towns|lands|leagues|principalit/i.test(t)?"the land of "+t:t}
-function wfLifeRuler(L,s=gameState){const r=String(wfAncientRulerName(L.land,s)||"");return r&&!/not recorded|unidentified|unknown/i.test(r)?r:"the ruler"}
+/* your own ruler goes by name: "Pericles", not "Pericles of Athens"; "the leaders of the Nasca" keep theirs */
+function wfLifeRulerName(id,s=gameState){const r=String(wfAncientRulerName(id,s)||""),sh=wfShort(id);if(!r||/not recorded|unidentified|unknown/i.test(r))return "";for(const e of [" of "+sh," of the "+sh])if(r.endsWith(e))return /^(the|a|no) /i.test(r)?wfPolishNames(r,new Set([id])):r.slice(0,-e.length);return r}
+function wfLifeRuler(L,s=gameState){return wfLifeRulerName(L.land,s)||"the ruler"}
 function wfLifeTitle(L){const W=WF_LIFE_WORK[L.work];if(!W)return wfLifeAge(L)<15?"child":"looking for work";const t=L.title&&L.rank<3?(L.rank===2?"master ":"")+L.title:W.ranks[L.rank||0];return wfLifeFill(t,L)}
 function wfLifePeople(L,rel){return L.people.filter(p=>p.alive&&(!rel||p.rel===rel))}
 function wfLifeOne(L,who){if(who==="parent")return wfLifePeople(L).filter(p=>["mother","father"].includes(p.rel)).sort((a,b)=>wfLifeAge(b)-wfLifeAge(a))[0];if(who==="sibling")return wfLifePeople(L).find(p=>["brother","sister"].includes(p.rel));
@@ -225,8 +227,7 @@ function wfLifeAdvance(kind=wfLifeStepKind(),after,live){if(WFAncientBusy)return
 function* wfLifeAdvanceRun(kind,after){const L0=gameState.life;
  try{closeContextPanel();wfAncientSnapshot();const n=typeof kind==="number"?kind:WF_LIFE_STEPS[kind][1],until=kind==="next",was={c:L0.c,h:L0.h,s:L0.s,j:L0.j,age:wfLifeAge(L0),place:L0.land};let own=[],news=[],card=null,m=0;
   for(;m<n;){const prev=wfLifeLandNow(),ev=wfLifeWorldMonth(),L=gameState.life;m++;news=news.concat(ev);const r=wfLifeMonth(L,prev,ev);own=own.concat(r.out);if(L.dying)break;if(r.card){card=r.card;break}if(until&&r.out.length)break;if(m<n&&(yield {done:m,count:until?0:n,unit:"month"}))break}
-  const L=gameState.life,list=wfLifeNews(news,L).map(e=>({...e,headline:wfAncientHeadline(e)})),seq=[...list,...own];gameState.lastTurnEvents=news;wfAncientMapLogAdd(gameState);
-  if(after&&!L.dying)seq.push(...[].concat(after()||[]));
+  const L=gameState.life,list=wfLifeNews(news,L).map(e=>({...e,headline:wfAncientHeadline(e)})),first=after&&!L.dying?[].concat(after()||[]):[],seq=[...first,...list,...own]; /* G257: what you did yourself comes before the news */gameState.lastTurnEvents=news;wfAncientMapLogAdd(gameState);
   if(L.dying)seq.push(wfLifeDie(L));else if(card)seq.push(card);
   if(!seq.length||!card&&!L.dead&&!after)seq.push(wfLifeSummary(L,was,m));
   wfLifeShow(seq)}
