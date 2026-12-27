@@ -43,7 +43,7 @@ r=null;let last;for(let i=0;i<4;i++)last=await worker.fetch(req({model:'gpt-5.4-
 /* 4. The schema's enums match the game */
 const b=await chromium.launch();const pg=await (await b.newContext({...devices[dev],deviceScaleFactor:1})).newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
 await pg.goto(game);await pg.waitForTimeout(400);
-const g=await pg.evaluate(()=>({types:WF_ANCIENT_PLAYER_ORDER_TYPES,trig:WF_ANCIENT_TRIGGER_TYPES,pol:Object.keys(WF_ANCIENT_POLICIES),fields:WF_ANCIENT_ORDER_FIELDS,cat:Object.keys(WF_ANCIENT_CUSTOM)}));
+const g=await pg.evaluate(()=>({types:WF_ANCIENT_PLAYER_ORDER_TYPES,trig:WF_ANCIENT_TRIGGER_TYPES,pol:Object.keys(WF_ANCIENT_POLICIES).filter(k=>k!=="plan")/* G250: read by the rules only, never offered to the AI */,fields:WF_ANCIENT_ORDER_FIELDS,cat:Object.keys(WF_ANCIENT_CUSTOM)}));
 const O=W.INTERPRET_SCHEMA.properties.orders.items.properties;
 ok(JSON.stringify(O.type.enum)===JSON.stringify(g.types),'order types in the schema match the game');
 ok(JSON.stringify(O.policy.anyOf[0].properties.then.items.properties.type.enum)===JSON.stringify(g.trig)&&JSON.stringify(O.policyKind.enum.filter(Boolean))===JSON.stringify(g.pol),'trigger and policy kinds match the game');
