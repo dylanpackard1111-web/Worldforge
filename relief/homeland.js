@@ -1,0 +1,36 @@
+/* G282 (relief/homeland.js): a period's words are written for the lands in its middle, but every land of the world can be played. In 1560 England "opened new rice fields" and heard that iron comes
+   from Izumo; Qin heard that timber comes from Macedon. Here the names of orders and those few words follow the land that is played. Also: pictures and gods of lands whose short code belonged to
+   another land in 431 BCE, and the everyday orders of a chief of herders or foragers. Loaded after words.js. Rules only, no AI. */
+const WF_HOME_STYLE={samurai:{SPA:"re",PER:"re",MAC:"cn",BAL:"in"}};
+const WFHomeStyleWas=wfSceneStyle;wfSceneStyle=function(id){return WF_HOME_STYLE[WFScenarioKey]?.[id]??WFHomeStyleWas(id)};
+/* is this land one that the period's own words were written for? */
+function wfHomeWords(id){const st=wfSceneStyle(id),r=wfWorldEntry(id)?.region;
+ if(WFScenarioKey==="sumer")return true;if(WFScenarioKey==="samurai")return st==="jp";if(WFScenarioKey==="greece"||WFScenarioKey==="alexander")return st===""||id==="MAC"||id==="SYR";
+ return !r||r==="europe"||WFScenarioKey==="caesar"&&r==="neareast"}
+const WF_AWAY_WORDS={copperWhy:"What your own land does not give has to come from others.",timberWhy:"What your own woods do not give has to come from others.",timberChip:"Buildings and boats need it",copperChip:"Tools and weapons need it",tradersBy:"traders",traders:"traders",Traders:"Traders",cutWaterPost:"'s fields"};
+const WFHomeW=wfW;wfW=function(k){if(k==="cutWaterPost"&&WFScenarioKey==="samurai")return "'s fields";const P=typeof gameState==="undefined"?null:gameState?.playerNation;return WF_AWAY_WORDS[k]&&P&&WF_ANCIENT.polities?.[P]&&!wfHomeWords(P)?WF_AWAY_WORDS[k]:WFHomeW(k)};
+/* the Bedouin of 865 had been Muslims for more than two hundred years */
+if(window.WF_AGE_DATA?.vikings?.data.WF_WORLD_GODS)WF_AGE_DATA.vikings.data.WF_WORLD_GODS.ARB="God, called Allah,";
+/* the names of the orders */
+function wfHomeRice(id){const r=wfWorldEntry(id)?.region;return ["jp","cn","in","se","mu"].includes(wfSceneStyle(id))&&r!=="oceania"&&r!=="steppe"||["JOS","MDG"].includes(id)}
+function wfHomeLabel(k,raw){const P=typeof gameState==="undefined"?null:gameState?.playerNation;if(WFScenarioKey==="sumer"||!P||!WF_ANCIENT.polities?.[P])return raw;
+ if(k==="build_irrigation")return WF_WORLD_HERDERS.includes(P)?"Improve pastures and wells":WF_WORLD_GATHERERS.includes(P)?"Clear new garden plots":WF_WORLD_OASIS.includes(P)?"Improve wells and oasis fields":WFScenarioKey==="samurai"&&!wfHomeRice(P)?"Clear and drain new farmland":raw;
+ if(wfHomeWords(P))return raw;
+ if(WFScenarioKey==="samurai")return k==="fortify_city"?"Strengthen the defences":k==="sell_grain"&&!wfHomeRice(P)?"Sell grain to traders":raw.replace("merchants","traders");
+ return raw.replace("sea traders","traders")}
+for(const k of ["build_irrigation","fortify_city","sell_grain","buy_timber","buy_copper"]){let raw=WF_ANCIENT_ORDERS[k].label;Object.defineProperty(WF_ANCIENT_ORDERS[k],"label",{enumerable:true,configurable:true,get:()=>wfHomeLabel(k,raw),set:v=>{raw=v}})}
+/* a chief's orders */
+const wfHomeHas=(L,c)=>L.includes(c.P);
+WF_WORDS.any.unshift(
+ [/^improve pastures and wells$|^clear new garden plots$|^improve wells and oasis fields$|^(?:please )?(?:dig|make) (?:new |more |some )?(?:wells?|water ?holes?) for (?:the |our )?(?:herds?|animals|camels|horses|cattle)$/,()=>({orders:[{type:"build_irrigation"}],notUnderstood:[],question:null,choices:[],advice:[]})],
+ [/^(?:please )?(?:breed|raise|tend|herd|tame|catch|steal|get|buy|find|graze|move|take|bring|lead)\b.*\b(?:horses?|cattle|cows?|sheep|goats?|camels?|pigs?|herds?|flocks?)\b/,(m,c)=>wfWorldEntry(c.P)?.region==="oceania"&&wfSceneStyle(c.P)==="ab"?{...wfWordsAsk(null),advice:["Understood: there were no horses, cattle, sheep, goats or pigs in Australia in this age (they came with Europeans in 1788). People kept dogs. For food, “hunt more” or “burn the grass to bring new growth”."]}:null,"one"],
+ [/^(?:please )?(?:find|look for|search for|seek|get) (?:us )?(?:new |better |more |fresh |some )*(?:land|pastures?|grass|grazing|water|grounds?)\b.*\b(?:herds?|flocks?|animals|cattle|sheep|horses|camels)\b/,(m,c)=>wfHomeHas(WF_WORLD_HERDERS,c)?wfWordsAct("Move the herds to new pastures","internal","small"):null,"one"],
+ [/^(?:please )?(?:move|shift|take|bring|lead) (?:the |our |my )?(?:camps?|tents)\b/,(m,c)=>wfHomeHas(WF_WORLD_HERDERS,c)?wfWordsAct("Move the herds to new pastures","internal","small"):wfHomeHas(WF_WORLD_GATHERERS,c)?wfWordsAct("The camps move to better ground","economy","small"):null,"one"],
+ [/^(?:please )?(?:dig|gather|collect|pick|look) (?:for )?(?:more |some |wild )*(?:yams?|roots?|tubers?|nuts|acorns|berries|seeds|honey|shellfish|mussels|clams|eggs|wild (?:food|plants|rice))$|^(?:please )?(?:send|let) (?:the |our |more |some )?(?:hunters|gatherers|fishers)(?: out| far away| to hunt| further| farther| into the \w+)?$/,(m,c)=>wfHomeHas(WF_WORLD_GATHERERS,c)||wfHomeHas(WF_WORLD_HERDERS,c)||WF_ANCIENT.territoryKinds?.[c.P]==="people"||wfWorldEntry(c.P)?.kind==="people"?c.say("Hunt more"):null,"one"],
+ [/^(?:please )?(?:teach|tell|pass on|show) (?:the |our )?(?:young|children|young people|young ones|next generation|youth)\b.*\b(?:stor(?:y|ies)|songs?|dances?|old ways|laws?|traditions?|past|ancestors|customs)\b|^(?:please )?(?:tell|teach|sing) (?:the |our )?old (?:stories|songs|ways)\b/,()=>wfWordsAct("The old stories are told to the young","religion","small"),"one"],
+ [/^(?:please )?(?:make|sew|weave|prepare) (?:some |more |warm |new |better |thick |fur |skin )*(?:cloaks?|clothes|clothing|coats?|blankets?|furs|boots|shoes)\b/,()=>wfWordsAct("Warm clothes for everyone","internal","small"),"one"],
+ [/^(?:please )?(?:build|make|put up|repair) (?:some |more |new |better |warmer |bigger |stronger |the |our )*(?:tents?|huts?|lodges?|shelters?|yurts?|tipis?|teepees?)$/,()=>wfWordsAct("Better homes for everyone","internal","small"),"one"],
+ [/^(?:please )?(?:share|divide) (?:out )?(?:the |our |all |all the )?(?:food|meat|catch|harvest|grain|stores|rice|maize)\b/,(m,c)=>c.say("Give grain to the people"),"one"],
+ [/^(?:please )?(?:choose|elect|pick|find|name) (?:a |the |our )?(?:new |next |another )?(?:chief|leader|king|headman|ruler)$/,()=>wfWordsAsk("You lead this land yourself. Did you mean the one who comes after you, or a council beside you?",["Hold a council of the elders"],"For an heir, write “make”, the name, and “my heir”."),"one"],
+ [/^(?:please )?(?:call|gather|bring|assemble) (?:the |our |all the )?elders\b/,(m,c)=>c.say("Hold a council of the elders"),"one"],
+ [/^(?:please )?(?:raid|rob|attack) (?:the |our |a |some )?(?:neighbou?rs?|neighbou?ring (?:tribes?|peoples?|lands?|camps?))\b.*\bfor\b|^(?:please )?(?:steal|take|rustle|capture) (?:some |more |their |the |a few )?(?:horses?|cattle|cows|sheep|goats|camels|herds?|animals)(?: from (?:the |our )?(?:neighbou?rs?|others|enemy|enemies))?$/,(m,c)=>{if(wfWorldEntry(c.P)?.region==="americas"&&wfSceneStyle(c.P)!=="re")return null;const L=wfWordsNear(c).filter(x=>!wfAllied(c.s,c.P,x)).slice(0,3);return L.length?wfWordsAsk("Raid which land? Without a war, a raid would start one.",L.map(x=>[wfAncientCap(wfTheShort(x)),"Raid "+wfShort(x)])):null},"one"]);

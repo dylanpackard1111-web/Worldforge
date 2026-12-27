@@ -3549,7 +3549,7 @@ function wfGreekAge(){return WFScenarioKey!=="sumer"}
    tables a period replaces; every other table keeps the 431 lines the period does not change. A land given only by its id keeps its 431 shape and words. */
 const WF_AGE_WHOLE=["WF_ANCIENT_START","WF_ANCIENT_FIELDS","WF_ANCIENT_SUCCESSION","WF_ANCIENT_GODS","WF_ANCIENT_MAP_COLOURS","WF_ANCIENT_ALIASES","WFAncientOffsets","WFAncientLabels","WF_WORLD_HARVEST","WF_WORLD_REIGN_END","WF_WORLD_FEUDS","WF_WORLD_ALIAS_PREFER","WF_CORE_START_REGIONS"];
 function wfAgeBuild(key){const A=window.WF_AGE_DATA?.[key];if(!A)return null;const G=WF_SCENARIOS.greece.data,D=structuredClone(G),X=structuredClone(A.data);
- for(const [k,v] of Object.entries(X)){if(k==="WF_ANCIENT"||k==="WF_WORLD_HARVEST_GROUPS")continue;const was=D[k]??wfScenarioTargets()[k];
+ for(const [k,v] of Object.entries(X)){if(k==="WF_ANCIENT"||k==="WF_WORLD_HARVEST_GROUPS")continue;const was=D[k]??(WFScenarioBase||wfScenarioTargets())[k];
   D[k]=Array.isArray(v)||WF_AGE_WHOLE.includes(k)||!was?v:Object.assign(structuredClone(was),v)}
  if(X.WF_ANCIENT.words)X.WF_ANCIENT.words=Object.assign({},D.WF_ANCIENT.words,X.WF_ANCIENT.words);D.WF_ANCIENT=Object.assign(D.WF_ANCIENT,X.WF_ANCIENT);const old=Object.fromEntries((G.WF_ANCIENT.world||[]).map(w=>[w.id,w]));
  D.WF_ANCIENT.world=A.world.map(w=>Object.assign(structuredClone(old[w.id]||{}),structuredClone(w)));
@@ -4782,7 +4782,7 @@ function wfWorldPhrases(q,F,C,sh,t){const P=F.player?.id;if(!P||typeof WFScenari
  const dm=qq.match(/\b(west|east|north|south)(ward|wards|ern)?\b/)||(/\b(atlantic|the ocean|outer (sea|ocean)|pillars of (heracles|hercules|melqart)|gibraltar|gades|tartessos)\b/.test(qq)&&wfWorldPos(P)[0]>-6?[null,"west"]:null);
  /* G113: "send Hanno to explore the coast" with no direction asks which way, naming the first unknown land each way would reach. */
  if(!dm&&!tGiven&&/\b(explor\w*|discover\w*|(find|seek|search for) (new )?(lands?|islands?|shores|coasts|countries|peoples)|voyage of discovery)\b/.test(qq)&&!/\b(attack|march|invade|raid|war)\b/.test(qq)){
-  const used=new Set(),ch=["west","east","north","south"].map(d=>[d,wfWorldExploreIds(s,P,d)[0]]).filter(([d,id])=>id&&!used.has(id)&&used.add(id)).map(([d,id])=>({label:d[0].toUpperCase()+d.slice(1)+": toward "+(wfAncientPolityName(id)||wfWorldEntry(id)?.name||id),text:"Send explorers "+d}));
+  const used=new Set(),ch=["west","east","north","south"].map(d=>[d,wfWorldExploreIds(s,P,d)[0]]).filter(([d,id])=>id&&!used.has(id)&&used.add(id)).map(([d,id])=>({label:d[0].toUpperCase()+d.slice(1)+": toward "+(WF_ANCIENT.polities[id]?.name||wfWorldEntry(id)?.name||id),text:"Send explorers "+d}));
   return ch.length?{question:"Which way should the explorers go? Each way names the first land "+wfAncientPolityName(P)+(wfWorldPlural(P)?" do":" does")+" not know yet (a game reading of the map).",choices:ch}:{orders:[],advice:["Understood: every state and people on this game's map that "+wfAncientPolityName(P)+" could reach is already known."]}}
  if(dm&&/\b(explor\w*|expeditions?|scouts?|travell?ers?|voyagers?|voyages?|discover\w*|(find|seek|search for) (new )?(lands?|islands?|shores|coasts|countries|peoples)|sail (out|beyond|past|along|into)|beyond the (sea|mountains|desert|known world))\b/.test(qq)&&!/\b(attack|march|invade|raid|war)\b/.test(qq)){
   const dir=dm[1],ids=wfWorldExploreIds(s,P,dir);
@@ -7223,6 +7223,7 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 </script>
 <script src="relief/pace.js?v=245"></script>
 <script src="relief/words.js?v=278"></script>
+<script src="relief/homeland.js?v=282"></script>
 <script src="relief/talk.js?v=249"></script>
 <script src="relief/voice.js?v=275"></script>
 <script src="relief/advise.js?v=273"></script>

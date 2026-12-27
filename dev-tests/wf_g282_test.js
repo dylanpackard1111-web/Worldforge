@@ -1,0 +1,20 @@
+// G282 (relief/homeland.js): words, pictures and gods follow the land that is played; nothing of one period stays in the next; a chief's orders
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const file="file://"+path.resolve(process.argv[2]||"../index.html"),b=await chromium.launch();let ok=0,bad=0;const t=(c,m)=>{c?ok++:bad++;console.log((c?"PASS ":"FAIL ")+m)};
+const ctx=await b.newContext({...devices[process.argv[3]||"iPhone 13"]}),errs=[],open=async()=>{const p=await ctx.newPage();p.on("pageerror",e=>errs.push(e.message));await p.goto(file);await p.waitForTimeout(800);return p};
+const tables=(p,seq)=>p.evaluate(seq=>{persist=()=>{};const o={};for(const K of seq){wfAncientChooseScenario(K);const T=wfScenarioTargets();o[K]=Object.fromEntries(Object.keys(T).map(k=>[k,JSON.stringify(T[k],(a,v)=>v instanceof RegExp?String(v):v)]))}return o},seq);
+const seq=["samurai","vikings","caesar","alexander","greece"],p0=await open(),all=await tables(p0,seq);await p0.close();const leak=[];for(const K of seq.slice(1)){const p=await open(),f=(await tables(p,[K]))[K];await p.close();for(const k in f)if(f[k]!==all[K][k])leak.push(K+" "+k)}t(!leak.length,"a period is the same after another one "+leak);
+const p=await open(),r=await p.evaluate(async()=>{persist=()=>{};const o={};wfAncientChooseScenario("samurai");o.style=["SPA","PER","MAC","BAL","ENG","ODA"].map(wfSceneStyle).join();
+ const start=(K,id)=>{wfAncientChooseScenario(K);wfAncientCreateCampaign(id);gameState.ui.guideOff=true;enterGameplay()},L=k=>WF_ANCIENT_ORDERS[k].label,plan=async q=>{const x=await wfAncientMakePlan(q,"actions");return x.checked.map(y=>y.order.label+(y.err?" ERR":"")).join(";")+"|"+(x.question||"")+"|"+(x.advice||[]).join(" ")+"|"+(x.choices||[]).map(c=>c.label).join(",")};
+ start("samurai","ODA");o.oda=[L("build_irrigation"),L("sell_grain"),wfW("copperWhy")];start("samurai","ENG");o.eng=[L("build_irrigation"),L("fortify_city"),wfW("copperWhy"),wfW("tradersBy")];
+ start("samurai","WRD");o.wrd=[L("build_irrigation"),await plan("breed more horses"),await plan("move the camp to better hunting grounds"),await plan("dig for yams"),await plan("Clear new garden plots")];
+ start("samurai","PWN");o.pwn=[L("build_irrigation"),await plan("steal horses"),await plan("send explorers to find new land")];
+ start("vikings","MGY");o.mgy=[L("build_irrigation"),await plan("find new land for the herds"),await plan("Improve pastures and wells"),await plan("raid our neighbours for cattle"),await plan("choose a new chief"),await plan("make fur cloaks"),await plan("teach the young the old stories"),await plan("build better tents"),await plan("share the food with everyone")];o.god=WF_WORLD_GODS.ARB;
+ start("greece","QIN");o.qin=[L("buy_timber"),wfW("timberWhy")];start("greece","ATH");o.ath=[L("buy_timber"),wfW("timberWhy")];wfAncientChooseScenario("sumer");o.sum=L("build_irrigation");return o});
+t(r.style==="re,re,cn,in,re,jp","Spain, Peru, the Mac and Bali have pictures of their own part of the world "+r.style);
+t(/rice/.test(r.oda[0])&&/rice/.test(r.oda[1])&&/Izumo/.test(r.oda[2]),"Oda keeps its rice "+r.oda);t(!/rice|castles|Izumo|Sakai/.test(r.eng.join()),"England has no rice fields "+r.eng);
+t(/garden/.test(r.wrd[0])&&/no horses/.test(r.wrd[1])&&/^The camps move/.test(r.wrd[2])&&/^Organise field work/.test(r.wrd[3])&&/garden/.test(r.wrd[4]),"Wiradjuri "+r.wrd.join(" / "));
+t(!/rice/.test(r.pwn[0])&&/no horses/.test(r.pwn[1])&&!/toward [A-Z]{3}\b/.test(r.pwn[2]),"Pawnee "+r.pwn.join(" / "));
+t(/pastures/.test(r.mgy[0])&&/^Move the herds/.test(r.mgy[1])&&/^Improve pastures/.test(r.mgy[2])&&/Raid which land/.test(r.mgy[3])&&/council/.test(r.mgy[4])&&r.mgy.slice(5).every(x=>!x.startsWith("|")&&!/ERR/.test(x)),"Magyars "+r.mgy.join(" / "));
+t(/Allah/.test(r.god),"the Bedouin of 865 are Muslims");t(!/sea|Macedon/.test(r.qin.join()),"Qin "+r.qin);t(/sea/.test(r.ath[0])&&/Macedon/.test(r.ath[1]),"Athens keeps its words");t(!!r.sum&&!/rice|garden/.test(r.sum),"Sumer "+r.sum);t(!errs.length,"no page errors "+errs[0]);
+console.log(ok+" passed, "+bad+" failed");await b.close();process.exit(bad?1:0)})()
