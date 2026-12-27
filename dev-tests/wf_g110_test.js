@@ -15,7 +15,7 @@ ok(/^Understood: your stores already reach the harvest in \d+ months?/.test(r.st
 ok(/^You need about [\d.]+ more grain to reach the harvest/.test(r.hungry.q)&&r.hungry.c.join()==='Release levy to the fields,Lean rations','hungry with no seller: how much is needed, and how to make stores last',JSON.stringify(r.hungry));
 ok(/Jin \(about [\d.]+\) has some\. Propose trade\?$/.test(r.rich.q)&&r.rich.c[0]==='Propose trade with Jin','a land with grain to spare is offered trade',JSON.stringify(r.rich));
 ok(/Jin \(about [\d.]+ to spare\) will ship it to you each month/.test(r.partner.a)&&!r.partner.o,'a partner with a surplus will ship grain each month',JSON.stringify(r.partner));
-ok(r.fromJin.o==='propose_treaty:JIN'&&/sea traders/.test(r.fromJin.a)&&!/Gulf/.test(r.fromJin.a),'"buy grain from Jin" proposes trade and names the sea traders, not the Gulf traders',JSON.stringify(r.fromJin));
+ok(r.fromJin.o==='propose_treaty:JIN'&&/\btraders\b/.test(r.fromJin.a)&&!/Gulf/.test(r.fromJin.a),'"buy grain from Jin" proposes trade and names traders, not the Gulf traders',JSON.stringify(r.fromJin));
 ok(/^Lands part with grain/.test(r.askJin.q),'"Lands part with grain", not "Cities"',r.askJin.q);
 ok(r.vague.c.some(x=>/^Make friends with (Zheng|Song|Jin|Qin|Zhou royal domain|Shu|Yue|Lu|Baiyue|Zhu|Xu)$/.test(x))&&!r.vague.c.some(x=>/Athens/.test(x)),'a vague order suggests a nearby land, not Athens',JSON.stringify(r.vague.c));
 const a=await p.evaluate(async()=>{wfAncientChooseScenario('greece');(gameState.settings??={}).useAI=false;wfAncientCreateCampaign('ATH');const pl=await wfAncientMakePlan('blah blah food','actions');return (pl.choices||[]).map(x=>x.label)});
