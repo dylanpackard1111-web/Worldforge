@@ -224,3 +224,9 @@ function wfWordsRead(text,F){if(!F?.chatWith&&/^\s*(?:who|whom|which (?:land|cou
   const r=rule[1](m,c);if(r)return r}
  return null}
 const WFWordsBase=wfAncientRulesInterpret;wfAncientRulesInterpret=function(text,F){return wfWordsRead(text,F)||WFWordsBase(text,F)};
+const WFWordsPlan=wfAncientMakePlan;wfAncientMakePlan=async function(text,where){if(!String(where||"").startsWith("chat:"))try{text=wfWordsIt(text,wfAncientFacts(gameState))}catch(e){console.warn("words",e)}return WFWordsPlan(text,where)};
+/* G293: "spy on Persia and then attack it": the second half means the land of the first, when that names one land and the second names none */
+function wfWordsIt(text,F){if(F?.chatWith)return text;const raw=String(text||""),m=raw.match(/^((?:(?!\band\b|\bthen\b)[^,;.])+?)(\s*[,;]?\s*(?:and then|and|then)\s+|\s*[,;.]\s+)(.+)$/i);if(!m||!/\b(it|them)\b/i.test(m[3]))return raw;
+ if(/\b(levy|soldiers?|troops|men|army|warriors?)\b/i.test(m[1])&&/\b(train|drill|arm|feed|equip|exercise) them\b/i.test(m[3]))return m[1]+m[2]+m[3].replace(/\bthem\b/i,"the levy");
+ const land=x=>wfAncientFindTargetF(wfAncientNorm(x),F),a=land(m[1]);if(!a||a===gameState.playerNation||!gameState.nations[a]||land(m[3]))return raw;
+ return m[1]+m[2]+m[3].replace(/\b(with|on|at|against|to|from|attack|invade|raid|besiege|conquer|fight|scout|ask|tell|warn|threaten|befriend|betray|help|annex|crush|defeat|(?:declare war on)|(?:take)(?= it\b)) (it|them)\b/gi,(x,v)=>v+" "+wfShort(a))}
