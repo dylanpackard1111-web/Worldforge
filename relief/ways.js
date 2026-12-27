@@ -7,6 +7,11 @@ window.WF_WAYS={
  caesar:{gath:["ABO"],herd:["XIO","WUH","KGU","WUS","GTL","NSM"]}, /* Hanshu 94, 96; Sallust, Jugurtha 19, 80; Strabo 17.3.20 */
  vikings:{gath:["ABO","DOR"],herd:["LIB","BJA","MGY","BAS","KTN","TTR","KRL","KMK","OGZ","KHS"],farm:["CRB"]},
  samurai:{gath:["ABO","YLG","KMB","MRR","NYG","WRD","KLK","PLW","CHI","CLU","MKQ","INN"],herd:["TUA","SNH","AFR2","SMA","HRN","YKT","BRY","NNT","KHS","HRR"],farm:["MND","PWN","ILN","WCH","OOD","BRT2","SOT","NGU","DGT","CRB","DAU2"]}};
+/* Lands without a sea coast, where no fisher sees a shoal and nobody is born a sailor: WF_INLAND of rules.js and these (WF_INLAND also steers fleets, and the rivers of 865 have a rule of their own). */
+const WF_NO_COAST={greece:"BOM AMZ BAN SAH ARB LIB",alexander:"BOM AMZ BAN SAH ARB LIB GAN DRD",caesar:"BOM AMZ BAN SAH ARB LIB ZAP GTL CAU",
+ vikings:"MCI GMV BOH KYV ESL VOL BAS NPL KSL QOC KHT GYI KTN VBG PUE HOH TWK MSS LCH KMK KRL KYR TTR SHW TIB ZAP BOM URE ADE EAF BAN SAH STE AMZ GHN MAK ALW GAO KNM AXM MDR MLT PJB SHI PNN ARM KSM KMP TAH SMN SFF KHW PMP NZH HRP KRV MRM HVL VYA RDM DRG LUS SRW MAZ SEV SLE VLH VIS WCR MRD YAT UPL OSR GEO ALN ARB",
+ samurai:"BAN ARB STE ABO BRT2 BAV CHA CHI GEJ LIB EAF CDD"};
+function wfNoCoast(id){return (WF_NO_COAST[WFScenarioKey]||"").split(" ").includes(id)||typeof wfInland==="function"&&wfInland(id)}
 let WF_WAYS_BASE=null;
 function wfWaysReset(){WF_WAYS_BASE??=[[...WF_WORLD_GATHERERS],[...WF_WORLD_HERDERS]];WF_WORLD_GATHERERS.splice(0,99,...WF_WAYS_BASE[0]);WF_WORLD_HERDERS.splice(0,99,...WF_WAYS_BASE[1])}
 function wfWaysApply(key){const W=window.WF_WAYS[key];if(!W)return;const drop=(l,id)=>{const i=l.indexOf(id);if(i>=0)l.splice(i,1)};
