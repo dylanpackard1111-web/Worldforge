@@ -1,0 +1,18 @@
+/* G310: eight more typed orders, and the Advisor on the biggest worry, doing nothing, losing and keeping allies. */
+const {chromium,devices}=require('playwright');const path=require('path');
+(async()=>{const b=await chromium.launch(),c=await b.newContext({...devices[process.argv[3]||'iPhone 13']}),p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));
+await p.goto('file://'+path.resolve(__dirname,process.argv[2]||'../index.html'));await p.waitForTimeout(900);let fail=0;const ok=(n,v,x)=>{console.log((v?'PASS ':'FAIL ')+n+(v?'':' '+JSON.stringify(x).slice(0,900)));if(!v)fail++};
+const r=await p.evaluate(async()=>{persist=()=>{};const o={bad:[],adv:[]};const start=(K,P)=>{wfAncientChooseScenario(K);wfAncientCreateCampaign(P);gameState.ui.guideOff=true;enterGameplay()};
+ const plan=async t=>{const p=await wfAncientMakePlan(t,'actions');return {o:p.checked.map(x=>x.order.title||x.order.type),e:p.checked.map(x=>x.err).filter(Boolean),t:p.checked[0]?.order.targetNation,q:p.question,c:(p.choices||[]).map(x=>x.text),a:(p.advice||[]).join(' '),n:(p.notUnderstood||[]).length}};
+ const ask=async q=>{let g=null;const w=wfAncientAdvisorPush;wfAncientAdvisorPush=e=>{g=e;return w(e)};try{await wfAncientAdvisorAsk(q)}finally{wfAncientAdvisorPush=w}return '['+g?.title+'] '+(g?.lines||[]).map(l=>typeof l==='string'?l:l.text||'').join(' / ')};
+ const Q={'fight only at night':/dark/,'clean the city':/Clean wells/,'keep watch on the coast':/watchtowers/,'swap land with a neighbour':/not swapped/,'send food to the army':/fed from your own stores/,'offer a reward for the head of the enemy leader':/killed for money/,'assassinate the enemy leader':/./};
+ for(const [K,P] of [['sumer','LAG'],['greece','ATH'],['alexander','PER'],['caesar','NAB'],['vikings','WES'],['samurai','ODA']]){start(K,P);for(const q in Q){const a=await plan(q),s=[...a.o,a.q,a.a].join(' ');if(!Q[q].test(s)||a.e.length||a.n||/no fixed rule/.test(s))o.bad.push(K+' '+q+' '+JSON.stringify(a).slice(0,200))}
+  for(const [q,re] of [['what is my biggest problem',/\[Your biggest worry\] .{12}/],['what happens if i do nothing',/\[Doing nothing\]/],['can i lose the game',/\[If you lose a war\]/],['how do i keep my allies',/\[Keeping your friends\]/]]){const a=await ask(q);if(!re.test(a)||/undefined|NaN|⚠/.test(a))o.adv.push(K+' '+q+' '+a.slice(0,160))}}
+ start('vikings','WES');o.son=await plan('send my son to live with an ally');o.sent=await plan(o.son.c[0]||'x');o.coin=await plan('make a new coin');
+ start('vikings','MSS');o.coin2=await plan('make a new coin');start('sumer','LAG');o.coin3=await plan('make a new coin');
+ /* the claim "the game does not end": a beaten player pays tribute and goes on ruling */
+ start('greece','ACH');gameState.nations.SPA.overlord=null;const chk=wfAncientCheckOrder(gameState,'SPA',{type:'take_control',targetNation:'ACH'},null);gameState.nations.ACH.overlord='SPA';gameState.nations.ACH.tributarySince=-40;o.rule=[chk,wfAncientCheckOrder(gameState,'SPA',{type:'take_control',targetNation:'ACH'},null)];return o});
+ok('seven orders are understood in all six periods',!r.bad.length,r.bad);ok('four Advisor answers in all six periods',!r.adv.length,r.adv);
+ok('a son at a friendly court: asks where, and the choice works',/court/.test(r.son.q||'')&&/grows up with/.test(r.sent.o[0]||'')&&!r.sent.e.length&&!!r.sent.t,[r.son,r.sent]);
+ok('coins only where there were coins',/^Coins|coin/i.test(r.coin.o[0]||'')&&!r.coin2.o.length&&/No coins/.test(r.coin2.a)&&/no coins yet/.test(r.coin3.a),[r.coin,r.coin2,r.coin3]);
+ok('nobody can put the player under direct rule',r.rule.every(x=>typeof x==='string'&&x),r.rule);ok('no page errors',!errs.length,errs);await b.close();process.exit(fail?1:0)})();
