@@ -744,7 +744,7 @@ if(!window.wfBordersApply)Object.assign(window,{wfBordersApply:(k,D)=>D,wfBorder
 <script src="relief/ages/vikings.js?v=251"></script>
 <script src="relief/ages/samurai.js?v=246"></script>
 <script src="relief/later.js?v=243"></script>
-<script src="relief/rules.js?v=288"></script>
+<script src="relief/rules.js?v=296"></script>
 <script src="relief/unions.js?v=236"></script>
 <script src="relief/whatif.js?v=240"></script>
 <script src="relief/whattype.js?v=240"></script>
@@ -2958,7 +2958,7 @@ function wfAncientResolveTurn(s,orders,opts){
  wfAncientClearBlockades(next);
  for(const id of WFAncientIds){const a=wfAncientArmy(next,id);if(a)a.strength=Math.round(next.nations[id].economy.levy*10)/10}
  if(!monthEnd){next.date.week=wk+1;next.worldState.weeksResolved=(next.worldState.weeksResolved||0)+1;for(const err of errors)record(err,P,null,"rejected-order");
-  if(typeof wfWorldPolishEvents==="function")wfWorldPolishEvents(next,events);next.chronicle=Array.isArray(next.chronicle)?next.chronicle:[];next.chronicle.push(...events);next.chronicle=next.chronicle.slice(-400);next.lastTurnEvents=events;validateState(next);return next}
+  if(typeof wfWorldPolishEvents==="function")wfWorldPolishEvents(next,events);next.chronicle=Array.isArray(next.chronicle)?next.chronicle:[];next.chronicle.push(...events);next.chronicle=wfChronTrim(next);next.lastTurnEvents=events;validateState(next);return next}
  if(weekly)next.worldState.weeksResolved=(next.worldState.weeksResolved||0)+1;
  wfAncientResolveAllianceConflicts(next,record);wfAncientClearBlockades(next);
  for(const e of next.ledger||[])if(e.status==="active"&&e.expiresTurn!=null&&next.date.turn>e.expiresTurn&&["call","demand"].includes(e.kind)){e.status=e.kind==="demand"?"refused":"broken";e.closedTurn=next.date.turn}
@@ -2969,7 +2969,7 @@ function wfAncientResolveTurn(s,orders,opts){
  record(next.nations[P].name+" ate "+wfFmt(pe.monthEaten??pe.lastConsumption)+" grain this month"+(pe.rations==="lean"?" on lean rations":"")+(pe.levyAway?" (the levy on campaign eats extra rations)":"")+" and lost "+wfFmt(pe.monthSpoiled??pe.lastSpoilage??0)+" to storage spoilage. Stores: "+wfFmt(pe.grain)+" grain ("+wfFmt(pf.cover)+" months"+mv(pe.grain,lr?.grain)+")."+(()=>{/* G138: how far off the next harvest is, beside how long the stores last. */const hm=wfAncientMonthsToHarvest((next.date.month+1)%12,P),cr=typeof WF_WORLD_HARVEST!=="undefined"&&WF_WORLD_HARVEST[P]?.crop||"harvest";return " The next "+cr+" is "+(hm===1?"next month":hm+" months away")+"."})()+" Labour available: "+wfFmt(pe.labour)+". Silver: "+wfFmt(pe.silver)+(lr&&Math.abs(pe.silver-lr.silver)>=0.05?" ("+(pe.silver>lr.silver?"up ":"down ")+wfFmt(Math.abs(pe.silver-lr.silver))+")":"")+"."+(wars.length?" At war with "+(()=>{const w=wars.map(wfShort);return w.length>1?w.slice(0,-1).join(", ")+" and "+w.at(-1):w[0]})()+"; the levy ("+wfFmt(pe.levy)+") is "+(pa&&pa.provinceId!==pa.homeId?"at "+next.provinces[pa.provinceId].name:"at home")+".":""),P,wfHome(P),"report");next.worldState.lastReport={id:P,turn:next.date.turn,grain:pe.grain,silver:pe.silver};
  next.date.month++;if(next.date.month>11){next.date.month=0;next.date.year++}next.date.turn++;next.date.week=0;next.worldState.turnsResolved=(next.worldState.turnsResolved||0)+1;
  for(const err of errors)record(err,P,null,"rejected-order");
- if(typeof wfWorldPolishEvents==="function")wfWorldPolishEvents(next,events);next.chronicle=Array.isArray(next.chronicle)?next.chronicle:[];next.chronicle.push(...events);next.chronicle=next.chronicle.slice(-400);next.lastTurnEvents=events;
+ if(typeof wfWorldPolishEvents==="function")wfWorldPolishEvents(next,events);next.chronicle=Array.isArray(next.chronicle)?next.chronicle:[];next.chronicle.push(...events);next.chronicle=wfChronTrim(next);next.lastTurnEvents=events;
  validateState(next);return next;
 }
 const WFAncientBaseResolve=resolveTurn;
@@ -4081,7 +4081,7 @@ function wfAncientOdds(s,P,kind,t,extra=0){
  if(kind==="sally"){const a=wfAncientPowerAs(s,P,{home:true},L),b=wfAncientFieldPower(s,t,{});return {kind,p:wfAncientWinChance(a,b),a,b,what:"a battle outside your walls against "+wfShort(t)+"'s besiegers"}}
  if(kind==="assault"){const a=wfAncientPowerAs(s,P,{},L),b=wfAncientCityDefence(s,t);return {kind,p:wfAncientWinChance(a,b,0.8,1.2),a,b,what:"an assault on the walls of "+wfShort(t)}}
  const path=wfAncientPath(s,wfAncientArmy(s,P)?.provinceId||wfHome(P),wfHome(t)),far=path&&path.length-1>=3?0.9:1,ta=wfAncientArmy(s,t),home=!ta||ta.provinceId===ta.homeId;
- if(home&&T.economy.levy>=0.5){const a=wfAncientPowerAs(s,P,{},L)*far,b=wfAncientFieldPower(s,t,{home:true,walls:wfAncientWalls(s,t)});return {kind:"march",p:wfAncientWinChance(a,b),a,b,what:"the first battle, "+(WF_ANCIENT.territoryKinds?.[t]==="people"&&typeof wfTheShort==="function"?"in the lands of "+wfTheShort(t)+", against their":"at "+wfShort(t)+", against its")+" levy on home ground"}} /* G162: "in the lands of the peoples of the Ganges, against their levy" */
+ if(home&&T.economy.levy>=0.5){const a=wfAncientPowerAs(s,P,{},L)*far,b=wfAncientFieldPower(s,t,{home:true,walls:wfAncientWalls(s,t)});return {kind:"march",p:wfAncientWinChance(a,b),a,b,what:"the first battle, "+(WF_ANCIENT.territoryKinds?.[t]==="people"||wfWorldPlural(t)?"in the lands of "+wfTheShort(t)+", against their":"at "+wfShort(t)+", against its")+" levy on home ground"}} /* G162: "in the lands of the peoples of the Ganges, against their levy" */
  const a=wfAncientPowerAs(s,P,{},L)*far,b=wfAncientCityDefence(s,t);return {kind:"march",p:wfAncientWinChance(a,b,0.8,1.2),a,b,what:"a siege and assault of "+wfShort(t)+" (its levy is away)"}}
 function wfAncientOddsWord(p){return p>=0.75?"good odds":p>=0.5?"fair odds":p>=0.25?"poor odds":"very poor odds"}
 function wfAncientOddsText(o){return o?"your strength "+wfFmt(o.a)+" against "+wfFmt(o.b)+" in "+o.what+": about "+Math.round(o.p*100)+"% ("+wfAncientOddsWord(o.p)+"; a game estimate)":""}
@@ -7225,8 +7225,8 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/words.js?v=293"></script>
 <script src="relief/homeland.js?v=283"></script>
 <script src="relief/talk.js?v=249"></script>
-<script src="relief/voice.js?v=275"></script>
-<script src="relief/advise.js?v=284"></script>
+<script src="relief/voice.js?v=295"></script>
+<script src="relief/advise.js?v=296"></script>
 <script src="relief/swap.js?v=274"></script>
 <script src="relief/group.js?v=275"></script>
 <script src="relief/ifthen.js?v=250"></script>
@@ -7251,5 +7251,5 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/life/cards2.js?v=268"></script>
 <script src="relief/life/after.js?v=263"></script>
 <script src="relief/life/local.js?v=285"></script>
-<script src="relief/life/place.js?v=292"></script>
+<script src="relief/life/place.js?v=297"></script>
 <script src="relief/life/ui.js?v=276"></script>
