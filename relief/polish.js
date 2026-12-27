@@ -26,3 +26,19 @@ function wfPolishNames(t,ids){if(typeof t!=="string"||WFScenarioKey==="sumer"||/
  if(!map.size)return t;const keys=[...map.keys()].sort((a,b)=>b.length-a.length),re=new RegExp("(^|[\\s(“])("+keys.map(esc).join("|")+")(?=['’.,;:)]| [a-z(0-9]|$)","g");
  return t.replace(re,(m,a,k,at)=>{const before=t.slice(0,at+a.length);if(/(^|[\s(“])(the|an?|your|our|its|their|his|her|every|no|all|other|some|of the [^\s:.]+)\s$/i.test(before))return m;const w=map.get(k);return a+(/(^|[.!?:]\s|\(Game event: )$/.test(before)?w[0].toUpperCase()+w.slice(1):w)})}
 const WFPolishTold=wfAncientTold;wfAncientTold=function(e,s=gameState){const t=WFPolishTold(e,s);return e?wfPolishNames(t,new Set([e.nationId,...(e.actors||[])].filter(Boolean))).replace(/^In (the [^:]{2,40}):/,(m,a)=>[e.nationId,...(e.actors||[])].some(i=>i&&WF_ANCIENT.polities?.[i]&&wfWorldPlural(i)&&wfTheShort(i)===a)?"Among "+a+":":m):t};
+/* G287: the ruler's name as it stands in a sentence. The files give more than a name ("Azai Hisamasa, with his son Nagamasa pushing him aside", "No single king", "King of the Svear"), and that was
+   followed by "of" and the land. Several rulers together take the plural ("Askold and Dir of Kyiv never forget"). */
+const WFPolishRuler=wfAncientRulerName;wfAncientRulerName=function(id,s=gameState){const l=String(s.nations[id]?.government?.leader||"").replace(/\s*\(.*\)$/,"");
+ if(/^no single (?!ruler\b)/i.test(l))return "the leaders of "+wfTheShort(id);
+ const name=l.replace(/ \((?!.*\bking\b)[^)]*\)(?=,)/gu,"").replace(/, (?:later called|called|with|who|son of|for|father of|known)\b.*$/u,""),sh=wfShort(id),the=wfTheShort(id),of=" of "+(/^the /.test(the)?the:sh);
+ if(/^(?:the )?(?:kings?|khagan|khagan and bek|chiefs|war chiefs|\p{L}+ governors|father|\p{L}+ kings?) (?:of|under) /iu.test(name)&&!name.endsWith(" of "+sh))return /^the /i.test(name)?"t"+name.slice(1):"the "+(/^(?:king|khagan|chief|war)/i.test(name)?name[0].toLowerCase()+name.slice(1):name);
+ if(name.startsWith(sh+" ")&&!/ and /.test(name))return name;
+ if(name.endsWith(" of the "+sh))return name;if(name!==l)return name+of;const r=WFPolishRuler(id,s);return r.endsWith(" of "+sh)&&/^the /.test(the)?r.slice(0,-sh.length)+the:r};
+const wfRulersMany=t=>/^the (?:leaders|chiefs|kings|governors|khagan and bek|\p{L}+ (?:governors|kings))\b/iu.test(t)||/^\p{Lu}[^()]* and (?:the lord|\p{Lu})/u.test(String(t).replace(/ of .*$/,""));
+const WFPolishPersona=wfAncientPersonaLine;wfAncientPersonaLine=function(subject,k){const l=WFPolishPersona(subject,k);return wfRulersMany(subject)?l.replace(/\b(weighs|seeks|puts|counts|forgets|hates|prefers)\b/g,w=>w.slice(0,-1)):l};
+/* G288: "Sickness in Peoples of the Amazon", "King of Kush dies" */
+const wfPolishBits=t=>typeof t==="string"?t.replace(/\bin (the )?[Pp]eoples of\b/g,"among the peoples of").replace(/(^|[:.] )King of (?=[^.:]{2,40} dies\b)/g,"$1The king of "):t;
+const WFPolishHead=wfAncientHeadline;wfAncientHeadline=function(...a){return wfPolishBits(WFPolishHead(...a))};
+const WFPolishTold2=wfAncientTold;wfAncientTold=function(...a){return wfPolishBits(WFPolishTold2(...a))};
+/* G288: see wfCallTooFar in rules.js */
+const WFRulesCall=wfAncientCallToArms;wfAncientCallToArms=function(s,w,ally,caller,enemy,side,record){if(ally!==s.playerNation&&caller!==s.playerNation&&wfCallTooFar(s,ally,enemy))return;return WFRulesCall(s,w,ally,caller,enemy,side,record)};
