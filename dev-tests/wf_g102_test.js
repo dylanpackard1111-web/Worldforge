@@ -11,7 +11,7 @@ const war=(id,foe)=>p.evaluate(async([id,foe])=>{wfAncientChooseScenario('greece
  let S=gameState;const out=[];const script=[['raise the levy','raise the levy'],['declare war on '+wfShort(foe),'march the levy on '+wfShort(foe)],[],[]];
  for(const list of script){Object.assign(gameState,S);let orders=[];for(const t of list)orders.push(...await typed(t));S=resolveTurn(S,orders);for(const e of S.lastTurnEvents||[])if((e.actors||[]).includes(id)||e.nationId===id)out.push(e.text)}return out},[id,foe]);
 const q=await war('QIN','RON');
-ok(q.some(t=>/march on the Rong heartland \(approx\.\)/.test(t)),'Qin marches on the Rong heartland',q.filter(t=>/march/.test(t)).join(' | '));
+ok(q.some(t=>/march on the Rong heartland \(/.test(t)),'Qin marches on the Rong heartland',q.filter(t=>/march/.test(t)).join(' | '));
 ok(q.some(t=>/cutting Rong and Di peoples off from their fields/.test(t))||!q.some(t=>/lays siege/.test(t)),'the Rong are cut off from their fields',q.filter(t=>/siege/.test(t)).join(' | '));
 ok(!q.some(t=>/(^|[^a-zA-Z'])heartland \(approx\.\)/.test(t.replace(/the [A-Z][\w ]*'? heartland \(approx\.\)/g,''))),'no bare "heartland" left',q.filter(t=>/heartland/.test(t)).join(' | '));
 const rm=await war('ROM','VEI');ok(rm.some(t=>/Reason: by decision of the council and assembly\./.test(t)),'a republic declares war by decision of the council and assembly',rm.filter(t=>/declare/.test(t)).join(' | '));

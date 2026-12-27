@@ -8,7 +8,7 @@ const WFPolishBase=wfWorldPolishEvents;wfWorldPolishEvents=function(s,events){WF
   if(e.nationId&&wfWorldPlural(e.nationId))t=t.replace(/( lift the siege of [^.]*?) and calls its levy home/,"$1 and call their levy home");
   if(e.nationId&&wfWorldPlural(e.nationId))t=t.replace(/^(The blockade cuts .+? off from) its fields/,"$1 their fields");
   /* notes on a place for the map ("label only", "place uncertain") are not part of its name in a sentence */
-  t=t.replace(/\s*\([^()]*(?:label only|place uncertain)[^()]*\)/g,"").replace(/\b(at|on|of|to|against) (Swiss plateau|Upper Rhine|Lower Thames|Middle Syr Darya|Steppe of|Gulf of|Hills of|Orkhon valley)/g,"$1 the $2").replace(/\bat the Swiss plateau/g,"on the Swiss plateau");
+  t=t.replace(/\s*\([^()]*(?:label only|place uncertain|approx\.)[^()]*\)/g,"").replace(/\b(at|on|of|to|against) (Swiss plateau|Upper Rhine|Lower Thames|Middle Syr Darya|Steppe of|Gulf of|Hills of|Orkhon valley)/g,"$1 the $2").replace(/\bat the Swiss plateau/g,"on the Swiss plateau");
   if(e.type==="call"&&e.nationId&&wfWorldPlural(e.nationId)){t=t.replace(/to join its war/g,"to join their war").replace(/, as its ally,/g,", as their ally,");if(h)h=h.replace(/ join its war/," join their war")}
   t=t.replace(/ ate 0\.0 grain this month(?: on lean rations)? and lost 0\.0 to storage spoilage\. Stores: 0\.0 grain \(0\.0 months; no change since last month\)\./," had no grain to eat this month, and the storehouses are still empty.").replace(/, pull down 0\.0 level of wall and /," and ").replace(/, pull down 0\.0 level of wall/,"");
   t=t.replace(/( lose [\d.]+ grain and) its coming harvest/,"$1 their coming harvest");
