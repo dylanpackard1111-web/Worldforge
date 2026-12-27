@@ -1,0 +1,23 @@
+// G302 (relief/lords.js, relief/words.js): protection and submission go the right way round, a tributary can be released, the lord defends you too, and nine more everyday orders
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch();let ok=0,bad=0;const t=(c,m)=>{c?ok++:bad++;console.log((c?"PASS ":"FAIL ")+m)};
+const p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"]})).newPage(),errs=[];p.on("pageerror",e=>errs.push(e.message));await p.goto("file://"+path.resolve(process.argv[2]||"../index.html"));await p.waitForTimeout(900);
+const r=await p.evaluate(async()=>{persist=()=>{};const o={bad:[],pick:[]},start=(K,P)=>{wfAncientChooseScenario(K);wfAncientCreateCampaign(P);gameState.ui.guideOff=true;enterGameplay();(gameState.settings??={}).stewards=false},
+ plan=async q=>{const x=await wfAncientMakePlan(q,"actions");return {a:(x.advice||[]).join(" "),l:x.checked.map(c=>c.order.label+(c.err?" ERR "+c.err:"")),o:x.checked.map(c=>c.order),q:x.question||"",c:x.choices||[]}},
+ month=os=>{gameState.pendingOrders=os;wfAncientAdvance({force:true});const h=(gameState.lastTurnEvents||[]).map(e=>(e.headline||"")+" ~ "+e.text).join("\n");wfAncientDismissEvents();return h};
+ start("greece","COR");const tr=x=>x.o[0]?.terms?.tributary;o.sub=[tr(await plan("submit to Athens")),tr(await plan("become a tributary of Athens"))];const make=await plan("make Athens our vassal");o.make=tr(make);
+ const g=await plan("ask for protection");o.ask=g.l;o.rep=month(g.o);const lord=gameState.nations.COR.overlord;o.lord=lord;o.again=(await plan("ask for protection")).a;
+ {const w=gameState.nations.COR.diplomacy.atWarWith.slice(),foe=wfAncientNeighbourIds(gameState,"COR").find(x=>x!==lord&&!w.includes(x)&&!wfAtWar(gameState,x,lord)&&!wfAllied(gameState,x,lord)&&gameState.nations[x].overlord!==lord&&!wfAllied(gameState,x,"COR"));o.foe=foe;if(foe){wfAncientStartWar(gameState,foe,"COR","a test",()=>{});o.helped=wfAtWar(gameState,lord,foe)}}
+ start("caesar","ROM");o.list=(await plan("free our tributaries")).c.map(c=>c.text);const f=await plan("release Judea from tribute");const rel=wfRel(gameState,"JUD","ROM");o.free=month(f.o);o.freed=[gameState.nations.JUD.overlord,wfRel(gameState,"JUD","ROM")>rel];
+ start("caesar","JUD");o.jud=(await plan("ask for protection")).a;o.cold=(await plan("become a vassal of Parthia")).l;
+ for(const [K,P] of [["alexander","CAR"],["caesar","EGY"],["vikings","WES"],["samurai","ODA"]]){start(K,P);for(const [q,re] of [["give everyone a day off",/free day/],["spread our religion",/Teachers of our gods/],["learn from our neighbours",/learn from other lands/]]){const x=await plan(q);if(x.l.length!==1||!re.test(x.l[0]))o.bad.push(P+": "+q+" => "+x.l+x.q)}
+  for(const q of ["demand more tribute","kill the king of our enemy","send my best warriors"]){const x=await plan(q);if(!x.c.length||/no fixed rule/.test(x.q))o.bad.push(P+": "+q+" => "+x.l+x.q+x.a);for(const c of x.c){const y=await plan(c.text);if(!y.l.length&&!y.c.length||/ERR (?!Not enough)/.test(y.l.join()))o.pick.push(P+": "+c.text+" => "+y.l+y.q+y.a)}}
+  const h=await plan("block their harbour");if(/no fixed rule/.test(h.q))o.bad.push(P+" harbour "+h.q)}
+ return o});
+t(r.sub.every(x=>x&&x.vassal==="COR"&&x.overlord==="ATH")&&r.make?.vassal==="ATH","to submit to Athens is to become its tributary, and not the other way round "+JSON.stringify([r.sub,r.make]));
+t(r.ask.length===1&&/we become a tributary/.test(r.ask[0])&&!/ERR/.test(r.ask[0])&&r.lord&&/under the protection of/.test(r.rep)&&/already pay tribute/.test(r.again),"a stronger neighbour takes you under its protection: "+r.ask+" "+r.rep.split("\n").find(x=>/protection/.test(x)));
+t(r.foe&&r.helped,"the lord goes to war for you against "+r.foe);
+t(r.list.length>1&&r.freed[0]===null&&r.freed[1]&&/released from tribute/.test(r.free),"Rome lets Judea go "+r.list.join(", "));t(/already pay tribute to Rome/.test(r.jud),"Judea already has a lord");t(/ERR You already have a lord|would not take/.test(r.cold.join()),"one lord at a time "+r.cold);
+t(!r.bad.length,"everyday orders "+r.bad.join("; "));t(!r.pick.length,"every offered answer works "+r.pick.join("; "));
+await p.evaluate(()=>{wfAncientChooseScenario("caesar");wfAncientCreateCampaign("JUD");gameState.ui.guideOff=true;enterGameplay()});const w=await p.evaluate(async()=>{const x=await wfAncientDoIt("how do I win");await new Promise(r=>setTimeout(r,300));return {x,h:document.getElementById("contextPanel").innerText}});t(w.x?.advisor&&/ambitions/.test(w.h),"how do I win goes to the Advisor "+JSON.stringify(w).slice(0,200));
+t(!errs.length,"no page errors "+errs.join("; "));console.log(ok+" passed, "+bad+" failed");await b.close();process.exit(bad?1:0)})()

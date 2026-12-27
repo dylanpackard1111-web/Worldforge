@@ -1694,7 +1694,7 @@ const WF_ANCIENT_ORDERS={
  send_demand:{grain:0,labour:0,silver:0,label:"Send a demand"},
  ask_relief:{grain:0,labour:0,silver:0,label:"Ask for reduced tribute"},
  set_rations:{grain:0,labour:0,silver:0,label:"Set rations"},
- give_gift:{grain:0,labour:0,silver:0,label:"Send a gift"},swap_goods:{grain:0,labour:0,silver:0,label:"Swap goods"},
+ give_gift:{grain:0,labour:0,silver:0,label:"Send a gift"},swap_goods:{grain:0,labour:0,silver:0,label:"Swap goods"},submit_to:{grain:0,labour:0,silver:0,label:"Ask for protection"},free_tributary:{grain:0,labour:0,silver:0,label:"Release from tribute"},
  demand_tribute:{grain:0,labour:0,silver:0,label:"Demand tribute"},
  issue_warning:{grain:0,labour:0,silver:0,label:"Send a warning"},
  propose_pact:{grain:0,labour:0,silver:1,label:"Swear an oath of peace"},
@@ -1713,7 +1713,7 @@ const WF_ANCIENT_ORDERS={
    a named heir takes the throne when the ruler dies (only where there is a throne). Every effect is a game rule, checked like any other order. */
 const WF_ANCIENT_NOTABLES={generalBonus:0.1,fallChance:0.2};
 function wfAncientCleanName(t){const v=String(t||"").replace(/[^\p{L}\s'\-.]/gu,"").replace(/\s+/g," ").trim();if(v.length<2||v.length>30)return "";return v.split(" ").map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(" ")}
-const WF_ANCIENT_TARGETED=["sea_raid","raid_fields","propose_pact","issue_warning","call_to_arms","improve_relations","propose_treaty","declare_war","make_peace","march_levy","assault_city","sally_out","take_control","send_demand","ask_relief","give_gift","swap_goods","demand_tribute"];
+const WF_ANCIENT_TARGETED=["sea_raid","raid_fields","propose_pact","issue_warning","call_to_arms","improve_relations","propose_treaty","declare_war","make_peace","march_levy","assault_city","sally_out","take_control","send_demand","ask_relief","give_gift","swap_goods","submit_to","free_tributary","demand_tribute"];
 /* Disputed border fields. The location is approximate and the claims come from one-sided Lagash inscriptions. */
 const WF_ANCIENT_FIELDS={
  GUEDENA:{id:"GUEDENA",name:"Gu'edena",title:"Gu'edena border fields",claimants:["LAG","UMM"],startHolder:"LAG",lat:31.62,lon:46.03,
@@ -2225,7 +2225,7 @@ function wfAncientApplyOrder(s,actorId,o,record,reserved){
   record(n.name+" ends its "+(al?"alliance":"trade agreement")+" with "+t.name+". Relations fall by "+hit+(al?", and "+wfShort(b)+" will no longer answer calls to arms":", and the silver from that trade stops")+" (game rules).",actorId,home,"diplomacy",[actorId,b],{headline:me+" ends "+(al?"the alliance":"trade")+" with "+wfShort(b)});return true}
  if(o.type==="sell_grain"){e.silver+=WF_ANCIENT_SALE.silver;record(n.name+" sells "+WF_ANCIENT_SALE.grain+" grain to "+wfW("traders")+" for "+WF_ANCIENT_SALE.silver+" silver (a game rate). Silver in store: "+wfFmt(e.silver)+".",actorId,home,"economy",null,{headline:me+" sells grain for silver"});return true}
  if(o.type==="buy_timber"){e.timber=(e.timber||0)+WF_ANCIENT_TIMBER.buy;record(n.name+" buys "+WF_ANCIENT_TIMBER.buy+" timber from "+wfW("tradersBy")+" ("+cost+"). Timber in store: "+wfFmt(e.timber)+".",actorId,home,"economy",null,{headline:me+" buys timber from "+wfW("traders")});return true}
- if(o.type==="swap_goods"){wfSwapApply(s,n,t,o,record);return true}
+ if(o.type==="swap_goods"){wfSwapApply(s,n,t,o,record);return true}if(o.type==="submit_to"||o.type==="free_tributary"){wfLordApply(s,n,t,o,record);return true}
  if(o.type==="give_gift"){const v=Number(o.amount),worth=v*(o.kind==="silver"?4:1),hungry=(t.economy.lastShortfall||0)>0||t.economy.rations==="lean",gain=Math.min(20,Math.round(1.5*worth*10)/10)+(hungry?5:0);
   t.economy[o.kind]+=v;t.diplomacy.relations[actorId]=clamp(wfRel(s,t.id,actorId)+gain,-100,100);n.diplomacy.relations[t.id]=clamp(wfRel(s,actorId,t.id)+gain/2,-100,100);
   wfAncientLedgerAdd(s,"gift",[actorId,t.id],me+" sends "+wfFmt(v,v%1?1:0)+" "+o.kind+" to "+wfShort(t.id)+" as a gift",{status:"kept",note:"Delivered."});
@@ -2980,7 +2980,7 @@ function validateOrders(s,orders){if(wfAncientMode(s))return wfAncientValidateOr
    {orders, notUnderstood, question, reply}. Engines are swappable: "rules" (built in), "mock" (canned AI replies for testing, no network)
    and "remote" (an AI model behind the player's own proxy). Whatever the engine, every order is filtered to the known order types and
    checked by wfAncientCheckOrder before it can be queued; words never change the game state. ===== */
-const WF_ANCIENT_PLAYER_ORDER_TYPES=Object.keys(WF_ANCIENT_ORDERS).filter(t=>t!=="send_demand"&&t!=="end_agreement"&&t!=="swap_goods"); /* G127: end_agreement is read by the built-in parser only, so the Worker's order list is unchanged */
+const WF_ANCIENT_PLAYER_ORDER_TYPES=Object.keys(WF_ANCIENT_ORDERS).filter(t=>t!=="send_demand"&&t!=="end_agreement"&&!["swap_goods","submit_to","free_tributary"].includes(t)); /* G127: end_agreement is read by the built-in parser only, so the Worker's order list is unchanged */
 /* G127: relations lost when you end an agreement yourself (game rule). */
 const WF_ANCIENT_BREAK={alliance:20,trade:8};
 const WF_ANCIENT_ORDER_FIELDS=["type","targetNation","ally","title","category","scale","treatyType","terms","kind","amount","policy","policyKind","policyId","treatyId","decision","mode"];
@@ -7222,14 +7222,14 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 
 </script>
 <script src="relief/pace.js?v=245"></script>
-<script src="relief/words.js?v=299"></script>
+<script src="relief/words.js?v=302"></script>
 <script src="relief/homeland.js?v=299"></script>
 <script src="relief/talk.js?v=249"></script>
 <script src="relief/voice.js?v=295"></script>
 <script src="relief/advise.js?v=296"></script>
 <script src="relief/swap.js?v=274"></script>
 <script src="relief/group.js?v=275"></script>
-<script src="relief/lords.js?v=301"></script>
+<script src="relief/lords.js?v=302"></script>
 <script src="relief/ifthen.js?v=250"></script>
 <script src="relief/polish.js?v=301"></script>
 <script src="relief/replay.js?v=254"></script>
