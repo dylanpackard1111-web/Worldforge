@@ -56,7 +56,7 @@ function wfBordersNames(L,key){const X=WF_WORLD_ALIAS_EXTRA,A=WF_BORDERS_ALIAS[k
  for(const id in L){const b=L[id];if(!b.of)continue;const mine=[...parts(b.name).filter(x=>own[x].length===1),...(A[id]||[])];X[id]=[...new Set([...(X[id]||[]),...mine])];
   if(X[b.of]&&b.of!==id)X[b.of]=X[b.of].filter(x=>!mine.includes(x))}}
 /* Everything else a named people takes over from the land it was part of. Runs each time a period is put into the game's tables. */
-function wfBordersInherit(key){const L=window.WF_BORDERS?.[key]?.lands;if(!L||key==="sumer")return;for(const [l,id] of WF_BORDERS_LISTED.splice(0))l.splice(l.indexOf(id),1);wfBordersNames(L,key);const I=WF_LAND_INFO[key]??={},life=typeof WF_LIFE_WHOSE!=="undefined"?WF_LIFE_WHOSE[key]:null,core=id=>!!WF_ANCIENT.polities?.[id];
+function wfBordersInherit(key){const L=window.WF_BORDERS?.[key]?.lands;if(!L||key==="sumer")return;WF_BORDERS_LISTED.length=0;wfWaysReset();wfBordersNames(L,key);const I=WF_LAND_INFO[key]??={},life=typeof WF_LIFE_WHOSE!=="undefined"?WF_LIFE_WHOSE[key]:null,core=id=>!!WF_ANCIENT.polities?.[id];
  const people=x=>{const m=/^([^()]+?)\s*(?:\((.+)\))?$/.exec(x||"");return !m||/^No single|not recorded|name is uncertain|^Four kings|^Two kings/.test(x)?null:m[1].split(/ and |, /).map(n=>[n.trim(),m[2]||"leader"])};
  for(const [id,b] of Object.entries(L)){
   if(b.name&&!core(id))delete WF_WORLD_SHORT[id];if(b.s)WF_WORLD_SHORT[id]=b.s;
@@ -67,6 +67,7 @@ function wfBordersInherit(key){const L=window.WF_BORDERS?.[key]?.lands;if(!L||ke
   for(const l of [WF_WORLD_GATHERERS,WF_WORLD_HERDERS])if(l.includes(up)&&!l.includes(id)&&!["DDN","GRR"].includes(id)){l.push(id);WF_BORDERS_LISTED.push([l,id])}
   if(life&&life[up]!=null&&life[id]==null)life[id]=life[up];
   for(const r of WF_WORLD_RELATIONS.filter(r=>r[0]===up||r[1]===up)){const o=r[0]===up?r[1]:r[0];if(o!==id&&!WF_WORLD_RELATIONS.some(q=>q[0]===id&&q[1]===o))WF_WORLD_RELATIONS.push([id,o,r[2]])}}
+ wfWaysApply(key);
  for(const r of window.WF_BORDERS[key].REL||[]){const i=WF_WORLD_RELATIONS.findIndex(q=>q[0]===r[0]&&q[1]===r[1]||q[0]===r[1]&&q[1]===r[0]);if(i>=0)WF_WORLD_RELATIONS.splice(i,1);WF_WORLD_RELATIONS.push(r)}
  /* A place that now lies in a land of its own no longer says that it is not a power. */
  const own=Object.keys(L).filter(id=>L[id].of&&["GRK","PEL"].includes(L[id].of));if(own.length)for(const q of WF_ANCIENT_SITES){if(!/ot a separate/.test(q.note||""))continue;const in1=own.some(id=>{let c=false;for(const r of wfLandRings(id))for(let i=0,j=r.length-1;i<r.length;j=i++)if((r[i][1]>q.lat)!==(r[j][1]>q.lat)&&q.lon<(r[j][0]-r[i][0])*(q.lat-r[i][1])/(r[j][1]-r[i][1])+r[i][0])c=!c;return c});if(in1)q.note=q.note.replace(/[;.,]? *(?:Approximate [^;.]*; )?[Nn]ot a (?:city or )?separate (?:playable )?power(?: in this (?:game|campaign))?\.?/,"")}}

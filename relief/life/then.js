@@ -41,7 +41,7 @@ const WF_LIFE_THEN=`
 #firstpay
 0 A week later you find some of it in your own bed, under the blanket, wrapped in a cloth. You put it back into their jar. It goes to and fro three times, and then it stays with them
 1 It is not much, but it changes something. When a man shouts at you in the street, you think of the place behind the third stone, and you find that you can stay quite calm
-2 Somebody throws a shoe at you out of a window. You remember the taste of the roast meat for years, and also how light your pocket was the next morning, and that it did not trouble you at all
+2 Somebody throws a shoe at you out of a window. You remember the taste of the roast meat for years, and also how light your bag was the next morning, and that it did not trouble you at all
 #friendleaves
 0 You stay there until there is nothing to see on the road any more, and then a little longer. On the way back you pass three places where you would normally have turned round to say something
 1+ But a week later {friend} brings you something, a knife or a cup, and says that it would only have been a weight on the road. You use it every day. You both know what it is
@@ -231,7 +231,7 @@ const WF_LIFE_THEN=`
 1- They go away one by one, and some of them go to the man by the bridge, who sees a sign in every onion. You are left with the ones who are too old to walk that far. You sweep the floor, although it is clean
 #offering
 0 When it rains, you hear that you hear nothing, and that is a fine sound. The boy walks through the place with his chin up, because the gods love him. You had wanted to help forty people and have ruined one
-1 The roof goes on dripping into the bowl. On the next feast day the place is so full that people are standing outside, and they have brought what they have: an egg, a candle end, a tile. It is not enough for a roof, but for a corner of it
+1 The roof goes on dripping into the bowl. On the next feast day the place is so full that people are standing outside, and they have brought what they have: an egg, a little lamp oil, a tile. It is not enough for a roof, but for a corner of it
 2+ They stand in the front row and hear the name of their son between the son of the potter and the son of the beggar woman. The father looks straight ahead. But the mother, you think, was smiling a little
 2- They take the gift back, in daylight, with a cart, and talk about it at every corner on the way. A few people think that you were clever, and a few that you were stupid. The bowl under the roof is full again
 #greatsong
@@ -337,7 +337,7 @@ const WF_LIFE_THEN=`
 2 You do not turn round. You load your cart, tie the rope, and stand still with the rope in your hand. It is the rope, you tell yourself, that is work. But the ass is working too, and does it know that? You drive home furious
 #t-agoge
 0 Somebody in the row next to you counts under his breath. The straw pricks, and you have only one cloak, for summer and winter. You do not say anything to each other. But the next morning you stand side by side, and it stays like that
-1+ You have learned to walk on the outside of your feet, and that dogs like cheese. You share it with the boy who kept watch. It is not stealing, says the older one, it is war, and he almost smiles, and that is the most dangerous thing about him
+1+ You have learned to walk on the outside of your feet, and that dogs like dried meat. You share it with the boy who kept watch. It is not stealing, says the older one, it is war, and he almost smiles, and that is the most dangerous thing about him
 1- You do not make a sound, for you have seen that they are waiting for that. Afterwards a boy whose name you do not know yet pushes a crust across to you with his foot, without turning his head. You eat it without turning yours
 #t-olympics
 0 You saw a man from a tiny island run past one from Athens, and thirty thousand people stood up. You saw the great Zeus of ivory and gold sitting in the half dark of his temple, and thought that if he stood up, he would take the roof with him

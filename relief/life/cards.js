@@ -180,7 +180,7 @@ const WF_LIFE_CARDS=[
  ["Play","",{p:.45,yes:{c:1.2,j:4,say:"You win, and you stop at the right moment"},no:{c:-1,j:2,say:"You lose, but it passed the time"}}],
  ["Train","",{k:6,h:3,say:"They laugh at you. The captain does not"}],
  ["Go home for a few days","You have not asked.",{p:.7,yes:{j:8,b:{spouse:6,mother:6},say:"Nobody noticed that you were gone"},no:{s:-5,h:-4,say:"Somebody noticed that you were gone"}}]]},
-{k:"cure",a:[17,80],w:"work:healer",scene:"hunger",t:"A powerful patient",x:"Someone from {ruler}'s household is very ill, and the other healers have given up. If you try and fail, they may blame you.",o:[
+{k:"cure",a:[17,80],w:"work:healer",scene:"hunger",t:"A powerful patient",x:"Someone from the household of {ruler} is very ill, and the other healers have given up. If you try and fail, they may blame you.",o:[
  ["Try","",{p:.5,up:"skill",yes:{s:13,c:2.5,k:4,say:"The patient sits up on the fifth day and asks who you are. Now everybody knows who you are"},no:{s:-7,k:3,j:-4,say:"You did what could be done. The family does not see it that way"}}],
  ["Say truthfully that nothing can be done","",{s:1,j:-3,say:"They are angry at first. Later they thank you for not pretending"}]]},
 {k:"herbs",a:[16,80],w:"work:healer",scene:"harvest",t:"A plant you do not know",x:"An old woman shows you a plant that her family has always used. She says it stops pain, if you do not take too much.",o:[
@@ -196,7 +196,7 @@ const WF_LIFE_CARDS=[
 {k:"greatsong",a:[16,85],w:"work:singer",scene:"festival",t:"They want you to sing for {ruler}",x:"There will be a hundred people, and all of them have heard better singers than you.",o:[
  ["Sing an old song perfectly","",{p:.7,up:"skill",yes:{c:1.6,s:5,say:"They know every word and sing with you"},no:{s:-3,say:"You forget the third part. Everybody knows the third part"}}],
  ["Sing the new one you made yourself","",{p:.45,up:"skill",yes:{c:2.5,s:12,j:8,say:"There is silence at the end, and then there is not"},no:{s:-4,j:-4,k:4,say:"Somebody starts talking in the middle"}}]]},
-{k:"secretletter",a:[18,80],w:"work:scribe",scene:"record",t:"Something you should not have read",x:"You are copying a letter for {ruler}'s household. It says that an important man is stealing from the stores.",o:[
+{k:"secretletter",a:[18,80],w:"work:scribe",scene:"record",t:"Something you should not have read",x:"You are copying a letter for the household of {ruler}. It says that an important man is stealing from the stores.",o:[
  ["Tell the household","",{p:.6,up:"standing",yes:{s:10,c:1.5,say:"They already suspected it. Now they know, and they know who told them"},no:{s:-6,j:-4,say:"The man has friends. Your work dries up for a season"}}],
  ["Tell the man, and let him be grateful","",{p:.55,yes:{c:3,s:-2,j:-3,say:"He is grateful, and nervous. You sleep badly"},no:{h:-10,c:-1,say:"Two people wait for you on the way home"}}],
  ["Copy the letter and say nothing","",{k:3,say:"The letter goes where it was going. You were only ever the hand"}]]},
