@@ -494,9 +494,125 @@ const WF_LIFE_THEN=`
 0- You lie in a shed by the harbour, and a woman whom you do not know, whose language you do not know either, puts something cool on your forehead. You do not know why she does it. You think of her hand when you think of the Indies, and of nothing else
 1 It is grey and lies there in bars like bread, and for each one of them somebody has signed. In the evening you sit on the empty barrels and see how the river carries the big ships down, so slowly that one can walk beside them. You walk along with them as far as the last house
 2 He had been there himself, he says, and had owned people himself. He reads out numbers, and then a name, and he stays with that name for a long time. Some go out. When you pass the gold on the altar on your way to the door, you look at it for a while and ask yourself where it came from
+#c-lostthing
+2- He is not angry about the pot, he says, but about the dog. You have to say sorry to the dog, out loud, in front of everybody. Then he helps you to look for the last piece, which has rolled behind the door
+#c-market
+1+ At home they ask you what it is for, and you do not understand the question. Your father shakes his head, but in the evening you see him hold it up to the light himself. Years later you will still know exactly where that woman stood
+#c-ruler
+0- Then the dust settles, and everybody talks at once about what they have seen. Your neighbour swears that {ruler} looked straight at her. You say that you saw the shoe, and for a few days the other children want to hear about nothing else
+#c-game
+0- The others look at the ground, because they want to go on playing. {rival} wins, and grins at you over their heads. On the way home one of the smaller ones walks beside you for a while and says, very quietly, that they saw it too
+1- Everybody shouts at once, and {rival} shouts loudest of all. You have to sit out the next three games on the wall and watch. The worst of it is that until then you had been right
+#c-gift
+2 The next day you go past again, slowly, on the other side. The person is there and working, and does not look up. But there is a second stool beside the first one, and you are almost sure that it was not there before
+#c-hungry
+2- You come home with a swollen ear and empty hands. Your mother washes your face and does not ask, because she can see it all. That night she tells you to eat slowly, and she sits beside you until the bowl is empty
+#c-war
+2- You stand at the corner until you cannot tell his back from the others any more. Then you go in and sit down in his place. Your mother sees it and lets you sit there, that evening and all the evenings after it
+#c-river
+2+ They lay him on the bank and turn him on his side, and it takes far too long, and then he coughs. His mother holds him so tightly that he complains. Then she sees you, and pulls you in too, wet clothes and all
+2- In the evening there is a light in that house, and it burns all night. You stand outside and do not know whether you may go in. An old woman takes your hand and says that you did what you could, and you hold on to that sentence for years
+#c-leave
+2- Your mother is more cheerful that evening than she has been for weeks. Your brothers and sisters never hear that you asked. Only your father says something about it, much later, when the two of you are alone. He says that he was proud
+#empty
+0+ One brings a handful of flour, one an onion, and one only salt and a great deal of advice. You make one pot out of it all, and it lasts for longer than you thought. You keep a list in your head of who came, because one day it will be your turn
+0- They stand in the door so that you cannot see past them, and you understand that they do not want you to see how little there is. You go from house to house until it is dark. At the last one an old man gives you hot water with something green in it, and you drink it standing
+1+ The next morning you hear the shouting two streets away, and somebody else is blamed for it. You could say something. You look at what is left in the bag, and you do not say anything, and it does not taste of much after that
+1- They hold you there until everybody has come out to look. In the end somebody says that you are only hungry, and they let you go, but they keep the bread. For weeks people move their baskets to the other side when you walk by
+2 You take every job that nobody else wants, and you do it slowly, because your hands shake. In the evening somebody pays you with half of what was agreed, and you are too tired to argue. But there is something in the pot that night, and it is yours
+#call
+0 You sleep that night among people who snore, pray, or tell the same joke again. In the morning you all walk out past the last houses, and those who stay behind walk beside you for as long as they can. You look back once. Then the road bends
+1 You show him how to tie the straps, although you hardly know it yourself. His mother stands beside him and looks at you, not at him. When the war is mentioned after that, you find that you have something to do in another room
+2+ You stay where you are until the drums cannot be heard any more, and then for another hour. At home nobody says anything about it. But the woman next door, whose son has gone, does not greet you that day, nor the day after
+2- They do not even shout. One of them holds out his hand and pulls you up, and says that everyone tries it once. On the march nobody wants to walk next to you, until the first night of rain, when nobody cares about it any more
+#home
+0 You learn where they keep their tools, which of their animals bites, and how much they had never told anyone about. Their family brings you food at midday and asks if there is any news. There is none, so you tell them about the animal instead
+1 You sit with the others until the light goes, and people talk about everything except the war. Somebody has put a small charm into one of the shoes. You pretend that you have not seen it, and tie up the bundle
+2 You count the jars twice and then hide three of them where nobody would look. One neighbour asks you straight out how much you have, and you say less than it is. That night you lie awake and work out how many weeks it would last
+#battle
+0+ Nobody cheers at first. People sit down where they are and drink, and look at their hands. Then the one beside you begins to laugh and cannot stop, and holds on to your shoulder, and you find out that you do not even know their name
+0- You see the sky, and feet, and then the sky again. When you wake up it is evening, and somebody has tied a strip of cloth round you, much too tightly. They tell you that the line held. You try to be glad about it
+1+ You drag them by the belt, and they curse you with every step. Behind the line somebody takes them from you, and your arms go on shaking for an hour. That evening they send for you, only to ask what you are called
+1- Something hits you from the side, and you both go down. You lie there side by side and hold on to each other until the noise has moved away. When they come with a stretcher, there is only one, and your friend waves them over to you
+2+ In a ditch you find three others who have also run, and none of you looks at the rest. After dark you go back one at a time, each with a story. Nobody believes the stories, and nobody asks, because almost everyone has run once
+2- You feel the blow before you hear the steps. Then you lie with your face in the grass and do not move, and somebody steps over you. It is night before you dare to lift your head, and you crawl back towards the fires, and hope that they are the right ones
+#siege
+0 Somebody brings a drum, and somebody has a story that nobody has heard yet. When a child asks when it will be over, all the grown people answer at the same time, and each one says something different. You go home hungry, but you sleep
+1 By day you complain about hunger with all the others, and you are good at it. The child next door has begun to stare at your mouth. You wash your face twice before you go out, and still you feel that everybody can smell it on you
+2+ From up there you can see their fires, and there are more of them than you had thought. An old man shows you how to breathe when you carry something heavy. When the light comes, nobody has got in, and he divides his piece of bread with you
+2- You hear somebody call out, and then you are sitting against the wall, and there is dust in your mouth. They carry you down the same steps that you have carried others down. From your bed you can hear every blow, and you count them
+3+ Twice you lie still while somebody walks past, so close that you can hear them chew. When the sun comes up, you look back, and from there it all looks quite small. You think of everybody who is still inside, and then you go on
+3- You run, and things fly past you in the dark that you would rather not know about. The ones at the gate pull you in by your clothes, and they are furious. In the morning they show you the holes in your cloak, and there are three
+#taken
+0+ They go through the house from one end to the other, and one of them eats standing up while he looks round. When they have gone, you put everything back in its place, and there is less of it than before. In the street people nod to each other without a word
+0- You are pushed into a line with others, and somebody counts you like animals. You see faces you know at the windows, and nobody waves. You try to remember the street, house by house, while you walk away from it
+1+ You show them which well is good and who owns which field, and you tell yourself that somebody has to do it. They are neither kind nor cruel, only busy. In the evening there is more food on your table than before the war, and it is very quiet there
+1- One of them asks you to turn round, looks you up and down, and says something to the others in his own language. You walk home through the middle of the street, because all the walls seem to have eyes. It is a long time before you hear the end of it
+2+ On the first hill you turn round and look for your roof, and you cannot find it. The road is full of people with bundles, and somebody carries a door. In the first village they give you water, and ask you what happened, and you do not know where to start
+2- You leave the road and run for the trees, but horses are faster. They tie your hands in front of you, quite calmly, as if they had done it a hundred times. Behind you your bundle lies open on the road, and somebody is already looking through it
+3+ You never meet more than two of the others, and you do not know what they are really called. One night the men with weapons search the whole street, and they search your house too, and they drink your water. After that a stranger puts something into your hand in passing, and it is bread
+3- They come before it is light, and they know exactly where to look. They want names from you, and it goes on for a long time. When you are thrown out into the street again, you know that you gave them none, and that somebody else had
+#plague
+0+ You talk to your neighbour through the wall, every evening at the same time, about nothing much. One evening there is no answer, and then the next evening there is. When you open the door again, the light hurts your eyes, and the street is wider than you remember it
+0- It begins with a headache, and by the evening you no longer know what day it is. Somebody holds a cup to your mouth, and you do not see who it is. When you can stand again, your clothes are too big for you
+1+ You learn to tell from the door how bad it is in a house. Some of them get well, and you never find out why it was those. A woman whom you had never spoken to before puts a cloth round your shoulders and tells you to go home and sleep, and stands there until you do it
+1- Now they come to you, the ones you had carried water to, one in the morning and one in the evening. You hear them talk in the doorway about whether you will live. You would like to know that too. On the fourteenth day you ask for something to eat, and somebody begins to cry
+2 In the first village they do not let you in, and they put bread down on the road and step back. You sleep in the open and listen to your own breathing. Every time that somebody coughs, all the others stop talking
+#hunger
+0 You know now how long you can chew a piece of bread. Everybody has become slow, and even the children sit instead of running about. When somebody says that the ears are filling out, people walk to the edge of the field to see it for themselves
+1 The seller does not look at you while he measures it, and you hold the bag closed with both hands all the way home. Three people ask you what you have there. You say that it is sand, and all three know that it is not
+2 There is a girl among them who puts half of it away for somebody at home. You act as if you had not seen it, and give her a little more. You go to bed with a stomach that hurts, and yet it is the best evening for weeks
+3 They walk in silence, and now and then somebody sits down at the edge and says that they will come after you in a moment. You share your last bread with a stranger who carries a child. When you see the first smoke in front of you, everybody walks faster
+#wish-money
+0 You put it into two bags, so that it looks like less, and you talk about the weather while you do it. {who} stops at the corner and stands still there for a while. The next morning your step has been swept, and nobody says who did it
+1 You carry it over after dark, so that the neighbours have nothing to talk about. {who} makes a mark for every measure, and makes you look at each one of them. At the door you both say at the same moment that there is no hurry
+2 You hear the steps go away, more slowly than they had come. It was the truth, or most of it. That evening you count what you have, and then you count it again, and you are no happier for knowing it
+#wish-trade
+0 For a whole evening {who} talks about nothing but tools, and masters, and what could go wrong. You understand half of it. The others still laugh, but not so loudly now, and one of them asks in secret how you begin such a thing
+1 The teacher is strict and says hardly anything, and when a thing is good, says nothing at all. After some weeks {who} brings you the first piece of work, and it is crooked. You put it where everybody who comes in has to see it
+2 The matter does not come up again, and that is what is wrong with it. When somebody of that trade walks past, {who} stops talking for a moment. You had good reasons, and you go through them again on the way home
+#wish-love
+0 {mate} is so nervous that everything has to be said twice, and that is when you begin to like them. There is singing, and somebody old dances who has not danced for years. Late at night {who} comes to sit beside you and only says, "Well?"
+1+ {who} speaks about it once more, in the autumn, and laughs, and then does not laugh. You ask if you did wrong. {who} says that you were the only one who said anything at all, and that the others only told it afterwards
+1- Nobody is unkind to you. They only stop talking when you come nearer. {mate} brings you the food in person, puts it down in front of you, and says very politely that they hope it is good enough
+2 You see the two of them standing at the well together, for much longer than it takes to fetch water. Nobody has given up anything. {who} has begun to count the months, and tells you the number whether you ask or not
+#wish-leave
+0 You have told each other everything that matters, so you talk about shoes. Then {who} goes on alone, and turns round twice, and you wave both times. At home there is one cup too many on the table, and nobody wants to be the one to put it away
+1+ For a time you are very careful with each other. Then one evening {who} tells you what it was like to stand on the road that morning with a bundle, and turn round. You had not known that it had been so close
+1- The bed is made, and that is how you know that it is not a mistake. A neighbour saw somebody with a bundle before it was light. You are angry for a week, and after that you begin to ask every traveller which way they have come
+2+ They are well, the traveller says, and thinner, and they talk too much about home. You ask him to tell it all again from the beginning. He does it, and adds a little to it, and you know that he does, and you let him
+2- All winter you hear how wide the roads are, and how cheap everything is over there. In spring {who} mends the roof. You hold the ladder and say nothing about it, and {who} looks down at you and says, "Next year"
+#wish-quarrel
+0 You hear the story three more times, and each time {other} is a little worse in it. Some of it cannot be true. When you meet {other} in the street, you have already decided to greet them, and then they are past you
+1+ Afterwards both of them claim that they were never really angry. You clear the table and let them talk. {other} stays until late, and at the door the two of them make plans for something, and forget to ask you to come
+1- One gets up, then the other does, and the food stands there untouched. You eat it on your own, for three days. What hurts most is that for a moment they agreed with each other, and it was about you
+2 You learn to visit one of them in the morning and the other in the evening, and to say nothing about either. It is a great deal of work to stay out of something. In the end you see them laughing together, and nobody has told you about it
+#wish-grudge
+0+ You say it badly, and you say it twice, and the second time is better. {who} tells you how it looked from the other side, and you had not known half of it. When you leave, it is dark, and {who} gives you a light to take home
+0- You stand there for a moment longer with your empty hands. Behind the door somebody asks who it was, and {who} says your name, without a bad word before it or after it. You turn that over in your mind the whole way home
+1+ You had meant to say much more, but you see that it is enough and you stop. {who} goes away between two others and does not look back. An old man taps your arm and says that the hard part is not winning, but keeping quiet about it now
+1- On the way home you think of three things that would have been good answers. Somebody imitates you behind your back, and somebody laughs, and you do not turn round. It will be a while before you can cross that place without walking faster
+2 For a few days people stop talking when you come in, and you say good morning a little louder than usual. Those who know you do not ask. Those who do ask did not want to hear the answer, and you learn to tell the two apart
+#debt-own
+0 You had put it aside, a little at a time, and had not told anybody how hard it was. Now the place where it stood is empty, and so is the place in your head. {who} offers you something to drink, and for the first time in months you talk about something else
+1+ You make a new mark beside the old one, and it stands a little higher. {who} says that it is all right, and looks past you at the wall. You walk home and work out what you could do without, and it is more than you had thought
+1- You stand there and look at your feet until it is over. A child asks what you have done, and its mother pulls it away. You have your half a year, and you know that you would have paid almost anything to be given it quietly
+2 They come one after the other and say what they saw, and on which day, and what you were wearing. You go on saying no, long after nobody listens any more. {who} does not shout at all, but only looks at you, and then takes the mark off the wall
+#debt-other
+0 You talk about other things, and {who} stays for longer than either of you had planned. Weeks later there is something in front of your door, wrapped in a cloth, and it is worth far less than the debt. You put it in the best place in the house
+1 {who} goes away more upright than they had come. You tell nobody about it, and you ask them to do the same. Now and then you meet, and then {who} tells you, without being asked, how much is there already
+2 There was a cooking pot, and a blanket, and something that had belonged to somebody's grandmother. It was your right, and nobody says that it was not. At home you put the things down in a corner, and nobody in your house wants to use them
+#vow
+0 You nearly put it off once more, and then you just begin. When it is done, the two of you stand beside each other and look at it. You notice how long you had been carrying it about with you, and how light it is to walk home
+1 You had prepared a whole speech, and you need only the first sentence of it. {who} is polite for the rest of the visit, and that is hard to bear. At the door you want to promise something else instead, and you bite your tongue just in time
+2+ You talk about the harvest, and about somebody's new roof. Once {who} takes a breath as if to say something, and then does not. You go home relieved, and halfway there it comes to you that perhaps they had only wanted to spare you
+2- You say that you must have misunderstood each other, and you can hear how that sounds. The others look into their cups. {who} gets up and says that it is good to know such a thing, and you find no answer to that, not even later in bed
 `;
 (()=>{const M={};let k=null;for(const l of WF_LIFE_THEN.split("\n")){if(!l)continue;if(l[0]==="#"){k=l.slice(1);M[k]={};continue}const i=l.indexOf(" ");M[k][l.slice(0,i)]=l.slice(i+1)}
- for(const c of WF_LIFE_CARDS){const m=M[c.k];if(!m)continue;(c.o||[]).forEach((o,i)=>{const r=o[2];if(!r)return;for(const [t,x] of [["",r],["+",r.yes],["-",r.no]])if(x?.say&&m[i+t]&&!x.then){x.then=true;x.short=x.say;x.say=x.say+". \u2060"+m[i+t]+"\u2061"}})}
+ window.wfThenAdd=(c,k=c.k)=>{const m=M[k];if(m)(c.o||[]).forEach((o,i)=>{const r=o[2];if(!r)return;for(const [t,x] of [["",r],["+",r.yes],["-",r.no]])if(x?.say&&m[i+t]&&!x.then){x.then=true;x.short=x.say;x.say=x.say+". \u2060"+m[i+t]+"\u2061"}})};
+ /* G266: also the cards that the world brings (war, siege, plague, hunger) and the ones made on the spot (wishes of your family, debts, promises) */
+ for(const c of WF_LIFE_CARDS.concat(Object.values(WF_LIFE_SPECIAL)))wfThenAdd(c);
  window.WF_LIFE_THEN_MAP=M})();
 /* the diary keeps the short line: what stands between the two invisible marks is only for the card */
 const wfThenClean=t=>String(t??"").replace(/[\u2060\u2061]/g,""),wfThenShort=t=>String(t??"").replace(/\.?\s*\u2060[^\u2061]*\u2061/g,""),WFThenLog=wfLifeLog;wfLifeLog=function(L,t){return WFThenLog(L,wfThenShort(t))};
+const WFThenCard=wfLifeCard;wfLifeCard=function(c,x,L){if(/^(wish-|debt$|vow$)/.test(c.k))wfThenAdd(c,c.k==="debt"?/^You borrowed/.test(c.x)?"debt-own":"debt-other":c.k);return WFThenCard(c,x,L)};
