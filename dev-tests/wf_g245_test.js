@@ -20,5 +20,7 @@ t(s.months>0&&s.months<12&&s.left===12-s.months&&/asked to stop/.test(s.stop)&&s
 await p.evaluate(()=>{wfAncientStopReason=window.__real;wfAncientAskDue=window.__ask;wfAncientDismissEvents()});
 const l=await p.evaluate(async()=>{wfAncientChooseScenario("greece");wfLifeOpen("ATH");wfLifeBegin();await new Promise(r=>setTimeout(r,900));try{wfAncientDismissEvents()}catch(e){}gameState.ui.lifeStep="year";const t0=gameState.date.turn;advance();while(WFAncientBusy)await new Promise(r=>setTimeout(r,10));return {life:!!wfL(),moved:gameState.date.turn-t0,card:gameState.ui.eventPlayback.active,shut:document.getElementById("wfPace").hidden}});
 t(l.life&&l.moved>=1&&l.card&&l.shut,"a life moves on the same way "+JSON.stringify(l));
+const tap=await p.evaluate(async()=>{try{wfAncientDismissEvents()}catch(e){}wfAncientChooseScenario("sumer");wfAncientCreateCampaign("LAG");enterGameplay();closeContextPanel();await new Promise(r=>setTimeout(r,400));const shut=getComputedStyle($("contextPanel")).visibility;openContextPanel("actions");const x=()=>$("wfCommandSend").getBoundingClientRect().left,a=x();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const m=x();await new Promise(r=>setTimeout(r,400));return {shut,a,m,z:x()}});
+t(tap.shut==="hidden"&&Math.abs(tap.a-tap.z)<1&&Math.abs(tap.m-tap.z)<1,"a panel opens in place: its buttons do not move under the finger "+JSON.stringify(tap));
 t(!errs.length,"no page errors "+errs.join("; "));
 console.log(ok+" passed, "+bad+" failed");await b.close();process.exit(bad?1:0)})();

@@ -44,8 +44,8 @@ main{max-width:1800px;margin:auto;padding:12px;display:grid;grid-template-column
 .ancient-campaign #gameScreen .mapwrap{position:absolute;inset:0;width:100%;height:100%;min-height:0;aspect-ratio:auto;background:#081c28;overflow:hidden;touch-action:none}
 .ancient-campaign #gameScreen #worldMap{width:100%;height:100%;display:block;touch-action:none}
 .ancient-campaign #gameScreen .map-hint{position:absolute;top:calc(70px + env(safe-area-inset-top));left:50%;bottom:auto;width:max-content;max-width:calc(100vw - 24px);height:auto;transform:translateX(-50%);background:#071522b8;color:#d5d0b9;border:1px solid #c6b88a44;border-radius:20px;padding:6px 11px;font-size:10px;white-space:nowrap;pointer-events:none}
-.ancient-campaign #gameScreen .context-panel{position:absolute;z-index:45;top:calc(70px + env(safe-area-inset-top));right:10px;bottom:calc(90px + env(safe-area-inset-bottom));left:auto;width:min(365px,82vw);border:1px solid #a68d5a77;border-radius:14px;background:rgba(12,27,37,.96);box-shadow:0 16px 42px #0009;transform:translateX(115%);pointer-events:none;backdrop-filter:blur(16px)}
-.ancient-campaign #gameScreen .context-panel.open{transform:translateX(0);pointer-events:auto}
+.ancient-campaign #gameScreen .context-panel{position:absolute;z-index:45;top:calc(70px + env(safe-area-inset-top));right:10px;bottom:calc(90px + env(safe-area-inset-bottom));left:auto;width:min(365px,82vw);border:1px solid #a68d5a77;border-radius:14px;background:rgba(12,27,37,.96);box-shadow:0 16px 42px #0009;/* G245: fades in where it stands; when it slid in, a button could move away under the finger and the tap was lost */transform:none;opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s .2s;pointer-events:none;backdrop-filter:blur(16px)}
+.ancient-campaign #gameScreen .context-panel.open{opacity:1;visibility:visible;transition:opacity .2s ease,visibility 0s;pointer-events:auto}
 .ancient-campaign #gameScreen .context-head{background:#102634;border-bottom:1px solid #b59a5d44}
 .ancient-campaign #gameScreen .context-content{padding:14px}
 .ancient-campaign #gameScreen .context-content h4{color:#e1c98d;margin:13px 0 7px}
