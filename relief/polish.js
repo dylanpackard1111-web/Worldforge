@@ -36,3 +36,9 @@ const WFPolishRuler=wfAncientRulerName;wfAncientRulerName=function(id,s=gameStat
  if(name.endsWith(" of the "+sh))return name;if(name!==l)return name+of;const r=WFPolishRuler(id,s);return r.endsWith(" of "+sh)&&/^the /.test(the)?r.slice(0,-sh.length)+the:r};
 const wfRulersMany=t=>/^the (?:leaders|chiefs|kings|governors|khagan and bek|\p{L}+ (?:governors|kings))\b/iu.test(t)||/^\p{Lu}[^()]* and (?:the lord|\p{Lu})/u.test(String(t).replace(/ of .*$/,""));
 const WFPolishPersona=wfAncientPersonaLine;wfAncientPersonaLine=function(subject,k){const l=WFPolishPersona(subject,k);return wfRulersMany(subject)?l.replace(/\b(weighs|seeks|puts|counts|forgets|hates|prefers)\b/g,w=>w.slice(0,-1)):l};
+/* G288: "Sickness in Peoples of the Amazon", "King of Kush dies" */
+const wfPolishBits=t=>typeof t==="string"?t.replace(/\bin (the )?[Pp]eoples of\b/g,"among the peoples of").replace(/(^|[:.] )King of (?=[^.:]{2,40} dies\b)/g,"$1The king of "):t;
+const WFPolishHead=wfAncientHeadline;wfAncientHeadline=function(...a){return wfPolishBits(WFPolishHead(...a))};
+const WFPolishTold2=wfAncientTold;wfAncientTold=function(...a){return wfPolishBits(WFPolishTold2(...a))};
+/* G288: see wfCallTooFar in rules.js */
+const WFRulesCall=wfAncientCallToArms;wfAncientCallToArms=function(s,w,ally,caller,enemy,side,record){if(ally!==s.playerNation&&caller!==s.playerNation&&wfCallTooFar(s,ally,enemy))return;return WFRulesCall(s,w,ally,caller,enemy,side,record)};

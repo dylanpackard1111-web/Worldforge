@@ -10,6 +10,7 @@ function wfPlaceWords(t,id){const k=wfLifeKind(id),reg=wfWorldEntry(id)?.region,
   .replace("You move the bench there. A neighbour comes to borrow something and stays until midday, and now it is really your house.","You put your bed there. Somebody comes by to borrow something and stays until midday, and now it is really your own place.")
   .replace("You find out in the first heavy rain why it was so cheap. You put out every pot that you have, and you lie there and listen to them, each with its own note. It is still yours, and in spring you will do the roof.","The first storm finds every weak place in it. You lie there, hold on to one side of it, and listen. It is still yours, and tomorrow you will do it again, and better.");
  if(k==="gath"||ice)t=t.replace(/\bby the well\b/g,"by the water").replace(/\bout of the yard\b/g,"away from the camp");
+ if(ice)t=t.replace("a young tree is broken off at the height of your chest","the snow is pushed aside as high as your chest").replace("you were sitting in a tree","you were lying flat in the snow");
  if(k==="gath"||["americas","oceania"].includes(reg))t=t.replace("For two months you smell of tar and wood.",ice?"For two months you smell of sealskin and oil.":wfSceneStyle(id)==="ab"?"For two months you smell of bark and smoke.":"For two months you smell of wood and smoke.")
   .replace("sits on a log, says",ice?"sits on a stone, says":"sits on a log, says").replace("In the mud you find most of the wood again, and now you know which of the ribs was too short","On the shore you find most of it again, and now you know which side was too heavy");
  return t}
@@ -65,3 +66,6 @@ WF_CHILD_MORE.unshift(...WF_CHILD_MORE4);WF_CHILD_DO.push(...WF_CHILD_MORE4);
 /* news travels on foot: in a life you hear of what happened within about 2,500 km, not of a battle on the other side of the world */
 const WFPlaceNews=wfLifeNews;wfLifeNews=function(events,L){const near=new Set(wfAncientNeighbourIds(gameState,L.land)),here=x=>x===L.land||near.has(x)||wfLifeKm(L.land,x)<=2500;
  return WFPlaceNews((events||[]).filter(e=>{const A=(e.actors||[]).concat(e.nationId||[]).filter(x=>x&&WF_ANCIENT.polities?.[x]);return !A.length||A.some(here)}),L)};
+/* cards of the town do not come to people who live in camps; no trees on the ice */
+const WF_PLACE_TOWN=new Set(["wise"]);
+const WFPlaceFits=wfLifeFits;wfLifeFits=function(L,c,now,N){return WF_PLACE_TOWN.has(c.k)&&wfLifeKind(L.land)==="gath"?null:WFPlaceFits(L,c,now,N)};

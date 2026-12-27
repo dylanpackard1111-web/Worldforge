@@ -309,3 +309,9 @@ function wfTooFar(s,id,t){if(id==="MAC"&&t==="PER"&&s.playerNation!=="MAC"&&WFSc
  /* G241: a wide empire (depth) can be reached through any land it rules, but not from the other side of the world: a revolt in Mozambique stormed Madrid. */
  const to=WF_ANCIENT.depth?.[t]?[t,...WFAncientIds.filter(x=>x!==id&&s.nations[x]?.governedBy===t)]:[t];
  return !to.some(t=>own.some(x=>WFAncientEdges.some(([a,b])=>a===x&&b===t||b===x&&a===t)||wfWorldKm(x,t)<=900))}
+/* G288: an ally on the other side of the world is not called to a war it could never reach (Ptolemaic Egypt marched against the Sequani in Gaul in 58 BCE). About 1,500 km from any land it rules, or a
+   common border, is near enough; nobody is offended, because nobody was asked. Wars that history says it fought, and every call to or from the player, stay as they were. */
+const WF_CALL_KM=1500;
+function wfCallTooFar(s,ally,enemy){if(typeof wfWorldKm!=="function"||WFScenarioKey==="sumer"||typeof wfWarFated==="function"&&wfWarFated(s,ally,enemy))return false;
+ const own=x=>[x,...WFAncientIds.filter(y=>y!==x&&s.nations[y]?.governedBy===x)],A=own(ally),B=own(enemy);
+ return !A.some(a=>B.some(b=>wfWorldKm(a,b)<=WF_CALL_KM||WFAncientEdges.some(([x,y])=>x===a&&y===b||y===a&&x===b)))}
