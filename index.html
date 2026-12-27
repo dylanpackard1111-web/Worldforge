@@ -4081,7 +4081,7 @@ function wfAncientOdds(s,P,kind,t,extra=0){
  if(kind==="sally"){const a=wfAncientPowerAs(s,P,{home:true},L),b=wfAncientFieldPower(s,t,{});return {kind,p:wfAncientWinChance(a,b),a,b,what:"a battle outside your walls against "+wfShort(t)+"'s besiegers"}}
  if(kind==="assault"){const a=wfAncientPowerAs(s,P,{},L),b=wfAncientCityDefence(s,t);return {kind,p:wfAncientWinChance(a,b,0.8,1.2),a,b,what:"an assault on the walls of "+wfShort(t)}}
  const path=wfAncientPath(s,wfAncientArmy(s,P)?.provinceId||wfHome(P),wfHome(t)),far=path&&path.length-1>=3?0.9:1,ta=wfAncientArmy(s,t),home=!ta||ta.provinceId===ta.homeId;
- if(home&&T.economy.levy>=0.5){const a=wfAncientPowerAs(s,P,{},L)*far,b=wfAncientFieldPower(s,t,{home:true,walls:wfAncientWalls(s,t)});return {kind:"march",p:wfAncientWinChance(a,b),a,b,what:"the first battle, "+(WF_ANCIENT.territoryKinds?.[t]==="people"&&typeof wfTheShort==="function"?"in the lands of "+wfTheShort(t)+", against their":"at "+wfShort(t)+", against its")+" levy on home ground"}} /* G162: "in the lands of the peoples of the Ganges, against their levy" */
+ if(home&&T.economy.levy>=0.5){const a=wfAncientPowerAs(s,P,{},L)*far,b=wfAncientFieldPower(s,t,{home:true,walls:wfAncientWalls(s,t)});return {kind:"march",p:wfAncientWinChance(a,b),a,b,what:"the first battle, "+(WF_ANCIENT.territoryKinds?.[t]==="people"||wfWorldPlural(t)?"in the lands of "+wfTheShort(t)+", against their":"at "+wfShort(t)+", against its")+" levy on home ground"}} /* G162: "in the lands of the peoples of the Ganges, against their levy" */
  const a=wfAncientPowerAs(s,P,{},L)*far,b=wfAncientCityDefence(s,t);return {kind:"march",p:wfAncientWinChance(a,b,0.8,1.2),a,b,what:"a siege and assault of "+wfShort(t)+" (its levy is away)"}}
 function wfAncientOddsWord(p){return p>=0.75?"good odds":p>=0.5?"fair odds":p>=0.25?"poor odds":"very poor odds"}
 function wfAncientOddsText(o){return o?"your strength "+wfFmt(o.a)+" against "+wfFmt(o.b)+" in "+o.what+": about "+Math.round(o.p*100)+"% ("+wfAncientOddsWord(o.p)+"; a game estimate)":""}
@@ -7226,7 +7226,7 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/homeland.js?v=283"></script>
 <script src="relief/talk.js?v=249"></script>
 <script src="relief/voice.js?v=295"></script>
-<script src="relief/advise.js?v=284"></script>
+<script src="relief/advise.js?v=296"></script>
 <script src="relief/swap.js?v=274"></script>
 <script src="relief/group.js?v=275"></script>
 <script src="relief/ifthen.js?v=250"></script>
