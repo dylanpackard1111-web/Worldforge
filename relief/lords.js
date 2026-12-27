@@ -1,0 +1,37 @@
+/* G301: a land that pays tribute, or a province, is defended by its lord. The game's own nations always respected that (wfAncientProtected), but the player could attack Roman Syria and Rome looked on.
+   Only the player's wars are touched: wars between others follow their own rules and the dated events. */
+function wfLordOf(s,t){const n=s.nations[t],l=n?.governedBy||n?.overlord;return l&&l!==t&&s.nations[l]?.economy?l:null}
+/* Would the lord of land t fight player P for it? null = there is no lord to ask. */
+function wfLordDecision(s,t,P){const L=wfLordOf(s,t);if(!L||L===P||wfAtWar(s,L,P)||s.nations[P].overlord===L||s.nations[P].governedBy)return null;const n=s.nations[L],the=wfTheShort(L),why=[],many=wfWorldPlural(L);
+ if(wfAllied(s,L,P))return {lord:L,join:false,why:[many?"they are your ally":"it is your ally"]};
+ if(Number(n.stats?.stability)<30)why.push((many?"their":"its")+" own land is close to revolt (stability "+Math.round(n.stats.stability)+")");
+ if(wfAncientForecast(s,L).cover<1)why.push((many?"their":"its")+" storehouses are empty");
+ return why.length?{lord:L,join:false,why}:{lord:L,join:true,why:[wfTheShort(t)+(wfWorldPlural(t)?" pay ":" pays ")+(many?"them":"it")+" tribute and "+(wfWorldPlural(t)?"stand":"stands")+" under "+(many?"their":"its")+" protection"]}}
+const WFLordStart=wfAncientStartWar;wfAncientStartWar=function(s,att,def,reason,record,goal){const d=att===s.playerNation||def===s.playerNation&&!wfAtWar(s,wfLordOf(s,def),att)?wfLordDecision(s,def,att):null,w=WFLordStart(s,att,def,reason,record,goal);
+ if(!d||!s.nations[d.lord]||wfAncientSide(w,d.lord))return w;const L=d.lord,rel=v=>{s.nations[L].diplomacy.relations[att]=clamp(wfRel(s,L,att)-v,-100,100)};
+ if(d.join&&!wfAllied(s,L,att)){s.truces=(s.truces||[]).filter(x=>!(x.a===L&&x.b===att||x.a===att&&x.b===L));wfAncientJoinWar(s,w,L,"B",record,d.why);rel(20)}
+ else{rel(d.join?20:30);record(s.nations[L].name+(wfWorldPlural(L)?" do":" does")+" not come to the defence of "+s.nations[def].name+", but will not forget the attack.",L,null,"war",[L,att,def],{headline:wfAncientCap(wfTheShort(L))+(wfWorldPlural(L)?" stay":" stays")+" out of the war",why:d.why.map(x=>"The reason: "+x+".")})}
+ return w};
+const WFLordAdvice=wfAncientMilitaryAdvice;wfAncientMilitaryAdvice=function(orders,s=gameState,offers=null){const out=WFLordAdvice(orders,s,offers),P=s.playerNation;
+ for(const o of orders){if(o.type!=="declare_war"||!s.nations[o.targetNation])continue;const t=o.targetNation,d=wfLordDecision(s,t,P);if(!d)continue;const L=d.lord,lv=wfAncientFieldPower(s,L,{}),me=wfAncientFieldPower(s,P,{});
+  out.unshift(d.join?"⚠ "+wfAncientCap(wfTheShort(t))+(wfWorldPlural(t)?" belong":" belongs")+" to "+wfTheShort(L)+": attacking "+(wfWorldPlural(t)?"them":"it")+" means war with "+wfTheShort(L)+" as well (strength "+wfFmt(lv)+" against your "+wfFmt(me)+").":wfAncientCap(wfTheShort(L))+", lord of "+wfTheShort(t)+", would likely stay out: "+d.why.join("; ")+".")}
+ return out};
+/* G302: a small land can place itself under a stronger one, as Judea stood under Rome: it pays the usual share of each harvest, others leave it alone, and the lord fights for it. A lord can let a tributary go. */
+const WF_LORD={ratio:1.3,cold:-10,warm:20,freed:25};
+/* would X take P in? */
+function wfLordTakes(s,X,P){const x=s.nations[X],why=[],it=wfWorldPlural(X)?"they":"it";if(wfRel(s,X,P)<WF_LORD.cold)why.push("relations are too cold ("+Math.round(wfRel(s,X,P))+"; it takes "+WF_LORD.cold+" or better)");
+ if(wfAncientFieldPower(s,X,{home:true})<wfAncientFieldPower(s,P,{home:true})*WF_LORD.ratio)why.push(it+(it==="they"?" are":" is")+" not strong enough to protect you");if(x.overlord||x.governedBy)why.push(it+(it==="they"?" have":" has")+" a lord above "+(it==="they"?"them":"it"));return {ok:!why.length,why}}
+function wfLordApply(s,n,t,o,record){const P=n.id,X=t.id,share=Math.round(wfR.tributeShare*100),rel=(a,b,v)=>{s.nations[a].diplomacy.relations[b]=clamp(wfRel(s,a,b)+v,-100,100)};
+ if(o.type==="free_tributary"){t.overlord=null;t.tributarySince=null;if(s.ambitions?.tributaries)s.ambitions.tributaries=s.ambitions.tributaries.filter(x=>x!==X);wfAncientLedgerClose(s,"tribute",X,P,"ended",n.name+" released "+t.name+" of its own will.");rel(X,P,WF_LORD.freed);rel(P,X,WF_LORD.freed);
+  record(n.name+(wfWorldPlural(P)?" release ":" releases ")+t.name+" from tribute. No more of the harvest is sent, and relations rise by "+WF_LORD.freed+".",P,null,"diplomacy",[P,X],{headline:wfShort(X)+(wfWorldPlural(X)?" are":" is")+" released from tribute"});return}
+ const w=wfLordTakes(s,X,P);if(!w.ok){record(t.name+(wfWorldPlural(X)?" do":" does")+" not take "+n.name+" under protection: "+w.why.join("; ")+".",P,null,"diplomacy",[P,X],{headline:wfAncientCap(wfTheShort(X))+(wfWorldPlural(X)?" refuse":" refuses")+" to protect "+wfTheShort(P)});return}
+ n.overlord=X;n.tributarySince=s.date.turn;wfAncientLedgerAdd(s,"tribute",[P,X],wfShort(P)+" pays "+share+"% of each harvest to "+wfShort(X),{note:"By its own wish, for protection."});rel(X,P,WF_LORD.warm);rel(P,X,WF_LORD.warm);
+ record(n.name+(wfWorldPlural(P)?" place themselves":" places itself")+" under the protection of "+t.name+": "+share+"% of each harvest goes there from now on, and whoever attacks "+wfTheShort(P)+" will have to deal with "+wfTheShort(X)+". Wars already begun are not part of it.",P,null,"diplomacy",[P,X],{headline:wfAncientCap(wfTheShort(P))+(wfWorldPlural(P)?" stand":" stands")+" under the protection of "+wfTheShort(X)})}
+const WFLordCheck=wfAncientCheckOrder;wfAncientCheckOrder=function(s,id,o,r){const X=o?.targetNation,t=s.nations[X],n=s.nations[id];if(t&&X!==id&&(o.type==="submit_to"||o.type==="free_tributary")){if((r?.proposals||[]).includes("lord:"+X))return "That is already in this month's orders.";
+  if(o.type==="free_tributary"){if(t.overlord!==id)return t.name+" pays you no tribute, so there is nothing to release."}
+  else{if(wfAtWar(s,id,X))return "You are at war with "+t.name+". Submission is part of the peace terms.";if(n.governedBy)return "You are under direct rule and cannot choose a lord.";if(n.overlord===X)return "You already pay tribute to "+t.name+" and stand under its protection.";if(n.overlord)return "You already have a lord: "+s.nations[n.overlord].name+".";if(t.overlord===id)return t.name+" pays tribute to you.";const w=wfLordTakes(s,X,id);if(!w.ok)return t.name+" would not take you under protection: "+w.why.join("; ")+"."}}
+ return WFLordCheck(s,id,o,r)};
+const WFLordReserve=wfAncientReserve;wfAncientReserve=function(r,o,id,s=gameState){WFLordReserve(r,o,id,s);if(o.type==="submit_to"||o.type==="free_tributary")r.proposals.push("lord:"+o.targetNation)};
+const WFLordFinish=wfAncientFinishOrder;wfAncientFinishOrder=function(o,s=gameState){const c=WFLordFinish(o,s);if(!o.targetNation)return c;const X=wfTheShort(o.targetNation),share=Math.round(wfR.tributeShare*100);
+ if(o.type==="submit_to"){c.label="Ask "+X+" for protection (we become a tributary)";c.explanation="You send "+share+"% of each harvest. Others leave you alone, and "+X+(wfWorldPlural(o.targetNation)?" fight":" fights")+" beside you if you are attacked. You can rise against it later, which means war."}
+ if(o.type==="free_tributary"){c.label="Release "+X+" from tribute";c.explanation="Its share of the harvest stays at home, and relations rise by "+WF_LORD.freed+". You need not protect it any more."}return c};
