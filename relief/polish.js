@@ -42,3 +42,8 @@ const WFPolishHead=wfAncientHeadline;wfAncientHeadline=function(...a){return wfP
 const WFPolishTold2=wfAncientTold;wfAncientTold=function(...a){return wfPolishBits(WFPolishTold2(...a))};
 /* G288: see wfCallTooFar in rules.js */
 const WFRulesCall=wfAncientCallToArms;wfAncientCallToArms=function(s,w,ally,caller,enemy,side,record){if(ally!==s.playerNation&&caller!==s.playerNation&&wfCallTooFar(s,ally,enemy))return;return WFRulesCall(s,w,ally,caller,enemy,side,record)};
+/* G294: two steps by way of a very large empire can be 4,000 km (the Veneti of Brittany offered trade to Parthia "through Rome"). Beyond 2,400 km a regular agreement needs a common border; Rome's own merchants went that far. */
+const WF_TRADE_KM=2400,WF_TRADE_FAR={caesar:["ROM"]};
+const WFPolishReach=wfAncientTradeReach;wfAncientTradeReach=function(s,a,b){if(!WFPolishReach(s,a,b))return false;if(!s.nations[a]||!s.nations[b]||a===b||wfWorldKm(a,b)<=WF_TRADE_KM||WF_TRADE_FAR[WFScenarioKey]?.some(x=>x===a||x===b)||wfWorldContact(s,a,b))return true;
+ const own=x=>[x,...WFAncientIds.filter(y=>y!==x&&s.nations[y]?.governedBy===x)],adj=wfEdgeMap(),B=own(b);return own(a).some(x=>B.some(y=>adj[x]?.includes(y)||wfWorldKm(x,y)<=WF_TRADE_KM))};
+const WFPolishReachWhy=wfAncientTradeReachWhy;wfAncientTradeReachWhy=function(s,a,b){let t=WFPolishReachWhy(s,a,b);const h=wfAncientPolityName(b)+" is too far from "+wfAncientPolityName(a);if(t.startsWith(h))t=wfAncientCap(wfTheShort(b))+(wfWorldPlural(b)?" are":" is")+" too far from "+wfTheShort(a)+t.slice(h.length);return s.nations[a]&&s.nations[b]&&WFPolishReach(s,a,b)?t.replace(/no route of [^(]*\(game rule\)/,"about "+Math.round(wfWorldKm(a,b)/100)*100+" km, with no common border (game rule)"):t};
