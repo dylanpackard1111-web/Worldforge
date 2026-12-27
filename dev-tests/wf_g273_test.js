@@ -1,0 +1,18 @@
+/* G273: the Advisor answers a new player's questions with their own answer, and every order it suggests can really be given (relief/advise.js) */
+const {chromium}=require("playwright");const assert=require("assert");const path=require("path");
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on("pageerror",e=>errs.push(e.message));p.on("console",m=>/advise/.test(m.text())&&errs.push(m.text()));
+ await p.goto("file://"+path.resolve(__dirname,"..","index.html"));await p.waitForTimeout(700);let n=0;const ok=(c,m)=>{assert(c,m);n++};
+ const Q=["how do i play","what can i do","how do i conquer everyone","what happens if i run out of food","am i doing well?","why am I losing","where is my army","how do I move my army","is it winter","what month is it","how old is my ruler","who is my heir","what happens when i die","what is my capital","what do my people think of me","what resources do i have","how do i trade","how many people live here","why did nothing happen","how do i save the game","what is prestige","what is labour","what is the levy","what happened last month","how do i get technology","how do i raise taxes","how do i get allies","hi","thanks","who are you"];
+ for(const [s,P] of [["greece","ATH"],["alexander","MAC"],["caesar","ROM"],["vikings","WES"],["samurai","ODA"],["sumer","LAG"]]){
+  const r=await p.evaluate(async([s,P,Q])=>{persist=()=>{};wfAncientChooseScenario(s);wfAncientCreateCampaign(P);gameState.ui.guideOff=true;enterGameplay();openContextPanel("advisor");const o={ans:[],orders:[]},before=JSON.stringify([gameState.nations[P].economy,gameState.pendingOrders]);
+   for(const q of Q){gameState.ui.advisorLog=[];await wfAncientAdvisorAsk(q);const e=gameState.ui.advisorLog.at(-1);o.ans.push([q,e.title,e.lines.join(" ")])}
+   const t=o.ans.map(a=>a[2]).join(" "),L=[...new Set([...t.matchAll(/“([A-Z][^”]+)”/g)].map(m=>m[1]).filter(x=>!/\?$|^(Do it|Save|Saved games)$|a name you like/.test(x)))];
+   for(const x of L){const pl=await wfAncientMakePlan(x,"actions");o.orders.push([x,pl.checked.length||(pl.choices||[]).some(c=>/^Do it: /.test(c.label))||!!pl.question&&/not at war|Which/.test(pl.question)])}
+   o.same=before===JSON.stringify([gameState.nations[P].economy,gameState.pendingOrders]);return o},[s,P,Q]);
+  for(const [q,t,x] of r.ans){assert(t!=="Game summary"&&t!=="Strategic advice",s+": “"+q+"” got "+t);assert(!/undefined|NaN|null/.test(x),s+": "+q+": "+x)}
+  for(const [x,g] of r.orders)assert(g,s+": the suggested order “"+x+"” is not understood");
+  ok(r.orders.length>=8&&r.same,s+": "+r.orders.length+" suggested orders, nothing changed: "+r.same)}
+ /* after some months the news is told, and a hungry land hears that it is in trouble */
+ const m=await p.evaluate(async()=>{wfAncientChooseScenario("greece");wfAncientCreateCampaign("ATH");enterGameplay();(gameState.settings??={}).stewards=false;for(let i=0;i<2;i++){await wfAncientAdvance({force:true});wfAncientDismissEvents()}const A=async q=>{gameState.ui.advisorLog=[];await wfAncientAdvisorAsk(q);return gameState.ui.advisorLog.at(-1).lines.join(" | ")},a=await A("what happened last month");gameState.nations.ATH.economy.grain=1;gameState.nations.ATH.stats.stability=20;return[a,await A("am i doing well"),await A("what do we do next")]});
+ ok(/Chronicle/.test(m[0])&&!/time has not moved|quiet time/.test(m[0]),"news: "+m[0]);ok(/in trouble/.test(m[1])&&/Cut rations/.test(m[1])&&/dangerous/.test(m[1]),"verdict: "+m[1]);
+ ok(!errs.length,errs.join());console.log("G273 passed: "+n+" checks");await b.close()})().catch(e=>{console.error(e);process.exit(1)})

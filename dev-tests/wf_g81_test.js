@@ -16,6 +16,7 @@ ok(/across the ocean/.test(r.maya.text)&&!r.maya.ask.length,'the Maya lie across
 ok(/Rong and Di peoples are /.test(r.rong.text)&&/Their relations/.test(r.rong.text)&&!/chiefs seeks/.test(r.rong.text),'the Rong get plural wording',r.rong.text.slice(0,200));
 ok(/Rong and Di peoples have a reason to fight you/.test(r.threats.text)||/Rong/.test(r.threats.text)||/No neighbour/.test(r.threats.text),'threats name a neighbour with a reason to fight, when there is one',r.threats.text.slice(0,200));
 ok(/Sparta/.test(r.spa.title)&&/at war/.test(r.spa.text),'Greek questions about Sparta still work',r.spa.title);
-ok(/summary/i.test(r.athSum.title),'"How are we doing?" is still the game summary',r.athSum.title);
+/* since G273 the question gets a verdict: what is good, what is not */
+ok(/How you are doing/i.test(r.athSum.title),'"How are we doing?" gets a verdict on Athens and not a note on Sparta',r.athSum.title);
 ok(!errs.length,'no page errors',errs.join(' | '));
 await b.close();console.log(`\nG81 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
