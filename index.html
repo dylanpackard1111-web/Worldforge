@@ -1750,7 +1750,7 @@ for(const [m,crop,ids] of WF_WORLD_HARVEST_GROUPS)for(const id of ids)WF_WORLD_H
 /* G107: the steppe herders (Herodotus 1.216: the Massagetae sow nothing) improve pastures and dig wells; gatherers clear garden plots. Elsewhere the scenario's own words. */
 /* G115: the Arab peoples are herders too (the Arabs in Xerxes' army rode camels, Herodotus 7.86); the Garamantes sow in the oases (Herodotus 4.183). */
 const WF_WORLD_HERDERS=["SAU","MAS","STE","ARB","EAF","TIB"],WF_WORLD_GATHERERS=["JOM","AIN","KHS","SIB","PLN","WCO","BRA","SAN","CRB","FIN"],WF_WORLD_OASIS=["GAR"];
-function wfDigsW(id){return WFScenarioKey!=="sumer"&&WF_WORLD_HERDERS.includes(id)?"improves pastures and wells":WFScenarioKey!=="sumer"&&WF_WORLD_GATHERERS.includes(id)?"clears new garden plots":WFScenarioKey!=="sumer"&&WF_WORLD_OASIS.includes(id)?"improves wells and oasis fields":wfW("digs")}
+function wfDigsW(id){return WFScenarioKey!=="sumer"&&WF_WORLD_HERDERS.includes(id)?"improves pastures and wells":WFScenarioKey!=="sumer"&&WF_WORLD_GATHERERS.includes(id)?wfHomeCamp(id)?"opens new hunting grounds":"clears new garden plots":WFScenarioKey!=="sumer"&&WF_WORLD_OASIS.includes(id)?"improves wells and oasis fields":wfW("digs")}
 function wfAncientHarvestMonthOf(id){const h=id&&(WF_ANCIENT.polities?.[id]?.world||WF_ANCIENT.coreHarvest)?WF_WORLD_HARVEST[id]:null;return h?h.m:wfR.harvestMonth}
 /* G95: "city defence" is a Sumer phrase; elsewhere a land's defence is its walls or strongholds and its levy. */
 function wfDefW(){return typeof WFScenarioKey==="undefined"||WFScenarioKey==="sumer"?"city defence":"defence"}
@@ -4211,7 +4211,7 @@ function wfAncientGoalClause(q,raw,F,ctx){
  if(kinds.includes("economy")){
   if(F.player.irrigation<wfR.maxIrrigation)add({type:"build_irrigation"});add({type:"improve_harvest"});
   offerTrade();
-  note((WFScenarioKey==="sumer"?"Canals raise":"New farmland raises")+" every future harvest; a trade agreement earns "+wfR.tradeSilver+" silver a month for each side.");return out}
+  note((WFScenarioKey==="sumer"?"Canals raise":wfHomeCamp(gameState.playerNation)?"New hunting grounds raise":"New farmland raises")+" every future harvest; a trade agreement earns "+wfR.tradeSilver+" silver a month for each side.");return out}
  if(kinds.includes("friends")){
   const x=t;if(!x)return ask("Make friends with which city?",Object.keys(F.cities).filter(id=>!C(id).atWar).sort((a,b)=>C(b).relations-C(a).relations).slice(0,3).map(id=>({label:sh(id)+" (relations "+C(id).relations+")",text:"Make friends with "+al(id)})));
   if(C(x).atWar)return ask("You are at war with "+sh(x)+". Make peace first?",[{label:"Make peace with "+sh(x),text:"Make peace with "+al(x)}]);
@@ -7222,8 +7222,8 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 
 </script>
 <script src="relief/pace.js?v=245"></script>
-<script src="relief/words.js?v=293"></script>
-<script src="relief/homeland.js?v=283"></script>
+<script src="relief/words.js?v=298"></script>
+<script src="relief/homeland.js?v=298"></script>
 <script src="relief/talk.js?v=249"></script>
 <script src="relief/voice.js?v=295"></script>
 <script src="relief/advise.js?v=296"></script>
