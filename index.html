@@ -2127,8 +2127,8 @@ function wfAncientCheckOrder(s,actorId,o,reserved){
   if(o.kind==="trade"&&!s.treaties.some(x=>x.type==="trade"&&x.status==="accepted"&&x.parties.includes(actorId)&&x.parties.includes(b)))return "You have no trade agreement with "+wfAncientPolityName(b)+".";
   if((reserved?.proposals||[]).includes("end:"+o.kind+":"+b))return "That is already in this month's orders.";return null}
  const r=reserved||wfAncientNewReserved(),e=n.economy,needsTarget=WF_ANCIENT_TARGETED.includes(o.type),wars=n.diplomacy.atWarWith.filter(x=>!r.peace.includes(x)).concat(r.wars.filter(x=>!n.diplomacy.atWarWith.includes(x)));
- if(o.type==="make_peace"&&!o.targetNation)return wars.length?"Name the city to make peace with. You are at war with "+wars.map(wfShort).join(" and ")+".":"You are not at war with any city-state, so there is no peace to make.";
- if(o.type==="ask_relief"&&!n.overlord)return "You pay tribute to no city, so there is no tribute to reduce.";
+ if(o.type==="make_peace"&&!o.targetNation)return wars.length?"Name the city to make peace with. You are at war with "+wars.map(wfShort).join(" and ")+".":"You are not at war with anybody, so there is no peace to make.";
+ if(o.type==="ask_relief"&&!n.overlord)return "You pay tribute to nobody, so there is no tribute to reduce.";
  const t=needsTarget?s.nations[o.targetNation]:null;
  if(needsTarget&&(!t||t.id===actorId||!WFAncientIds.includes(t.id)))return "Choose another existing city-state as the target.";
  const atWar=t?wars.includes(t.id):false,a=wfAncientArmy(s,actorId),levy=e.levy+r.levy;
@@ -7223,10 +7223,10 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 </script>
 <script src="relief/pace.js?v=245"></script>
 <script src="relief/words.js?v=278"></script>
-<script src="relief/homeland.js?v=282"></script>
+<script src="relief/homeland.js?v=283"></script>
 <script src="relief/talk.js?v=249"></script>
 <script src="relief/voice.js?v=275"></script>
-<script src="relief/advise.js?v=273"></script>
+<script src="relief/advise.js?v=284"></script>
 <script src="relief/swap.js?v=274"></script>
 <script src="relief/group.js?v=275"></script>
 <script src="relief/ifthen.js?v=250"></script>
