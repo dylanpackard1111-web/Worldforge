@@ -740,7 +740,7 @@ if(!window.wfBordersApply)Object.assign(window,{wfBordersApply:(k,D)=>D,wfBorder
 <script src="relief/borders/samurai.js?v=239"></script>
 <script src="relief/ages/alexander.js?v=235"></script>
 <script src="relief/ages/caesar.js?v=237"></script>
-<script src="relief/ages/vikings.js?v=236"></script>
+<script src="relief/ages/vikings.js?v=251"></script>
 <script src="relief/ages/samurai.js?v=246"></script>
 <script src="relief/later.js?v=243"></script>
 <script src="relief/rules.js?v=246"></script>
@@ -2868,7 +2868,7 @@ const WF_ANCIENT_POLICIES={
   explain:"Each month: accepts a trade offer when your relations with that city are at least this number and you are not at war with it. Other routine offers (alliances, requests for lower tribute) are left to lapse unless you answer them yourself. Long jumps do not stop for routine offers in any case; they stop for demands, war, sieges, peace terms, ally calls and hunger."},
  on_attack:{label:(v,p)=>"If "+(p?.by?wfShort(p.by):"any city")+" attacks us: "+((p?.then||[]).map(o=>{try{return wfAncientFinishOrder({...o,targetNation:o.targetNation||p.by||undefined}).label}catch(e){return o.type}}).join("; ")||"…"),value:false,
   explain:"Fires once, at the start of the month after the attack (when that city goes to war against you), and is then removed. Its orders are checked then like any other order, and the report says what happened."},
- plan:{label:(v,p)=>p?.say||"An order for later",value:false,explain:"Looked at at the start of each month. When its moment comes it is carried out with the usual costs and checks, and the report says so. It then ends; “every” and “whenever” orders stay until you remove them."}, /* G250: relief/ifthen.js; kept here because saves are read before that file loads */
+ plan:{label:(v,p)=>p?.say||"An order for later",value:false,explain:"Checked at the start of each month. When its moment comes it is carried out with the usual costs and checks, and the report says so. It then ends; “every” and “whenever” orders stay until you remove them."}, /* G250: relief/ifthen.js; kept here because saves are read before that file loads */
  answer_calls:{label:v=>"Answer ally calls: join if relations are "+v+" or more",value:true,min:-100,max:100,def:40,
   explain:"Answers each call to arms from an ally: joins when your relations with that ally are at least this number, declines otherwise (declining costs relations)."}
 };
@@ -3359,7 +3359,7 @@ const WF_WORLD_FEUDS={"CAR|SYR":"Himera, where Gelon of Syracuse destroyed a Car
  "COR|CRC":"Epidamnus, and the sea battle of Sybota in 433 BCE, when Athens sided with Corcyra (Thucydides 1.24\u201355)","ARG|SPA":"Sepeia, where Cleomenes of Sparta destroyed the Argive army about 494 BCE (Herodotus 6.76\u201383)","ATH|THE":"Plataea, which Thebes attacked by night in the spring of 431 BCE (Thucydides 2.2\u20136)","ATH|COR":"Sybota and Potidaea, Corinth's colony that Athens has besieged since 432 BCE (Thucydides 1.46\u201366)","ATH|PER":"Marathon and Salamis, when Athens beat back the King's armies and fleets (Herodotus 6\u20138)"};
 function wfWorldFeud(a,b){if(typeof WFScenarioKey==="undefined"||WFScenarioKey==="sumer")return null;return WF_WORLD_FEUDS[[a,b].sort().join("|")]||null}
 /* G132: a short name inside a sentence: "the Rong", "the peoples of the Ganges", but "Jin". */
-function wfTheShort(id){const sh=wfShort(id);if(sh==="Gojoseon")return sh;if(sh==="Great Army")return "the "+sh;if(/^the /i.test(sh))return sh;if(/^Peoples\b/.test(sh))return "the p"+sh.slice(1);return typeof wfWorldPlural==="function"&&wfWorldPlural(id)&&!/\band\b/.test(sh)?"the "+sh:sh}
+function wfTheShort(id){const sh=wfShort(id);if(sh==="Gojoseon")return sh;if(sh==="Great Army")return "the "+sh;if(/^the /i.test(sh))return sh;if(/^(Peoples|Forest|Highland|Hunters|Desert|Lake|Southern) ?\b/.test(sh)&&!/^(Lake|Southern|Desert|Forest|Highland) (?!peoples)/.test(sh))return "the "+sh[0].toLowerCase()+sh.slice(1);return typeof wfWorldPlural==="function"&&wfWorldPlural(id)&&!/\band\b/.test(sh)?"the "+sh:sh}
 function wfAncientCap(t){t=String(t||"");return t.charAt(0).toUpperCase()+t.slice(1)}
 function wfAncientPersonaText(s,id){const k=wfAncientPersonaKey(s,id);return k?wfAncientRulerName(id,s)+" (game persona: "+k+")":""}
 /* G62: persona lines agree with plural subjects ("the leaders of Corinth put the temples first") and name the gods in Greece. */
@@ -7220,6 +7220,7 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/words.js?v=248"></script>
 <script src="relief/talk.js?v=249"></script>
 <script src="relief/ifthen.js?v=250"></script>
+<script src="relief/polish.js?v=251"></script>
 <script src="relief/intervene.js?v=234"></script>
 <script src="relief/life/names.js?v=232"></script>
 <script src="relief/life/cards.js?v=232"></script>

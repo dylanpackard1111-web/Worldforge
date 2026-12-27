@@ -25,6 +25,6 @@ r=await p.evaluate(()=>(gameState.ui.advisorLog||[]).at(-1)?.title);ok(r==='What
 await p.evaluate(()=>{closeContextPanel();gameState.ui.advisorLog=[]});await p.evaluate(async()=>{if(gameState.ui.activePanel!=='actions'){openContextPanel('actions');await new Promise(r=>setTimeout(r,300))}});await p.fill('#ancientPrompt',"Can we take the Gu'edena?");await p.click('#wfCommandSend');await p.waitForTimeout(400);
 r=await p.evaluate(()=>({panel:gameState.ui.activePanel,adv:(gameState.ui.advisorLog||[]).length}));ok(r.panel==='actions'&&r.adv===0,'a question the rules can answer with choices ("Can we take the Gu\'edena?") stays in Actions',JSON.stringify(r));
 r=await p.evaluate(()=>{const s=resolveTurn(structuredClone(gameState),[{type:'propose_treaty',treatyType:'alliance',targetNation:'UR',nationId:'LAG',label:'x'}]);return s.lastTurnEvents.map(e=>e.text).find(t=>/proposes/.test(t)&&/Ur City/.test(t))||''});
-ok(/proposes an alliance agreement/.test(r),'"proposes an alliance" (not "a alliance")',r);
+ok(/proposes an alliance to/.test(r),'"proposes an alliance" (not "a alliance")',r);
 ok(errs.length===0,'no page errors '+errs.join(' | '));
 await b.close();console.log(`\nM32 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
