@@ -13,7 +13,7 @@ const chat=await p.evaluate(async()=>{wfAncientChooseScenario('greece');(gameSta
  out.closed=Number(gameState.chatClosed?.LU||0)>gameState.date.turn;return out});
 ok(chat['we want peace'].o==='propose_pact:LU','in a chat with Lu, "we want peace" is an oath of peace with Lu',JSON.stringify(chat['we want peace']));
 ok(/among the lands we know/.test(chat['what news?'].r)&&!/Sumer/.test(chat['what news?'].r),'a ruler\'s news covers the lands it knows, not Sumer',chat['what news?'].r);
-ok(/heard your words/.test(chat['send us your scholars'].r)&&!/question/.test(chat['send us your scholars'].r),'words the envoys cannot answer are not called a question',chat['send us your scholars'].r);
+ok(/^(We hear you|Our envoys wrote that down|Say it more plainly)/.test(chat['send us your scholars'].r)&&!/question/.test(chat['send us your scholars'].r),'words the envoys cannot answer are not called a question',chat['send us your scholars'].r);
 ok(/words do not move/.test(chat['your lands will be ours'].r)&&/envoys are leaving/.test(chat['you will fall'].r)&&chat.closed,'threats are answered like insults, and a second one sends the envoys home',JSON.stringify([chat['your lands will be ours'].r,chat['you will fall'].r]));
 const adv=await p.evaluate(async()=>{wfAncientChooseScenario('greece');(gameState.settings??={}).stewards=false;gameState.settings.useAI=false;wfAncientCreateCampaign('GER');enterGameplay();const out={};
  for(const q of ['who is the strongest?','who can we trade with?','what is happening in the world?']){gameState.ui.advisorLog=[];await wfAncientAdvisorAsk(q);out[q]=gameState.ui.advisorLog.at(-1)}return out});

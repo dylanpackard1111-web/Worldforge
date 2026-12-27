@@ -1,0 +1,20 @@
+// G247: rulers answer everyday chat and the Advisor explains the words of the newer periods (relief/talk.js); talk changes no figure
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const file="file://"+path.resolve(process.argv[2]||"../index.html"),b=await chromium.launch(),p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"]})).newPage(),errs=[];p.on("pageerror",e=>errs.push(e.message));let ok=0,bad=0;const t=(c,m)=>{c?ok++:bad++;console.log((c?"PASS ":"FAIL ")+m)};
+await p.goto(file);await p.waitForTimeout(900);
+const T={"samurai:ODA:TAK":{adv:[["What are ashigaru?",/^Ashigaru /],["How do I unite Japan?",/^How to unite Japan /],["How do I raise ashigaru?",/^More levy /],["Will Imagawa attack us?",/Imagawa are already at war with you/]],
+ chat:[["What do you think of Imagawa?",/Imagawa are our allies/],["Can my army pass through your land?",/army on our road/],["Tell me about Yamamoto Kansuke",/one-eyed planner/],["Will you fight the Uesugi with us?",/^Only allies fight/],["What do you think of me?",/^(?!.*speak only of grain)/]]},
+"caesar:ROM:SUE":{adv:[["What is a legion?",/^Legions .*ten cohorts/],["Will the Aedui betray us?",/Aedui are your ally/],["How many legions do we have?",/^Our army .*levy is/]],
+ chat:[["Leave Gaul",/^We are where we are/],["Are you loyal?",/owe you nothing/],["Tell me about Ariovistus",/Caesar 1\.47/],["Can we meet?",/^(?!.*speak only of grain)/]]},
+"alexander:MAC:THE":{adv:[["What is a sarissa?",/^The sarissa .*twelve cubits/],["Who are the Companions?",/^The Companions /],["What is the League of Corinth?",/^The League of Corinth /],["Will Athens rebel?",/^Will Athens turn on us\? .*Relations are -?\d+/]],
+ chat:[["My father beat you at Chaeronea",/not forgotten that day/],["Obey me or burn",/^(You are strong enough|We have heard that)/]]},
+"vikings:DAN:GHA":{adv:[["What are longships?",/^Longships /],["What is a thrall?",/^Thralls /]],chat:[["How is Ivar?",/best planner of the three/],["What do you think of Wessex?",/Wessex/]]}};
+for(const [k,L] of Object.entries(T)){const r=await p.evaluate(async([k,A,C])=>{const [s,P,X]=k.split(":");persist=()=>{};wfAncientChooseScenario(s);wfAncientCreateCampaign(P);enterGameplay();/* lists filled in on first look (commanders, Rome's rivals) are new, not changed: only values there before the talk are compared */
+ const flat=(v,q,r)=>{if(v&&typeof v==="object")for(const z in v)flat(v[z],q+"."+z,r);else r[q]=v;return r},fig=()=>flat([gameState.nations[P],gameState.nations[X],gameState.wars,gameState.treaties,gameState.date,Object.keys(gameState.wars||{}).length,Object.keys(gameState.treaties||{}).length],"",{}),a=[],c=[],f0=fig();
+ for(const x of A){await wfAncientAdvisorAsk(x);const e=(gameState.ui.advisorLog||[]).at(-1);a.push((e.title+" "+(e.lines||[]).join(" ")).replace(/<[^>]+>/g,""))}
+ for(const x of C){gameState.ui.chatTarget=X;WFAncientPlan=null;openContextPanel("chats");WFChatView="talk";renderActivePanel();const n=(gameState.chats?.[X]||[]).length,i=$("ancientChatInput")||document.querySelector("#contextContent textarea,#contextContent input[type=text]");i.value=x;i.dispatchEvent(new Event("input",{bubbles:true}));await wfAncientSendChat();await new Promise(z=>setTimeout(z,50));c.push((gameState.chats?.[X]||[]).slice(n).filter(m=>m.speaker!=="player").map(m=>m.text).join(" ")+(WFAncientPlan?.orders?.length?" ORDER":""))}
+ return {a,c,same:(z=>Object.keys(f0).filter(q=>z[q]!==f0[q]))(fig())}},[k,L.adv.map(x=>x[0]),L.chat.map(x=>x[0])]);
+ const w=(l,o)=>l.map((x,i)=>x[1].test(o[i])&&!/ORDER$/.test(o[i])?null:x[0]+" => "+o[i].slice(0,200)).filter(Boolean),wa=w(L.adv,r.a),wc=w(L.chat,r.c);
+ t(!wa.length,k+": the Advisor answers "+wa.join(" || "));t(!wc.length,k+": the ruler answers "+wc.join(" || "));t(!r.same.length,k+": talk changes no figure, war or treaty "+r.same.join(", "))}
+t(!errs.length,"no page errors "+errs.join("; "));
+console.log(ok+" passed, "+bad+" failed");await b.close();process.exit(bad?1:0)})();

@@ -14,7 +14,7 @@ const r=await p.evaluate(async()=>{const chat=async(to,t)=>{const pl=await wfAnc
  wfAncientCreateCampaign('SYR');out.thr=await chat('CAR','we will drive you from the island');return out});
 ok(r.take.o===''&&/^Fidenae is a place on the map.*ally of Veii.*Livy 4\.17\u201319, 4\.31\u201334\)\. It stands with Veii, so the power you can act on is Veii\./.test(r.take.q),'"take Fidenae": a town standing with Veii (Livy)',r.take.q);
 ok(/Fidenae is a place on the map/.test(r.give),'chat "give us Fidenae" reaches the town answer',r.give.slice(0,160));
-ok(!/I couldn't turn that into an order/.test(r.odd)&&/answers?: /.test(r.odd),'an unreadable chat line gets the ruler\'s talk reply',r.odd);
+ok(!/I couldn't turn that into an order/.test(r.odd)&&/(answers?: |We hear you|Our envoys wrote that down|Say it more plainly)/.test(r.odd),'an unreadable chat line gets the ruler\'s talk reply',r.odd);
 ok(/words do not move the council/.test(r.thr),'"we will drive you from the island" is a threat',r.thr.slice(0,160));
 ok(errs.length===0,'no page errors',errs.join('; '));
 console.log(`G161 checks (${dev}): ${pass} passed, ${fail} failed`);await b.close();process.exit(fail?1:0)})();
