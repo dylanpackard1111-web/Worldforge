@@ -219,9 +219,10 @@ function wfLifeStepKind(){return gameState.ui.lifeStep||"next"}
 const WF_LIFE_STEPS={month:["1 month",1,"1 mo"],season:["3 months",3,"3 mo"],year:["1 year",12,"1 yr"],next:["Until something happens",18,"next"]};
 function wfLifeNews(events,L){const s=gameState,near=new Set(wfAncientNeighbourIds(s,L.land)),T={war:9,surrender:9,siege:8,assault:8,peace:8,revolt:8,reign:7,battle:7},seen=new Set(),pick=[];for(const e of events||[]){const mine=(e.actors||[]).includes(L.land)||e.nationId===L.land;let w=T[e.type]||(e.major?5:0);if(!w)continue;w+=mine?10:(e.actors||[]).some(x=>near.has(x))?1:0;if(!mine&&!e.major&&w<9)continue;const k=wfAncientHeadline(e);if(seen.has(k))continue;seen.add(k);pick.push([w+(e.major?2:0),e])}
  const top=pick.sort((a,b)=>b[0]-a[0]).slice(0,wfLifeAge(L)<6?0:3).map(p=>p[1]);return (events||[]).filter(e=>top.includes(e))}
-function wfLifeAdvance(kind=wfLifeStepKind(),after){if(WFAncientBusy)return;const s0=gameState,L0=s0.life;if(L0.dead){openContextPanel("actions");return}WFAncientBusy=true;
+function wfLifeAdvance(kind=wfLifeStepKind(),after,live){if(WFAncientBusy)return;const s0=gameState,L0=s0.life;if(L0.dead){openContextPanel("actions");return}WFAncientBusy=true;wfPace(wfLifeAdvanceRun(kind,after),live)}
+function* wfLifeAdvanceRun(kind,after){const L0=gameState.life;
  try{closeContextPanel();wfAncientSnapshot();const n=typeof kind==="number"?kind:WF_LIFE_STEPS[kind][1],until=kind==="next",was={c:L0.c,h:L0.h,s:L0.s,j:L0.j,age:wfLifeAge(L0),place:L0.land};let own=[],news=[],card=null,m=0;
-  for(;m<n;){const prev=wfLifeLandNow(),ev=wfLifeWorldMonth(),L=gameState.life;m++;news=news.concat(ev);const r=wfLifeMonth(L,prev,ev);own=own.concat(r.out);if(L.dying)break;if(r.card){card=r.card;break}if(until&&r.out.length)break}
+  for(;m<n;){const prev=wfLifeLandNow(),ev=wfLifeWorldMonth(),L=gameState.life;m++;news=news.concat(ev);const r=wfLifeMonth(L,prev,ev);own=own.concat(r.out);if(L.dying)break;if(r.card){card=r.card;break}if(until&&r.out.length)break;if(m<n&&(yield {done:m,count:until?0:n,unit:"month"}))break}
   const L=gameState.life,list=wfLifeNews(news,L).map(e=>({...e,headline:wfAncientHeadline(e)})),seq=[...list,...own];gameState.lastTurnEvents=news;wfAncientMapLogAdd(gameState);
   if(after&&!L.dying)seq.push(...[].concat(after()||[]));
   if(L.dying)seq.push(wfLifeDie(L));else if(card)seq.push(card);

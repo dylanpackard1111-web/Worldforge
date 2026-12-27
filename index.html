@@ -5557,7 +5557,10 @@ function wfAncientAdvance(opts={}){
  /* Terms the elders would accept, and proposals awaiting an answer, are raised before time moves, never passed over silently. */
  if(!opts.force){let er=wfAncientEldersRisk(gameState);if(er&&wfAncientQueuedAnswer(er.treaty.id))er=null;const waiting=wfAncientWaiting(gameState);
   if(er?.final||(longJump&&waiting.length)){wfAncientShowBefore(er?.final?er.text:waiting.map(t=>wfShort(t.proposedBy)+": "+(t.type==="demand"?"demands "+wfAncientDemandText(gameState,t.terms):t.type==="peace"?"peace terms":"a call to arms")).join("; ")+(er?.final?"":". Unanswered, a demand counts as refused and an offer lapses. Answer here, or advance anyway."),er?.by||waiting[0]?.proposedBy,er?.final?[er.treaty.id]:waiting.map(t=>t.id));return}}
- WFAncientBusy=true;
+ WFAncientBusy=true;wfPace(wfAncientAdvanceRun(plan),!!opts.live&&plan.count>1);
+}
+/* G245: hands over after every step, so that a long jump can show the date moving and be stopped (relief/pace.js). */
+function* wfAncientAdvanceRun(plan){
  try{
   wfAncientSnapshot();
   const start=wfAncientFigures(gameState),orders=gameState.pendingOrders.map(o=>{const c={...o};delete c.explanation;delete c.said;delete c.entry;delete c.via;delete c.reply;return c});wfAncientLockActions();gameState.pendingOrders=[];const goals0=wfAncientGoalSnapshot(gameState);
@@ -5567,7 +5570,8 @@ function wfAncientAdvance(opts={}){
    /* M40: as in Pax, your country does not sit idle: in a month with no orders from you, your stewards do routine work by the rival cities' own rules. */
    if(so.every(o=>o.matter)&&(plan.unit!=="week"||!(Number(gameState.date.week)||0))){const sp=wfAncientStewardSplit(gameState);if(sp.big.length){stewardAsk=sp.big;gameState.ui.jump={unit:plan.unit,remaining:plan.count-i,until:false};break}for(const o of sp.routine)stewardDid.push(o.type);so=so.concat(sp.routine)}
    const stepEv=wfAncientOneStep(plan.unit,so);wfAncientAddMeaning(stepEv,gameState);all=all.concat(stepEv);done++;if(!(Number(gameState.date.week)||0))wfAncientMapLogAdd(gameState);
-   if(plan.count>1||plan.until){stop=wfAncientStopReason(prev,gameState)||wfAncientAskDue(gameState)||(plan.major?wfAncientMajorStop(stepEv,gameState):null);if(stop)break}}
+   if(plan.count>1||plan.until){stop=wfAncientStopReason(prev,gameState)||wfAncientAskDue(gameState)||(plan.major?wfAncientMajorStop(stepEv,gameState):null);if(stop)break}
+   if(i<plan.count-1&&(yield {done,count:plan.until?0:plan.count,unit:plan.unit})){stop={text:"You asked to stop here",kind:"halt"};break}}
   if(stewardAsk&&!done){persist();renderLedger();wfAncientOpenStewardPlan(stewardAsk);return}
   const remaining=plan.until&&stop?0:plan.count-done;
   if(stewardAsk){WFAncientStewardPending=stewardAsk;stop={text:"Your stewards want to "+stewardAsk.map(o=>wfAncientFinishOrder(o).label.replace(/^./,c=>c.toLowerCase())).join(" and ")+": confirm or discard it, then carry on",target:stewardAsk[0].targetNation||null,kind:"steward"}}
@@ -5735,7 +5739,7 @@ function wfAncientEnsureStepUi(){
  if(!gameState.ui.step){try{const st=JSON.parse(localStorage.getItem("worldforge-ancient-step")||"null");if(st&&st.kind)gameState.ui.step=st}catch(e){}}
  wfAncientSyncStepUi();
 }
-advance=()=>wfAncientAdvance();$("advanceTurn").onclick=advance;$("ancientAdvance").onclick=advance;
+advance=()=>wfAncientAdvance({live:true});$("advanceTurn").onclick=advance;$("ancientAdvance").onclick=advance;
 const WF_ANCIENT_EVENT_TITLES={demand:"A demand","rejected-order":"Order not carried out",war:"War",peace:"Peace",surrender:"Surrender on terms","peace-refused":"Peace refused",battle:"Battle",siege:"Siege",assault:"Assault on the walls",march:"The levy on the march",call:"Call to arms",tribute:"Tribute",revolt:"Revolt",economy:"Storehouses and canals",harvest:"The barley harvest",shortage:"Hunger in the city",trade:"Trade",military:"The city levy",diplomacy:"Diplomatic affairs",politics:"Temple and palace",ambition:"An ambition reached",reign:"End of a reign",custom:"A creative action",policy:"Standing order",summary:"Elsewhere in Sumer",report:"The storehouses this month"};
 /* G10: event cards as in Pax: the headline is the title, the kind of event goes in the eyebrow, and chips name the powers and the place involved.
    Kind names that only fit Sumer come from the scenario's words. */
@@ -7210,11 +7214,12 @@ restore=function(){if(wfAncientSaveRestore())return true;return WFAncientBaseRes
 Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOrders,validateOrders,advance,restore,persist,ancientScenario:WF_ANCIENT,ancientCreateCampaign:wfAncientCreateCampaign,restoreAncientCampaign:wfAncientSaveRestore,renderMap,renderActivePanel,aiAdapter:window.WorldForgeAI});
 
 </script>
+<script src="relief/pace.js?v=245"></script>
 <script src="relief/intervene.js?v=234"></script>
 <script src="relief/life/names.js?v=232"></script>
 <script src="relief/life/cards.js?v=232"></script>
-<script src="relief/life/life.js?v=233"></script>
+<script src="relief/life/life.js?v=245"></script>
 <script src="relief/life/acts.js?v=233"></script>
 <script src="relief/life/ties.js?v=233"></script>
 <script src="relief/life/times.js?v=233"></script>
-<script src="relief/life/ui.js?v=233"></script>
+<script src="relief/life/ui.js?v=245"></script>
