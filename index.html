@@ -3316,7 +3316,7 @@ function wfAncientCreativeClause(q,F,ctx){
  if(has(/\b(stele|stela|stelae|steles|monument|inscriptions?|inscribe|scribes?|record (our |my |the )?(deeds|victories|reign)|victory (monument|stele))\b/))return add({title:has(/\bscribes?\b/)?"Scribes record the ruler's deeds":"A stele recording the ruler's deeds",category:"internal"});
  if(has(/\b(taxe?s?|levies on the people|debts?|remit|relief for (the )?(people|households|poor)|help the poor|feed the poor)\b/)&&!has(/\blevy\b/))return add({title:"Relief for the households",category:"internal"});
  /* G112: handing out land or grain, and pleasing the common people, are relief for the households (or land for the poor), not gifts to another land. */
- if(!t&&has(/\b(give|grant|divide|share out|hand out|redistribute|distribute|allot)\b[^.]*\b(land|fields|public land|plots)\b[^.]*\b(poor|people|plebs|plebeians|commoners|peasants|veterans|landless|citizens)\b|\bland reform\b|\bredistribute (the )?land\b|\bagrarian law\b/))return add({title:"Land for the poor",category:"internal",scale:scale||"medium"});
+ if(!t&&has(/\b(give|grant|divide|share out|hand out|redistribute|distribute|allot)\b[^.]*\b(land|fields|public land|plots)\b[^.]*\b(poor|people|plebs|plebeians|commoners|peasants|veterans|landless|citizens)\b|\bland reform\b|\bredistribute (the )?land\b|\bagrarian law\b/))return add({title:has(/\bveterans\b/)?"Land for the veterans":"Land for the poor",category:"internal",scale:scale||"medium"});
  if(!t&&(has(/\b(distribute|hand out|share out|give out|dole out|give|share)\b[^.]*\b(grain|food|bread|corn|barley|rice|millet)\b[^.]*\b(people|poor|plebs|plebeians|commoners|peasants|hungry|citizens|households|villagers|tribesmen|clans)\b/)||has(/\b(make|keep)\s+(the\s+|our\s+|my\s+)?(plebs|plebeians|commoners|peasants|poor|citizens|masses|crowd)\s+(happy|content|loyal|quiet|calm)\b|\bplease the (people|plebs|plebeians|commoners|crowd|masses)\b|\bgrain dole\b/)))return add({title:"Grain for the people",category:"internal"});
  if(has(/\b(pass|make|write|enact|issue|proclaim|codify|publish|draw up|lay down)\b[^.]*\b(laws?|law code|code of laws|statutes?|edicts?|(twelve|12) tables)\b|\bnew (law|legal) code\b/)&&!has(/\b(war|peace|marriage|alliance)\b/)){if(has(/\b(twelve|12) tables\b/)&&P==="ROM")out.advice.push("Understood: Rome's laws were already written down on the Twelve Tables in 451–450 BCE (Livy, book 3), so this is read as new ordinances.");return add({title:"New ordinances",category:"internal"})}
  if(has(/\b(call|convene|hold|gather)\s+(an?\s+|the\s+)?(assembly|council|thing|moot|gathering)\b|\bcensus\b|\bnew laws?\b|\breforms?\b/))return add({title:has(/\bcensus\b/)?"Census of households":has(/\blaws?|reforms?\b/)?"New ordinances":(typeof wfWorldEntry==="function"&&wfWorldEntry(P)?.kind==="people")?"Assembly of the chiefs and elders":"Assembly of the city",category:"internal"});
@@ -4600,7 +4600,9 @@ function wfWorldPhrases(q,F,C,sh,t){const P=F.player?.id;if(!P||typeof WFScenari
  /* G126: wartime words: a truce is a peace offer; an ambush is a battle in the field; storming the walls is an assault; starving a city
     out is a siege (the levy marches on it and stays). Aimed at the land named, or at your only (or main) enemy. */
  if(!F.atWar?.length&&!tGiven&&/\b(storm|assault|scale|breach|batter)\b[^.]*\b(walls?|gates?|citadel)\b/.test(qq))return {question:"You are at war with no one, so there are no walls to storm. Name the land you want to fight, and I will show you the odds first.",choices:[]};
- if(F.atWar?.length){const foe=tGiven&&C[tGiven].atWar?tGiven:(F.mainFoe&&F.atWar.includes(F.mainFoe)?F.mainFoe:F.atWar[0]);
+ const other=tGiven&&tGiven!==P&&C[tGiven]&&!C[tGiven].atWar; /* G259: a land named that you are not at war with is never swapped for your enemy */
+ if(other&&F.atWar?.length&&/^\W*(please\s+)?(send [^.]* to )?(ambush|storm|assault|blockade|lay siege to|besiege|surround)\b/.test(qq))return {orders:[{type:"declare_war",targetNation:tGiven},{type:"march_levy",targetNation:tGiven}]};
+ if(F.atWar?.length&&!other){const foe=tGiven&&C[tGiven].atWar?tGiven:(F.mainFoe&&F.atWar.includes(F.mainFoe)?F.mainFoe:F.atWar[0]);
   if(foe&&/\b(truce|armistice|ceasefire|cease-fire|cease fire|stop the fighting|end the fighting)\b/.test(qq)&&!/\b(no|not|never|refuse|reject|break)\b/.test(qq))return {orders:[{type:"make_peace",targetNation:foe,terms:{captives:"return"}}],advice:["Read as an offer of peace to "+sh(foe)+": in this game a truce is part of the peace (no war between you for "+wfR.truceMonths+" months after it)."]};
   const aimed=!!tGiven||/\b(the enemy|the foe|them|it|their (army|levy|men|city|walls|town)|the (city|town|walls?|gates?|citadel)|its walls)\b/.test(qq); /* a place that is only a marker (Potidaea) keeps its own answer */
   if(F.chatWith&&C[F.chatWith]?.atWar&&/^\s*(please\s+)?(leave|withdraw from|get out of|go home|go back|pull back|retreat from|quit|clear out of|march home)\b/.test(qq)&&!/\b(alliance|league|treaty|trade)\b/.test(qq))return {orders:[{type:"make_peace",targetNation:F.chatWith,terms:{captives:"return"}}],advice:["An enemy levy goes home only under terms of peace in this game, so this is read as an offer of peace to "+sh(F.chatWith)+"."]};
@@ -7217,7 +7219,7 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 
 </script>
 <script src="relief/pace.js?v=245"></script>
-<script src="relief/words.js?v=248"></script>
+<script src="relief/words.js?v=259"></script>
 <script src="relief/talk.js?v=249"></script>
 <script src="relief/ifthen.js?v=250"></script>
 <script src="relief/polish.js?v=256"></script>
@@ -7231,4 +7233,6 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/life/ties.js?v=233"></script>
 <script src="relief/life/times.js?v=233"></script>
 <script src="relief/life/ask.js?v=258"></script>
-<script src="relief/life/ui.js?v=245"></script>
+<script src="relief/life/child.js?v=260"></script>
+<script src="relief/life/more.js?v=260"></script>
+<script src="relief/life/ui.js?v=260"></script>
