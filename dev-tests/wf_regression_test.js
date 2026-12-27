@@ -36,7 +36,7 @@ const ok=(c,m,detail='')=>{results.push([!!c,m,detail]);if(c){pass++;console.log
  const setupFonts=await ev(()=>[...document.querySelectorAll('#setupScreen input,#setupScreen select,#setupScreen textarea')].map(e=>parseFloat(getComputedStyle(e).fontSize)));
  ok(setupFonts.length>0&&setupFonts.every(f=>f>=16),'setup fields are at least 16px',JSON.stringify(setupFonts));
  await p.click('#reviewCampaign');ok(await active()==='confirmScreen','review opens confirmation');
- await p.click('#startCampaign');await p.waitForTimeout(400);
+ await p.click('#startCampaign');await p.waitForTimeout(400);await p.evaluate(()=>{gameState.worldState.randomSeed=250001}); /* the Start button rolls the seed; these checks need the same game each time */
  ok(await active()==='gameScreen'&&await ev(()=>gameState.campaign.era)==='ancient','campaign starts in Ancient mode');
  ok(await ev(()=>gameState.date.year===-2500&&gameState.date.month===0),'start date January 2500 BCE');
  ok(await ev(()=>document.querySelector('#hudTreasury').previousElementSibling.textContent)==='GRAIN STORES','HUD shows grain stores');
