@@ -18,10 +18,10 @@ await is('why is my stability low',/^More stability/,/festivals/);
 await is('how do i make people happy',/^More stability/);
 await is('who likes me',/^Who likes you/,/Corcyra: relations \d+ · your ally/);
 await is('Who hates me?',/^Who dislikes you/,/^Corinth: relations -\d+ · at war/);
-await is('how do i get allies',/^Your allies/,/Corcyra/);
-await is('what does the levy do',/^More levy/,/leaves the fields/);
+await is('how do i get allies',/^Making friends/,/Corcyra/); // G273: how to win a friend, and who is one already
+await is('what does the levy do',/^What the levy is/,/missing at the harvest/);
 await is('how do i take over Sparta',/^War with Sparta/);
-await is('what year is it',/^The date/,/April 431 BCE/);
+await is('what year is it',/^The time of year/,/April 431 BCE/);
 await is('who am i',/^Who you are/,/Athens.*Pericles/);
 /* an order phrased as a request is still an order */
 const o=await p.evaluate(async()=>(await wfAncientDoIt('can you raise the levy')).direct===true&&gameState.pendingOrders.some(x=>x.type==='raise_levy'));ok(o,'"can you raise the levy" still raises the levy');
