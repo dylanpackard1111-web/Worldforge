@@ -3357,7 +3357,7 @@ const WF_WORLD_FEUDS={"CAR|SYR":"Himera, where Gelon of Syracuse destroyed a Car
  "COR|CRC":"Epidamnus, and the sea battle of Sybota in 433 BCE, when Athens sided with Corcyra (Thucydides 1.24\u201355)","ARG|SPA":"Sepeia, where Cleomenes of Sparta destroyed the Argive army about 494 BCE (Herodotus 6.76\u201383)","ATH|THE":"Plataea, which Thebes attacked by night in the spring of 431 BCE (Thucydides 2.2\u20136)","ATH|COR":"Sybota and Potidaea, Corinth's colony that Athens has besieged since 432 BCE (Thucydides 1.46\u201366)","ATH|PER":"Marathon and Salamis, when Athens beat back the King's armies and fleets (Herodotus 6\u20138)"};
 function wfWorldFeud(a,b){if(typeof WFScenarioKey==="undefined"||WFScenarioKey==="sumer")return null;return WF_WORLD_FEUDS[[a,b].sort().join("|")]||null}
 /* G132: a short name inside a sentence: "the Rong", "the peoples of the Ganges", but "Jin". */
-function wfTheShort(id){const sh=wfShort(id);if(sh==="Gojoseon")return sh;if(/^the /i.test(sh))return sh;if(/^Peoples\b/.test(sh))return "the p"+sh.slice(1);return typeof wfWorldPlural==="function"&&wfWorldPlural(id)&&!/\band\b/.test(sh)?"the "+sh:sh}
+function wfTheShort(id){const sh=wfShort(id);if(sh==="Gojoseon")return sh;if(sh==="Great Army")return "the "+sh;if(/^the /i.test(sh))return sh;if(/^Peoples\b/.test(sh))return "the p"+sh.slice(1);return typeof wfWorldPlural==="function"&&wfWorldPlural(id)&&!/\band\b/.test(sh)?"the "+sh:sh}
 function wfAncientCap(t){t=String(t||"");return t.charAt(0).toUpperCase()+t.slice(1)}
 function wfAncientPersonaText(s,id){const k=wfAncientPersonaKey(s,id);return k?wfAncientRulerName(id,s)+" (game persona: "+k+")":""}
 /* G62: persona lines agree with plural subjects ("the leaders of Corinth put the temples first") and name the gods in Greece. */
@@ -7215,7 +7215,7 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 
 </script>
 <script src="relief/pace.js?v=245"></script>
-<script src="relief/words.js?v=246"></script>
+<script src="relief/words.js?v=248"></script>
 <script src="relief/talk.js?v=247"></script>
 <script src="relief/intervene.js?v=234"></script>
 <script src="relief/life/names.js?v=232"></script>
