@@ -1,0 +1,34 @@
+/* G255 (relief/signs.js): signs before trouble, and a look back after a defeat.
+   1. When a neighbour has a real reason to attack you (the same motive its own government weighs, wfAncientWarMotive), word of it can reach you a few months earlier.
+      It is a hint, not a promise: the chance that it acts stays exactly what it was. At most one hint in three months, and one a year from the same land.
+   2. When you have to submit to someone, a card says what the war was about, where it turned, who stayed away, and what you can do now. Everything in it comes from the game's own record. */
+const WF_SIGN={score:20,gap:3,again:12};
+const WF_SIGN_WORDS=[X=>`Traders back from ${X} say that spears are being counted there and grain is put aside for men on the march.`,X=>`Our envoy to ${X} was left waiting for four days and then sent home without an answer.`,
+ X=>`People at the border have seen strangers counting our fields and asking about our walls. Their road led back to ${X}.`,X=>`Few traders from ${X} came to our markets this month, and those few would not say why.`];
+function wfSignPick(s){const P=s.playerNation,me=s.nations[P];if(!me?.economy||me.governedBy||s.life)return null;let best=null;
+ for(const id of WFAncientIds){const n=s.nations[id];if(id===P||!n?.economy||n.governedBy||n.overlord||n.diplomacy.atWarWith.length||n.stats.stability<45)continue;
+  if(s.date.turn-(n.ai?.signTurn??-99)<WF_SIGN.again||s.date.turn-(n.ai?.lastWarTurn??-99)<wfR.warCooldown)continue;if(!wfAncientNeighbours(s,id).includes(P)||wfHistCalm(s,id,P)||wfTooFar(s,id,P)||wfAncientTruce(s,id,P))continue;
+  if(s.treaties.some(t=>t.status==="proposed"&&t.type==="demand"&&t.proposedBy===id&&t.proposedTo===P))continue;
+  const m=wfAncientWarMotive(s,id,P);if(m&&m.score>=WF_SIGN.score&&(!best||m.score>best.m.score))best={id,m}}
+ return best}
+function wfSignTheir(id,t){t=String(t||"");if(!wfWorldPlural(id))return t;if(typeof wfWorldTheir==="function")t=wfWorldTheir(id,t);return t.replace(/^it (claims|covets|faces|wants|refuses|seeks)\b/,(m,v)=>"they "+wfWorldVerbPlural(v)).replace(/^its /,"their ")}
+/* what happened to you in a war is kept with the war itself: the chronicle holds only its last 400 lines */
+function wfSignLog(s,events){const P=s.playerNation;for(const w of s.wars||[]){if(!wfAncientSide(w,P)||w.ended!=null&&s.date.turn-w.ended>1)continue;const mine=events.filter(e=>["battle","siege","assault","shortage"].includes(e.type)&&(e.actors||[]).includes(P)&&(e.type==="shortage"||(e.actors||[]).some(x=>x!==P&&wfAncientSide(w,x)&&wfAncientSide(w,x)!==wfAncientSide(w,P))));
+ if(mine.length)w.log=(w.log||[]).concat(mine.map(e=>({date:e.date,type:e.type,actors:e.actors,headline:e.headline}))).slice(0,60)}}
+function wfSignAdd(s,events,date){if(s.date.turn-(s.worldState.signTurn??-99)<WF_SIGN.gap)return;const b=wfSignPick(s);if(!b)return;const P=s.playerNation,X=wfTheShort(b.id),k=Math.floor(wfAncientRand(wfSeed(s),s.date.turn,b.id,"sign")*WF_SIGN_WORDS.length)%WF_SIGN_WORDS.length;
+ s.worldState.signTurn=s.date.turn;(s.nations[b.id].ai??={}).signTurn=s.date.turn;const reason=wfSignTheir(b.id,b.m.reason);
+ events.push({date:{...date},nationId:b.id,provinceId:null,type:"politics",actors:[b.id,P],major:true,sign:true,headline:"Signs of trouble from "+X,text:WF_SIGN_WORDS[k](X)+" Nothing is decided yet. (Game event: a hint, not a certainty.)",
+  why:["The likely reason: "+reason+".","Gifts, an oath of peace, an ally at your side or a larger levy make an attack less likely."]})}
+const WF_SIGN_GOAL={hegemony:"to have you as a subject",tribute:"your grain and silver",fields:"the disputed land on the border",freedom:"to be rid of your rule"};
+function wfLookBack(s,events,ev,date){const P=s.playerNation,X=(ev.actors||[]).find(x=>x!==P);if(!s.nations[X])return;const now=s.date.turn,w=(s.wars||[]).filter(w=>wfAncientSide(w,P)&&wfAncientSide(w,X)||w.ended!=null&&now-w.ended<=1&&[w.leaders.A,w.leaders.B].includes(X)).at(-1);if(!w)return;
+ const since=w.log||[],x=wfTheShort(X),pl=wfWorldPlural(X),D=d=>monthNames[d.month]+" "+Math.abs(d.year)+wfEra(d.year),beg=(s.date.year*12+s.date.month)-(now-w.startTurn),began={year:Math.floor(beg/12),month:(beg%12+12)%12};
+ const both=e=>(e.actors||[]).includes(P)&&(e.actors||[]).includes(X),fights=since.filter(e=>e.type==="battle"&&both(e)),mine=wfShort(P),lost=fights.filter(e=>new RegExp("(defeats?|beats?) "+mine.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(e.headline||"")),siege=since.find(e=>e.type==="siege"&&both(e)&&/besieges?/.test(e.headline||"")),hunger=since.find(e=>e.type==="shortage"&&(e.actors||[]).includes(P)),storm=since.find(e=>e.type==="assault"&&both(e));
+ const away=[...new Set((s.ledger||[]).filter(l=>l.kind==="call"&&l.status==="broken"&&l.parties?.[0]===P&&l.sinceTurn>=w.startTurn).map(l=>l.parties[1]))].filter(id=>s.nations[id]),mineStart=w.leaders.A===P,led=[w.leaders.A,w.leaders.B].includes(X);
+ const lines=[];lines.push(mineStart?"The war began in "+D(began)+", when you declared it.":w.leaders.A===X?(WF_SIGN_GOAL[w.goal]?"What "+x+" wanted: "+WF_SIGN_GOAL[w.goal]+". ":"")+"The reason given in "+D(began)+": "+wfSignTheir(X,w.reason)+".":"The war began in "+D(began)+(led?"":", and "+x+(pl?" were":" was")+" drawn into it")+".");
+ if(lost.length)lines.push("Where it turned: "+D(lost[0].date)+", your first lost battle against "+x+(fights.length>1?" ("+lost.length+" of "+fights.length+" battles lost)":"")+".");
+ if(siege)lines.push("The siege began in "+D(siege.date)+(hunger?", and food ran short in "+D(hunger.date):"")+(storm?". The walls were stormed in "+D(storm.date):"")+".");
+ if(away.length)lines.push("Called and did not come: "+away.map(wfTheShort).join(", ")+".");
+ lines.push("What now: you still rule at home. When "+x+(pl?" are":" is")+" busy with another war, or you are stronger, you can type “Refuse tribute and rise against "+wfShort(X)+"”.");
+ events.push({date:{...date},nationId:P,provinceId:null,type:"politics",actors:[P,X],major:true,lookBack:true,headline:"How it came to this",text:(WF_ANCIENT.territoryKinds?.[P]==="people"||wfWorldPlural(P)&&WFScenarioKey!=="samurai"?"Your elders":"The scribes of your court")+" look back on the war with "+x+", which ended with your submission."+(lost.length?" It turned in "+D(lost[0].date)+", with your first lost battle.":siege?" It turned in "+D(siege.date)+", when the siege began.":""),why:lines})}
+const WFSignPolish=wfWorldPolishEvents;wfWorldPolishEvents=function(s,events){if(Array.isArray(events)&&s?.nations&&!s.life&&!(Number(s.date?.week)||0)){try{const date=events.at(-1)?.date||s.date,P=s.playerNation;wfSignLog(s,events);const fell=events.find(e=>e.type==="surrender"&&(e.actors||[])[1]===P&&s.nations[P]?.overlord===(e.actors||[])[0]);if(fell)wfLookBack(s,events,fell,date);else wfSignAdd(s,events,date)}catch(e){console.warn("signs",e)}}
+ return WFSignPolish(s,events)};
