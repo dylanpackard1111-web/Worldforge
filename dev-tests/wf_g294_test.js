@@ -1,0 +1,11 @@
+// G294 (relief/polish.js): no regular trade across 4,000 km "through" one large empire (Gauls and Parthia); near lands and Rome's own trade stay as they were
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch();let ok=0,bad=0;const t=(c,m)=>{c?ok++:bad++;console.log((c?"PASS ":"FAIL ")+m)};
+const p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"]})).newPage(),errs=[];p.on("pageerror",e=>errs.push(e.message));await p.goto("file://"+path.resolve(process.argv[2]||"../index.html"));await p.waitForTimeout(900);
+const r=await p.evaluate(()=>{persist=()=>{};const o={far:[],lost:{}};
+ for(const [K,id] of [["greece","ATH"],["alexander","MAC"],["caesar","PTH"],["vikings","WES"],["samurai","ODA"]]){wfAncientChooseScenario(K);wfAncientCreateCampaign(id);const s=gameState,I=Object.keys(s.nations);let n=0;for(let i=0;i<I.length;i++)for(let j=i+1;j<I.length;j++){const x=WFPolishReach(s,I[i],I[j]),y=wfAncientTradeReach(s,I[i],I[j]);if(x&&!y)n++;if(y!==wfAncientTradeReach(s,I[j],I[i]))o.far.push("one way "+I[i]+I[j])}o.lost[K]=n;
+  if(K==="caesar"){const R=(a,b)=>wfAncientTradeReach(s,a,b);o.c=[R("VNT","PTH"),R("AED","PTH"),R("ROM","AED"),R("ROM","JUD"),R("PTH","ARN")];o.why=wfAncientTradeReachWhy(s,"PTH","AED");
+   s.settings??={};s.settings.stewards=false;const G=new Set();for(let i=0;i<8;i++){wfAncientAdvance({force:true});for(const e of gameState.lastTurnEvents||[])if(/propose/.test(e.text)&&/(Aedui|Sequani|Veneti|Suebi|Arverni|Suessiones).*Parthia/.test(e.text))G.add(e.text);wfAncientDismissEvents()}o.g=[...G]}}return o});
+t(r.c.join()==="false,false,true,true,true","Gaul does not trade with Parthia; Rome, Judea and Armenia trade as before "+r.c);t(/^The Aedui are too far from .*km, with no common border/.test(r.why)&&!/steps/.test(r.why),"the reason is given: "+r.why);t(!r.g.length,"eight months as Parthia bring no Gaulish offers "+r.g[0]);
+t(!r.lost.greece&&!r.lost.alexander&&!r.lost.vikings&&!r.lost.samurai&&r.lost.caesar>0,"the other periods are unchanged "+JSON.stringify(r.lost));t(!r.far.length,"the rule is the same both ways "+r.far.slice(0,3));t(!errs.length,"no page errors "+errs.join("; "));
+console.log(ok+" passed, "+bad+" failed");await b.close();process.exit(bad?1:0)})()
