@@ -14,7 +14,7 @@ ok(r.leader==='Akurgal (son of Ur-Nanshe)'&&/Akurgal, son of Ur-Nanshe, succeeds
 ok(/seeded game event; the true reign lengths are not known/.test(r.ev||''),'the record says the timing is a game event',r.ev);
 ok(r.rel>-40&&r.rel<-30,'old grudges soften a little under a new ruler',r.rel);
 ok(r.name==='Akurgal of Lagash','rival messages name the new ruler',r.name);
-r=await p.evaluate(()=>{const s=structuredClone(gameState);s.rulers.UMM.since=-1e7;const n=resolveTurn(s,[]);const ev=n.lastTurnEvents.find(e=>/Ruler of Umma dies/.test(e.headline||''));return {leader:n.nations.UMM.government.leader,ev:ev?.text,n:n.rulers.UMM.n}});
+r=await p.evaluate(()=>{const s=structuredClone(gameState);s.rulers.ADA.since=-1e7;const n=resolveTurn(s,[]);const ev=n.lastTurnEvents.find(e=>/Ruler of Adab dies/.test(e.headline||''));return {leader:n.nations.ADA.government.leader,ev:ev?.text,n:n.rulers.ADA.n}});
 ok(r.leader==='Ruler not securely identified'&&/not securely known from the sources/.test(r.ev||'')&&r.n===1,'elsewhere the new ruler is left unnamed',JSON.stringify(r).slice(0,300));
 r=await p.evaluate(()=>{const s=structuredClone(gameState);s.rulers.LAG.n=8;s.rulers.LAG.since=-1e7;s.nations.LAG.government.leader='Urukagina';const n=resolveTurn(s,[]);return n.nations.LAG.government.leader});
 ok(r==='Ruler not securely identified','after the last attested name, no names are invented',r);

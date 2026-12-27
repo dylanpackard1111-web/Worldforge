@@ -742,7 +742,7 @@ if(!window.wfBordersApply)Object.assign(window,{wfBordersApply:(k,D)=>D,wfBorder
 <script src="relief/ages/caesar.js?v=237"></script>
 <script src="relief/ages/vikings.js?v=236"></script>
 <script src="relief/ages/samurai.js?v=237"></script>
-<script src="relief/later.js?v=242"></script>
+<script src="relief/later.js?v=243"></script>
 <script src="relief/rules.js?v=241"></script>
 <script src="relief/unions.js?v=236"></script>
 <script src="relief/whatif.js?v=240"></script>
@@ -902,7 +902,7 @@ try{init()}catch(e){$("mapStatus").textContent="Initialisation error: "+e.messag
 const WF_ANCIENT = {
  era:"ancient", scenarioId:"early_dynastic_iii_a_2500_bce",
  scenarioName:"Early Dynastic IIIa", startYear:-2500, startMonth:0,
- minZoom:10,
+ history:window.WF_HIST2500,reignHold:window.WF_HOLD2500,minZoom:10,
  polities:{
   LAG:{name:"Lagash City-State",short:"Lagash",leader:"Ur-Nanshe (c.2500 BCE)",government:"Early dynastic city-state",site:"Girsu (Tello)",lat:31.562,lon:46.178,icon:"🏺",colour:"#c18c45",treasury:32,production:18,stability:66,prestige:48,levy:42,army:28,grain:48,grainOutput:11,irrigation:3,partners:["UR","UMM","URK"]},
   UMM:{name:"Umma City-State",short:"Umma",leader:"Ruler not securely identified",government:"Early dynastic city-state",site:"Umma region",lat:31.667,lon:45.888,icon:"🌾",colour:"#a66f4c",treasury:27,production:16,stability:61,prestige:38,levy:38,army:25,grain:42,grainOutput:10,irrigation:2,partners:["LAG","URK","ADA"]},
@@ -2813,9 +2813,10 @@ function wfAncientTimberArrivals(s,f){for(const id of WFAncientIds){const n=s.na
 function wfAncientSuccession(s,record0,fires){const record=(t,a,b,c,d,x)=>record0(t,a,b,c,d,{...(x||{}),major:true});wfAncientEnsureRulers(s);const R=WF_ANCIENT_RULER;
  for(const id of WFAncientIds){const n=s.nations[id];if(!n?.government||WF_ANCIENT.polities[id]?.noSuccession)continue;if(WF_ANCIENT.polities[id]?.world&&(WF_WORLD_HISTORY.some(h=>h.kind==="leader"&&h.target===id&&!s.historyDone?.[h.id])||s.date.year<=(WF_WORLD_REIGN_END[id]??-9999)))continue;const r=s.rulers[id]=s.rulers[id]||{since:s.date.turn,n:0},yrs=(s.date.turn-r.since)/12;if(r.spared!=null&&s.date.year<=r.spared)continue; /* G237 */
   /* G35: where the sources date a ruler's death (next.at = [year, month]), it comes then and not before; other deaths stay seeded game events. */
+  if(WFScenarioKey==="sumer"){const k=(WF_ANCIENT_SUCCESSION[id]||[]).findIndex(x=>String(n.government.leader).startsWith(x.name));if(k>=r.n)r.n=k+1} /* G243: an event has put a later ruler of the list on the throne */
   const nx=(WF_ANCIENT_SUCCESSION[id]||[])[r.n]||null,dated=Array.isArray(nx?.at);
   if(dated&&s.date.year*12+s.date.month>=nx.at[0]*12+nx.at[1]&&String(n.government.leader||"").startsWith(nx.name)){r.n+=1;r.since=s.date.turn;continue} /* G229: a dated event has already put him on the throne */
-  if(WF_ANCIENT.reignHold&&!dated&&(n.governedBy||s.date.year<=(WF_ANCIENT.reignHold[id]??-9999)))continue; /* G228: a king whose reign is known does not die early by chance; a land under direct rule has no king of its own */
+  if(WF_ANCIENT.reignHold&&!dated&&!(WFScenarioKey==="sumer"&&id===s.playerNation)&&(n.governedBy||s.date.year<=(WF_ANCIENT.reignHold[id]??-9999)))continue; /* G228: a king whose reign is known does not die early by chance; a land under direct rule has no king of its own */
   if(dated){if(s.date.year*12+s.date.month<nx.at[0]*12+nx.at[1]||(s.date.week||0)>0)continue;if(WF_ANCIENT.rivals&&typeof wfRivalsSpared==="function"&&wfRivalsSpared(s,record,id))continue}else if(!fires(wfAncientRand(wfSeed(s),s.date.turn,id,"ruler-death"),R.base+R.perYear*Math.max(0,yrs)))continue;
   const old=wfAncientLeaderName(s,id),known=!/not securely identified/i.test(old),next=nx,P=s.playerNation;
   const namedHeir=n.heir?.name||null;n.government.leader=namedHeir?namedHeir+" (named heir; a game character)":next?next.name+(next.note?" ("+next.note+")":""):"Ruler not securely identified";n.heir=null;r.n+=1;r.since=s.date.turn;

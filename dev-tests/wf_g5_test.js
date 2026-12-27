@@ -16,7 +16,7 @@ r=await p.evaluate(()=>{let S=structuredClone(gameState);const e=S.nations.ATH.e
 ok(/Piraeus and the long walls/.test(r.ev),'a besieged Athens with its fleet is fed by sea through the long walls',r.ev.slice(0,140)+' blockaded:'+r.bl);ok(r.none,'without a fleet there is no sea supply');
 r=await p.evaluate(()=>{let S=structuredClone(gameState);const log={};for(let m=0;m<5;m++){S=resolveTurn(S,[]);const a=wfAncientArmy(S,'SPA');log[S.date.month]=a.provinceId+':'+a.status}return log});
 ok(/ancient:ath:besieging/.test(r[5]||''),'Sparta invades Attica in early summer 431',JSON.stringify(r));ok(/ancient:spa/.test(r[7]||'')&&/ancient:spa/.test(r[8]||''),'the Spartans go home after a few weeks and stay home out of season',JSON.stringify(r));
-r=await p.evaluate(()=>{wfAncientUseScenario('sumer');wfAncientCreateCampaign('LAG');let S=structuredClone(gameState);for(let m=0;m<3;m++)S=resolveTurn(S,[]);return {h:!!WF_ANCIENT.history,lw:!!WF_ANCIENT.longWalls,done:Object.keys(S.historyDone||{}).length}});
+r=await p.evaluate(()=>{wfAncientUseScenario('sumer');wfAncientCreateCampaign('LAG');let S=structuredClone(gameState);for(let m=0;m<3;m++)S=resolveTurn(S,[]);return {h:(WF_ANCIENT.history||[]).some(e=>["ATH","SPA","PER"].includes(e.target)||e.year>-2300),lw:!!WF_ANCIENT.longWalls,done:Object.keys(S.historyDone||{}).length}});
 ok(!r.h&&!r.lw&&!r.done,'Sumer has no scripted Greek events',JSON.stringify(r));
 ok(!errs.length,'no page errors',errs.join(' | '));
 await b.close();console.log(`\nG5 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
