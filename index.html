@@ -728,7 +728,8 @@ window.WF_TERRAIN_IMAGE="relief/world.webp";</script>
 <script src="relief/lands/lands.js?v=219"></script>
 <script src="relief/world431.js?v=228"></script>
 <script src="relief/war431.js?v=238"></script>
-<script src="relief/borders.js?v=241"></script>
+<script src="relief/ways.js?v=280"></script>
+<script src="relief/borders.js?v=280"></script>
 <script>/* An exported single file has no relief folder: the game then draws its plain outlines. */
 if(!window.wfBordersApply)Object.assign(window,{wfBordersApply:(k,D)=>D,wfBordersInherit(){},wfBordersUpdateSave(){},wfBorderSync(){},wfBorderRings:()=>[],wfCityRings:()=>null,wfBorderDraw:R=>{const d=R.map(r=>"M"+r.map(q=>project(q[0],q[1]).map(v=>v.toFixed(2)).join(" ")).join("L")+"Z").join("");return {fine:d,light:d}},wfBorderPath:(e,R)=>{e.setAttribute("d",wfBorderDraw(R).fine);return e}});</script>
 <script src="relief/borders/notes.js?v=239"></script>
@@ -7233,18 +7234,20 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/signs.js?v=255"></script>
 <script src="relief/intervene.js?v=234"></script>
 <script src="relief/life/names.js?v=232"></script>
-<script src="relief/life/cards.js?v=232"></script>
+<script src="relief/life/cards.js?v=280"></script>
 <script src="relief/life/life.js?v=268"></script>
-<script src="relief/life/acts.js?v=272"></script>
+<script src="relief/life/acts.js?v=279"></script>
 <script src="relief/life/ties.js?v=233"></script>
 <script src="relief/life/times.js?v=233"></script>
-<script src="relief/life/ask.js?v=267"></script>
-<script src="relief/life/child.js?v=262"></script>
+<script src="relief/life/ask.js?v=280"></script>
+<script src="relief/life/child.js?v=280"></script>
 <script src="relief/life/wishes.js?v=264"></script>
 <script src="relief/life/wishes2.js?v=271"></script>
 <script src="relief/life/speak.js?v=277"></script>
-<script src="relief/life/then.js?v=266"></script>
+<script src="relief/life/craft.js?v=280"></script>
+<script src="relief/life/then.js?v=280"></script>
 <script src="relief/life/more.js?v=276"></script>
 <script src="relief/life/cards2.js?v=268"></script>
 <script src="relief/life/after.js?v=263"></script>
+<script src="relief/life/local.js?v=280"></script>
 <script src="relief/life/ui.js?v=276"></script>
