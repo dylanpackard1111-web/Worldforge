@@ -47,3 +47,10 @@ mu/funeral.webp: "The Iranians Mourn Farud and Jarira", Folio 236r from the Shah
 mu/hunger.webp: "A Muslim Pilgrim Learns a Lesson in Piety from a Brahman", Folio from a Khamsa (Quintet) of Amir Khusrau Dihlavi, Basawan, 1597–98. Object 446563, https://www.metmuseum.org/art/collection/search/446563
 mu/revolt.webp: "The Besotted Iranian Camp Attacked by Night", Folio 241r from the Shahnama (Book of Kings) of Shah Tahmasp, Qadimi, ca. 1525–30. Object 452145, https://www.metmuseum.org/art/collection/search/452145
 mu/record.webp: "Laila and Majnun in School", Folio 129 from a Khamsa (Quintet) of Nizami of Ganja, Sultan Muhammad Nur, dated 931 AH/1524–25 CE. Object 446603, https://www.metmuseum.org/art/collection/search/446603
+jp/home.webp: Street Scenes in Kyoto, Japan, late 17th century (later than the campaign). Object 45753, https://www.metmuseum.org/art/collection/search/45753
+jp/rite.webp: Chōmeiji Temple Pilgrimage Mandala, Japan, second quarter 16th century. Object 688517, https://www.metmuseum.org/art/collection/search/688517
+re/home.webp: The Thin Kitchen, Pieter van der Heyden after Pieter Bruegel the Elder, 1563. Object 392426, https://www.metmuseum.org/art/collection/search/392426
+re/rite.webp: The Mass of Saint Gregory, Spanish Painter. Object 437722, https://www.metmuseum.org/art/collection/search/437722
+mu/home.webp: "Laila and Majnun in School", Folio 129 from a Khamsa (Quintet) of Nizami of Ganja, dated 931 AH/1524–25 CE. Object 446603, https://www.metmuseum.org/art/collection/search/446603
+mu/rite.webp: "Dancing Dervishes", Folio from a Divan of Hafiz, attributed to Bihzad, ca. 1480. Object 446892, https://www.metmuseum.org/art/collection/search/446892
+home.webp and rite.webp of all other styles: own drawings (G276).

@@ -118,7 +118,7 @@ const WF_LIFE_THERE=[[/\bgoats?\b/g,"deer"],[/\bdonkeys?\b/g,"heavy load"],[/\bh
 const WFMoreFill=wfLifeFill;wfLifeFill=function(t,L,x={}){let r=WFMoreFill(t,L,x);if(["americas","oceania"].includes(wfWorldEntry(L.land)?.region)||wfLifeKind(L.land)==="gath")for(const [a,b] of WF_LIFE_THERE)r=r.replace(a,b);return r};
 const WFMoreCard=wfLifeCard;wfLifeCard=function(c,x,L){const e=WFMoreCard(c,x,L),m=WF_LIFE_MORE[c.k];if(m)e.text+=" "+WF_LIFE_CAP(wfLifeFill(m,L,x));return e};
 /* ===== what changed ===== */
-function wfLifeSnap(L){return {c:L.c,h:L.h,s:L.s,k:L.k,j:L.j,t:{...(L.tal||{})},b:new Map(L.people.filter(p=>p.alive).map(p=>[p.id,p.bond])),land:L.land,w:L.work}}
+function wfLifeSnap(L){return {c:L.c,h:L.h,s:L.s,k:L.k,j:L.j,t:{...(wfLifeAge(L)<15?wfLifeTal(L):L.tal||{})},b:new Map(L.people.filter(p=>p.alive).map(p=>[p.id,p.bond])),land:L.land,w:L.work}}
 function wfLifeDiff(L,was){const a=wfLifeAge(L),W=WF_LIFE_WORDS,out=[],d=(n,o)=>(n||0)-(o||0),lo=(v,w)=>wfLifeStat(v,w).toLowerCase(),add=(up,t)=>out.push({up,t:WF_LIFE_CAP(t)});let x=d(L.h,was.h);
  if(Math.abs(x)>=1)add(x>0,"Health "+(Math.abs(x)>=9?"much ":"")+(x>0?"better":"worse")+" (now "+lo(L.h,W.h)+")");x=d(L.j,was.j);if(Math.abs(x)>=1)add(x>0,(Math.abs(x)>=9?"Much ":"")+(x>0?"happier":"unhappier")+" (now "+lo(L.j,W.j)+")");
  x=d(L.c,was.c);if(Math.abs(x)>=.1)add(x>0,(x>0?"You gain ":"It costs you ")+wfLifeFood(Math.abs(x)).replace("nothing saved","a little food")+(a>=15?". You have "+wfLifeFood(L.c)+" now":""));
