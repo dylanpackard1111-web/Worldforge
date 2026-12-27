@@ -1,0 +1,21 @@
+// G254: "Watch the map change": the record of who ruled whom since the first month, and its playback (relief/replay.js)
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const file="file://"+path.resolve(process.argv[2]||"../index.html"),b=await chromium.launch();let ok=0,bad=0;const t=(c,m)=>{c?ok++:bad++;console.log((c?"PASS ":"FAIL ")+m)};
+const p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"]})).newPage(),errs=[];p.on("pageerror",e=>errs.push(e.message));await p.goto(file);await p.waitForTimeout(900);
+let r=await p.evaluate(()=>{wfAncientUseScenario("caesar");wfAncientCreateCampaign("ROM");const s=gameState,o={start:s.mapReel.steps.length,none:wfReelFrames().length,html0:/Watch the map/.test(wfAncientMapThenPickHtml())};
+ const add=(f)=>{s.date.month++;s.date.turn++;f();wfAncientMapLogAdd(s)};
+ add(()=>{});o.quiet=s.mapReel.steps.length;add(()=>{s.nations.SEQ.governedBy="ROM";s.provinces[wfHome("SEQ")].controller="ROM"});add(()=>{s.nations.HEL.overlord="ROM"});add(()=>{s.nations.SEQ.governedBy=null;s.provinces[wfHome("SEQ")].controller="SEQ"});
+ s.nations.ZZZ={economy:{},governedBy:"ROM",diplomacy:{}};wfReelAdd(s);o.region=s.mapReel.steps.length;delete s.nations.ZZZ;delete s.mapReel.base.ZZZ;
+ o.words=wfReelFrames().map(f=>f.words.join());o.html=/Watch the map change/.test(wfAncientMapThenPickHtml());o.size=JSON.stringify(s.mapReel).length;return o});
+t(r.start===0&&r.none<2&&!r.html0&&r.quiet===0,"a new game has nothing to replay, and a quiet month adds nothing");
+t(r.region===3,"a land that appears later is no change of rule "+r.region);
+t(r.words.join("|")==="|Rome now rules the Sequani|The Helvetii now pay Rome|The Sequani are free of Rome","each step says what changed: "+r.words.join("|"));t(r.html&&r.size<20000,"the Chronicle offers it; the record is small: "+r.size);
+r=await p.evaluate(async()=>{const before=JSON.stringify({n:gameState.nations,p:gameState.provinces,d:gameState.date}),o={};wfReelShow();const A=()=>({i:WFReelAt?.i,g:gameState.nations.SEQ.governedBy,c:gameState.provinces[wfHome("SEQ")].controller,t:document.querySelector("#wfMapThen b").textContent,w:document.querySelector("#wfMapThen small").textContent});
+ o.first=A();await new Promise(r=>setTimeout(r,1700));o.second=A();document.querySelector("#wfReelPlay").click();o.paused=document.querySelector("#wfReelPlay").textContent;await new Promise(r=>setTimeout(r,2200));o.still=A().i;const q=document.querySelector("#wfMapThen").getBoundingClientRect();o.fits=q.left>=0&&q.right<=innerWidth&&q.top>=0;document.querySelector("#wfReelPlay").click();await new Promise(r=>setTimeout(r,4600));o.end=A();o.again=document.querySelector("#wfReelPlay").textContent;
+ document.querySelector("#wfMapThenBack").click();o.same=before===JSON.stringify({n:gameState.nations,p:gameState.provinces,d:gameState.date});o.gone=!document.querySelector("#wfMapThen")&&!document.body.classList.contains("wf-map-then")&&!WFReelAt;return o});
+t(r.first.i===0&&!r.first.g&&/began/.test(r.first.w),"it opens on the first month "+JSON.stringify(r.first));t(r.second.i===1&&r.second.g==="ROM"&&r.second.c==="ROM","a step shows the land in its new ruler's hands "+JSON.stringify(r.second));
+t(/Play/.test(r.paused)&&r.still===1,"Pause holds it "+r.paused+r.still);t(r.end.i===3&&!r.end.g&&/Again/.test(r.again),"it plays to the end and offers Again "+JSON.stringify(r.end)+r.again);t(r.same&&r.gone&&r.fits,"Back to today puts the real game back untouched, and the panel fits the phone");
+r=await p.evaluate(()=>{const o={};wfAncientChooseScenario("samurai");wfAncientCreateCampaign("TAK");o.fresh=gameState.mapReel.steps.length;delete gameState.mapReel;wfAncientMapLogAdd(gameState);o.old=!!gameState.mapReel?.base&&!gameState.mapReel.steps.length;for(let i=0;i<700;i++){gameState.date.turn++;gameState.nations.AZA.overlord=i%2?"ROK":null;wfReelAdd(gameState)}o.cap=gameState.mapReel.steps.length;o.fr=wfReelFrames().length;return o});
+t(r.fresh===0&&r.old,"a new game does not inherit the record, and an older save starts one");t(r.cap===600&&r.fr<=62,"a very long game stays small and short: "+r.cap+" steps in "+r.fr+" frames");
+t(!errs.length,"no page errors "+errs.join("; "));
+console.log(ok+" passed, "+bad+" failed");await b.close();process.exit(bad?1:0)})();

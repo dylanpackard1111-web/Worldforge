@@ -743,7 +743,7 @@ if(!window.wfBordersApply)Object.assign(window,{wfBordersApply:(k,D)=>D,wfBorder
 <script src="relief/ages/vikings.js?v=251"></script>
 <script src="relief/ages/samurai.js?v=246"></script>
 <script src="relief/later.js?v=243"></script>
-<script src="relief/rules.js?v=252"></script>
+<script src="relief/rules.js?v=253"></script>
 <script src="relief/unions.js?v=236"></script>
 <script src="relief/whatif.js?v=240"></script>
 <script src="relief/whattype.js?v=240"></script>
@@ -1182,7 +1182,7 @@ function wfAncientCreateCampaign(id){
  /* Milestone 3.5 fix: a new campaign starts clean; wars, the Gu'edena holder, the ledger and grievances of an earlier campaign in the same page are not carried over. */
  for(const k of ["wars","borderFields","ledger","grievances","lastTurnEvents","policies","customLog","personas","ambitions","lastMoves","truces","rulers","warnings","matters","life",
   /* G109: later state that a new game in the same page also must not inherit (history already played, plague, tribute changes, contacts made, insults, the map log). */
-  "historyDone","plague","invasionsOff","tributeScale","tributeCut","tributeLow","seaImports","contacts","expeditions","insults","chatClosed","mapLog","annalEvents","leagues","whatIf"])delete gameState[k];
+  "historyDone","plague","invasionsOff","tributeScale","tributeCut","tributeLow","seaImports","contacts","expeditions","insults","chatClosed","mapLog","annalEvents","leagues","whatIf","mapReel"])delete gameState[k];
  gameState.nations={};gameState.provinces={};
  for(const [pid,p] of Object.entries(WF_ANCIENT.polities)){
   gameState.nations[pid]={
@@ -1898,7 +1898,7 @@ function wfAncientStartWar(s,att,def,reason,record,goal){
 }
 function wfAncientAllyDecision(s,ally,caller,enemy,defensive){
  const n=s.nations[ally],f=wfAncientForecast(s,ally),why=[];let join=true;
- if(wfAtWar(s,ally,enemy)){return {join:false,why:["it is already at war with "+wfShort(enemy)]}}
+ if(wfAtWar(s,ally,enemy)){return {join:false,why:["it is already at war with "+wfShort(enemy)]}}if(!defensive&&caller!==s.playerNation){const c=wfHistCalm(s,ally,enemy);if(c)return {join:false,why:[c]}}
  /* M55: a city that warned the enemy away from its ally keeps its word. */
  if(defensive&&(s.warnings||[]).some(w=>w.from===ally&&w.to===enemy&&w.protects===caller&&w.untilTurn>=s.date.turn)&&!n.governedBy&&n.overlord!==enemy)return {join:true,why:["it warned "+wfShort(enemy)+" to keep away from "+wfShort(caller)+" and keeps its word"]};
  if(wfRel(s,ally,caller)<25){join=false;why.push("its relations with "+wfShort(caller)+" are too weak ("+wfRel(s,ally,caller)+")")}
@@ -2585,7 +2585,7 @@ function wfAncientAIWarOrder(s,id){
  if(n.overlord){const o=n.overlord,R=wfAncientFieldPower(s,id,{})/Math.max(0.1,wfAncientFieldPower(s,o,{home:true,walls:wfAncientWalls(s,o)}));
   if(wfRel(s,id,o)<0&&(R>=1.1||s.nations[o].diplomacy.atWarWith.length)&&f.cover>=3&&wfAncientRand(seed,turn,id,"revolt")<0.04){if(o===s.playerNation)return wfAncientDemandOrder(s,id,o,{kind:"release"},"it wants to stop paying tribute to "+s.nations[o].name,"freedom");return {type:"declare_war",nationId:id,targetNation:o,reason:"it refuses further tribute and rises against "+s.nations[o].name,goal:"freedom",label:"Rise against the overlord"}}return null}
  if(n.stats.stability<45||f.monthsToHarvest<=2||turn-(n.ai.lastWarTurn??-99)<wfR.warCooldown)return null;
- const cands=[...new Set([...wfAncientNeighbours(s,id),...Object.values(WF_ANCIENT_FIELDS).filter(x=>x.claimants.includes(id)).flatMap(x=>x.claimants)])].filter(t=>t!==id).map(t=>wfAncientWarMotive(s,id,t)).filter(Boolean).sort((a,b)=>b.score-a.score||a.target.localeCompare(b.target));
+ const cands=[...new Set([...wfAncientNeighbours(s,id),...Object.values(WF_ANCIENT_FIELDS).filter(x=>x.claimants.includes(id)).flatMap(x=>x.claimants)])].filter(t=>t!==id&&!wfHistCalm(s,id,t)).map(t=>wfAncientWarMotive(s,id,t)).filter(Boolean).sort((a,b)=>b.score-a.score||a.target.localeCompare(b.target));
  const m=cands[0];if(!m)return null;if(m.goal!=="tribute"&&f.cover<4)return null;if(m.goal==="hegemony"&&f.monthsToHarvest<=4)return null;if(m.goal==="tribute"&&f.beforeHarvest>=0&&f.cover<4)return null;
  if(wfAncientRand(seed,turn,id,"war")<m.score/600){if(m.target===s.playerNation)return wfAncientDemandOrder(s,id,m.target,null,m.reason,m.goal);return {type:"declare_war",nationId:id,targetNation:m.target,reason:m.reason,goal:m.goal,label:"Declare war on "+wfShort(m.target)}}
  return null;
@@ -7221,6 +7221,7 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/talk.js?v=249"></script>
 <script src="relief/ifthen.js?v=250"></script>
 <script src="relief/polish.js?v=252"></script>
+<script src="relief/replay.js?v=254"></script>
 <script src="relief/intervene.js?v=234"></script>
 <script src="relief/life/names.js?v=232"></script>
 <script src="relief/life/cards.js?v=232"></script>
