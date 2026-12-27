@@ -1,0 +1,12 @@
+// G286 (relief/words.js): eight everyday orders that only got "no fixed rule" (a census, a map, an heir's teachers, safe borders, newcomers, hostages, grain prices, a sign from the priests)
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch();let ok=0,bad=0;const t=(c,m)=>{c?ok++:bad++;console.log((c?"PASS ":"FAIL ")+m)};
+const p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"]})).newPage(),errs=[];p.on("pageerror",e=>errs.push(e.message));await p.goto("file://"+path.resolve(process.argv[2]||"../index.html"));await p.waitForTimeout(900);
+const r=await p.evaluate(async()=>{persist=()=>{};const o={bad:[],pick:[],old:[]},plan=async q=>{const x=await wfAncientMakePlan(q,"actions");return {l:x.checked.map(c=>c.order.label+(c.err?" ERR "+c.err:"")),q:x.question||"",c:x.choices||[]}};
+ const ONE={"count our people":/counted/,"hold a census":/counted|census/i,"make a map of our lands":/walked and described/,"raise my son to be a warrior":/Teachers/,"train my heir":/Teachers/,"make our borders safe":/Watch posts/,"invite traders to settle here":/Newcomers/,"lower the grain price":/Grain (for|to) the people/i,"ask the priests for a sign":/asked for a sign/};
+ for(const [K,id] of [["sumer","LAG"],["greece","ATH"],["alexander","CAR"],["caesar","EGY"],["vikings","WES"],["samurai","ODA"],["samurai","INU"]]){wfAncientChooseScenario(K);wfAncientCreateCampaign(id);gameState.ui.guideOff=true;enterGameplay();
+  for(const q in ONE){const x=await plan(q);if(x.l.length!==1||!ONE[q].test(x.l[0])||/ERR/.test(x.l[0]))o.bad.push(id+": "+q+" => "+x.l+" "+x.q)}
+  const h=await plan("take hostages from our neighbours");if(!h.c.length||/no fixed rule/.test(h.q))o.bad.push(id+" hostages "+h.q);for(const c of h.c){const y=await plan(c.text);if(y.l.length!==1||/ERR/.test(y.l[0]))o.pick.push(id+": "+c.text+" => "+y.l+y.q)}
+  for(const [q,re] of [["raise two levy units",/levy/i],["train the levy",/levy/i],["strengthen the walls",/defen[cs]e|wall|castle/i]]){const y=await plan(q);if(!re.test(y.l.join())||/Teachers|counted|Watch/.test(y.l.join()))o.old.push(id+": "+q+" => "+y.l)}}return o});
+t(!r.bad.length,"nine orders in seven lands "+r.bad.slice(0,6).join("; "));t(!r.pick.length,"every offered answer works "+r.pick.slice(0,5).join("; "));t(!r.old.length,"older orders keep their meaning "+r.old.join("; "));t(!errs.length,"no page errors "+errs.join("; "));
+console.log(ok+" passed, "+bad+" failed");await b.close();process.exit(bad?1:0)})()
