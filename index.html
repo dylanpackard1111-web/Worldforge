@@ -6937,7 +6937,7 @@ function wfAncientChatReply(id,plan){
    if(war)parts.push("we are at war with you");if(fld){const h=S.borderFields[fld.id]?.holder;parts.push("we both claim the "+fld.title+(h?", which "+(h===id?"we hold":h===P?"you hold":wfShort(h)+" holds")+" now":""))}
    if(g)parts.push("we remember "+g.reason);if(m&&!war)parts.push("we have a reason to fight you: "+m.reason);if(n.overlord===P)parts.push("we pay you tribute");
    if(wfAncientActiveTradePartners(S,id).includes(P))parts.push("our trade agreement earns us "+wfR.tradeSilver+" silver a month");if(wfAllied(S,id,P))parts.push("we are your allies");
-   a="we see you as "+(att?.word||"a neighbour")+". "+(parts.length?wfAncientCap(parts.join("; "))+".":rel>=0?"Nothing stands between us.":wfWorldFeud(id,P)?"We remember "+wfWorldFeud(id,P)+".":"Old quarrels over "+wfW("dispute")+" stand between us (a game reason).")+" An alliance would need relations of "+pp.allyAt+"; envoys with gifts raise them by 8."}
+   a="we see you as "+(/^at war/.test(att?.word)?"an enemy":att?.word||"a neighbour")+". "+(parts.length?wfAncientCap(parts.join("; "))+".":rel>=0?"Nothing stands between us.":wfWorldFeud(id,P)?"We remember "+wfWorldFeud(id,P)+".":"Old quarrels over "+wfW("dispute")+" stand between us (a game reason).")+" An alliance would need relations of "+pp.allyAt+"; envoys with gifts raise them by 8."}
   else if((/\b(borrow|lend|loan|spare|share|give us|send us|sell|buy)\b/.test(q)&&/\b(grain|food|barley)\b/.test(q))||/\b(starving|hungry|famine|no food)\b/.test(q)){const sp=Math.max(0,f.spareGrain||0);
    a=(sp>=1?"we could spare about "+wfFmt(sp)+" grain beyond our own needs to the harvest":"we have no grain to spare before the harvest")+". The council parts with grain by trade, as peace terms or as tribute, not as loans; a trade agreement can move up to "+wfFmt(wfR.tradeCap||4)+" grain a month between partners."}
   else if(foe&&!/\b(grain|harvests?|food|silver|gods?|temples?)\b/.test(q)){const F2=S.nations[foe],mine=wfAncientFieldPower(S,id,{home:true,walls:wfAncientWalls(S,id)}),theirs=wfAncientFieldPower(S,foe,{}),rf=Math.round(wfRel(S,id,foe));
@@ -7221,6 +7221,7 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/pace.js?v=245"></script>
 <script src="relief/words.js?v=270"></script>
 <script src="relief/talk.js?v=249"></script>
+<script src="relief/voice.js?v=272"></script>
 <script src="relief/ifthen.js?v=250"></script>
 <script src="relief/polish.js?v=256"></script>
 <script src="relief/replay.js?v=254"></script>
@@ -7229,7 +7230,7 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/life/names.js?v=232"></script>
 <script src="relief/life/cards.js?v=232"></script>
 <script src="relief/life/life.js?v=268"></script>
-<script src="relief/life/acts.js?v=265"></script>
+<script src="relief/life/acts.js?v=272"></script>
 <script src="relief/life/ties.js?v=233"></script>
 <script src="relief/life/times.js?v=233"></script>
 <script src="relief/life/ask.js?v=267"></script>
