@@ -6883,7 +6883,7 @@ function wfAncientChatReply(id,plan){
  if(bad.some(x=>x.order.type==="call_to_arms"&&x.order.ally===id&&!x.order.targetNation))return wfAncientCap(wfAncientRulerName(id,S))+" answers: against whom? You are at war with no one. Our levy stands at "+wfFmt(n.economy.levy)+" units; name the enemy, and we will say whether we would march with you. Relations stand at "+rel+".";
  {const ca=bad.find(x=>x.order.type==="call_to_arms"&&x.order.ally===id&&x.order.targetNation&&!wfAtWar(S,P,x.order.targetNation))?.order;if(ca){const e=ca.targetNation,d=wfAncientAllyDecision(S,id,P,e,false),who=wfAncientCap(wfAncientRulerName(id,S));
   if(wfAtWar(S,id,e))return who+" answers: we are already at war with "+wfTheShort(e)+". If you declare war on it too, we fight the same enemy"+(wfAllied(S,id,P)?" as allies.":", each with our own army.")+" Relations stand at "+rel+"."; /* G220 */
-  return who+" answers: you are not at war with "+wfShort(e)+". If you went to war with it, we "+(d.join?"would likely march with you":"would likely stay out")+(d.why?.length?", because "+d.why.slice(0,3).map(x=>x.replace(/\bits\b/g,"our").replace(/^it\b/,"we")).join("; "):"")+"."+(wfAllied(S,id,P)?" Declare the war first, then call on us.":" Only allies are called on in a war; we have no alliance with you.")+" Relations stand at "+rel+"."}}
+  return who+" answers: you are not at war with "+wfShort(e)+". If you went to war with it, we "+(d.join?"would likely march with you":"would likely stay out")+(d.why?.length?", because "+d.why.slice(0,3).map(x=>x.replace(/\bits\b/g,"our").replace(/^it (is|has)\b/,(m,v)=>v==="is"?"we are":"we have").replace(/^it (\w+?)s\b/,"we $1").replace(/^it\b/,"we").replace("rival it dislikes","rival we dislike")).join("; "):"")+"."+(wfAllied(S,id,P)?" Declare the war first, then call on us.":" Only allies are called on in a war; we have no alliance with you.")+" Relations stand at "+rel+"."}}
  if(bad.length)return "The council listens, but cannot take that up: "+bad[0].err;
  const war=n.diplomacy.atWarWith.includes(P),w=war?wfAncientWarOf(S,id,P):null;
  if(plan.talk&&!ok.length&&!bad.length){const q=wfAncientNorm(plan.text||""),e=n.economy,f=wfAncientForecast(S,id),who=wfAncientCap(wfAncientRulerName(id,S));let a;
@@ -7223,9 +7223,10 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/pace.js?v=245"></script>
 <script src="relief/words.js?v=274"></script>
 <script src="relief/talk.js?v=249"></script>
-<script src="relief/voice.js?v=272"></script>
+<script src="relief/voice.js?v=275"></script>
 <script src="relief/advise.js?v=273"></script>
 <script src="relief/swap.js?v=274"></script>
+<script src="relief/group.js?v=275"></script>
 <script src="relief/ifthen.js?v=250"></script>
 <script src="relief/polish.js?v=256"></script>
 <script src="relief/replay.js?v=254"></script>

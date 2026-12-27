@@ -57,14 +57,14 @@ const WFVoiceAsk=wfAncientAdvisorAsk;wfAncientAdvisorAsk=async function(text){if
  const V=wfAncientVoice;wfAncientVoice=async function(id,text,base,opts){return wfCareFor(text)?{text:"",by:"script",why:null}:V(id,text,base,opts)};
  const R=wfAncientChatReact;wfAncientChatReact=function(text,base){return wfCareFor(text)?null:R(text,base)}}
 const WFVoiceBase=wfAncientChatReply;wfAncientChatReply=function(id,plan){const S=gameState,P=S.playerNation;if(!plan||!S.nations[id]||!P)return WFVoiceBase(id,plan);
- const q=String(plan.text||"").toLowerCase().replace(/[’‘]/g,"'").replace(/[?!.,]+/g," ").replace(/\s+/g," ").trim(),quiet=()=>{plan.question=null;plan.choices=null;if(WFAncientPlan===plan){WFAncientPlan=null;if(S.ui.chatDraft?.target===id)S.ui.chatDraft=null}};
+ const q=String(plan.text||"").toLowerCase().replace(/[’‘]/g,"'").replace(/[?!.,]+/g," ").replace(/\s+/g," ").trim(),quiet=()=>{plan.question=null;plan.choices=null;if(!(plan.checked||[]).length)plan.notUnderstood=[];if(WFAncientPlan===plan){WFAncientPlan=null;if(S.ui.chatDraft?.target===id)S.ui.chatDraft=null}};
  if(wfCareFor(q)){quiet();return WF_CARE}
  if(!(plan.orders||[]).length||plan.question||/^(please )?(don'?t|dont|do not) /.test(q))for(const v of WF_VOICE){if(!v.re.test(q))continue;
   const mine=wfAncientFieldPower(S,id,{}),yours=wfAncientFieldPower(S,P,{}),t=wfVoiceTone(S,id,P),c={S,P,id,q,t,plan,mine,yours,foe:(S.nations[P].diplomacy?.atWarWith||[]).filter(x=>x!==id)[0],up:mine>yours*1.25,near:mine>yours*.75,wait:S.treaties.some(x=>x.status==="proposed"&&(x.parties||[]).includes(id)&&(x.parties||[]).includes(P))};
   let L=v.f?v.f(c):undefined;
   /* an answer with a source in it (the guest-friendship of Pericles and Archidamus) is worth more than any of these */
   const old=WFVoiceBase(id,plan);if(/does not answer/.test(old))return old; /* insulted envoys stay away */
-  if(v.k==="best"&&/\([A-Z][a-z]+[^)]*\d\)/.test(old))return old;if(L===null)break;L=L||v[t]||v.any;if(!L?.length)break;quiet();return L[(((S.chats?.[id]||[]).length>>1)+S.date.turn)%L.length]}
+  if(v.k==="best"&&/\([A-Z][a-z]+[^)]*\d\)/.test(old))return old;if(L===null)break;L=L||v[t]||v.any;if(!L?.length)break;quiet();return L[(((S.chats?.[id]||[]).length>>1)+S.date.turn+Math.max(0,((S.chats?.[id]||[]).at(-1)?.group||[]).indexOf(id)))%L.length]}
  const r=WFVoiceBase(id,plan);
  /* an answer has been given, so the box "Did you mean one of these? Win the war, Grow the economy" would only be in the way */
  if(!plan.checked?.length&&/^I couldn't turn that into an order/.test(plan.question||"")&&!/^The envoys ask/.test(r))quiet();
