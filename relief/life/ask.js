@@ -91,7 +91,7 @@ function wfLifeDaily(L,q,raw,base){const a=wfLifeAge(L),has=re=>re.test(q),place
  return null}
 function wfLifeCapName(n){return n.charAt(0).toUpperCase()+n.slice(1)}
 const WFLifeAskRead=wfLifeRead;wfLifeRead=function(text){const L=gameState.life,raw=String(text||"").replace(/\s+/g," ").trim().slice(0,240),q=raw.toLowerCase().replace(/[’]/g,"'").replace(/^(please|so|well|ok|hey|and|but),? /,"").replace(/[?!.]+$/,""),a=wfLifeAge(L),base=t=>WFLifeAskRead(t),r0=()=>base(text);
- if(!raw||a<5||WF_LIFE_NOTHING.test(q)||/\b(myself|suicide|my (own )?life|want to die|rape|molest)\b/.test(q))return r0();
+ if(!raw||a<5&&!(a>=3&&WF_LIFE_ASKING.test(q))||WF_LIFE_NOTHING.test(q)||/\b(myself|suicide|my (own )?life|want to die|rape|molest)\b/.test(q))return r0();
  const missing=()=>{const g=WF_LIFE_KIN_WORDS.find(([k,re,n,f])=>re.test(q)&&!wfLifePeople(L).some(f));if(!g)return null;const dead=L.people.find(p=>!p.alive&&g[3](p));return {say:dead?dead.name+" is dead. You still think about them sometimes.":"You do not have "+g[2].replace(/^your /,"a ")+"."}};
  if((WF_LIFE_ASKING.test(q)||/\?\s*$/.test(raw)&&!/^(can|could|may) (i|we)\b/.test(q))&&!/^what (if|about)|^how about/.test(q))return /^(who|how|where|what)('s| is| are) my\b/.test(q)&&missing()||{say:wfLifeAnswer(L,q)};
  /* nobody can teach a son they do not have */

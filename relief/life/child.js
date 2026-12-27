@@ -85,7 +85,7 @@ const WFChildRead=wfLifeRead;wfLifeRead=function(text){const L=gameState.life,a=
  const dream=q.match(/\b(?:i want to be|when i grow up,? i (?:want to|will) be|i will be|become|be|i dream of being|one day i will be)\s+(?:an? |the )?([\p{L} '-]{3,40})$/u);
  if(dream&&a>=5&&!/\b(rich|famous|happy|strong|better|friends?|free|loved|healthy|wise|brave|kind|good|great|best|known|respected|apprentice|quiet)\b/.test(dream[1])){const w=wfLifeParseWork(dream[1],L.land);if(w?.no)return {say:w.no};if(w){const n=(w.title||WF_LIFE_WORK[w.work].n).toLowerCase();return {head:"You say what you want to be",scene:"envoys",months:0,run:()=>{L.dream={w:w.work,n:w.title||null};return wfLifeResult(L,{j:5,tal:{heart:1,wits:1},say:"You say it at supper, with your mouth full: one day you will be "+wfLifeA(n)+". Somebody laughs. Your mother does not laugh. \"Then you had better begin,\" she says. When you are fifteen, they will remember that you said it"})}}}}
  if(hit?.k==="dream")return {say:"What do you want to be? Write it, for example: “I want to be a sailor”."};if(hit)return wfChildAct(L,hit);
- if(/^(who|what|where|when|why|how|which|am i|is there|are we|do i|can i have)\b/.test(q)&&a>=5)return WFChildRead(text);
+ if(/^(who|what|where|when|why|how|which|am i|is there|are we|do i|can i have)\b/.test(q)&&a>=3)return WFChildRead(text);
  /* somebody named, a promise, a gift and so on keep their own answers; everything else a child may type is matched here first */
  const named=wfLifeFind(L,q),typed=can.filter(c=>c.k!=="dream").find(c=>c.re.test(q)&&!(named&&!["play","trick","little","stand","peace","craft","tag","smile","water","old"].includes(c.k)));
  if(typed&&!(named&&/\b(gift|give|ask|promise|lend|insult|kill)\b/.test(q)))return wfChildAct(L,typed);
