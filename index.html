@@ -5066,9 +5066,9 @@ function wfAncientRulesInterpretRaw(text,F){
    const sp=wfAncientSpecialClause(cl,F);if(sp){if(sp.talk)F._talk=true;if(sp.question){if(!question){question=sp.question;choices=sp.choices}continue}for(const o of sp.orders)if(!orders.some(x=>x.type===o.type&&x.targetNation===o.targetNation&&x.treatyType===o.treatyType)){orders.push(o);understood.push({clause:cl,order:o})}if(sp.advice)advice.push(...sp.advice);continue}
    cl=wfAncientChatRephrase(cl,F)}
   /* M57: "do not raise the levy", "don't build walls", "we should not trade with Kish": a negated order is not carried out. Standing orders ("never let stores fall below 3 months") are kept. */
-  const negCl=/^\s*(?:please\s+|so\s+|and\s+|but\s+)?(do not|don'?t|dont|never|(we|i) (should|will|must|shall|would) (not|never)|(we|i) never|we shouldn'?t|let us not|i (do not|don'?t) want (to|us to)|no need to|there is no need to)\b/.test(wfAncientNorm(cl))&&!/\b(let|allow)\b/.test(wfAncientNorm(cl));
+  const negCl=wfWordsHalt(cl)||/^\s*(?:please\s+|so\s+|and\s+|but\s+)?(do not|don'?t|dont|never|(we|i) (should|will|must|shall|would) (not|never)|(we|i) never|we shouldn'?t|let us not|i (do not|don'?t) want (to|us to)|no need to|there is no need to)\b/.test(wfAncientNorm(cl))&&!/\b(let|allow)\b/.test(wfAncientNorm(cl));
   const r=wfAncientRulesClause(cl,F,defTarget);let got=r.orders;
-  if(negCl){const keep=got.filter(o=>o.type==="set_policy"),drop=got.filter(o=>o.type!=="set_policy");if(!keep.length&&F.chatWith){F._talk=true;continue} /* G130: in a chat, "we will never surrender" is answered by the ruler */if(!keep.length){advice.push("Understood: "+(drop.length?"no orders to "+drop.map(o=>(WF_ANCIENT_ORDERS[o.type]?.label||o.type).toLowerCase()).join(" or "):"nothing to do")+". Nothing is drafted for “"+cl.trim()+"”.");continue}got=keep}if(r.advice)advice.push(...r.advice);if(r.offers)for(const x of r.offers)if(!offers.some(y=>y.text===x.text))offers.push(x);
+  if(negCl){const keep=got.filter(o=>o.type==="set_policy"),drop=got.filter(o=>o.type!=="set_policy");if(!keep.length&&F.chatWith){F._talk=true;continue} /* G130: in a chat, "we will never surrender" is answered by the ruler */if(!keep.length){advice.push("Understood: "+(drop.length?"no order for "+drop.map(o=>"“"+(o.title||WF_ANCIENT_ORDERS[o.type]?.label||o.type)+"”").join(" or "):"nothing to do")+". Nothing is drafted for “"+cl.trim()+"”.");continue}got=keep}if(r.advice)advice.push(...r.advice);if(r.offers)for(const x of r.offers)if(!offers.some(y=>y.text===x.text))offers.push(x);
   if(r.question){if(!question){question=r.question;choices=r.choices}else if(r.question!==question)notUnderstood.push("“"+cl+"” (answer the question above first)");continue}
   const ws=words(cl);let left=r.goal?[]:ws.filter(w=>!wfAncientWordUsed(w,got,F));
   /* Leftover words may hold a second simple order ("build irrigation and walls"): read them again with the clause's verb. */
@@ -7223,7 +7223,7 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 
 </script>
 <script src="relief/pace.js?v=245"></script>
-<script src="relief/words.js?v=310"></script>
+<script src="relief/words.js?v=312"></script>
 <script src="relief/homeland.js?v=311"></script>
 <script src="relief/talk.js?v=249"></script>
 <script src="relief/voice.js?v=309"></script>
