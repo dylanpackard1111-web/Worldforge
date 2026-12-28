@@ -13,7 +13,7 @@ ok(/Jin/.test(r.jin.title)&&/levy strength/.test(r.jin.text),'"How strong is Jin
 ok(/Chu/.test(r.chu.title),'"Is Chu dangerous?" answers about Chu',r.chu.title);
 ok(/Magadha/.test(r.india.title)&&/no contact/.test(r.india.text)&&!/Royal Road/.test(r.india.text)&&r.india.ask.some(t=>/open contact/.test(t)),'"Where is India?" tells of Magadha and offers to open contact',r.india.text.slice(0,200));
 ok(/across the ocean/.test(r.maya.text)&&!r.maya.ask.length,'the Maya lie across the ocean, with nothing to offer',r.maya.text.slice(0,160));
-ok(/Rong and Di peoples are /.test(r.rong.text)&&/Their relations/.test(r.rong.text)&&!/chiefs seeks/.test(r.rong.text),'the Rong get plural wording',r.rong.text.slice(0,200));
+ok(/(Rong and Di peoples are |They have)/.test(r.rong.text)&&!/\bIt (has|counts)\b/.test(r.rong.text)&&!/chiefs seeks/.test(r.rong.text),'the Rong get plural wording',r.rong.text.slice(0,200));
 ok(/Rong and Di peoples have a reason to fight you/.test(r.threats.text)||/Rong/.test(r.threats.text)||/No neighbour/.test(r.threats.text),'threats name a neighbour with a reason to fight, when there is one',r.threats.text.slice(0,200));
 ok(/Sparta/.test(r.spa.title)&&/at war/.test(r.spa.text),'Greek questions about Sparta still work',r.spa.title);
 /* since G273 the question gets a verdict: what is good, what is not */

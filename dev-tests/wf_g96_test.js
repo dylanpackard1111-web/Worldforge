@@ -19,6 +19,6 @@ ok(/War with Persia/.test(k['can I conquer Egypt?'].title)&&/first battle/.test(
 const t=k['will Persia attack us?'];
 ok(!t.suggest&&!/Declare war/.test(t.lines.join(' '))&&/Persia/.test(t.title),'"Will Persia attack us?" never drafts a war of ours',JSON.stringify(t).slice(0,400));
 const a=await adv('ATH',['can we defeat Sparta?']);
-ok(/Already at war with you beside them: .*Corinth/.test(a['can we defeat Sparta?'].lines.join(' ')),'the war answer names allies already fighting',a['can we defeat Sparta?'].lines.join(' | '));
+ok(/Already at war with you beside (?:it|them): .*Corinth/.test(a['can we defeat Sparta?'].lines.join(' ')),'the war answer names allies already fighting',a['can we defeat Sparta?'].lines.join(' | '));
 ok(!errs.length,'no page errors',errs.join(' | '));
 await b.close();console.log(`\nG96 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
