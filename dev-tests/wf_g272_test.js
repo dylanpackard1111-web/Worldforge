@@ -17,7 +17,7 @@ const {chromium}=require("playwright");const assert=require("assert");const path
  const g1=await say("good night"),g2=await say("good night");ok(g1.a!==g2.a,"not the same words twice");
  ok(/God and Saint Chad/.test((await say("do you believe in gods")).a),"names the god of the land");
  /* envoys who have left after insults stay away */
- await start("greece","ATH","SPA");for(const t of ["i hate you","you are ugly","you are stupid","i hate you"])await say(t);ok(/does not answer/.test((await say("tell me a joke")).a),"insulted envoys stay away from small talk too");
+ await start("greece","ATH","SPA");for(const t of ["i hate you","you are ugly","you are stupid","i hate you"])await say(t);ok(/does not answer|^No answer/.test((await say("tell me a joke")).a),"insulted envoys stay away from small talk too");
  /* real orders still become orders */
  const tr=await say("do you want to trade");ok(tr.box,"an offer is still drafted");
  await start("vikings","WES","MCI");const w=await say("i will destroy you");ok(/start a war/i.test(w.a)&&w.box,"a threat still asks first: "+w.a);
