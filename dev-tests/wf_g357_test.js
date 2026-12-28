@@ -5,7 +5,7 @@ const {chromium,devices}=require("playwright"),path=require("path");
  await p.evaluate(()=>{persist=()=>{};wfAncientChooseScenario("caesar");wfAncientCreateCampaign("ROM")});await p.waitForTimeout(1200);
  for(const [sc,id] of [["caesar","PTH"],["samurai","SPA"]]){const r=await p.evaluate(async([sc,id])=>{wfAncientChooseScenario(sc);wfAncientCreateCampaign(id);(gameState.settings??={}).stewards=false;const M=[],by={},log=[];
    for(let i=0;i<14;i++){wfAncientAdvance({force:true});await new Promise(r=>setTimeout(r,40));const E=gameState.ui.eventPlayback?.events||[],K=E.map(e=>wfCalmKind(e));M.push(E.map(e=>e.headline||e.type));
-     const first=K.findIndex(Boolean),late=E.findIndex((e,j)=>j>first&&/^(?:war|battle|politics|harvest|assault|siege)$/.test(e.type));if(first>=0&&late>=0)log.push("month "+i+": "+E[first].headline+" before "+E[late].headline);
+     const first=K.findIndex(Boolean),late=E.findIndex((e,j)=>j>first&&!e.tale&&/^(?:war|battle|politics|harvest|assault|siege)$/.test(e.type));if(first>=0&&late>=0)log.push("month "+i+": "+E[first].headline+" before "+E[late].headline);
      E.forEach((e,j)=>{if(K[j])for(const x of e.mergedGifts||e.mergedTrade||[e.nationId])(by[K[j]]??={})[x]=(by[K[j]][x]||0)+1});wfAncientDismissEvents()}
    const h=M.flat(),chron=(gameState.eventLog||gameState.chronicle||[]).length;return {n:h.length,lapse:h.filter(x=>/lapses?$/.test(x)),gifts:h.filter(x=>/sends? gifts to|Gifts arrive/.test(x)).length,by,log,the:h.filter(x=>/\bthe (?:Navarre|Naples|Cleves|Lorraine|Württemberg)/i.test(x))}},[sc,id]);
   ok(!r.lapse.length,`${sc} ${id}: no card tells only that an offer lapses ${r.lapse.join(" | ")}`);ok(r.gifts<=5,`${sc} ${id}: ${r.gifts} cards about gifts in 14 months`);

@@ -7,7 +7,7 @@ const file='file://'+path.resolve(__dirname,process.argv[2]||'../index.html'),de
 let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m,x||'')}};
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices[dev],deviceScaleFactor:1});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto(file);await p.waitForTimeout(500);await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(800);
-const card=async ID=>{await p.evaluate(ID=>{wfAncientChooseScenario('greece');(gameState.settings??={}).stewards=false;gameState.settings.useAI=false;wfAncientCreateCampaign(ID);gameState.ui.guideOff=true;enterGameplay()},ID);await p.waitForTimeout(700);
+const card=async ID=>{await p.evaluate(ID=>{wfCalmDull=()=>false;wfCalmKind=()=>null;/* G358: routine is only counted now; this test is about the card and its tags */wfAncientChooseScenario('greece');(gameState.settings??={}).stewards=false;gameState.settings.useAI=false;wfAncientCreateCampaign(ID);gameState.ui.guideOff=true;enterGameplay()},ID);await p.waitForTimeout(700);
  await p.evaluate(()=>{if(!$('eventSequence').hidden)wfAncientDismissEvents();wfAncientAdvance({force:true})});await p.waitForTimeout(2200);
  await p.evaluate(()=>{if(window.WFAncientPlaybackTimer){clearTimeout(WFAncientPlaybackTimer);WFAncientPlaybackTimer=null}});
  return p.evaluate(()=>{const W=window.innerWidth,vis=[...document.querySelectorAll('#worldMap .wf-news-pin')].filter(g=>g.getAttribute('visibility')!=='hidden').map(g=>g.querySelector('rect').getBoundingClientRect()).map(r=>({l:r.left,r:r.right,t:r.top,b:r.bottom}));
