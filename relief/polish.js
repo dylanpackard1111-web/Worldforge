@@ -83,6 +83,10 @@ function wfPolishSmall(t){if(typeof t!=="string"||typeof WFScenarioKey==="undefi
  return t.replace(/^(News from|In) ([^:]{2,40}):/,(m,a,n)=>{const id=WFAncientIds.find(i=>wfShort(i)===n);return id&&wfTheShort(id)!==n?(a==="In"&&wfWorldPlural(id)?"Among":a)+" "+wfTheShort(id)+":":m})
   .replace(/\b\d+(?:\.\d+)? captives held by ([^.]{2,60}?) return to ([^.]{2,60})\./g,(m,a,b)=>"The captives held by "+a+" go home to "+b+".").replace(/\bbreaks? the siege line of\b/g,m=>/^breaks/.test(m)?"breaks through the defences of":"break through the defences of")
   .replace(/(^|[.!?:] )?((?:the )?)High kingship of/gi,(m,a,b)=>(a||"")+(a!==undefined?"The":"the")+" High kingship of")}
+/* G334: "Tsardom of Russia declares war", "In Ottoman Empire:", "News from Papacy:" */
+const WF_REALM_THE=/(^|[\s(“])((?:Grand )?(?:Tsardom|Khanate|Sultanate|Emirate|Duchy|Kingdom|Principality|Republic|Crown) of (?=\p{Lu})|(?:Ottoman|Mughal|Holy Roman|Byzantine|Songhai|Ming|Roman|Khazar) (?:Empire|Khaganate)\b|Papacy\b|Papal (?:States|Lands)\b)/gu;
+function wfPolishRealm(t){return t.replace(WF_REALM_THE,(m,a,b,at)=>{const w=t.slice(0,at+a.length),q=(w.match(/(?:^|[\s(“])([\p{L}’'-]+)\s$/u)||[])[1];if(q&&(/^(the|an?|no|your|our|its|their|his|her|this|that|own|every|old|new)$/i.test(q)||/^\p{Lu}/u.test(q)&&!/^(In|From|Of|By|With|Against|And|To)$/.test(q)))return m;return a+(/(^|[.!?:]\s*)$/.test(w)?"The ":"the ")+b})}
+const WFRealmSmall=wfPolishSmall;wfPolishSmall=function(t){t=WFRealmSmall(t);return typeof t==="string"&&typeof WFScenarioKey!=="undefined"&&WFScenarioKey!=="sumer"?wfPolishRealm(t):t};
 const WFSmallTold=wfAncientTold;wfAncientTold=function(e,s=gameState){return wfPolishSmall(WFSmallTold(e,s))};
 const WFSmallTldr=wfCardTldr;wfCardTldr=function(e){return wfPolishSmall(WFSmallTldr(e))};
 const WFSmallMerge=wfAncientMergeHeadlines;wfAncientMergeHeadlines=function(list){const cut=t=>{const p=t.split(/, | and (?=[^,]+$)/);return p.length>4?p.slice(0,3).join(", ")+" and "+(p.length-3)+" others":t};
