@@ -19,7 +19,7 @@ const WFProvincePlan=wfAncientMakePlan;wfAncientMakePlan=async function(...a){co
    once the player has changed something and the event no longer fits, the rule is gone. And a land that hates you (-20 or lower) sends no gifts. */
 const WF_NOT_YET=36;
 function wfNotYet(s,a,b){if(typeof WFScenarioKey==="undefined"||WFScenarioKey==="sumer"||a===s.playerNation||b===s.playerNation||!Array.isArray(WF_ANCIENT.history))return null;const now=s.date.year*12+s.date.month;
- return WF_ANCIENT.history.concat(WF_WORLD_HISTORY).find(e=>{if(!e.war||s.historyDone?.[e.id])return false;const d=e.year*12+e.month-now;if(d<=0||d>WF_NOT_YET)return false;const {A,B}=e.war;return (A.includes(a)&&B.includes(b)||A.includes(b)&&B.includes(a))&&!(e.notPlayer||[]).includes(s.playerNation)&&(e.requires?.exists||[]).every(x=>s.nations[x]?.economy&&!s.nations[x].governedBy)})||null}
+ return WF_ANCIENT.history.concat(WF_WORLD_HISTORY).find(e=>{if(!e.war||s.historyDone?.[e.id])return false;const d=e.year*12+e.month-now;if(d<0||d>WF_NOT_YET)return false;const {A,B}=e.war;return (A.includes(a)&&B.includes(b)||A.includes(b)&&B.includes(a))&&!(e.notPlayer||[]).includes(s.playerNation)&&(e.requires?.exists||[]).every(x=>s.nations[x]?.economy&&!s.nations[x].governedBy)})||null}
 const WFNotYetCheck=wfAncientCheckOrder;wfAncientCheckOrder=function(s,id,o,r){const t=o?.targetNation;
  if(t&&id!==s.playerNation){
   if((["declare_war","demand_tribute","send_demand"].includes(o.type)||o.type==="propose_treaty"&&o.treatyType==="alliance")&&!wfAtWar(s,id,t)&&wfNotYet(s,id,t))return wfShort(id)+" and "+wfShort(t)+" have a quarrel that history dates: not yet.";
