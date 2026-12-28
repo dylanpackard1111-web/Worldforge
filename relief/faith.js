@@ -1,0 +1,20 @@
+/* G336 (relief/faith.js): lands of one God. Ireland in 1560 "puts the gods and their temples first", and the Christian kings of 865 swore "before the gods". WF_ANCIENT_GODS already says whom each land honours;
+   where that is the God of Christians, Muslims or Jews, cards and chats use the words of that faith. Only what is shown changes. Dated events keep their own words. */
+function wfFaithOf(id){const g=String(typeof WF_ANCIENT_GODS==="undefined"?"":WF_ANCIENT_GODS?.[id]||"");return /^God, called Allah/.test(g)?"mus":/^the God of Israel/.test(g)?"jew":/^God\b/.test(g)?"chr":null}
+const WF_FAITH_HOUSE={chr:["church","churches"],mus:["mosque","mosques"],jew:["house of prayer","houses of prayer"]};
+const WF_FAITH_VERB={intend:"intends",are:"is",were:"was",have:"has",want:"wants",hear:"hears",know:"knows",see:"sees",love:"loves",give:"gives",send:"sends",watch:"watches",say:"says",favour:"favours"};
+function wfFaithWords(t,id){const f=typeof t==="string"&&/\bgods?\b|temple/i.test(t)&&wfFaithOf(id);if(!f||/\(Historical event/.test(t))return t;const [one,many]=WF_FAITH_HOUSE[f],cap=(w,m)=>/^[A-Z]/.test(m)?w[0].toUpperCase()+w.slice(1):w;
+ return t.replace("the gods and their temples","God and the "+(f==="jew"?"Temple":many)).replace("in honour of the gods",f==="chr"?"in honour of the saints":"at the great feast").replace("We will ask the gods before we decide.","We will pray before we decide.").replace("The gods hear every oath","God hears every oath").replace("May the gods guide","May God guide")
+  .replace(/\bthe gods (are|were|have|want|hear|know|see|love|give|send|watch|say|favour|intend)\b/gi,(m,v)=>"God "+WF_FAITH_VERB[v.toLowerCase()]).replace(/\b(?:the|our|their|your|its) gods\b/gi,"God")
+  .replace(/\bTemple works\b/gi,m=>f==="chr"?cap("church building",m):f==="mus"?cap("works on the mosques",m):m).replace(/\btemple offerings\b/gi,m=>cap(f==="chr"?"gifts to the churches":f==="mus"?"gifts to the mosques":"offerings at the Temple",m)).replace(/^From temple and (council|palace|court): /,(m,a)=>f==="jew"?m:"From "+one+" and "+a+": ")
+  .replace(/\btemples?\b/gi,m=>f==="jew"?m:cap(/s$/i.test(m)?many:one,m))}
+/* a boy of six does not weigh grudges: his regent rules */
+const wfRegent=(id,s=gameState)=>{const l=String(s.nations?.[id]?.government?.leader||""),m=l.match(/\((?:king|emperor)[^)]*\b(\w+) years? old/),r=l.match(/, with (?:(?:his|her) \p{L}+ )?((?:the )?\p{Lu}[^,]*?) as regent$/u);return m&&r&&!/^1[5-9]$/.test(m[1])?r[1]:null};
+const WFFaithRuler=wfAncientRulerName;wfAncientRulerName=function(id,s=gameState){const r=wfRegent(id,s),t=wfTheShort(id);if(r)return (/^the /.test(r)?r:"the regent "+r)+(r.endsWith(" of "+t)?"":/^the /.test(r)?", regent of "+t+",":" of "+t);const n=WFFaithRuler(id,s);return typeof n==="string"?n.replace(/ \((?:king|queen|shah|sultan|tsar|emperor|head)\b[^)]*\)(?= of | and )/,""):n};
+const WFFaithDecider=wfAncientDeciderHtml;wfAncientDeciderHtml=function(e){return wfFaithWords(WFFaithDecider(e),e?.nationId)};
+const WFFaithTold=wfAncientTold;wfAncientTold=function(e,s=gameState){return wfFaithWords(WFFaithTold(e,s),e?.nationId)};
+const WFFaithTldr=wfCardTldr;wfCardTldr=function(e){return wfFaithWords(WFFaithTldr(e),e?.nationId)};
+const WFFaithHead=wfAncientHeadline;wfAncientHeadline=function(e,...a){const t=WFFaithHead(e,...a);return /\(Historical event/.test(e?.text||"")?t:wfFaithWords(t,e?.nationId)};
+const WFFaithMatter=wfMatterHtml;wfMatterHtml=function(e){return wfFaithWords(WFFaithMatter(e),gameState.playerNation)};
+const WFFaithSpeak=wfChatSpeak;wfChatSpeak=function(m){const r=WFFaithSpeak(m);return r&&m?.voice!=="ai"&&m?.speaker!=="player"?{...r,say:wfFaithWords(r.say,m?.speaker),figs:wfFaithWords(r.figs,m?.speaker)}:r};
+const WFFaithShow=wfAncientShowEvent;wfAncientShowEvent=function(i){WFFaithShow(i);const h=$("eventTitle"),p=gameState.ui.eventPlayback,e=p?.events?.[p.index];if(h&&e&&e.headline&&!/\(Historical event/.test(e.text||"")){const x=wfFaithWords(h.textContent,e.nationId);if(x!==h.textContent)h.textContent=x}};
