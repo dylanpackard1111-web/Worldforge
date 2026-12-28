@@ -158,3 +158,11 @@ const Reply=wfAncientChatReply;wfAncientChatReply=function(id,plan,...more){cons
   if(left.length&&!past.has(bare(all[0])))return cap(left.join(""));
   const hi=/^(?:hi+|hey+|hello|helo|good (?:day|morning|evening|afternoon)|greetings|yo|hail)\b/i.test(String(plan?.text||"").trim()),told=log.map(m=>m.text).join("\n"),L=(hi?HI:AGAIN).filter(t=>!told.includes(t)),x=(L.length?L:hi?HI:AGAIN)[Math.floor(wfAncientRand(wfSeed(s),wfMonthNo(),"again",log.length)*(L.length||(hi?HI:AGAIN).length))];
   return hi?x:x+" "+cap(all[0])+(left.length?" "+left.join("").trim():"")}catch(e){console.warn("again",e);return r}}}
+/* G410: three armies before one town are one piece of news in a life, not three cards; and when they come back the next summer, the card says so. */
+{const RE=/^(.+?) besieges? (.+?)$/,list=L=>L.length<2?L.join(""):L.slice(0,-1).join(", ")+" and "+L.at(-1),Show=wfLifeShow;
+globalThis.wfLifeSieges=function(out,L=wfL()){if(!L||!Array.isArray(out))return out;const G={};for(const e of out){const m=e.type==="siege"&&!e.life&&(e.actors||[]).length>1&&RE.exec(String(e.headline||""));if(m)(G[m[2]]??=[]).push([e,m[1]])}
+ const gone=new Set(),swap=new Map(),K=(L.sg??={}),now=wfMonthNo();for(const [town,g] of Object.entries(G)){const mine=g.find(([e])=>e.actors[0]===L.land||e.nationId===L.land),all=mine?[mine,...g.filter(x=>x!==mine)]:g,first=all[0][0];if(!mine&&first.actors.includes(L.land))continue;
+  const names=all.map(x=>x[1]),again=K[town]!=null&&now-K[town]>=6&&now-K[town]<=36;if(K[town]==null||now>K[town])K[town]=now;if(names.length<2&&!again)continue;for(const [e] of all.slice(1))gone.add(e);
+  const text=String(first.text||"");swap.set(first,{...first,actors:[...new Set(all.flatMap(x=>x[0].actors))],headline:names.length>1?list(names)+" besiege "+town+(again?" again":""):first.headline+(again?" again":""),text:(again?"They were there before, and they have come back. ":"")+text+(names.length>1?(/[.!?”]$/.test(text)?"":".")+" The men of "+list(names.slice(1))+(names.length>2?" stand":" are")+" there too.":"")})}
+ return swap.size?out.filter(e=>!gone.has(e)).map(e=>swap.get(e)||e):out};
+wfLifeShow=function(seq,at=0){let s=seq;try{if(!at)s=wfLifeSieges(seq)}catch(e){console.warn("sieges",e)}return Show(s,at)}}
