@@ -12,10 +12,10 @@ await p.goto(file);await p.waitForTimeout(500);await p.evaluate(()=>localStorage
 const r=await p.evaluate(async()=>{const plan=async t=>{const pl=await wfAncientMakePlan(t,'actions');return {o:pl.orders.map(o=>o.type+':'+(o.targetNation||'')).join(','),q:String(pl.question?.text||pl.question||''),adv:(pl.advice||[]).join(' '),nu:(pl.notUnderstood||[]).join(';'),title:pl.orders.map(o=>o.title||'').join('|')}};
  wfAncientChooseScenario('greece');(gameState.settings??={}).useAI=false;gameState.settings.stewards=false;const out={};
  const season=(id,m)=>{wfAncientCreateCampaign(id);return wfAncientSeasonHtml({year:-431,month:m})};
- out.mag=season('MAG',6);out.scy=season('SCY',0);out.kus=season('KUS',7);out.ath=season('ATH',4);out.qinS=season('QIN',3);
+ out.mag=season('MAG',5);out.scy=season('SCY',11);out.kus=season('KUS',6);out.ath=season('ATH',4);out.qinS=season('QIN',2);
  for(const [k,t] of Object.entries({hunt:'hold a spring hunt',title:'ask the Zhou king for a title',canal:'build a canal to the Wei river',law:'reform the laws like Shang Yang',inv:'invite Shang Yang'}))out[k]=await plan(t);
  return out});
-ok(/monsoon rains.*rains retreat \(Vinaya, Mahavagga 3\)/.test(r.mag),'Magadha in July: the monsoon line',r.mag);
+ok(/monsoon rains.*rains retreat \(Vinaya, Mahavagga 3\)/.test(r.mag),'Magadha in June (G348: the sourced line stands in its first month): the monsoon line',r.mag);
 ok(/Herodotus 4\.28/.test(r.scy)&&/Herodotus 2\.19/.test(r.kus)&&/Thucydides 2\.19/.test(r.ath)&&/Zuo zhuan, Duke Yin 5/.test(r.qinS),'Scythia, Kush, Qin get their own season lines; Athens keeps the Greek one',[r.scy,r.kus,r.qinS].join(' | ').slice(0,300));
 ok(r.hunt.o==='custom_action:'&&/hunt and drill/.test(r.hunt.title)&&/Duke Yin 5/.test(r.hunt.adv),'"hold a spring hunt" is a hunt and drill',JSON.stringify(r.hunt));
 ok(r.title.o==='custom_action:ZHO'&&/Zizhi tongjian/.test(r.title.adv),'"ask the Zhou king for a title" seeks recognition',JSON.stringify(r.title));
