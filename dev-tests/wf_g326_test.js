@@ -6,13 +6,13 @@ await p.goto("file://"+path.resolve(process.argv[2]||"../index.html"));await p.w
 const r=await p.evaluate(async Q=>{persist=()=>{};const o={bad:[],n:0,war:[],one:{}};const say=async(T,q)=>{const x=await wfAncientMakePlan(q,"chat:"+T),r=wfAncientChatReply(T,x);return {t:String(r?.text||r),o:(x.checked||[]).map(c=>c.order.type)}};
  const start=(K,P,T)=>{wfAncientChooseScenario(K);wfAncientCreateCampaign(P);gameState.chats={}};
  const E=/still wondering|sooner not say|undefined|NaN|\[object/;
- for(const [K,P,T] of [["samurai","TAK","HOJ"],["greece","ATH","SPA"],["caesar","ROM","EGY"],["vikings","WES","MER"]]){start(K,P,T);if(!gameState.nations[T]||!gameState.nations[P]){o.bad.push(K+" lands");continue}
+ for(const [K,P,T] of [["samurai","TAK","HOJ"],["greece","ATH","SPA"],["caesar","ROM","EGY"],["vikings","WES","MCI"]]){start(K,P,T);if(!gameState.nations[T]||!gameState.nations[P]){o.bad.push(K+" lands");continue}
   for(const q of Q){o.n++;gameState.chats={};const a=await say(T,q);if(E.test(a.t)||a.t.length<12)o.bad.push(P+" "+T+" "+q+" => "+a.t.slice(0,120));if(/^(let|sing|work|stop attacking|teach|promise)/.test(q)&&!/peace|trade|allies/.test(q)&&a.o.some(x=>/war|attack|march|raid/.test(x)))o.war.push(P+" "+q+" "+a.o)}}
  start("samurai","TAK","HOJ");for(const q of ["lets go to war","let my army pass","what is your name","are you hungry","open your borders to our traders"]){gameState.chats={};o.one[q]=(await say("HOJ",q)).t}
  start("greece","ATH","SPA");for(const q of ["let my army pass","are you hungry","get off my land","stop attacking me"]){gameState.chats={};o.one["w "+q]=(await say("SPA",q)).t}
  gameState.chats={};o.pe=(await say("SPA","make peace with us")).o;return o},Q);
 ok(!r.bad.length,r.n+" readings have an answer of their own "+r.bad.slice(0,6).join(" | "));ok(!r.war.length,"\"let's go to war\" is never a war on the one who is asked "+r.war.slice(0,4));
 ok(/name|Name/.test(r.one["lets go to war"]),"asks against whom: "+r.one["lets go to war"]);ok(/our ally/.test(r.one["let my army pass"])&&/branches/.test(r.one["w let my army pass"]),"passage: an ally may, an enemy may not");ok(/Ujiyasu/.test(r.one["what is your name"]),"the name: "+r.one["what is your name"]);
-ok(/trade agreement|guards/i.test(r.one["open your borders to our traders"])||r.one["open your borders to our traders"].length>40,"traders: "+r.one["open your borders to our traders"]);ok(/Go home/.test(r.one["w are you hungry"]),"an enemy is not asked twice");
+ok(/Traders are welcome/.test(r.one["open your borders to our traders"]),"traders: "+r.one["open your borders to our traders"]);ok(/Go home/.test(r.one["w are you hungry"]),"an enemy is not asked twice");
 ok(r.pe.some(x=>/peace/.test(x)),"\"make peace with us\" is still an offer "+r.pe);
 ok(!errs.length,"no page errors "+errs.join("; "));console.log(good+" passed, "+bad+" failed");await b.close();process.exit(bad?1:0)})();
