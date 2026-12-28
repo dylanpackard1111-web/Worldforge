@@ -1,0 +1,10 @@
+// G415: letters of other rulers carry a few sentences in the sender's own voice, each once before any comes back.
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch(),p=await (await b.newContext({...devices[process.argv[3]||"iPhone 13"]})).newPage();let bad=0;const ok=(n,c,x="")=>{console.log((c?"PASS ":"FAIL ")+n,c?"":x);if(!c)bad++};
+await p.goto("file://"+path.resolve(process.argv[2]||"../index.html"));await p.waitForTimeout(800);
+const r=await p.evaluate(async()=>{persist=()=>{};const o={};wfAncientChooseScenario("greece");wfAncientCreateCampaign("COR");gameState.ui.guideOff=true;(gameState.settings??={}).stewards=false;enterGameplay();const before=()=>JSON.stringify([gameState.nations.COR.economy,gameState.nations.COR.diplomacy]);
+ for(let i=0;i<20;i++){await wfAncientAdvance({force:true});wfAncientDismissEvents()}const M=Object.values(gameState.chats||{}).flat().filter(m=>m.opener);o.n=M.length;o.bare=M.filter(m=>wfLetterKind(m.text)&&!m.letter).map(m=>m.text);o.short=M.filter(m=>m.letter&&m.text.length<150).map(m=>m.text);
+ const S={},all=Object.values(WF_LETTERS).flat();for(const x of all)for(const m of M)if(m.text.includes(x))S[x.slice(0,30)]=(S[x.slice(0,30)]||0)+1;o.max=Math.max(...Object.values(S));o.heads=new Set(all.map(x=>x.slice(0,24))).size===all.length;
+ const b=before();gameState.lettersTold={};const g=[];for(let i=0;i<9;i++)g.push(wfLetterFor(gameState,"THE","Thebes sends envoys with gifts to Corinth."));o.gifts=new Set(g).size;o.same=b===before();o.gods=all.filter(x=>/\bgods?\b|\brain/i.test(x));return o});
+ok("letters were written: "+r.n,r.n>5);ok("no bare telegram",!r.bare.length,JSON.stringify(r.bare));ok("each has room for a voice",!r.short.length,JSON.stringify(r.short));ok("none more than twice in twenty months",r.max<=2,r.max);ok("nine gifts, nine letters",r.gifts===9,r.gifts);ok("every beginning is its own",r.heads);ok("only words",r.same);ok("fits every faith and climate",!r.gods.length,r.gods.join("|"));
+await b.close();process.exit(bad?1:0)})()

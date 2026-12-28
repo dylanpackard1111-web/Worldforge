@@ -1,0 +1,9 @@
+// G414: the orders offered to a ruler change from month to month, and every one of them is understood and allowed.
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch();let bad=0;const ok=(n,c,x="")=>{console.log((c?"PASS ":"FAIL ")+n,c?"":x);if(!c)bad++};
+await Promise.all(["vikings:WES","caesar:HEL","samurai:ODA","greece:COR","alexander:SCY","greece:ABO"].map(async a=>{const p=await (await b.newContext({...devices[process.argv[3]||"iPhone 13"],deviceScaleFactor:1})).newPage();await p.goto("file://"+path.resolve(process.argv[2]||"../index.html"));await p.waitForTimeout(900);const [k,l]=a.split(":");
+ const r=await p.evaluate(async([k,l])=>{persist=()=>{};wfAncientChooseScenario("caesar");wfAncientCreateCampaign("ROM");await new Promise(r=>setTimeout(r,1200));wfAncientChooseScenario(k);wfAncientCreateCampaign(l);if(gameState.playerNation!==l)return null;gameState.ui.guideOff=true;(gameState.settings??={}).stewards=false;enterGameplay();const all=[],no=[];let same=true;
+  for(let i=0;i<14;i++){await wfAncientAdvance({force:true});wfAncientDismissEvents();if(gameState.gameOver||!gameState.nations[l])break;const L=wfAncientIdeas().map(x=>x.text);same&&=JSON.stringify(L.slice().sort())===JSON.stringify(wfAncientIdeas().map(x=>x.text).sort());all.push(L);for(const t of L){const x=await wfAncientMakePlan(t,"actions");if(!(x.checked||[]).length||x.checked.some(c=>c.err))no.push(t+" → "+(x.question||x.checked.map(c=>c.err).join()))}}
+  return{all,no,same}},[k,l]);
+ if(!r){ok(a+" exists",false);return}const n=new Set(r.all.flat()).size;ok(a+": every idea is an order that can be given",!r.no.length,JSON.stringify([...new Set(r.no)]));ok(a+": the same within a month",r.same);ok(a+": "+n+" different ideas in "+r.all.length+" months",n>=(l==="ABO"?3:l==="SCY"?10:14),JSON.stringify(r.all))}));
+await b.close();process.exit(bad?1:0)})()
