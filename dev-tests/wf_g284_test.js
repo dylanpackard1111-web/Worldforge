@@ -21,7 +21,7 @@ ok("iron is explained where the game counts copper",/not iron on its own/.test(j
 ok("no broken figure anywhere",!/NaN|undefined|null/.test([oda,wrd,jud].join(" ")),[oda,wrd,jud]);
 const old=await ask("greece","ATH",["How do we get more food?","Buy copper","Who is Pericles?"]);
 ok("older answers and orders stay",/More grain/.test(old[0])&&!/Where the copper/.test(old[1])&&/Pericles/.test(old[2]),old);
-const wes=await ask("vikings","WES",["How do I marry off my daughter?","Is our land rich?","What will happen next in history?","What language do we speak?","Game summary","Propose a marriage to Mercia"]);
+const wes=await ask("vikings","WES",["How do I marry off my daughter?","Is our land rich?","What will happen next in history?","What colour is the moon?","Game summary","Propose a marriage to Mercia"]);
 ok("a marriage: the friendliest neighbour is named",/Propose a marriage to Mercia/.test(wes[0]),wes[0]);
 ok("wealth is compared with the neighbours",/24.0 silver/.test(wes[1])&&/neighbours/.test(wes[1]),wes[1]);
 ok("the future is not told",/keep to myself/.test(wes[2]),wes[2]);
