@@ -12,7 +12,7 @@ function wfCalmSaw(kind,ids){for(const id of ids)if(wfCalmNew(kind,id))gameState
 const WFCalmEvents=wfAncientPlaybackEvents;wfAncientPlaybackEvents=function(events,P){const L=WFCalmEvents(events,P);if(typeof WFScenarioKey==="undefined"||WFScenarioKey==="sumer"||!Array.isArray(L)||!gameState?.date)return L;
  const soft=[],rest=[];for(const e of L){const k=wfCalmKind(e);if(k==="lapse")continue;if(k){const ids=e.mergedGifts||e.mergedTrade||[e.nationId];if(!ids.some(id=>wfCalmNew(k,id))||k==="gift"&&wfCalmGiftsPast())continue;wfCalmSaw(k,ids);if(k==="gift")gameState.courtesies["gift:*"]=gameState.date.turn;soft.push(e)}else rest.push(e)}
  /* two trade proposals in one month are one card too (three or more already were) */
- const T=soft.filter(e=>!e.mergedTrade&&wfCalmKind(e)==="trade");if(T.length===2){const ids=T.map(e=>e.nationId),n=ids.map(wfTheShort),me=wfTheShort(gameState.playerNation);soft.splice(soft.indexOf(T[1]),1);soft[soft.indexOf(T[0])]={...T[0],actors:[...ids,gameState.playerNation],meaning:"",headline:"Two lands propose trade to "+me,text:wfAncientCap(n[0])+" and "+n[1]+" each propose a trade agreement to "+me+". Each agreement earns both sides "+wfR.tradeSilver+" silver a month. Answer each one in Chats.",mergedTrade:ids}}
+ const T=soft.filter(e=>!e.mergedTrade&&wfCalmKind(e)==="trade");if(T.length===2){const ids=T.map(e=>e.nationId),n=ids.map(wfTheShort),me=wfTheShort(gameState.playerNation);soft.splice(soft.indexOf(T[1]),1);soft[soft.indexOf(T[0])]={...T[0],actors:[...ids,gameState.playerNation],meaning:"",headline:"Two lands propose trade to "+me,text:wfAncientCap(wfLandList(n))+" each propose a trade agreement to "+me+". Each agreement earns both sides "+wfR.tradeSilver+" silver a month. Answer each one in Chats.",mergedTrade:ids}}
  if(!soft.length)return rest;const at=rest.findIndex(e=>e.type==="summary"||e.type==="report"),i=at<0?rest.length:at;return [...rest.slice(0,i),...soft,...rest.slice(i)]};
 
 /* G358: "Elsewhere in the world" listed who shipped grain and sent gifts to whom, four lines a month, while sieges and refusals stood under "and 85 more".
@@ -20,7 +20,7 @@ const WFCalmEvents=wfAncientPlaybackEvents;wfAncientPlaybackEvents=function(even
    written and checked for the start of the period, so only in the first eight years and while its ruler has not changed. A picture of the world, no news; it changes nothing. */
 function wfCalmDull(h){return wfRoutineNews(h)||/\b(?:ships? grain to|sends? gifts to|exchange gifts|proposes? trade to|accepts? .+ trade (?:agreement|proposal)|declines? .+ trade (?:agreement|proposal)|trade proposal (?:to .+ )?lapses?|trade proposals .+ lapse|pays? tribute to|reduces? .+ tribute|asks? .+ (?:for reduced|to reduce) .*tribute|asks? for reduced tribute|funds? (?:temple works|church building|mosques?|shrines?)\b.*)\b|(?:'s|s'|') harvest: [\d.]+ grain/.test(String(h||""))}
 /* "Rome proposes alliance to Egypt" and "Egypt accepts Rome's alliance agreement" are one piece of news */
-function wfCalmAllied(H){const out=[];for(const h of H){const m=/^(.+?) proposes? alliance to (.+)$/.exec(h);if(m&&H.some(x=>x.startsWith(m[2]+" accept")&&x.includes(m[1])&&/alliance/.test(x))){out.push(m[1]+" and "+m[2]+" are allies now");continue}
+function wfCalmAllied(H){const out=[];for(const h of H){const m=/^(.+?) proposes? alliance to (.+)$/.exec(h);if(m&&H.some(x=>x.startsWith(m[2]+" accept")&&x.includes(m[1])&&/alliance/.test(x))){out.push(m[1]+(/ and /.test(m[1]+m[2])?", and ":" and ")+m[2]+" are allies now");continue}
  if(/ accepts? .+ alliance (?:agreement|proposal)$/.test(h)&&H.some(x=>/ proposes? alliance to /.test(x)&&h.startsWith(x.split(/ proposes? alliance to /)[1]+" accept")))continue;out.push(h)}return out}
 const WF_TALE_YEARS=8,WF_TALE_OPEN=["Travellers tell of {N}","A trader has been to {N}","Talk by the fire: {N}","A guest at your table has seen {N}"];
 const wfTaleClean=t=>String(t||"").replace(/\*\*/g,"").replace(/\s*\([^()]*\b\d+\.\d+[^()]*\)/g,"").trim();
@@ -91,3 +91,21 @@ const WFCalmSmall=wfPolishSmall;wfPolishSmall=function(t){t=WFCalmSmall(t);retur
  t.replace(WF_CALM_THE,"$1$2").replace(WF_CALM_STATE,(m,a,n,v)=>a+n+" "+WF_CALM_ONE[v]).replace(WF_CALM_PAIR,(m,a,n,v)=>a+n+" "+WF_CALM_MANY[v]).replace(/Netherlands's\b/g,"Netherlands'").replace(/\bSwiss' /g,"the Swiss Confederacy's ")
   .replace(/\bViceroys of Philip II of Naples and Sicily (seek|count|weigh|put|keep|never forget)s\b/g,"The viceroys of Philip II in Naples and Sicily $1").replace(/(^|[^\p{L}] )Spanish governor of Milan\b/gu,"$1The Spanish governor of Milan")};
 const WFCalmThe=wfTheShort;wfTheShort=function(id){return WFCalmThe(id).replace(WF_CALM_THE,"$1$2")};
+
+/* G363: the war of two others was a card at every step: Dacia stormed the Boii four times in eight months, each time with the same two cards. The first battle and the first storming of a war are told; for a year after that the next ones stand among the short news.
+   "A storms B" and "A wins a siege, but B fights on" in one month are one card. A war of yours, of an ally or of a land that pays you keeps every card. Display only. */
+function wfCalmWars(events,P){const s=gameState,seen=s.courtesies??={},now=s.date.turn,close=x=>x===P||wfAllied(s,x,P)||s.nations[x]?.overlord===P||s.nations[P]?.overlord===x,pair=e=>(e.actors||[]).slice(0,2).sort().join("+"),
+  on=new Set(events.filter(e=>e?.type==="assault"&&/, but .+ fights? on$/.test(e.headline||"")).map(pair)),out=[];
+ for(const e of events){if(!e||!["battle","assault"].includes(e.type)||(e.actors||[]).length<2||e.nationId===P||e.actors.some(close)||e.major||wfDated(e)){out.push(e);continue}
+  const k=pair(e);if(e.type==="assault"&&on.has(k)&&!/, but .+ fights? on$/.test(e.headline||""))continue;
+  const key="war:"+e.type+":"+k,t=seen[key];if(t==null||t===now||now-t>=WF_CALM_YEAR){seen[key]=now;out.push(e)}else out.push({...e,type:"siege"})}
+ return out}
+const WFWarsEvents=wfAncientPlaybackEvents;wfAncientPlaybackEvents=function(events,P){return WFWarsEvents(typeof WFScenarioKey==="undefined"||WFScenarioKey==="sumer"||!Array.isArray(events)||!gameState?.date||!gameState.nations?.[P]?events:wfCalmWars(events,P),P)};
+/* "Austria and Lorraine and Trier are allies now", "gifts from Kush and Gerrha and Dilmun": a name with "and" in it needs a comma beside another one */
+const WFListPlain=wfLandList;wfLandList=function(L){return L.length>1&&L.some(x=>/ and /.test(String(x)))?L.slice(0,-1).join(", ")+", and "+L[L.length-1]:WFListPlain(L)};
+
+/* G364: "Hunger among Brandenburg and Pomerania", a line of news that ended in "…. ", and battles "at Camp on the Isle of Thanet" when the Great Army had long left Kent (its camp moved every winter) */
+const WF_CALM_AMONG=new RegExp("\\b(Hunger|Sickness|Plague) among (?:the )?(?="+WF_CALM_PLACES+")","g");
+function wfCalmLast(t){return typeof t==="string"&&typeof WFScenarioKey!=="undefined"&&WFScenarioKey!=="sumer"?t.replace(WF_CALM_AMONG,"$1 in ").replace(/…\.(?=\s|$)/g,"…").replace(/\b(at|near|of|storms the walls of) Camp on the Isle of Thanet\b/g,(m,a)=>a.startsWith("storms")?"storms the camp of the Great Army":a+" the camp of the Great Army"):t}
+const WFLastSmall=wfPolishSmall;wfPolishSmall=function(t){return wfCalmLast(WFLastSmall(t))};
+const WFLastHead=wfAncientHeadline;wfAncientHeadline=function(...a){return wfCalmLast(WFLastHead(...a))};

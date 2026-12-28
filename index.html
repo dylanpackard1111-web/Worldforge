@@ -734,8 +734,8 @@ window.WF_TERRAIN_IMAGE="relief/world.webp";</script>
 if(!window.wfBordersApply)Object.assign(window,{wfBordersApply:(k,D)=>D,wfBordersInherit(){},wfBordersUpdateSave(){},wfBorderSync(){},wfBorderRings:()=>[],wfCityRings:()=>null,wfBorderDraw:R=>{const d=R.map(r=>"M"+r.map(q=>project(q[0],q[1]).map(v=>v.toFixed(2)).join(" ")).join("L")+"Z").join("");return {fine:d,light:d}},wfBorderPath:(e,R)=>{e.setAttribute("d",wfBorderDraw(R).fine);return e}});</script>
 <script src="relief/borders/notes.js?v=239"></script>
 <script src="relief/borders/sumer.js?v=235"></script>
-<script src="relief/borders/greece.js?v=239"></script>
-<script src="relief/borders/alexander.js?v=239"></script>
+<script src="relief/borders/greece.js?v=363"></script>
+<script src="relief/borders/alexander.js?v=363"></script>
 <script src="relief/borders/caesar.js?v=239"></script>
 <script src="relief/borders/vikings.js?v=239"></script>
 <script src="relief/borders/samurai.js?v=239"></script>
@@ -744,7 +744,7 @@ if(!window.wfBordersApply)Object.assign(window,{wfBordersApply:(k,D)=>D,wfBorder
 <script src="relief/ages/vikings.js?v=251"></script>
 <script src="relief/ages/samurai.js?v=352"></script>
 <script src="relief/later.js?v=243"></script>
-<script src="relief/rules.js?v=346"></script>
+<script src="relief/rules.js?v=364"></script>
 <script src="relief/unions.js?v=236"></script>
 <script src="relief/whatif.js?v=240"></script>
 <script src="relief/whattype.js?v=240"></script>
@@ -5360,7 +5360,7 @@ function wfAncientMergeGifts(list,s=gameState){const P=s?.playerNation,nm=s?.nat
  const re=/^(.*?) sends? envoys with gifts to (.*?) \(1 silver\)\. Relations improve by (\d+) points\.$/,by={};
  for(const e of list)if(e&&e.type==="diplomacy"&&e.nationId&&e.nationId!==P&&(e.actors||[]).includes(P)&&String(e.text||"").match(re)?.[2]===nm){const k=(e.date?.year??"")+"/"+(e.date?.month??"");const b=by[k]=by[k]||{};if(!b[e.nationId])b[e.nationId]=e}
  const drop=new Set(),swap=new Map();
- for(const b of Object.values(by)){const gifts=Object.values(b);if(gifts.length<2)continue;const from=gifts.map(e=>e.nationId),names=from.map(x=>typeof wfTheShort==="function"&&WFScenarioKey!=="sumer"?wfTheShort(x):wfShort(x)),/* G160: "from Kush, the Massagetae and the Arabs" */lst=names.slice(0,-1).join(", ")+" and "+names.at(-1),first=gifts[0];
+ for(const b of Object.values(by)){const gifts=Object.values(b);if(gifts.length<2)continue;const from=gifts.map(e=>e.nationId),names=from.map(x=>typeof wfTheShort==="function"&&WFScenarioKey!=="sumer"?wfTheShort(x):wfShort(x)),/* G160: "from Kush, the Massagetae and the Arabs" */lst=wfLandList(names),first=gifts[0];
   swap.set(first,{...first,actors:[P,...from],text:"Envoys with gifts arrive from "+lst+" (1 silver's worth each). Relations with each improve by "+String(first.text).match(re)[3]+" points.",headline:"Gifts arrive from "+(from.length>3?names.slice(0,2).join(", ")+" and "+(from.length-2)+" more":lst),mergedGifts:from,meaning:"For "+wfShort(P)+": "+from.map(x=>wfShort(x)+" "+(wfAncientAttitude(s,x)?.word||"")).join(" · ")+"."});
   for(const e of gifts.slice(1))drop.add(e)}
  return drop.size?list.filter(e=>!drop.has(e)).map(e=>swap.get(e)||e):list}
@@ -7232,7 +7232,7 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/swap.js?v=274"></script>
 <script src="relief/group.js?v=275"></script>
 <script src="relief/lords.js?v=302"></script>
-<script src="relief/broker.js?v=308"></script><script src="relief/province.js?v=357"></script>
+<script src="relief/broker.js?v=308"></script><script src="relief/province.js?v=363"></script>
 <script src="relief/ifthen.js?v=250"></script>
 <script src="relief/quick.js?v=354"></script><script src="relief/polish.js?v=344"></script><script src="relief/people.js?v=351"></script><script src="relief/faith.js?v=336"></script><script src="relief/matters.js?v=347"></script><script src="relief/said.js?v=352"></script>
 <script src="relief/replay.js?v=254"></script>
@@ -7256,4 +7256,4 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/life/after.js?v=263"></script>
 <script src="relief/life/local.js?v=285"></script>
 <script src="relief/life/place.js?v=311"></script><script src="relief/life/not.js?v=314"></script><script src="relief/life/know.js?v=319"></script><script src="relief/life/plain.js?v=323"></script><script src="relief/life/deeds.js?v=360"></script>
-<script src="relief/life/ui.js?v=337"></script><script src="relief/life/news.js?v=333"></script><script src="relief/life/year.js?v=332"></script><script src="relief/life/warlife.js?v=340"></script><script src="relief/life/dry.js?v=360"></script><script src="relief/game.js?v=320"></script><script src="relief/plainly.js?v=362"></script><script src="relief/seasons.js?v=328"></script><script src="relief/seasons2.js?v=348"></script><script src="relief/about.js?v=353"></script><script src="relief/askruler.js?v=361"></script><script src="relief/calm.js?v=359"></script>
+<script src="relief/life/ui.js?v=337"></script><script src="relief/life/news.js?v=333"></script><script src="relief/life/year.js?v=332"></script><script src="relief/life/warlife.js?v=340"></script><script src="relief/life/dry.js?v=360"></script><script src="relief/game.js?v=320"></script><script src="relief/plainly.js?v=362"></script><script src="relief/seasons.js?v=328"></script><script src="relief/seasons2.js?v=348"></script><script src="relief/about.js?v=353"></script><script src="relief/askruler.js?v=361"></script><script src="relief/calm.js?v=364"></script>
