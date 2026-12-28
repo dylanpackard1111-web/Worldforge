@@ -350,7 +350,7 @@ const WF_WORDS={
   [/\b(?:make|name|leave|appoint)\b.*\bantipater\b.*\b(?:regent|govern\w*|in charge|rule|behind)\b/,(m,c)=>c.P==="MAC"?wfWordsAct("Antipater governs at home","internal","medium","In history Alexander left Macedon and the Greeks to Antipater when he crossed to Asia in 334 BCE (Arrian 1.11)."):null]]
 };
 function wfWordsRead(text,F){if(!F?.chatWith&&/^\s*(?:who|whom|which (?:land|country|one|neighbou?r)) (?:should|shall|can|could|do) (?:i|we) (?:attack|fight|invade|conquer|go to war with)(?: first| next| now)?\s*\??\s*$/i.test(text))text="conquer a land";
- if(F?.chatWith||/\?\s*$|^\s*(who|what|where|when|how|why|is|are|does|do|did|should|can|could|will|has|have(?= (?:we|i|you|they|our|any|the|my|there)\b))\b/i.test(text))return null;
+ if(F?.chatWith||/\?\s*$|^\s*(who|what|where|when|how|why|is|are|does|do(?! (?:something|anything) )|did|should|can|could|will|has|have(?= (?:we|i|you|they|our|any|the|my|there)\b))\b/i.test(text))return null;
  const raw=String(text||"").trim().replace(/[.!\s]+$/,"").replace(/[’‘]/g,"'"),q=raw.toLowerCase(),s=gameState,P=s.playerNation;
  for(const rule of [...(WF_WORDS[WFScenarioKey]||[]),...WF_WORDS.any]){if(rule[2]==="new"&&/^(?:sumer|greece)$/.test(WFScenarioKey))continue;/* the two older periods read these well already */if(rule[2]==="one"&&/[,;&+]|\b(?:and|then|plus|but|while)\b/.test(q))continue;/* two orders in one sentence: the parser takes them apart */const m=q.match(rule[0]);if(!m)continue;
   /* the words as typed, with their capitals */
