@@ -5940,7 +5940,7 @@ function wfAncientShowEvent(i){
  const sumCard=["brief","review","before"].includes(e.type);if(!sumCard&&e.type!=="summary"&&e.date){const mb=wfAncientMapThenBtn(e.date);if(mb)$("eventCopy").insertAdjacentHTML("beforeend",mb)}
  /* G29 (Pax 🔊): read the card aloud with the phone's own voice (Web Speech; no AI, no cost). */
  if(!sumCard&&"speechSynthesis" in window)$("eventCopy").insertAdjacentHTML("beforeend",`<button class="wf-link-btn wf-speak" data-speak="1" aria-label="Read this aloud">🔊 Read aloud</button>`);if(sumCard){$("eventTitle").textContent=e.title;$("eventDate").textContent=wfAncientDateText(gameState.date)+" · "+wfAncientPolityName(gameState.playerNation);$("eventCopy").innerHTML=wfAncientSeasonHtml(gameState.date)+wfAncientSummaryHtml(e)}
- $("eventCounter").textContent=sumCard?(events.length>1?"Summary · "+(events.length-1)+" events on the map":"Summary"):"Event "+(playback.index+1)+" of "+(events.length-1);$("eventProgress").style.width=((playback.index+1)/events.length*100)+"%";
+ $("eventCounter").textContent=sumCard?(events.length>1?"Summary · "+(events.length-1)+" event"+(events.length===2?"":"s")+" on the map":"Summary"):"Event "+(playback.index+1)+" of "+(events.length-1);$("eventProgress").style.width=((playback.index+1)/events.length*100)+"%";
  wfCardDress(e);$("eventSequence").classList.toggle("wf-is-matter",e.type==="matter");{const mh=$("wfMoreHint");if(mh)mh.textContent=e.type==="matter"&&e.chosen==null?"⌄ Scroll for your answers":"⌄ Scroll for the full story"}if(e.type==="matter"){$("eventCopy").innerHTML=`<p>${wfAncientBoldNames(escapeText(e.text))}</p>`+wfMatterHtml(e)+("speechSynthesis" in window?`<button class="wf-link-btn wf-speak" data-speak="1" aria-label="Read this aloud">🔊 Read aloud</button>`:"");wfCardBold($("eventCopy"))}
  gameState.ui.highlightedProvinceId=e.provinceId||null;renderMap();
  $("eventPrevious").disabled=playback.index===0;$("eventNext").textContent=sumCard?(e.type==="before"?"Not now":"Done"):playback.index===events.length-1?"Finish →":"Next →";$("eventAuto").hidden=sumCard||events.length<2;
@@ -7234,7 +7234,7 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/lords.js?v=302"></script>
 <script src="relief/broker.js?v=308"></script><script src="relief/province.js?v=329"></script>
 <script src="relief/ifthen.js?v=250"></script>
-<script src="relief/polish.js?v=335"></script><script src="relief/faith.js?v=336"></script>
+<script src="relief/polish.js?v=344"></script><script src="relief/faith.js?v=336"></script>
 <script src="relief/replay.js?v=254"></script>
 <script src="relief/signs.js?v=255"></script>
 <script src="relief/intervene.js?v=234"></script>
@@ -7256,4 +7256,4 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/life/after.js?v=263"></script>
 <script src="relief/life/local.js?v=285"></script>
 <script src="relief/life/place.js?v=311"></script><script src="relief/life/not.js?v=314"></script><script src="relief/life/know.js?v=319"></script><script src="relief/life/plain.js?v=323"></script>
-<script src="relief/life/ui.js?v=337"></script><script src="relief/life/news.js?v=333"></script><script src="relief/life/year.js?v=332"></script><script src="relief/life/warlife.js?v=340"></script><script src="relief/life/dry.js?v=337"></script><script src="relief/game.js?v=320"></script><script src="relief/plainly.js?v=342"></script><script src="relief/seasons.js?v=328"></script>
+<script src="relief/life/ui.js?v=337"></script><script src="relief/life/news.js?v=333"></script><script src="relief/life/year.js?v=332"></script><script src="relief/life/warlife.js?v=340"></script><script src="relief/life/dry.js?v=337"></script><script src="relief/game.js?v=320"></script><script src="relief/plainly.js?v=342"></script><script src="relief/seasons.js?v=328"></script><script src="relief/seasons2.js?v=345"></script>

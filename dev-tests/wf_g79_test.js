@@ -18,6 +18,6 @@ const r=await p.evaluate(()=>{wfAncientChooseScenario('greece');(gameState.setti
 ok(r.qin.every(t=>!/Athens|Sparta|Corinth|Thebes|Persia|\"ATH\"|\"SPA\"/.test(t))&&r.qin.every(t=>t.trim().length>2),'a Qin player hears no news from Greece (no contact)',r.qin.join(' // '));
 ok(r.fake1.some(t=>/Chu declares war/.test(t))&&!r.fake1.some(t=>/Athens|Sparta/.test(t)),'Chu\'s war is told and Greek news (even a battle) is left out',JSON.stringify(r.fake1));
 ok(r.fake2.some(t=>/Sparta beats Athens/.test(t))&&r.fake2.some(t=>/Athens sends gifts/.test(t)),'once Qin has contact with Athens, Greek news arrives',JSON.stringify(r.fake2));
-ok(/Sparta besieges Athens/.test(r.cor[0]||'')&&r.cor.some(t=>/Argos organises/.test(t)),'in a Greek game a siege comes first, and nearby field work is still told',JSON.stringify(r.cor));
+ok(/Sparta besieges Athens/.test(r.cor[0]||'')&&!r.cor.some(t=>/organises? field work/.test(t)),'in a Greek game a siege comes first, and field work of others stays in the Chronicle (G344)',JSON.stringify(r.cor));
 ok(!errs.length,'no page errors',errs.join(' | '));
 await b.close();console.log(`\nG79 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();
