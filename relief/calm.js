@@ -22,7 +22,7 @@ function wfCalmDull(h){return wfRoutineNews(h)||/\b(?:ships? grain to|sends? gif
 /* "Rome proposes alliance to Egypt" and "Egypt accepts Rome's alliance agreement" are one piece of news */
 function wfCalmAllied(H){const out=[];for(const h of H){const m=/^(.+?) proposes? alliance to (.+)$/.exec(h);if(m&&H.some(x=>x.startsWith(m[2]+" accept")&&x.includes(m[1])&&/alliance/.test(x))){out.push(m[1]+" and "+m[2]+" are allies now");continue}
  if(/ accepts? .+ alliance (?:agreement|proposal)$/.test(h)&&H.some(x=>/ proposes? alliance to /.test(x)&&h.startsWith(x.split(/ proposes? alliance to /)[1]+" accept")))continue;out.push(h)}return out}
-const WF_TALE_YEARS=8,WF_TALE_OPEN=["Travellers tell of {N}","A trader has been to {N}","Talk at the harbour and the market: {N}","A guest at your table has seen {N}"];
+const WF_TALE_YEARS=8,WF_TALE_OPEN=["Travellers tell of {N}","A trader has been to {N}","Talk by the fire: {N}","A guest at your table has seen {N}"];
 const wfTaleClean=t=>String(t||"").replace(/\*\*/g,"").replace(/\s*\([^()]*\b\d+\.\d+[^()]*\)/g,"").trim();
 /* what a land's own page says about it, without anything meant for its player and without what is still to come */
 function wfTaleText(id){const e=wfWorldEntry(id)||{},f=wfLandInfo(id)||{},you=/\b(?:you|your|yours)\b/i,later=/\b(?:will|later|one day|in history|soon|future)\b/i,out=[];
