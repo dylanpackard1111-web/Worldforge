@@ -1,0 +1,19 @@
+/* G445: a land that is ruled directly can be given its own rulers back, quite free or as a tributary, in plain words (relief/lords.js, relief/short.js) */
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch(),p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"]})).newPage(),errs=[];let bad=0;const ok=(c,t)=>{console.log((c?"PASS ":"FAIL ")+t);if(!c)bad++};p.on("pageerror",e=>errs.push(e.message));await p.goto("file://"+path.resolve(__dirname,process.argv[2]||"../index.html"));await p.waitForTimeout(900);
+const r=await p.evaluate(async()=>{persist=()=>{};const o={},start=(K,P,X)=>{wfAncientChooseScenario(K);wfAncientCreateCampaign(P);gameState.ui.guideOff=true;enterGameplay();(gameState.settings??={}).stewards=false;const n=gameState.nations[X];n.overlord=null;n.governedBy=P;n.stats.stability=40;gameState.provinces[wfHome(X)].controller=P},
+ plan=async q=>{const x=await wfAncientMakePlan(q,"actions");return {o:x.checked.map(c=>c.order),e:x.checked.map(c=>c.err).filter(Boolean),q:x.question||"",a:(x.advice||[]).join(" "),c:(x.choices||[]).map(c=>c.text)}},
+ month=os=>{for(const x of os)wfAncientQueue(wfAncientFinishOrder(x));wfAncientAdvance({force:true});const h=(gameState.lastTurnEvents||[]).map(e=>(e.headline||"")+" ~ "+e.text).join("\n");wfAncientDismissEvents();return h},st=x=>{const n=gameState.nations[x];return [n.governedBy,n.overlord,gameState.provinces[wfHome(x)].controller,n.stats.stability>=50]};
+ start("caesar","ROM","HEL");o.name=wfShort("HEL");const N=o.name;
+ o.free=[];for(const q of ["free the "+N,"set "+N+" free","liberate "+N,"give the "+N+" their freedom","give independence to the "+N,"let the "+N+" go","let the "+N+" rule themselves","release the "+N+" from our rule","release the "+N+" from tribute"]){const x=await plan(q);o.free.push([q,x.o[0]?.type,x.o[0]?.as||"",x.e.join()])}
+ o.trib=[];for(const q of ["make the "+N+" our tributary","make "+N+" a vassal","release the "+N+" as a puppet state","let the "+N+" be our vassal"]){const x=await plan(q);o.trib.push([q,x.o[0]?.type,x.o[0]?.as||"",x.e.join()])}
+ o.ask=[];for(const q of ["release the "+N,"leave the "+N,"give the "+N+" their king back","withdraw from the "+N,"give back the "+N]){const x=await plan(q);o.ask.push([q,x.q,x.c.join("|")])}
+ o.wish=(await plan("give back the conquered lands"));
+ const rel=wfRel(gameState,"HEL","ROM"),A=await plan("make the "+N+" our tributary");o.news=month(A.o);o.st=st("HEL");o.up=wfRel(gameState,"HEL","ROM")-rel;o.label=A.o[0]?.label;
+ start("caesar","ROM","HEL");const B=await plan("free the "+N);o.label2=B.o[0]?.label;o.news2=month(B.o);o.st2=st("HEL");
+ start("caesar","ROM","HEL");gameState.nations.HEL.governedBy=null;gameState.provinces[wfHome("HEL")].controller="HEL";const C=await plan("free the "+N);o.not=C.o.filter(x=>x.type==="free_tributary").length;
+ return o});
+for(const x of r.free)ok(x[1]==="free_tributary"&&!x[2]&&!x[3],x.join(" · "));for(const x of r.trib)ok(x[1]==="free_tributary"&&x[2]==="tributary"&&!x[3],x.join(" · "));for(const x of r.ask)ok(/How shall it be/.test(x[1])&&/free/.test(x[2])&&/tributary/.test(x[2]),x.join(" · "));
+ok(r.wish.c.some(c=>/^Set .* free$/.test(c)),"the general wish offers lands by name: "+r.wish.c.join("|"));
+ok(r.st[0]===null&&r.st[1]==="ROM"&&r.st[2]==="HEL"&&r.st[3],"as a tributary: "+JSON.stringify(r.st)+" "+r.label);ok(r.up>5,"relations rise: "+r.up);ok(/rulers of their own again|rulers of its own again/.test(r.news)&&!/undefined|NaN/.test(r.news),"it stands in the news: "+(r.news.match(/.*rulers of .*own again.*/)||[""])[0].slice(0,300));
+ok(r.st2[0]===null&&r.st2[1]===null&&r.st2[2]==="HEL","quite free: "+JSON.stringify(r.st2)+" "+r.label2);ok(!r.not,"a land that is free already is not freed");ok(!errs.length,"no errors "+errs);await b.close();process.exit(bad?1:0)})();
