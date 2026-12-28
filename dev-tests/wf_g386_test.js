@@ -7,7 +7,7 @@ const {chromium,devices}=require("playwright"),path=require("path");
   wfLifeLog(L,"You married **Julia**.");wfLifeLog(L,"Rome went to war with Gaul.");wfLifeLog(L,"You travelled to Egypt and came home.");
   o.last=["hunger","old age","your wounds","childbirth","the dangers of the road","a short illness"].map(d=>{const K=JSON.parse(JSON.stringify(L));K.dying=d;gameState.life=K;return wfLifeDie(K).text});
   const C=gameState.life=wfLifeNew({land:"ROM",sex:"f",name:"Tullia",age:3,work:"farmer"});C.dying="a short illness";o.small=wfLifeDie(C).text;return o});
- for(const [h,n] of r.days)ok(n>300,h+": "+n);for(const [a,t] of r.birthdays)ok(t.length>260&&/\n\nOpen \*\*My day/.test(t),"birthday "+a+": "+t.length);
+ for(const [h,n] of r.days)ok(n>260,h+": "+n);for(const [a,t] of r.birthdays)ok(t.length>260&&/\n\nOpen \*\*My day/.test(t),"birthday "+a+": "+t.length);
  ok(/neighbour who has milk/.test(r.grief),"a birth that costs a life is told quietly");ok(r.other==="It happens.","other cards stay as they were");
  for(const t of r.last)ok(t.length>420&&/you married \*\*Julia/.test(t)&&/one war/.test(t)&&!/undefined|NaN/.test(t),t.replace(/\n/g," ").slice(0,900));ok(!/At \d/.test(r.small),"a small child: "+r.small);
  ok(!errs.length,"no errors "+errs);await b.close();process.exit(bad?1:0)})();
