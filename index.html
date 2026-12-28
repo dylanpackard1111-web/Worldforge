@@ -6646,7 +6646,7 @@ function wfWorldUnknownTarget(text){if(typeof WFScenarioKey==="undefined"||WFSce
  return {question:"“"+rm[3].trim().replace(/\b[a-z]/g,c=>c.toUpperCase())+"” is not a state or people on this game's map of "+(WF_ANCIENT.dateLabel||"this period")+". Which land do you mean?",choices:near.map(id=>({label:(raid?"Raid ":"Attack ")+wfShort(id),text:(raid?"raid ":"attack ")+wfShort(id)}))}}
 /* G120: the same for friendly words: "make an alliance with Qataban", "trade with the Phoenicians", "send envoys to Atlantis". */
 function wfWorldUnknownFriend(qq,s,P){const fm=qq.match(/^(?:(?:make|form|seek|propose|offer|sign|conclude|want|forge)\s+)?(?:an?\s+)?(alliance|treaty|friendship|trade(?: agreement| deal| pact)?|peace|oath of peace|pact)\s+with\s+(the\s+)?([a-z][a-z' -]{2,30})$/)||qq.match(/^(ally with|trade with|send (?:envoys|an embassy|ambassadors|gifts|messengers) to|befriend|make friends with)\s+(the\s+)?([a-z][a-z' -]{2,30})$/);
- if(!fm)return undefined;const name=fm[3].trim();if(/\b(everyone|all|them|him|her|it|us|neighbou?rs?|nearest|strongest|richest|weakest|anyone|somebody|someone|allies|friends|enemy|enemies|rivals?|gods?|people|peoples|lands?|cities|city|towns?|colon(y|ies)|colonists|settlements?|north|south|east|west|traders|merchants)\b/.test(name))return undefined;
+ if(!fm)return undefined;const name=fm[3].trim();if(/\b(every\w+|all|them|him|her|it|us|neighbou?rs?|nearest|strongest|richest|weakest|anyone|somebody|someone|allies|friends|enemy|enemies|rivals?|gods?|people|peoples|lands?|cities|city|towns?|colon(y|ies)|colonists|settlements?|north|south|east|west|traders|merchants)\b/.test(name))return undefined;
  const F=wfAncientFacts(s);if(wfAncientFindTargetF(" "+qq+" ",F)||(WF_ANCIENT_ALIASES[P]||[]).some(a=>new RegExp("\\b"+a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b").test(qq)))return undefined;
  const k=fm[1],kind=/alliance|ally/.test(k)?"alliance":/trade/.test(k)?"trade":/peace|pact|oath/.test(k)?"oath":"envoys";
  const near=Object.keys(s.nations).filter(id=>id!==P&&!wfAtWar(s,P,id)&&wfWorldReachable(P,id)).sort((a,b)=>wfWorldKm(P,a)-wfWorldKm(P,b)).slice(0,3);if(!near.length)return null;
@@ -7224,7 +7224,7 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 
 </script>
 <script src="relief/pace.js?v=245"></script>
-<script src="relief/words.js?v=338"></script><script src="relief/short.js?v=402"></script>
+<script src="relief/words.js?v=338"></script><script src="relief/short.js?v=403"></script>
 <script src="relief/homeland.js?v=346"></script>
 <script src="relief/talk.js?v=249"></script>
 <script src="relief/voice.js?v=341"></script><script src="relief/warchat.js?v=341"></script>
@@ -7245,7 +7245,7 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/life/ties.js?v=233"></script>
 <script src="relief/life/times.js?v=233"></script>
 <script src="relief/life/ask.js?v=280"></script>
-<script src="relief/life/child.js?v=389"></script>
+<script src="relief/life/child.js?v=403"></script>
 <script src="relief/life/wishes.js?v=314"></script>
 <script src="relief/life/wishes2.js?v=307"></script>
 <script src="relief/life/speak.js?v=277"></script>
@@ -7255,5 +7255,5 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/life/cards2.js?v=268"></script>
 <script src="relief/life/after.js?v=394"></script>
 <script src="relief/life/local.js?v=285"></script>
-<script src="relief/life/place.js?v=311"></script><script src="relief/life/not.js?v=314"></script><script src="relief/life/know.js?v=319"></script><script src="relief/life/plain.js?v=323"></script><script src="relief/life/deeds.js?v=401"></script>
-<script src="relief/life/ui.js?v=337"></script><script src="relief/life/news.js?v=379"></script><script src="relief/life/year.js?v=332"></script><script src="relief/life/warlife.js?v=340"></script><script src="relief/life/dry.js?v=360"></script><script src="relief/game.js?v=320"></script><script src="relief/plainly.js?v=399"></script><script src="relief/seasons.js?v=328"></script><script src="relief/seasons2.js?v=348"></script><script src="relief/about.js?v=353"></script><script src="relief/askruler.js?v=398"></script><script src="relief/calm.js?v=379"></script><script src="relief/spell.js?v=380"></script><script src="relief/outcome.js?v=400"></script>
+<script src="relief/life/place.js?v=311"></script><script src="relief/life/not.js?v=314"></script><script src="relief/life/know.js?v=319"></script><script src="relief/life/plain.js?v=323"></script><script src="relief/life/deeds.js?v=403"></script>
+<script src="relief/life/ui.js?v=337"></script><script src="relief/life/news.js?v=379"></script><script src="relief/life/year.js?v=332"></script><script src="relief/life/warlife.js?v=340"></script><script src="relief/life/dry.js?v=360"></script><script src="relief/game.js?v=320"></script><script src="relief/plainly.js?v=399"></script><script src="relief/seasons.js?v=328"></script><script src="relief/seasons2.js?v=348"></script><script src="relief/about.js?v=353"></script><script src="relief/askruler.js?v=398"></script><script src="relief/calm.js?v=379"></script><script src="relief/spell.js?v=403"></script><script src="relief/outcome.js?v=400"></script>

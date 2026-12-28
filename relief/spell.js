@@ -107,6 +107,6 @@ const WFSpellPlan=wfAncientMakePlan;wfAncientMakePlan=async function(text,where)
  /* a guess that would start a fight is asked about first */
  if(s.fixes.some(f=>!f.sure)&&(p.orders||[]).some(o=>/^(?:declare_war|march_levy|assault_city|raid_fields)$/.test(o.type)))return {...p,orders:[],checked:[],advice:[],notUnderstood:[],question:say+" Is that what you meant?",choices:[{label:"Yes: "+s.text,text:s.text}]};
  if(say)p.advice=[say,...(p.advice||[])];return p};
-const WFSpellAdv=wfAncientAdvisorPlain;wfAncientAdvisorPlain=function(q){return WFSpellAdv(wfSpell(q).text)};
+const WFSpellAdv=wfAncientAdvisorPlain;wfAncientAdvisorPlain=function(q){return WFSpellAdv(wfSpell(q).text/* G403 */.replace(/^\s*who(?: is|'s) (?:my|our) (?:best |closest |only |real )?(?:friend|ally)(?=\W*$)/i," who are our allies"))};
 const WFSpellLife=wfLifeRead;wfLifeRead=function(text){return WFSpellLife(wfSpell(text).text)};
 const WFSpellReply=wfAncientChatReply;wfAncientChatReply=function(id,plan,...more){const t=plan?.text,s=typeof t==="string"?wfSpell(t):null;if(!s?.changed)return WFSpellReply(id,plan,...more);plan.text=s.text;try{return WFSpellReply(id,plan,...more)}finally{plan.text=t}};
