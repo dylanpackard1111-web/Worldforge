@@ -334,7 +334,7 @@ function wfNamesIn(q,F,ids){const hits=[];for(const id of ids||Object.keys(F.cit
 function wfNamesOut(q,F){for(const h of wfNamesIn(q,F).sort((a,b)=>b.at-a.at))q=q.slice(0,h.at)+"x"+q.slice(h.end);return q}
 
 /* G322: several rulers at once, chiefs, or an office that is filled from elsewhere: such a land has no one king whose death can be rolled by chance ("Rulers of Wari dies"). */
-function wfManyRulers(l){l=String(l||"").replace(/\s*\(.*$/,"").split(/, (?:with|later|who|son|called)/)[0];return /^(?:rulers|kings|many|chiefs|elders|lords|leaders|headmen|no single|khagan and|roman governor|byzantine governor|governors?)\b|^\w+ (?:chiefs|kings|elders|lords|governors?)\b| (?:and|or) /i.test(l)}
+function wfManyRulers(l){l=String(l||"").replace(/\s*\(.*$/,"").split(/, (?:with|later|who|son|called)/)[0];return /^(?:rulers|kings|many|chiefs|elders|lords|leaders|headmen|officers|no single|khagan and|roman governor|byzantine governor|governors?)\b|^\w+ (?:chiefs|kings|elders|lords|governors?)\b| (?:and|or) /i.test(l)}
 
 /* G329: events that history gives a date come first in the news from elsewhere, and the nearest of a month (three in a long jump) has a card of its own: allied to the Imagawa, you were never told of Okehazama. */
 const wfDated=e=>/\(Historical event/.test(e?.text||"");
