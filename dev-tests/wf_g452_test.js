@@ -1,0 +1,8 @@
+/* G452: more scenes for a child and for a grown person, written as the player would type them (end of relief/life/deeds.js) */
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch(),p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"]})).newPage(),errs=[];let bad=0;const ok=(c,t)=>{console.log((c?"PASS ":"FAIL ")+t);if(!c)bad++};p.on("pageerror",e=>errs.push(e.message));await p.goto("file://"+path.resolve(__dirname,process.argv[2]||"../index.html"));await p.waitForTimeout(900);
+const r=await p.evaluate(()=>{persist=()=>{};const o=[],K={"fight the boy next door":"kidfight","play a trick on the priest":"kidprank","cut my own hair":"kidhaircut","wear my father's shoes":"kidbigshoes","go to the river alone":"kidriver","find a snake":"kidsnake","bite the teacher":"kidbite","beg for food":"kidbeg"};
+ for(const [sc,land] of [["caesar","ROM"],["samurai","ODA"]]){wfAncientChooseScenario(sc);wfAncientCreateCampaign(land);enterGameplay();
+  for(const q in K){const L=gameState.life=wfLifeNew({land,sex:"f",name:"Test",age:8,work:"farmer"});L.c=6;const A=wfLifeRead(q);A.run?.();o.push([land,q,A.child===K[q],String(L.told?.say||"").length])}
+  for(const [q,re] of [["start a fight in the tavern",/blows/],["smuggle goods",/without a toll/]]){const L=gameState.life=wfLifeNew({land,sex:"m",name:"Test",age:30,work:"farmer"});L.c=6;const A=wfLifeRead(q),h=A.head||"";A.run?.();o.push([land,q,re.test(h),String(L.told?.say||"").length])}}return o});
+for(const x of r)ok(x[2]&&x[3]>200,x[0]+" · "+x[1]+" · "+x[3]+" characters");ok(!errs.length,"no errors "+errs);await b.close();process.exit(bad?1:0)})();
