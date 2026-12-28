@@ -66,13 +66,20 @@ const WF_SIEGE_MONTHS=[
  "Seed that was kept for the sowing is guarded day and night. The guards are hungry as well.",
  "Families sell what they have for a bowl of anything. The old say that they are not hungry and give their share away.",
  "Bark, roots and boiled leather are in the pots. Many have left to look for food with relatives, and few of them write or send word.",
- "It has grown quiet. Children do not run any more, and the burials are held in the evening, all at once."],
+ "It has grown quiet. Children do not run any more, and the burials are held in the evening, all at once.",
+ "Whole streets have gone away with what they could carry. Those who stayed look after the doors of the others, for a while.",
+ "A cart with onions was seen on the road, and before evening it had been followed by two hundred people. It was not for sale.",
+ "Those who fish and those who set snares are the great people now. Others bow to them in the street and ask after their health.",
+ "The dogs have disappeared. Nobody speaks about it, and nobody has asked.",
+ "A woman shared out one egg among five, with a thread, and people talk about her as if she had won a battle.",
+ "Men sit down on the way to the fields and do not get up again at once. The work takes three times as long, and it is the next harvest that they are working on.",
+ "There are weeds that nobody ate before, and now children know all their names. Some are sweet if one boils them twice."],
  WF_ORDINAL=["first","second","third","fourth","fifth","sixth","seventh","eighth","ninth","tenth","eleventh","twelfth"];
 /* how many months in a row a thing has lasted; asking twice in a month gives the same answer */
 function wfCalmLasts(key){const c=gameState.courtesies??={},now=gameState.date.turn,x=c[key];if(!x||x.last<now-1||x.from>now)c[key]={from:now,last:now};else x.last=now;return c[key].last-c[key].from}
 function wfCalmSiege(L,P){const own=e=>e.nationId===P,h=e=>String(e.headline||""),n=gameState.nations[P],hun=L.filter(e=>e.type==="shortage"&&own(e)),bl=L.find(e=>e.type==="siege"&&own(e)&&/\bunder blockade$/.test(h(e)));
  if(!hun.length&&!bl)return L;const k=bl?wfCalmLasts("siege:"):0,q=hun.length?wfCalmLasts("hunger:"):0,by=n?.economy?.blockadedBy,first=bl||hun[0],o=(i)=>WF_ORDINAL[i]||"next",
-  scene=bl?WF_SIEGE_MONTHS[k<12?k:4+(k-12)%7]:"",food=hun.length?WF_HUNGER_MONTHS[Math.min(q,4)]:"";
+  scene=bl?WF_SIEGE_MONTHS[k<12?k:4+(k-12)%7]:"",food=hun.length?WF_HUNGER_MONTHS[q<WF_HUNGER_MONTHS.length?q:5+(q-5)%(WF_HUNGER_MONTHS.length-5)]:"";
  const e={...first,headline:bl?(k?"The "+(k<12?o(k)+" month of the siege":"siege goes on into its second year")+(hun.length?": hunger":""):h(bl)):q?"The "+(q<12?o(q):"next")+" month of hunger":h(hun[0]),
   text:[bl?.text,...hun.map(x=>x.text)].filter(Boolean).join(" "),diary:[scene,food].filter(Boolean).join(" "),
   short:bl?wfAncientCap(by&&gameState.nations[by]?wfTheShort(by):"the enemy")+(by&&wfWorldPlural(by)?" stand":" stands")+" before your "+(k?"walls for the "+o(Math.min(k,11))+" month":"walls")+(hun.length?", and there is not enough to eat.":"."):"There is not enough to eat"+(q?", for the "+o(Math.min(q,11))+" month":"")+".",
