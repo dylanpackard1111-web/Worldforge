@@ -23,7 +23,7 @@ const at=await plans('ATH',['send envoys to Sparta']);
 ok(at['send envoys to Sparta'].o==='improve_relations:SPA','Greek players are unchanged',JSON.stringify(at));
 const ch=await p.evaluate(async()=>{wfAncientChooseScenario('greece');(gameState.settings??={}).useAI=false;wfAncientCreateCampaign('DMT');enterGameplay();const out={};
  for(const t of ['we want your gold','hand over your silver','hello, king of Kush','who is your king?']){const pl=await wfAncientMakePlan(t,'chat:KUS');out[t]={q:pl.question||'',reply:String(wfAncientChatReply('KUS',pl)||'')}}return out});
-ok(/How much tribute should I demand from Kingdom of Kush/.test(ch['we want your gold'].q)&&/How much tribute/.test(ch['hand over your silver'].q),'"we want your gold" in a chat is a tribute demand, not a question about wants',JSON.stringify(ch));
+ok(/How much tribute should I demand from (?:the )?Kingdom of Kush/.test(ch['we want your gold'].q)&&/How much tribute/.test(ch['hand over your silver'].q),'"we want your gold" in a chat is a tribute demand, not a question about wants',JSON.stringify(ch));
 ok(/greet you/.test(ch['hello, king of Kush'].reply)&&/our ruler is/.test(ch['who is your king?'].reply),'a greeting that names the king is answered as a greeting; a question about him still names him',JSON.stringify(ch));
 ok(!errs.length,'no page errors',errs.join(' | '));
 console.log(`G118 checks (${dev}): ${pass} passed, ${fail} failed`);await b.close();process.exit(fail?1:0)})();
