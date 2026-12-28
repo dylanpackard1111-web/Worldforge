@@ -65,7 +65,7 @@ const WF_LIFE_AFTER_ANY=[["In the evening you tell it at home, and while you are
 const wfLifeAfter=(L,head,good)=>{const o=WF_LIFE_AFTER.find(([re])=>re.test(head)),l=(o?o.slice(1):WF_LIFE_AFTER_ANY)[good?0:1],u=(L.ac??={}),k=(o?WF_LIFE_AFTER.indexOf(o):"x")+(good?"":"n");u[k]=(u[k]??Math.floor(Math.random()*l.length))+1;return l[u[k]%l.length]};
 const WFAfterRead=wfLifeRead;wfLifeRead=function(text){const A=WFAfterRead(text);if(A?.run&&!A.child&&!A.after&&wfLifeAge(gameState.life)>=5){A.after=true;const run=A.run;A.run=()=>{const w=gameState.life,was={j:w.j,s:w.s,h:w.h,c:w.c,k:w.k},say=run(),L=gameState.life,t=L.told;
  /* long results, a death, a move to another life or a taken throne need nothing more */
- if(!t||L!==w||L.dying||L.takes||String(say).length>190)return say;const d=(L.j-was.j)+(L.s-was.s)*.7+(L.h-was.h)*.6+(L.c-was.c)*2,good=d>=0||/^You (buy|borrow|lend|pay for)|^A house|^A gift/.test(A.head)&&d>-9;t.after=wfLifeFill(wfLifeAfter(L,A.head,good),L);return say}}return A};
+ if(!t||L!==w||L.dying||L.takes||String(say).length>190)return say;const d=(L.j-was.j)+(L.s-was.s)*.7+(L.h-was.h)*.6+(L.c-was.c)*2,good=d>=0||/fuller than it was/.test(say)||/^You (buy|borrow|lend|pay for)|^A house|^A gift/.test(A.head)&&d>-9;t.after=wfLifeFill(wfLifeAfter(L,A.head,good),L);return say}}return A};
 /* G381: the same for a child. The first seventy things a child can do ended after two or three sentences, and the player had said that the cards for a child are too short.
    key of the scene: [how it goes on if it went well, how it goes on if not]. It may not name a living mother or father unless the scene itself does. */
 const WF_KID_AFTER={
@@ -297,4 +297,6 @@ const WF_NOT_HERE=(w,L)=>{const p=WF_ANCIENT.polities[L.land]||{},jp=p.lon>128&&
  return ""};
 const WFFirstRead=wfLifeRead;wfLifeRead=function(text){const L=gameState.life,q=String(text||"").toLowerCase().replace(/[.!?]+$/,"").replace(/\s+/g," ").trim(),m=wfLifeAge(L)>=15&&q.match(/^(?:i want to |i will )?(?:become|be|turn into|work as|train as|start work as)(?: an?| the)? ([\p{L}]+)$/u);
  if(m&&L.status!=="slave"&&!L.levy){const no=WF_NOT_HERE(m[1],L);if(no)return {say:no}}
+ const kid=wfLifeAge(L)<15&&q.match(/^(?:(?:i want to |i will |i'm going to |one day i will )?(?:be|become)|dream of being|play at being)(?: an?| the)? (samurai|ninja|shinobi|geisha|gladiator|knight)(?: (?:one day|when i grow up|when i am big))?$/);if(kid&&!/^play/.test(q)){const no=WF_NOT_HERE(kid[1],L);if(no)return {say:no}}
+ if(/\b(fly|make|build|buy|play with)\b.*\bkites?\b/.test(q)&&!wfKites(L))return {say:"Nobody here has ever heard of kites; they are known only far away in the east. You could “play with a ball” or “look at the stars”."};
  const A=WFFirstRead(text);if(A?.run&&A.head==="A new beginning"&&!A.first){A.first=true;const run=A.run;A.run=()=>{const say=run(),l=gameState.life,t=l.told,n=(l.title||"").toLowerCase(),d=t&&(n&&WF_FIRST_DAYS.find(x=>x[0] instanceof RegExp&&x[0].test(n))||WF_FIRST_DAYS.find(x=>x[0]===l.work));if(d&&l===L)t.after=d[1];return say}}return A};
