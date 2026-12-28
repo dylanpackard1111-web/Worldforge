@@ -1,0 +1,9 @@
+/* G335 (relief/polish.js): a year as the sultan reads properly */
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch();let good=0,bad=0;const errs=[],ok=(c,m)=>{c?good++:bad++;console.log((c?"PASS ":"FAIL ")+m)};
+const run=async(K,id)=>{const p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"]})).newPage();p.on("pageerror",e=>errs.push(e.message));await p.goto("file://"+path.resolve(process.argv[2]||"../index.html"));await p.waitForTimeout(800);
+ const r=await p.evaluate(([K,id])=>{persist=()=>{};wfAncientChooseScenario(K);wfAncientCreateCampaign(id);(gameState.settings??={}).stewards=false;gameState.ui.guideOff=true;enterGameplay();const o={n:0,bad:[],r:WF_ANCIENT.polities.ALG?wfAncientRulerName("ALG"):Object.keys(WF_ANCIENT.polities).filter(i=>/Algiers/.test(wfShort(i))).map(i=>wfAncientRulerName(i)).join(),the:wfTheShort(id)};
+ for(let k=0;k<7;k++){wfAncientAdvance({force:true});const q=gameState.ui.eventPlayback.events;for(let i=0;i<q.length;i++){wfAncientShowEvent(i);const t=document.querySelector("#eventSequence").innerText.replace(/\s+/g," ");o.n++;const m=t.match(/.{0,50}(\b(is|are) pays? you|(to|from|For|with|against) (Ottoman|Papacy)|(Elsewhere|Then|After that),? The |of Tripoli of Algiers|Government: georgian|the the |The the ).{0,40}/);if(m)o.bad.push(m[0])}wfAncientDismissEvents()}return o},[K,id]);await p.close();return [K+" "+id,r]};
+const R=await Promise.all([["samurai","OTT"],["vikings","WES"],["alexander","CAR"]].map(x=>run(...x)));for(const [k,r] of R)ok(r.n>14&&!r.bad.length,k+" ("+r.the+"): "+r.n+" cards "+[...new Set(r.bad)].slice(0,5).join(" | "));
+ok(R[0][1].the==="the Ottoman Empire"&&R[0][1].r==="Hasan Pasha of Algiers and Dragut of Tripoli",R[0][1].the+", "+R[0][1].r);
+ok(!errs.length,"no page errors "+errs.join("; "));console.log(good+" passed, "+bad+" failed");await b.close();process.exit(bad?1:0)})();
