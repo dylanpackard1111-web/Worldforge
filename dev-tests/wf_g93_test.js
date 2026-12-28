@@ -15,7 +15,8 @@ ok(JSON.stringify(m.partners).includes('KSL'),'a world polity\'s partners are it
 ok(m.msgs.some(x=>x.from==='KSL'),'Magadha hears from Kosala within two years',m.msgs.map(x=>x.from+': '+x.text.slice(0,60)).join(' | '));
 ok(!m.msgs.some(x=>['CAR','ROM','SPA','ATH','COR','SYR','VEI','SCY','THE','ARG','CRC','MAC','ODR'].includes(x.from)),'no letters from Mediterranean lands Magadha has never met',m.msgs.map(x=>x.from).join(','));
 ok(!m.reach.CAR&&m.reach.KSL&&m.reach.AVA,'reach: Carthage cannot reach Magadha; Kosala and Avanti can',JSON.stringify(m.reach));
-const c=await run('CEL',30);const lig=c.msgs.filter(x=>/oath of peace/.test(x.text));
+const c=await run('CEL',30);let lig=[];for(const x of ['CEL','ILL','LIG','GET','ITA','VEN']){if(lig.length)break; /* G351: which people writes first follows from their sizes */
+ const k=await run(x,24),P=await p.evaluate(l=>l.filter(i=>wfWorldEntry(i)?.kind==='people'),[...new Set(k.msgs.map(q=>q.from))]);lig=k.msgs.filter(q=>P.includes(q.from)&&/oath of peace/.test(q.text));console.log(x,k.msgs.length,lig.length)}
 ok(lig.length&&lig.every(x=>!/\b(offers|it fears|against its|neither city)\b/.test(x.text)),'letters from peoples use plural verbs and "neither side"',lig.map(x=>x.text.slice(0,140)).join(' | '));
 ok(!errs.length,'no page errors',errs.join(' | '));
 await b.close();console.log(`\nG93 checks (${dev}): ${pass} passed, ${fail} failed`);process.exit(fail?1:0)})();

@@ -8,7 +8,7 @@ const file='file://'+path.resolve(__dirname,process.argv[2]||'../index.html'),de
 let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('PASS',m)}else{fail++;console.log('FAIL',m,x||'')}};
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices[dev],deviceScaleFactor:1});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto(file);await p.waitForTimeout(500);await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(500);
-const r=await p.evaluate(async()=>{wfAncientChooseScenario('greece');(gameState.settings??={}).useAI=false;gameState.settings.stewards=false;wfAncientCreateCampaign('QIN');
+const r=await p.evaluate(async()=>{wfAncientChooseScenario('greece');(gameState.settings??={}).useAI=false;gameState.settings.stewards=false;wfAncientCreateCampaign('QIN');Object.assign(gameState.nations.RON.economy,{population:74,basePopulation:74,levy:6,silver:6,labour:12.4,grain:53.9});Object.assign(gameState.nations.QIN.economy,{population:40,basePopulation:40,levy:3,silver:10,labour:6.8,grain:29.1});gameState.nations.QIN.stats.prestige=43; /* G351: lands have other sizes now; this test keeps the war it was written for */
  const orders={0:['declare war on the Rong','raise the levy'],1:['march on the Rong'],3:['march on the Rong']};
  for(let m=0;m<5;m++){const os=[];for(const t of orders[m]||[]){const pl=await wfAncientMakePlan(t,'actions');for(const o of pl.orders||[])os.push(wfAncientFinishOrder(o))}
   const S=resolveTurn(gameState,os);Object.assign(gameState,S)}
