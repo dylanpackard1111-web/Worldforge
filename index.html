@@ -744,7 +744,7 @@ if(!window.wfBordersApply)Object.assign(window,{wfBordersApply:(k,D)=>D,wfBorder
 <script src="relief/ages/vikings.js?v=251"></script>
 <script src="relief/ages/samurai.js?v=305"></script>
 <script src="relief/later.js?v=243"></script>
-<script src="relief/rules.js?v=322"></script>
+<script src="relief/rules.js?v=329"></script>
 <script src="relief/unions.js?v=236"></script>
 <script src="relief/whatif.js?v=240"></script>
 <script src="relief/whattype.js?v=240"></script>
@@ -5303,11 +5303,11 @@ function wfAncientPlaybackEvents(events,P){
  for(const e of events){if(e.type==="report"){report=e;continue}const own=(e.actors||[]).includes(P)||e.nationId===P;
   /* G79: in a world game, lands you have no contact with send no news at all (Qin heard nothing of Athens). */
   if(!own&&world){const x=ids(e);if(x.length&&!x.some(known))continue}
-  const mine=own||WF_ANCIENT_SHOW_ALWAYS.includes(e.type);(mine?shown:elsewhere).push(e)}
+  const mine=own||WF_ANCIENT_SHOW_ALWAYS.includes(e.type)||wfTold(e,P,shown);(mine?shown:elsewhere).push(e)}
  /* G79: the headlines put wars, battles and successions before routine field work and gifts, nearest first. */
  {
   const order=["war","peace","surrender","battle","assault","siege","revolt","reign","tribute","demand","call","trade","march","diplomacy","politics","military","harvest","economy"];
-  const rk=e=>(e.major?-1:0)+(order.includes(e.type)?order.indexOf(e.type):10),km=e=>{if(!world)return 0;const x=ids(e).filter(i=>i!==P&&WF_ANCIENT.polities?.[i]);return x.length?Math.min(...x.map(i=>wfWorldKm(P,i))):0};
+  const rk=e=>(wfDated(e)?-9:e.major?-1:0)+(order.includes(e.type)?order.indexOf(e.type):10),km=e=>{if(!world)return 0;const x=ids(e).filter(i=>i!==P&&WF_ANCIENT.polities?.[i]);return x.length?Math.min(...x.map(i=>wfWorldKm(P,i))):0};
   elsewhere=elsewhere.map((e,i)=>({e,i,r:rk(e),k:km(e)})).sort((a,b)=>a.r-b.r||a.k-b.k||a.i-b.i).map(o=>o.e)}
  /* G138: news from elsewhere leaves out what was already said last month (the same four lands sending the same gifts every month),
     and a month of nothing but field work is one line. A view only: the chronicle keeps every event. */
@@ -5465,16 +5465,16 @@ function wfAncientStory(events,P,end){const s=gameState,mine=e=>(e.actors||[]).i
  /* G105: in a world game the story, like the playback (G79), leaves out news from lands you have no contact with (Kush heard nothing of the siege of Athens). */
  const wg=typeof wfAncientActiveRegions==="function"&&(wfAncientActiveRegions(s).length||WF_ANCIENT.polities?.[P]?.world),kn=id=>!wg||!id||id===P||!WF_ANCIENT.polities?.[id]||!s.nations?.[id]||(wfWorldReachable(P,id)&&(wfWorldKm(P,id)<=WF_WORLD_FAR_KM||wfWorldContact(s,P,id)));
  const mineEv=[],world=[];for(const e of events||[]){if(!e||!e.date)continue;if(wg&&!mine(e)){const x=[e.nationId,...(e.actors||[])].filter(Boolean);if(x.length&&!x.some(kn))continue}const h=cleanE(e);if(!h||seen.has(h)||/^Standing order/i.test(h))continue;
-  if(mine(e)&&WF_ANCIENT_STORY_MINE.includes(e.type)){seen.add(h);mineEv.push({e,h})}else if(!mine(e)&&WF_ANCIENT_STORY_WORLD.includes(e.type)){seen.add(h);world.push({e,h})}}
+  if(mine(e)&&WF_ANCIENT_STORY_MINE.includes(e.type)){seen.add(h);mineEv.push({e,h})}else if(!mine(e)&&(wfDated(e)||WF_ANCIENT_STORY_WORLD.includes(e.type))){seen.add(h);world.push({e,h})}}
  const rank=t=>["war","surrender","peace","assault","battle","siege","demand","call","revolt","shortage","tribute","peace-refused","harvest","march","ambition","custom","politics","military","economy","diplomacy","trade"].indexOf(t);
  /* M38: several cities sending you gifts in one turn read as one sentence ("Uruk and Ur send gifts to Lagash"), not a string of "Then…". */
  {const g=/^(\S+) sends gifts to (\S+)$/,mg=mineEv.filter(x=>{const m=x.h.match(g);return m&&m[2]===wfShort(P)});if(mg.length>1){const names=mg.map(x=>x.h.match(g)[1]);mg[0].h=names.slice(0,-1).join(", ")+" and "+names[names.length-1]+" send gifts to "+wfShort(P);for(const x of mg.slice(1))mineEv.splice(mineEv.indexOf(x),1)}}
  const keep=mineEv.slice().sort((a,b)=>rank(a.e.type)-rank(b.e.type)).slice(0,3);const ordered=mineEv.filter(x=>keep.includes(x));
- const parts=[];let lastKey=null;
- ordered.forEach((x,i)=>{const key=x.e.date.year*12+x.e.date.month,mon=monthNames[x.e.date.month]||"";const lead=i===0?"In "+mon+", ":key===lastKey?"Then ":"By "+mon+", ";parts.push(lead+wfAncientMidSentence(x.h)+".");lastKey=key});
+ const parts=[];let lastKey=null,nth=0;
+ ordered.forEach((x,i)=>{const key=x.e.date.year*12+x.e.date.month,mon=monthNames[x.e.date.month]||"";const lead=i===0?"In "+mon+", ":key===lastKey?["Then ","After that, ","Then "][nth++%3]:"By "+mon+", ";parts.push(lead+wfAncientMidSentence(x.h)+".");lastKey=key});
  /* G140: names of more than one word count too ("Matsya sends gifts to Peoples of the Ganges"), and the same news from several lands is one clause. */
  const gift=/^(.+?) sends? gifts to (.+)$/,gifts=world.filter(x=>gift.test(x.h)),rest=world.filter(x=>!gift.test(x.h));
- const w=wfAncientMergeHeadlines(rest.slice().sort((a,b)=>rank(a.e.type)-rank(b.e.type)).map(x=>x.h)).slice(0,2).map(x=>x.h);
+ const rw=x=>wfDated(x.e)?-1:rank(x.e.type),w=wfAncientMergeHeadlines(rest.slice().sort((a,b)=>rw(a)-rw(b)).map(x=>x.h)).slice(0,2).map(x=>x.h);
  const mgG=wfAncientMergeHeadlines(gifts.map(x=>x.h));
  if(gifts.length===1)w.push(gifts[0].h);else if(mgG.length<=2)w.push(...mgG.map(x=>x.h));else if(gifts.length>1){const names=[...new Set(gifts.flatMap(x=>{const m=x.h.match(gift);return [m[1],m[2]]}))];w.push("envoys with gifts go between "+(names.length>4?names.slice(0,3).join(", ")+" and "+(names.length-3)+(WFScenarioKey==="sumer"||!(typeof wfAncientWorldPlayer==="function"&&wfAncientWorldPlayer())?" other cities":" other lands"):names.slice(0,-1).join(", ")+" and "+names[names.length-1]))}
  if(w.length)parts.push((parts.length?"Elsewhere, ":"Across "+(typeof wfAncientWorldPlayer==="function"&&wfAncientWorldPlayer()?"the known world":wfW("region"))+", ")+(w.length===1?w[0]:w.slice(0,-1).join("; ")+"; and "+w[w.length-1])+".");
@@ -5801,7 +5801,7 @@ function wfAncientMeaning(e,s){let a=e.nationId;const P=s.playerNation,me=s.nati
  if(e.type==="military"&&foe&&/levy|army/i.test(e.headline||e.text||"")){return "For "+you+": "+wfShort(a)+(typeof wfWorldPlural==="function"&&wfWorldPlural(a)?" now field strength ":" now fields strength ")+pow(a)+"; your army is "+pow(P)+"."}
  if((e.type==="diplomacy"||e.type==="trade")&&mineEv&&a&&a!==P){const at=wfAncientAttitude(s,a);return at?"For "+you+": "+wfShort(a)+(typeof wfWorldPlural==="function"&&wfWorldPlural(a)?" are ":" is ")+at.word+".":""}
  if(e.type==="war"&&mineEv){const en=me.diplomacy.atWarWith.map(wfShort),al=(me.diplomacy.allies||[]).filter(x=>s.nations[x]&&me.diplomacy.atWarWith.some(f=>wfAtWar(s,x,f))).map(wfShort);return en.length?"For "+you+": at war with "+en.join(", ")+"."+(al.length?" Fighting on your side: "+al.join(", ")+".":" No ally has joined you yet; you can ask them in Chats 💬.")+" Your army: strength "+pow(P)+".":""}
- if(e.type==="harvest"&&a===P)return "For "+you+": stores now "+wfFmt(me.economy.grain)+" grain, about "+mo(months())+" of food.";
+ if(e.type==="harvest"&&a===P)return "For "+you+": stores now "+wfFmt(me.economy.grain)+" grain, "+mo(months()).replace(/^(?=\d)/,"about ")+" of food.";
  if(e.type==="battle"&&mineEv)return "For "+you+": your army now has "+wfFmt(me.economy.levy)+" levy units (strength "+pow(P)+")"+(foe||acts.find(x=>x!==P&&wfAtWar(s,x,P))?"; "+wfShort(foe?a:acts.find(x=>x!==P))+" has strength "+pow(foe?a:acts.find(x=>x!==P))+".":".");
  if(e.type==="peace"&&mineEv){const left=me.diplomacy.atWarWith.map(wfShort);return "For "+you+": "+(left.length?"still at war with "+left.join(", ")+".":"at peace with everyone for now.")}
  return ""}
@@ -5894,7 +5894,7 @@ function wfCardTldr(e){if(e.type==="matter")return e.chosen!=null?"You have answ
  else if(ids.length&&!mine)t+=" You are not involved.";
  return t}
 function wfCardLandLine(id){const s=gameState,P=s.playerNation,n=s.nations[id],p=WF_ANCIENT.polities[id],D=n.diplomacy||{},nm=l=>wfAncientNames(l.filter(x=>s.nations[x]).slice(0,5).map(wfTheShort))+(l.length>5?" and others":""),o=[];
- const ld=String(n.government?.leader||p.leader||""),gv=String(n.government?.name||p.government||"");if(ld)o.push((/^(no single ruler|not |ruler not)/i.test(ld)?"":"Leader: ")+ld+".");if(gv&&!ld.toLowerCase().includes(gv.toLowerCase()))o.push("Government: "+gv.charAt(0).toLowerCase()+gv.slice(1)+".");
+ const ld=String(n.government?.leader||p.leader||""),gv=String(n.government?.name||p.government||"");if(ld)o.push((/^(no single ruler|not |ruler not)/i.test(ld)?"":"Leader: ")+ld+".");if(gv&&!ld.toLowerCase().includes(gv.toLowerCase()))o.push("Government: "+(WF_PROPER.test(gv)?gv:gv.charAt(0).toLowerCase()+gv.slice(1))+".");
  const att=wfAncientAttitude(s,id);if(att)o.push((/you/.test(att.word)?att.word.charAt(0).toUpperCase()+att.word.slice(1):"Towards you: "+att.word)+" (relations "+Math.round(wfRel(s,id,P))+").");
  if(n.governedBy)o.push("Ruled directly by "+wfTheShort(n.governedBy)+".");else if(n.overlord)o.push("Pays tribute to "+wfTheShort(n.overlord)+".");
  const aw=(D.atWarWith||[]).filter(x=>x!==P),al=(D.allies||[]).filter(x=>x!==P);if(aw.length)o.push("At war with "+nm(aw)+".");if(al.length)o.push("Allied with "+nm(al)+".");const lg=typeof wfLeagueOf==="function"&&wfLeagueOf(s,id);if(lg)o.push(wfUnionLine(s,lg));
@@ -7232,7 +7232,7 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/swap.js?v=274"></script>
 <script src="relief/group.js?v=275"></script>
 <script src="relief/lords.js?v=302"></script>
-<script src="relief/broker.js?v=308"></script>
+<script src="relief/broker.js?v=308"></script><script src="relief/province.js?v=329"></script>
 <script src="relief/ifthen.js?v=250"></script>
 <script src="relief/polish.js?v=328"></script>
 <script src="relief/replay.js?v=254"></script>

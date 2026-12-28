@@ -329,3 +329,9 @@ function wfNamesOut(q,F){for(const h of wfNamesIn(q,F).sort((a,b)=>b.at-a.at))q=
 
 /* G322: several rulers at once, chiefs, or an office that is filled from elsewhere: such a land has no one king whose death can be rolled by chance ("Rulers of Wari dies"). */
 function wfManyRulers(l){l=String(l||"").replace(/\s*\(.*$/,"").split(/, (?:with|later|who|son|called)/)[0];return /^(?:rulers|kings|many|chiefs|elders|lords|leaders|headmen|no single|khagan and|roman governor|byzantine governor|governors?)\b|^\w+ (?:chiefs|kings|elders|lords|governors?)\b| (?:and|or) /i.test(l)}
+
+/* G329: events that history gives a date come first in the news from elsewhere, and the nearest of a month (three in a long jump) has a card of its own: allied to the Imagawa, you were never told of Okehazama. */
+const wfDated=e=>/\(Historical event/.test(e?.text||"");
+function wfTold(e,P,shown){if(!wfDated(e)||WFScenarioKey==="sumer")return false;const T=shown.filter(x=>x.dated);if(T.length>=3||T.some(x=>x.date?.turn===e.date?.turn))return false;
+ const x=[e.nationId,...(e.actors||[])].filter(i=>i&&i!==P&&WF_ANCIENT.polities?.[i]);if(!x.length||Math.min(...x.map(i=>wfWorldKm(P,i)))>2500)return false;e.dated=true;return true}
+const WF_PROPER=/^(Roman|Arab|Illyrian|Arcadian|Acarnanian|Greek|Norse|British|Briton|Frankish|Etruscan|Slavic|Byzantine|Persian|Macedonian|Celtic|Gallic|Germanic|Thracian|Iberian|Berber|Turkic|Turkish|Mongol|Chinese|Korean|Japanese|Indian|Maya|Aztec|Inca|Portuguese|Spanish|English|French|Dutch|Ottoman|Shi'?a|Sunni|Muslim|Christian|Buddhist|Hindu|Khmer|Thai|Malay|Viking|Danish|Swedish|Norwegian|Irish|Welsh|Scottish|Saxon|Anglo|Bulgar|Khazar|Magyar|Umayyad|Abbasid|Phoenician|Punic|Carthaginian|Scythian|Dacian|Parthian|Zhou|Han|Sengoku|Italian|German|Polish|Russian|Hellenic|Hellenistic|Dorian|Ionian|Spartan|Athenian|Ptolemaic|Seleucid|Latin|Lombard|Papal|Catholic|Orthodox)\b/;
