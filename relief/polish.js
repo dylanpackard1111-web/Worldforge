@@ -74,3 +74,6 @@ const WFPolishTag=wfAncientHistoryTag;wfAncientHistoryTag=function(o){if(!["alex
 const WFPolishRuler2=wfAncientRulerName;wfAncientRulerName=function(id,s=gameState){let r=String(WFPolishRuler2(id,s));const of=" of "+wfShort(id);
  r=r.replace(/^((?:Roman|Byzantine) governor of [^,]+?) of (?:the )?(?:Roman|Byzantine) .+$/,"the $1").replace(/^(Roman governor|Byzantine governor|Local judge or archon) of /,(m,a)=>"the "+(a[0]==="L"?"l"+a.slice(1):a)+" of ").replace(/^(Two|Three|Four) kings: .* of (the .+)$/,(m,a,b)=>"the "+a.toLowerCase()+" kings of "+b).replace(/^the (Local)\b/,(m,a)=>"the "+a.toLowerCase());
  return r.replace(/ of (Triballi|Taulantii|Emirate of \p{L}+|Picts and Scots)$/u," of the $1")};
+
+/* G328: the short line on top of a card said "sends gifts to Kingdom of Dublin" and "Emirate of Córdoba declares war" */
+const WFPolishTldr=wfCardTldr;wfCardTldr=function(e){const t=WFPolishTldr(e);return e&&typeof t==="string"?wfPolishNames(t,new Set([e.nationId,...(e.actors||[])].filter(Boolean))):t};
