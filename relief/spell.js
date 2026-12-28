@@ -76,6 +76,7 @@ const WF_SPELL_REAL=new Set(("accent accepts advances advise adviser advisors ag
  "wags wails wakes wales walks wall wares wari warm warns warrior wars warship warships wart wary wash waste waves wealthier weapon wear weddings weeding welcomes wells went wept wets wetting whales whether wife winner winters wish "+
  "witch woken woman worker works worn woven year yearn your").split(" "));
 const WF_SPELL_SET=new Set(WF_SPELL_WORDS);
+for(const w of ["castle","castles","knights","hospital","library"])WF_ANCIENT_COMMON.add(w); /* the older reader asked whether "castle" meant "cattle" */
 /* names of lands, towns, rulers and people of the period on the table: never "corrected" into something else */
 const wfSpellNames=(()=>{let key=null,set=null;return ()=>{const k=(typeof WFScenarioKey!=="undefined"?WFScenarioKey:"")+Object.keys(gameState?.nations||{}).length;if(k===key&&set)return set;set=new Set();const put=x=>{for(const w of String(x||"").toLowerCase().split(/[^a-z\u00e0-\u024f\u1e00-\u1eff]+/))if(w.length>3)set.add(w)};
  for(const l of Object.values(WF_ANCIENT_ALIASES||{}))(l||[]).forEach(put);for(const q of WF_ANCIENT_SITES||[])put(q.name);for(const n of Object.values(gameState?.nations||{})){put(n.name);put(n.government?.leader)}for(const p of Object.values(WF_ANCIENT.polities||{})){put(p.name);put(p.short);put(p.site)}
