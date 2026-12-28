@@ -326,3 +326,6 @@ function wfNamesIn(q,F,ids){const hits=[];for(const id of ids||Object.keys(F.cit
  const keep=hits.filter(h=>!hits.some(x=>x.id!==h.id&&x.at<=h.at&&x.end>=h.end&&(x.end-x.at>h.end-h.at||x.end-x.at===h.end-h.at&&x.own>h.own))).sort((a,b)=>a.at-b.at||b.end-a.end),out=[];
  for(const h of keep)if(!out.some(x=>x.id===h.id))out.push({...h,name:q.slice(h.at,h.end)});return out}
 function wfNamesOut(q,F){for(const h of wfNamesIn(q,F).sort((a,b)=>b.at-a.at))q=q.slice(0,h.at)+"x"+q.slice(h.end);return q}
+
+/* G322: several rulers at once, chiefs, or an office that is filled from elsewhere: such a land has no one king whose death can be rolled by chance ("Rulers of Wari dies"). */
+function wfManyRulers(l){l=String(l||"").replace(/\s*\(.*$/,"").split(/, (?:with|later|who|son|called)/)[0];return /^(?:rulers|kings|many|chiefs|elders|lords|leaders|headmen|no single|khagan and|roman governor|byzantine governor|governors?)\b|^\w+ (?:chiefs|kings|elders|lords|governors?)\b| (?:and|or) /i.test(l)}

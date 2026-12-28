@@ -744,7 +744,7 @@ if(!window.wfBordersApply)Object.assign(window,{wfBordersApply:(k,D)=>D,wfBorder
 <script src="relief/ages/vikings.js?v=251"></script>
 <script src="relief/ages/samurai.js?v=305"></script>
 <script src="relief/later.js?v=243"></script>
-<script src="relief/rules.js?v=299"></script>
+<script src="relief/rules.js?v=322"></script>
 <script src="relief/unions.js?v=236"></script>
 <script src="relief/whatif.js?v=240"></script>
 <script src="relief/whattype.js?v=240"></script>
@@ -1655,6 +1655,7 @@ const WF_ANCIENT_RULES={
  aiMinLevy:0.75,          /* Milestone 5: a rival city keeps at least this many levy units, or 2% of its population if more (never above the levy cap), unless it is short of food. Tuned: 1.0 and 4% made every city too strong to attack, so only 2 pairs ever fought in 5 seeds */
  aiMinLevyShare:0.02,
  reliefShare:0.5,         /* reduced tribute: this share of the usual amount, for one harvest */
+ leanLate:0.92,          /* G322: more than half a year before the harvest, your stewards wait with lean rations unless over 8% is missing */
  leanRationCut:0.2,       /* lean rations: people eat this much less when the stores will not last until the harvest */
  leanStability:0.25,      /* stability lost per month on lean rations (temple offerings pause too) */
  canalRecovery:0.04,      /* in peacetime, silted canals are cleared by this many irrigation levels a month, back to their best level */
@@ -2755,7 +2756,7 @@ function wfAncientMonthlyEconomy(s,id,record,o={}){
  {const toH=Math.max(0.25,wfAncientMonthsToHarvest(s.date.month,id)-wk*0.25),full=wfAncientConsumption(e)+(e.temples||0)*wfR.templeUpkeepGrain,mode=e.rationMode||"auto",was=e.rations||"full";
   /* G164: a player's sea city that buys grain by sea every month (Athens with its fleet and Long Walls) does not need lean rations while it can pay for the shortfall. AI cities keep the old rule (the G51 war-length balance depends on it). */
   const FL=typeof WF_ANCIENT_FLEET!=="undefined"?WF_ANCIENT_FLEET:null,seaFed=!!(FL&&id===s.playerNation&&(WF_ANCIENT.longWalls||[]).includes(id)&&(Number(e.ships)||0)>=FL.minRaid&&(!e.blockaded||wfAncientFedBySea(s,id))&&e.silver*FL.seaGrain>=Math.max(0,full*toH-e.grain));
-  const want=mode==="lean"?"lean":mode==="full"?"full":seaFed?"full":was==="lean"?(e.grain>=full*toH*1.05?"full":"lean"):(e.grain<full*toH?"lean":"full");
+  const want=mode==="lean"?"lean":mode==="full"?"full":seaFed?"full":was==="lean"?(e.grain>=full*toH*1.05?"full":"lean"):(e.grain<full*toH*(id===s.playerNation&&toH>6?wfR.leanLate:1)?"lean":"full");
   e.rations=want;if(want!==was&&(id===s.playerNation||want==="lean"))record(want==="lean"?(mode==="lean"?n.name+" goes onto lean rations by the ruler's order.":"The stores of "+n.name+" ("+wfFmt(e.grain)+" grain) will not last the "+wfFmt(toH,toH%1?2:0)+" month"+(toH===1?"":"s")+" to the harvest at full rations ("+wfFmt(full*toH)+" needed). The stewards put the city on lean rations: people eat "+Math.round(wfR.leanRationCut*100)+"% less, temple offerings pause, and stability slips by "+wfR.leanStability+" a month."):n.name+" returns to full rations: the stores cover the months to the harvest again.",id,home,"economy",null,{headline:want==="lean"?me+" goes on lean rations":me+" returns to full rations"})}
  const offerings=(e.rations==="lean"?0:(e.temples||0)*wfR.templeUpkeepGrain)*f,offerSilver=(e.rations==="lean"?0:(e.temples||0)*wfR.templeUpkeepSilver)*f;
  if(offerings>0){if(e.grain>=offerings+wfAncientConsumption(e)*f&&e.silver>=offerSilver){e.grain-=offerings;e.silver-=offerSilver}else{n.stats.stability=clamp(n.stats.stability-1*f,0,100);if(wk===0)record(n.name+" cannot afford its temple offerings "+word+"; the priests complain and stability falls by "+wfFmt(f,f<1?2:0)+".",id,home,"politics",null,id===s.playerNation||s.date.turn-(n.toldSkimp??-99)>=24?(n.toldSkimp=s.date.turn,{headline:me+" skimps on temple offerings"}):{minor:true})}}
@@ -2830,7 +2831,7 @@ function wfAncientSuccession(s,record0,fires){const record=(t,a,b,c,d,x)=>record
   const nx=(WF_ANCIENT_SUCCESSION[id]||[])[r.n]||null,dated=Array.isArray(nx?.at);
   if(dated&&s.date.year*12+s.date.month>=nx.at[0]*12+nx.at[1]&&String(n.government.leader||"").startsWith(nx.name)){r.n+=1;r.since=s.date.turn;continue} /* G229: a dated event has already put him on the throne */
   if(WF_ANCIENT.reignHold&&!dated&&!(WFScenarioKey==="sumer"&&id===s.playerNation)&&(n.governedBy||s.date.year<=(WF_ANCIENT.reignHold[id]??-9999)))continue; /* G228: a king whose reign is known does not die early by chance; a land under direct rule has no king of its own */
-  if(dated){if(s.date.year*12+s.date.month<nx.at[0]*12+nx.at[1]||(s.date.week||0)>0)continue;if(WF_ANCIENT.rivals&&typeof wfRivalsSpared==="function"&&wfRivalsSpared(s,record,id))continue}else if(!fires(wfAncientRand(wfSeed(s),s.date.turn,id,"ruler-death"),R.base+R.perYear*Math.max(0,yrs)))continue;
+  if(!dated&&!n.heir&&wfManyRulers(n.government.leader))continue;if(dated){if(s.date.year*12+s.date.month<nx.at[0]*12+nx.at[1]||(s.date.week||0)>0)continue;if(WF_ANCIENT.rivals&&typeof wfRivalsSpared==="function"&&wfRivalsSpared(s,record,id))continue}else if(!fires(wfAncientRand(wfSeed(s),s.date.turn,id,"ruler-death"),R.base+R.perYear*Math.max(0,yrs)))continue;
   const old=wfAncientLeaderName(s,id),known=!/not securely identified/i.test(old),next=nx,P=s.playerNation;
   const namedHeir=n.heir?.name||null;n.government.leader=namedHeir?namedHeir+" (named heir; a game character)":next?next.name+(next.note?" ("+next.note+")":""):"Ruler not securely identified";n.heir=null;r.n+=1;r.since=s.date.turn;
   n.stats.stability=clamp(n.stats.stability-R.stabilityLoss,0,100);
