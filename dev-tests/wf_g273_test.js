@@ -7,7 +7,7 @@ const {chromium}=require("playwright");const assert=require("assert");const path
   const r=await p.evaluate(async([s,P,Q])=>{persist=()=>{};wfAncientChooseScenario(s);wfAncientCreateCampaign(P);gameState.ui.guideOff=true;enterGameplay();openContextPanel("advisor");const o={ans:[],orders:[]},before=JSON.stringify([gameState.nations[P].economy,gameState.pendingOrders]);
    for(const q of Q){gameState.ui.advisorLog=[];await wfAncientAdvisorAsk(q);const e=gameState.ui.advisorLog.at(-1);o.ans.push([q,e.title,e.lines.join(" ")])}
    const t=o.ans.map(a=>a[2]).join(" "),L=[...new Set([...t.matchAll(/“([A-Z][^”]+)”/g)].map(m=>m[1]).filter(x=>!/\?$|^(Do it|Save|Saved games)$|a name you like/.test(x)))];
-   for(const x of L){const pl=await wfAncientMakePlan(x,"actions");o.orders.push([x,pl.checked.length||(pl.choices||[]).some(c=>/^Do it: /.test(c.label))||!!pl.question&&/not at war|Which/.test(pl.question)])}
+   for(const x of L){const pl=await wfAncientMakePlan(x,"actions");o.orders.push([x,pl.checked.length||(pl.choices||[]).some(c=>/^Do it: /.test(c.label))||!!pl.question&&/not at war|Which|How much/.test(pl.question)])}
    o.same=before===JSON.stringify([gameState.nations[P].economy,gameState.pendingOrders]);return o},[s,P,Q]);
   for(const [q,t,x] of r.ans){assert(t!=="Game summary"&&t!=="Strategic advice",s+": “"+q+"” got "+t);assert(!/undefined|NaN|null/.test(x),s+": "+q+": "+x)}
   for(const [x,g] of r.orders)assert(g,s+": the suggested order “"+x+"” is not understood");

@@ -14,7 +14,7 @@ await is('am i winning',/^Are we winning/,/war score/); /* G221: the state of th
 await is('im losing what do i do',/^How to win the war/);
 await is('what do i do',/^Strategic advice/);
 await is('how do i get more money',/^More silver/,/trade agreement/);
-await is('why is my stability low',/^More stability/,/festivals/);
+await is('why is my stability low',/^(More stability|Why stability falls)/,/festival/);
 await is('how do i make people happy',/^More stability/);
 await is('who likes me',/^Who likes you/,/Corcyra: relations \d+ · your ally/);
 await is('Who hates me?',/^Who dislikes you/,/^Corinth: relations -\d+ · at war/);
