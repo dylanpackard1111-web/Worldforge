@@ -19,7 +19,7 @@ await ask('What is stability?',/how calm and loyal/);
 await ask('Is Jin winning?',/Jin is not at war/);
 await as('MAY');
 await ask('What can I build?',/farmland.*Temples.*Walls/);
-await ask('Is it a good time to attack?',/Who could we attack/);
+await ask('Is it a good time to attack?',/The right moment/); /* G318: its own answer: strength, grain, harvest, calm */
 await ask('What are my people like?',/pyramids/);
 await ask('Who was king back then?',/No single ruler/);
 await as('CAR');

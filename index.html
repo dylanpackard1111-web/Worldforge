@@ -3906,7 +3906,7 @@ function wfWorldApplyTruces(s){for(const t of WF_WORLD_TRUCES)if(s.nations[t.a]&
 function wfWorldVerbPlural(v){return /(ch|sh|ss|x|[dg]o)es$/.test(v)?v.slice(0,-2):/[^aeiou]ies$/.test(v)?v.slice(0,-3)+"y":/s$/.test(v)&&!/ss$/.test(v)?v.slice(0,-1):v}
 /* G175: "Matsya ships grain to Peoples of the Ganges" -> "to the peoples of the Ganges"; a sentence that opens with the name reads "The peoples of the Ganges ...". */
 function wfWorldPeoplesCase(list){if(!Array.isArray(list))return list;const fx=t=>typeof t!=="string"||!t.includes("Peoples of ")?t:t.replace(/(^|[.!?:;]\s+|\n)Peoples of /g,"$1The peoples of ").replace(/([a-z\u00e0-\u017e,]\s)Peoples of /g,"$1the peoples of ").replace(/\bthe the peoples/g,"the peoples");
- for(const e of list){if(!e||typeof e!=="object")continue;for(const k of ["text","headline","meaning"])if(typeof e[k]==="string"){e[k]=fx(e[k]).replace(/(^|[.!?:;]\s+|\n)Odrysian kingdom\b/g,"$1The Odrysian kingdom").replace(/(?<!\b[Tt]he )\bOdrysian kingdom\b/g,"the Odrysian kingdom")}
+ for(const e of list){if(!e||typeof e!=="object")continue;for(const k of ["text","headline","meaning"])if(typeof e[k]==="string"){e[k]=fx(e[k]).replace(/(^|[.!?:;]\s+|\n)Odrysian kingdom\b/g,"$1The Odrysian kingdom").replace(/(\b[Tt]he )?\bOdrysian kingdom\b/g,(m,a)=>a?m:"the "+m)}
   /* G223: "Maya raise their levy", not "its". */if(e.nationId&&typeof e.headline==="string"&&wfWorldPlural(e.nationId)&&e.headline.startsWith(wfShort(e.nationId)+" "))e.headline=e.headline.replace(/^(.+? \w+[^s\W]) its /,"$1 their ")}return list}
 function wfWorldPolishEvents(s,events){if(!Array.isArray(events))return;
  if(WF_ANCIENT.polities?.ODR)for(const e of events)if(typeof e?.text==="string")e.text=e.text.replace(/^Odrysian kingdom\b/,"The Odrysian kingdom").replace(/(^|[^e] )Odrysian kingdom's\b/g,(m,a)=>/[Tt]he $/.test(a)?m:a+"the Odrysian kingdom's");
@@ -5280,7 +5280,7 @@ function wfAncientPrepare(orders){
   return {order:c,err,suggest,effect}});
 }
 function wfAncientDraftHtml(checked,u){return (u?wfAncientUnderstandHtml(u):"")+checked.map((x,i)=>`<div class="draft-order${x.err?" wf-draft-bad":""}"><b>${escapeText(x.order.label)}</b><p>${escapeText(x.order.explanation||"This order will be validated when the turn resolves.")}</p>${wfAncientEffectHtml(x.effect)}${x.err?`<p class="wf-draft-error">Cannot be queued: ${escapeText(x.err)}</p>`:""}${x.suggest.map((sg,j)=>`<button class="wf-suggest" data-ancient-suggest="${i}:${j}">${escapeText(sg.label)}</button>`).join("")}</div>`).join("")}
-function wfAncientHeadline(e){if(e.headline)return e.headline;const t=String(e.text||"").split(/(?<=[.!?])\s/)[0].replace(/[.!?]$/,"");return t.length>72?t.slice(0,70)+"…":t}
+function wfAncientHeadline(e){if(e.headline)return e.headline;const x=String(e.text||""),t=(/^[\s\S]*?[.!?](?=\s|$)/.exec(x)?.[0]||x).replace(/[.!?]$/,"");return t.length>72?t.slice(0,70)+"…":t}
 const WF_ANCIENT_SHOW_ALWAYS=["war","peace","surrender","battle","assault","revolt"];
 /* Playback shows what concerns the player and every war, battle, surrender and peace; the rest become a few headlines. */
 /* Milestone 9: rival news on the map. Each city with news elsewhere gets a short tag beside it while the "Elsewhere in Sumer" card shows. */
@@ -5403,7 +5403,7 @@ const WF_ANCIENT_BIG_EVENT_TYPES=["war","peace","surrender","revolt"];
 const WF_ANCIENT_MAP_CHANGE_TYPES=["war","peace","surrender","revolt","captured","stormed"];
 function wfAncientIsMapChange(e){return !!e&&WF_ANCIENT_MAP_CHANGE_TYPES.includes(e.type)}
 function wfAncientMapPill(n){return n>0?`<span class="wf-ev-tag wf-ev-map">🗺 ${n===1?"1 map change":n+" map changes"}</span>`:""}
-function wfAncientMajorStop(events,s){const e=(events||[]).find(x=>x&&(x.major||WF_ANCIENT_BIG_EVENT_TYPES.includes(x.type)));if(!e)return null;const h=wfAncientHeadline(e)||String(e.text||"").split(/(?<=\.)\s/)[0];
+function wfAncientMajorStop(events,s){const e=(events||[]).find(x=>x&&(x.major||WF_ANCIENT_BIG_EVENT_TYPES.includes(x.type)));if(!e)return null;const h=wfAncientHeadline(e)||/^[\s\S]*?(?:\.(?=\s|$)|$)/.exec(String(e.text||""))[0];
  const t=e.nationId||(e.actors||[])[0]||null;return {text:"Major event: "+h,target:t&&t!==s.playerNation&&s.nations[t]?t:null,kind:"major"}}
 function wfAncientStopReason(prev,s){
  const P=s.playerNation,me=s.nations[P],nm=wfShort,a=wfAncientArmy(s,P);
@@ -5916,7 +5916,7 @@ function wfCardNameRe(){const key=(gameState.campaign?.id||"")+WFScenarioKey+Obj
  for(const id of Object.keys(WF_ANCIENT.polities)){add(wfShort(id));add(WF_ANCIENT.polities[id].name);add(WF_ANCIENT.polities[id].site);const l=gameState.nations[id]?.government?.leader;if(l&&!/^no single|^not |not securely|not recorded/i.test(l)){add(l);add(String(l).replace(/\s+[IVX]+\b.*$/,""))}}
  for(const x of WF_ANCIENT_SITES||[])add(x.name);for(const p of Object.values(gameState.provinces||{}))add(p.name);
  const esc=[...L].sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")),W="[A-Z\\u00C0-\\u024F][a-z\\u00C0-\\u024F]+";
- const re=new RegExp("\\([^()]*\\)|(?<![\\w\\u00C0-\\u024F])(?:"+esc.join("|")+")(?![\\w\\u00C0-\\u024F])|(?<=[a-z,;]\\s)"+W+"(?:\\s(?:of\\s)?"+W+")*|(?<![\\w.])[+\\u2212-]?\\d+(?:\\.\\d+)?(?:%| (?:grain|silver|timber|copper|labour|population|points?|months?|years?|weeks?|(?:levy |ship )?units?|ships?|out of 100)\\b)","g");WFCardNames={key,re};return re}
+ const src="\\([^()]*\\)|(?<![\\w\\u00C0-\\u024F])(?:"+esc.join("|")+")(?![\\w\\u00C0-\\u024F])|(?<=[a-z,;]\\s)"+W+"(?:\\s(?:of\\s)?"+W+")*|(?<![\\w.])[+\\u2212-]?\\d+(?:\\.\\d+)?(?:%| (?:grain|silver|timber|copper|labour|population|points?|months?|years?|weeks?|(?:levy |ship )?units?|ships?|out of 100)\\b)";let re;try{re=new RegExp(src,"g")}catch(e){/* iPhones before iOS 16.4 cannot look behind */re=new RegExp("\\b(?:"+esc.join("|")+")(?![\\w\\u00C0-\\u024F])","g")};WFCardNames={key,re};return re}
 function wfCardBold(root){if(root.innerHTML.includes("**"))root.innerHTML=root.innerHTML.replace(/\*\*([^*]+)\*\*/g,(m,t)=>'<b class="wf-key-word">'+t.replace(/<[^>]+>/g,"")+"</b>");let re;try{re=wfCardNameRe()}catch(e){return}const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),T=[];while(w.nextNode()){const n=w.currentNode;if(n.data.trim()&&!n.parentElement.closest("b,strong,button,summary,select,.wf-story-h,.wf-review-h,.wf-master-h,.muted,.wf-ev-tag"))T.push(n)}
  for(const n of T){let i=0,f=null;for(const m of n.data.matchAll(re)){if(m[0][0]==="(")continue;f=f||document.createDocumentFragment();f.append(n.data.slice(i,m.index));const b=document.createElement("b");b.className="wf-key-word";b.textContent=m[0];f.append(b);i=m.index+m[0].length}if(f){f.append(n.data.slice(i));n.replaceWith(f)}}}
 function wfCardDress(e){const es=$("eventSequence"),card=es?.querySelector(".event-card"),copy=$("eventCopy");if(!card)return;const scroll=typeof WFScenarioKey!=="undefined"&&wfAncientMode();es.classList.toggle("wf-scroll",scroll);es.classList.toggle("wf-tablet",scroll&&WFScenarioKey==="sumer"); /* G223: Sumer wrote on clay, so its cards are a clay tablet, not a papyrus roll */
@@ -6993,7 +6993,7 @@ function wfChatSpeak(m){const s=gameState,id=m.speaker,n=s.nations?.[id];let t=S
  let figs="";
  {const o=t.match(/^our levy stands at [\d.]+ units, and we are at war with .+?\. Of (.+?): (its levy strength is [\d.]+ against our [\d.]+ behind our walls), and our relations with it stand at (-?[\d.]+)(; we are at war with it|; it is our ally)?\.(.*)$/i);if(o){const k=Number(o[3]);t=(o[4]?/war/.test(o[4])?o[1]+" is our enemy.":o[1]+" is our ally, and we stand by it.":k>=25?"We count "+o[1]+" among our friends.":k<=-10?"We do not trust "+o[1]+".":"We have no quarrel with "+o[1]+".")+o[5];figs=wfAncientCap(o[2])+"; our relations with it stand at "+k+"."}}
  {const o=t.match(/ ?Our levy strength is ([\d.]+) behind our walls; yours in the field is ([\d.]+)\./);if(o){t=t.replace(o[0],Number(o[1])>=Number(o[2])?" You do not have the strength to frighten us.":" You may be stronger, but we will not bow.");figs=o[0].trim()}}
- if(draft){const P=t.split(/(?<=[.!?]) (?=[A-Z(])/),say=P.filter((x,i)=>!i||!/\d/.test(x));figs=(figs+" "+P.filter((x,i)=>i&&/\d/.test(x)).join(" ")).trim();t=say.join(" ")}
+ if(draft){const P=t.replace(/([.!?]) (?=[A-Z(])/g,"$1\u0001").split("\u0001"),say=P.filter((x,i)=>!i||!/\d/.test(x));figs=(figs+" "+P.filter((x,i)=>i&&/\d/.test(x)).join(" ")).trim();t=say.join(" ")}
  t=t.trim();if(!t){t=tail;tail=""}else if(tail&&t.length+tail.length<220)t+=" "+tail;
  return {say:wfAncientCap(t)||raw,figs}}
 function wfChatWordsHtml(m){const w=wfChatSpeak(m);return `<p>${escapeText(w.say)}</p>${w.figs?`<p class="wf-figs">${escapeText(w.figs)}</p>`:""}`}
@@ -7223,11 +7223,11 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 
 </script>
 <script src="relief/pace.js?v=245"></script>
-<script src="relief/words.js?v=315"></script>
+<script src="relief/words.js?v=318"></script>
 <script src="relief/homeland.js?v=311"></script>
 <script src="relief/talk.js?v=249"></script>
-<script src="relief/voice.js?v=309"></script>
-<script src="relief/advise.js?v=310"></script>
+<script src="relief/voice.js?v=316"></script>
+<script src="relief/advise.js?v=318"></script>
 <script src="relief/swap.js?v=274"></script>
 <script src="relief/group.js?v=275"></script>
 <script src="relief/lords.js?v=302"></script>
@@ -7254,5 +7254,5 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/life/cards2.js?v=268"></script>
 <script src="relief/life/after.js?v=263"></script>
 <script src="relief/life/local.js?v=285"></script>
-<script src="relief/life/place.js?v=311"></script><script src="relief/life/not.js?v=314"></script>
+<script src="relief/life/place.js?v=311"></script><script src="relief/life/not.js?v=314"></script><script src="relief/life/know.js?v=319"></script>
 <script src="relief/life/ui.js?v=276"></script>
