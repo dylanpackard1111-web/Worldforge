@@ -2702,7 +2702,7 @@ function wfAncientAIOrders(s,id){
  if(!dip&&f.beforeHarvest<f.consumption&&(WFScenarioKey==="sumer"||(n.diplomacy.tradePartners||[]).filter(x=>s.nations[x]).length<5)){const sp={},sellers=WFAncientIds.filter(pid=>pid!==id&&s.nations[pid]&&rel(pid)>=0&&!n.diplomacy.atWarWith.includes(pid)&&wfAncientTradeReach(s,id,pid)&&!has(pid,"trade")&&(sp[pid]=wfAncientForecast(s,pid).spareGrain)>4).sort((a,b)=>sp[b]-sp[a]||a.localeCompare(b));if(sellers[0])dip=mk("propose_treaty",{targetNation:sellers[0],treatyType:"trade",label:"Propose trade agreement"})}
  /* A city with a hostile neighbour (relations below -20) looks for an ally among its usual partners: it courts them further and offers an alliance sooner. */
  const rival=WFAncientIds.some(pid=>pid!==id&&s.nations[pid]&&rel(pid)<-20),courtTo=rival?40:30,allyAt=rival?30:50;
- if(!dip&&e.silver>=3){const low=partners.find(pid=>rel(pid)<courtTo);if(low)dip=mk("improve_relations",{targetNation:low})}
+ if(!dip&&e.silver>=3){const pl=s.playerNation,low=partners.find(pid=>rel(pid)<courtTo&&!(pid===pl&&s.date.turn-(n.courted??-9)<3));/* G328: not the same gift to the player every month */if(low===pl)n.courted=s.date.turn;if(low)dip=mk("improve_relations",{targetNation:low})}
  /* G104: outside Sumer two other lands make a new agreement only while each has few partners; offers to the player are limited where they arrive (CheckOrder), so the wider world still writes to you. */
  if(!dip){const cnt=x=>(s.nations[x]?.diplomacy?.tradePartners||[]).filter(y=>s.nations[y]).length,mine=cnt(id);const p=partners.find(pid=>rel(pid)>=20&&!has(pid,"trade")&&(WFScenarioKey==="sumer"||pid===s.playerNation||(mine<5&&cnt(pid)<6)));if(p)dip=mk("propose_treaty",{targetNation:p,treatyType:"trade",label:"Propose trade agreement"})}
  if(!dip){/* G157: no alliance offer to a land allied with one of our enemies (Corcyra asked Syracuse for an alliance the year Syracuse allied with Corinth). */
@@ -5483,7 +5483,7 @@ function wfAncientStory(events,P,end){const s=gameState,mine=e=>(e.actors||[]).i
  return parts.join(" ")}
 /* G11: like the decision Pax's timelines end on, every brief and review closes with up to three choices that wait for the player, taken from the state. */
 function wfAncientDecisionsAhead(s=gameState){const P=s.playerNation,n=s.nations[P],out=[],by=t=>monthNames[(((t.expiresTurn-s.date.turn)+s.date.month)%12+12)%12];
- for(const t of s.treaties||[]){if(t.status!=="proposed"||t.proposedTo!==P||!s.nations[t.proposedBy])continue;const id=t.proposedBy,nm=wfShort(id),pl=!!(WF_ANCIENT.polities[id]?.world&&typeof wfWorldPlural==="function"&&wfWorldPlural(id)),v=(a,b)=>pl?b:a;
+ for(const t of s.treaties||[]){if(t.status!=="proposed"||t.proposedTo!==P||!s.nations[t.proposedBy])continue;const id=t.proposedBy,nm=wfShort(id),pl=wfWorldPlural(id),v=(a,b)=>pl?b:a;
   if(t.type==="demand")out.push({r:0,id,text:nm+v(" demands "," demand ")+wfAncientDemandText(s,t.terms)+". Meet it or refuse before "+by(t)+"; silence counts as a refusal."});
   else if(t.type==="peace")out.push({r:1,id,text:nm+v(" offers"," offer")+" peace: "+wfAncientTermsText(s,t.terms)+". Accept, refuse or counter."});
   else if(t.type==="call_to_arms")out.push({r:2,id,text:nm+v(" asks you to join its war against "," ask you to join their war against ")+wfShort(t.enemy)+"."});
@@ -5886,7 +5886,7 @@ function wfCardTldr(e){if(e.type==="matter")return e.chosen!=null?"You have answ
  if(e.type==="summary"){const L=(e.headlines||[]).slice().sort((a,b)=>/\b(gifts?|trade)\b/.test(a)-/\b(gifts?|trade)\b/.test(b)).filter((x,i)=>!i||!/\b(gifts?|trade)\b/.test(x)).slice(0,2);return (L.length&&L.join(" ").length<170?L.map(cap).join(". ")+". ":"News from other lands. ")+"Nothing here needs an answer from you."} /* G222: says what happened */
  if(["brief","review"].includes(e.type)){if(e.stop)return wfCardFirst(e.stop.text.replace(/\.*$/,"."));return cap(wfCardCover())+" in store, "+wfCardWars()+"."}
  if(e.type==="before")return "";
- if(/\blapses?$/.test(e.headline||""))return e.headline+" without an answer. "+(/peace offer lapses/.test(e.headline)?"The war goes on.":"Nothing changes between you."); const mine=ids.includes(P);let t=wfCardFirst(e.text);
+ if(/\blapses?$/.test(e.headline||""))return e.headline+" without an answer. "+(/peace offer lapses/.test(e.headline)?"The war goes on.":String(e.text).match(/Relations [^.]*\./)?.[0]||"Nothing changes between you."); const mine=ids.includes(P);let t=wfCardFirst(e.text);
  if(mine&&/\b(offers?|proposes?|asks?|demands?|calls? on)\b/.test(t)&&t.length<150){const o=gameState.treaties.find(x=>x.status==="proposed"&&x.proposedTo===P&&ids.includes(x.proposedBy)&&!/\blapses?\b/.test(e.text)&&(x.type==="pact"?/\boath\b/:x.type==="trade"?/\btrade\b/:x.type==="alliance"?/\balliance\b/:/./).test(e.text)); /* G222: the offer this card is about, not another one from the same land */if(o){const l=wfAncientOfferLine(gameState,o);return (l.length<170?l+". ":"")+"Answer in Chats."}}
  if(e.mergedGifts?.length){const m=String(e.text).replace(/\s*\([^()]*\)/g,"").match(/Relations [^.]*\./);if(m)return "Friendly gifts. "+m[0]}
  if(e.meaning){if(t.length>=90&&/^For [^:]{2,60}: [^.]{2,40} (is|are) (wary|friendly|hostile)[^.]*\.?$/.test(e.meaning))return t;const m=wfCardFirst(cap(String(e.meaning).replace(/^For [^:]{2,60}:\s*/,""))),q=m+(/[.!?…]$/.test(m)?"":".");return m.length<60&&t.length<90?t+" "+q:q}
@@ -5898,7 +5898,7 @@ function wfCardLandLine(id){const s=gameState,P=s.playerNation,n=s.nations[id],p
  const att=wfAncientAttitude(s,id);if(att)o.push((/you/.test(att.word)?att.word.charAt(0).toUpperCase()+att.word.slice(1):"Towards you: "+att.word)+" (relations "+Math.round(wfRel(s,id,P))+").");
  if(n.governedBy)o.push("Ruled directly by "+wfTheShort(n.governedBy)+".");else if(n.overlord)o.push("Pays tribute to "+wfTheShort(n.overlord)+".");
  const aw=(D.atWarWith||[]).filter(x=>x!==P),al=(D.allies||[]).filter(x=>x!==P);if(aw.length)o.push("At war with "+nm(aw)+".");if(al.length)o.push("Allied with "+nm(al)+".");const lg=typeof wfLeagueOf==="function"&&wfLeagueOf(s,id);if(lg)o.push(wfUnionLine(s,lg));
- o.push("Strength: "+wfFmt(n.economy.levy)+" levy units"+(Number(n.economy.ships)>=1?" and "+wfFmt(n.economy.ships,0)+" ship units":"")+" (game figures).");return `<p class="wf-land-p"><b>${escapeText(wfAncientPolityName(id))}.</b> ${escapeText(o.join(" "))}</p>`}
+ o.push("Strength: "+wfFmt(n.economy.levy)+" levy units"+(Number(n.economy.ships)>=1?" and "+wfFmt(n.economy.ships,0)+" ship unit"+(Math.round(n.economy.ships)===1?"":"s"):"")+" (game figures).");return `<p class="wf-land-p"><b>${escapeText(wfAncientPolityName(id))}.</b> ${escapeText(o.join(" "))}</p>`}
 function wfCardStory(e){if(e.type==="matter")return "";const s=gameState,P=s.playerNation,ids=wfCardLands(e),mine=ids.includes(P),others=ids.filter(x=>x!==P),out=[],h=t=>`<p class="wf-story-h">${escapeText(t)}</p>`;
  if(e.type==="summary"||["brief","review","before"].includes(e.type))return "";
  const w=(s.wars||[]).find(x=>!x.ended&&ids.some(a=>x.sides.A.includes(a))&&ids.some(b=>x.sides.B.includes(b)));
@@ -5906,7 +5906,7 @@ function wfCardStory(e){if(e.type==="matter")return "";const s=gameState,P=s.pla
   out.push(h("The war")+`<p>${escapeText(side("A")+" against "+side("B")+", "+(m?m+" month"+(m===1?"":"s")+" so far":"just begun")+". Battles: "+(w.battles||0)+". "+(sc?"War score: "+sc+" point"+(sc===1?"":"s")+" in favour of "+wfTheShort(w.leaders?.[ah]||w.sides[ah][0])+(s.nations[w.leaders?.[ah]]&&w.sides[ah].length>1?"'s side":"")+".":"Neither side is ahead yet.")+(w.reason?" Cause: "+String(w.reason).replace(/\.$/,"")+".":""))}</p>`)}
  if(others.length&&e.type!=="report")out.push(h(others.length===1?"Who they are":"Who is involved")+others.slice(0,4).map(wfCardLandLine).join("")+(others.length>4?`<p class="muted tiny">and ${others.length-4} more.</p>`:""));
  if(mine){const F=wfAncientForecast(s,P),n=s.nations[P],ec=n.economy,mth=Number(F?.monthsToHarvest)||wfAncientMonthsToHarvest(s.date.month,P);
-  if(e.type!=="report")out.push(h("Where you stand now")+`<p>${escapeText("You hold "+wfFmt(ec.grain)+" grain, enough for about "+wfFmt(Math.min(F?.cover||0,99),1)+" months, and "+wfFmt(ec.silver)+" silver. The next harvest is "+(mth<=1?"this month":mth-1===1?"next month":(mth-1)+" months away")+". Your forces are "+wfFmt(ec.levy)+" levy units"+(ec.levyAway?", away on campaign":" at home")+(Number(ec.ships)>=1?" and "+wfFmt(ec.ships,0)+" ship units":"")+". Stability is "+Math.round(n.stats.stability)+" out of 100. You are "+wfCardWars()+".")}</p>`);
+  if(e.type!=="report")out.push(h("Where you stand now")+`<p>${escapeText("You hold "+wfFmt(ec.grain)+" grain, enough for about "+wfFmt(Math.min(F?.cover||0,99),1)+" months, and "+wfFmt(ec.silver)+" silver. The next harvest is "+(mth<=1?"this month":mth-1===1?"next month":(mth-1)+" months away")+". Your forces are "+wfFmt(ec.levy)+" levy units"+(ec.levyAway?", away on campaign":" at home")+(Number(ec.ships)>=1?" and "+wfFmt(ec.ships,0)+" ship unit"+(Math.round(ec.ships)===1?"":"s"):"")+". Stability is "+Math.round(n.stats.stability)+" out of 100. You are "+wfCardWars()+".")}</p>`);
   const ideas=wfAncientIdeas().slice(0,3);if(ideas.length)out.push(h("What you could do next")+`<div class="wf-card-ideas">${ideas.map(i=>`<button type="button" data-ancient-say="${escapeText(i.text)}">${escapeText(i.text)}</button>`).join("")}</div>`)}
  const wl=others.map(id=>(WF_ANCIENT.world||[]).find(x=>x.id===id)).filter(x=>x?.note).slice(0,2);if(wl.length)out.push(h("Background")+wl.map(x=>`<p><b>${escapeText(x.name)}.</b> ${escapeText(x.note)}</p>`).join(""));
  return out.length?`<div class="wf-more-story">${out.join("")}</div>`:""}
@@ -7234,7 +7234,7 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/lords.js?v=302"></script>
 <script src="relief/broker.js?v=308"></script>
 <script src="relief/ifthen.js?v=250"></script>
-<script src="relief/polish.js?v=305"></script>
+<script src="relief/polish.js?v=328"></script>
 <script src="relief/replay.js?v=254"></script>
 <script src="relief/signs.js?v=255"></script>
 <script src="relief/intervene.js?v=234"></script>
@@ -7256,4 +7256,4 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/life/after.js?v=263"></script>
 <script src="relief/life/local.js?v=285"></script>
 <script src="relief/life/place.js?v=311"></script><script src="relief/life/not.js?v=314"></script><script src="relief/life/know.js?v=319"></script><script src="relief/life/plain.js?v=323"></script>
-<script src="relief/life/ui.js?v=276"></script><script src="relief/game.js?v=320"></script><script src="relief/plainly.js?v=327"></script>
+<script src="relief/life/ui.js?v=276"></script><script src="relief/game.js?v=320"></script><script src="relief/plainly.js?v=327"></script><script src="relief/seasons.js?v=328"></script>

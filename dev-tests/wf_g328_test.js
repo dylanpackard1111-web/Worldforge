@@ -1,0 +1,18 @@
+/* G328 (relief/seasons.js): the season line belongs to the land that is played; gifts to the player are not monthly; small words on the cards */
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch(),p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"]})).newPage(),errs=[];p.on("pageerror",e=>errs.push(e.message));let good=0,bad=0;const ok=(c,m)=>{c?good++:bad++;console.log((c?"PASS ":"FAIL ")+m)};
+await p.goto("file://"+path.resolve(process.argv[2]||"../index.html"));await p.waitForTimeout(900);
+const r=await p.evaluate(()=>{persist=()=>{};const o={greek:[],broken:[],late:[],one:{},n:0};const line=(id,m)=>{const q=gameState.playerNation;gameState.playerNation=id;const t=wfAncientSeasonHtml({month:m,year:gameState.date.year}).replace(/<[^>]*>/g,"");gameState.playerNation=q;return t};
+ for(const [K,P] of [["greece","ATH"],["alexander","MAC"],["caesar","ROM"],["vikings","DUB"],["samurai","TAK"],["sumer","LAG"]]){wfAncientChooseScenario(K);wfAncientCreateCampaign(P);
+  for(const id of WFAncientIds)for(let m=0;m<12;m++){const t=line(id,m);o.n++;const polis=["greece","alexander"].includes(K)&&wfGreekPolis(id);if(!polis&&/Athen|\((?:Gamelion|Anthesterion|Elaphebolion|Mounichion|Thargelion|Skirophorion|Hekatombaion|Metageitnion|Boedromion|Pyanepsion|Maimakterion|Poseideon)|olive.*Dionysia|Panathen/.test(t))o.greek.push(K+" "+id+" "+m);if(/undefined|NaN|\.\.|  /.test(t)||t&&t.length<25)o.broken.push(K+" "+id+" "+m+" "+t);if(["vikings","samurai","caesar"].includes(K)&&/Herodotus|Vinaya|Zuo zhuan/.test(t))o.late.push(K+" "+id)}
+  o.one[K]=line(P,9);o.one[K+"7"]=line(P,6)}
+ wfAncientChooseScenario("alexander");wfAncientCreateCampaign("ATH");o.ath=line("ATH",6);
+ /* the same neighbour does not send the player a gift every month */
+ wfAncientChooseScenario("vikings");wfAncientCreateCampaign("DUB");(gameState.settings??={}).stewards=false;const G={};o.gap=99;for(let i=0;i<12;i++){wfAncientAdvance({force:true});for(const e of gameState.lastTurnEvents||[])if(/ sends? gifts to Dublin/.test(e.headline||"")||/envoys with gifts to Kingdom of Dublin/.test(e.text||"")){const x=(e.actors||[])[0];if(G[x]!=null)o.gap=Math.min(o.gap,i-G[x]);G[x]=i}wfAncientDismissEvents()}o.givers=Object.keys(G).length;
+ const e={type:"diplomacy",headline:"Strathclyde sends gifts to Dublin",text:"Strathclyde sends envoys with gifts to Kingdom of Dublin (1 silver). Relations improve by 8 points.",actors:["STC","DUB"],nationId:"STC"};o.tl=wfCardTldr(e);
+ o.call=wfCardTldr({type:"diplomacy",headline:"Great Army's call to arms lapses",text:"The Great Army's call to arms to Kingdom of Dublin lapses without an answer. Relations between the allies fall by 15.",actors:["GHA","DUB"],nationId:"GHA"});
+ return o});
+ok(!r.greek.length,r.n+" month lines: only Greek cities read of the Athenian year "+r.greek.slice(0,4));ok(!r.broken.length,"no broken line "+r.broken.slice(0,3).join(" | "));ok(!r.late.length,"no source older than the age "+[...new Set(r.late)].slice(0,4));
+ok(/Armilustrium/.test(r.one.caesar)&&/Winter begins/.test(r.one.vikings)&&/rice/.test(r.one.samurai)&&/China coast/.test(r.one.samurai7)&&!r.one.sumer,"Rome, Dublin and the Takeda have their own year: "+r.one.vikings+" | "+r.one.samurai);ok(/Panathenaia/.test(r.ath),"Athens keeps its own");
+ok(r.gap>=3&&r.givers>=2,"gifts from one land come at least three months apart ("+r.gap+", "+r.givers+" givers)");ok(/the Kingdom of Dublin/.test(r.tl),"the short line: "+r.tl);ok(/fall by 15/.test(r.call)&&!/Nothing changes/.test(r.call),"an ignored call to arms has its price: "+r.call);
+ok(!errs.length,"no page errors "+errs.join("; "));console.log(good+" passed, "+bad+" failed");await b.close();process.exit(bad?1:0)})();
