@@ -1,0 +1,19 @@
+/* G369: misspelled words are read as what was meant, in orders, chats, questions and in a life (relief/spell.js) */
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch(),errs=[],p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"]})).newPage();p.on("pageerror",e=>errs.push(e.message));let good=0,bad=0;const ok=(c,m)=>{c?good++:bad++;console.log((c?"PASS ":"FAIL ")+m)};
+await p.goto("file://"+path.resolve(process.argv[2]||"../index.html"));await p.waitForTimeout(900);
+const O={"send a gfit to thebes":/^(improve_relations|give_gift):THE/,"send spys to argos":/^custom_action:/,"rase the army":/^raise_levy/,"make peice with sparta":/^make_peace:SPA/,"bild walls":/^fortify_city/,"buld more ships":/^build_ships/,"recrute troops":/^raise_levy/,"form allience with argos":/^propose_treaty:ARG/,
+ "trade with macdeon":/^propose_treaty:MAC/,"giv food to teh poor":/^custom_action/,"improve farms irigation":/^build_irrigation/,"atack corinth":/^march_levy:COR/,"offer a non agression pact to argos":/^propose_pact:ARG/,"sned 10 silver to argos":/^give_gift:ARG/,"send spies to Macedonn":/^custom_action:MAC/,"defend are city":/^raise_levy/,"declare war on perisa":/^\?.*Persia/,"rasie taxes":/^\?There is no tax rate/};
+const r=await p.evaluate(async O=>{persist=()=>{};wfAncientChooseScenario("greece");wfAncientCreateCampaign("ATH");await new Promise(r=>setTimeout(r,900));const o={o:{}};for(const t of O){const q=await wfAncientMakePlan(t,"actions");o.o[t]={r:(q.orders||[]).map(x=>x.type+":"+(x.targetNation||"")).join(",")||"?"+q.question,text:q.text,say:(q.advice||[])[0]||""}}
+ const n=await wfAncientMakePlan("appoint Gfit as general","actions");o.name=n.orders[0]?.name||JSON.stringify(n.orders[0]);
+ o.keep=["Which cities pay tribute to Athens?","The Corinthians crossed the Isthmus with forty ships","Ask Perdiccas for timber and horses","build a theater","whales and salmon","It is a game of themes and thrones","who are our friends","they are people of the sea"].map(t=>[t,wfSpell(t).text]);
+ o.adv=[wfAncientAdvisorPlain("who are my enimes"),wfAncientAdvisorPlain("who are my enemies")].map(x=>JSON.stringify(x.entry||x));
+ const c=[];for(const t of ["we want peice","We want peace"]){const q=await wfAncientMakePlan(t,"chat:SPA");c.push(JSON.stringify([q.orders,q.question]))}o.chat=c;o.say=[];for(const t of ["why dont u like me","whats your problem","would you like a gfit"])o.say.push(wfAncientChatReply("ARG",await wfAncientMakePlan(t,"chat:ARG")));
+ wfAncientChooseScenario("sumer");wfAncientCreateCampaign("LAG");o.ur=wfSpell("send gifts to ur and kish").text;return o},Object.keys(O));
+for(const t in O)ok(O[t].test(r.o[t].r)&&r.o[t].text===t,t+" -> "+r.o[t].r.slice(0,110));
+ok(/I read “gfit” as “gift”/.test(r.o["send a gfit to thebes"].say),"a line says how it was read");ok(/Gfit/.test(r.name),"a name stays a name "+r.name);
+for(const [a,c] of r.keep)ok(a===c||/theatre/.test(c),"left alone: "+a+(a===c?"":" => "+c));
+ok(r.adv[0]===r.adv[1],"the Advisor");ok(r.chat[0]===r.chat[1],"a chat "+r.chat);ok(/We hardly know you/.test(JSON.stringify(r.say[0]))&&/leaking roof/.test(JSON.stringify(r.say[1]))&&/Who says no/.test(JSON.stringify(r.say[2])),"three first questions "+JSON.stringify(r.say).slice(0,160));ok(r.ur==="send gifts to ur and kish","Ur is a city");
+const l=await p.evaluate(()=>{wfAncientChooseScenario("caesar");wfAncientCreateCampaign("ROM");enterGameplay();gameState.life=wfLifeNew({land:"ROM",sex:"f",name:"Test",age:9,work:"farmer"});gameState.life.c=6;return ["go fising","go fishing","play with my freinds","play with my friends"].map(t=>{const a=wfLifeRead(t);return a?.head||a?.say||""})});
+ok(l[0]&&l[0]===l[1]&&l[2]&&l[2]===l[3],"a life "+JSON.stringify(l));
+ok(!errs.length,"no page errors "+errs.slice(0,3).join("; "));console.log(good+" passed, "+bad+" failed");await b.close();process.exit(bad?1:0)})();
