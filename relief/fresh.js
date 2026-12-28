@@ -10,7 +10,8 @@ const names=L=>wfLandList(L.map(the));
 /* what one knows of a land, and what is new since it was last told */
 const facts=id=>{const s=gameState,n=s.nations[id],D=n.diplomacy||{};return {l:String(n.government?.leader||""),g:String(n.government?.name||""),a:wfAncientAttitude(s,id)?.word||"",o:n.governedBy||n.overlord||"",w:(D.atWarWith||[]).slice().sort(),f:(D.allies||[]).slice().sort(),p:Math.round((Number(n.economy.levy)||0)*10)/10,t:now()}};
 const news=(a,b)=>{const o=[],s=gameState,P=s.playerNation,out=(x,y)=>x.filter(i=>!y.includes(i)&&i!==P&&s.nations[i]).slice(0,4);if(a.l!==b.l&&b.l)o.push("A new ruler since you last heard: "+b.l+".");
- if(a.a!==b.a&&b.a)o.push((/you/.test(b.a)?cap(b.a):"Towards you now: "+b.a)+(a.a&&!/you/.test(a.a+b.a)?"; before that: "+a.a:"")+".");
+ const sa=/^(.+) \(([-−+]?\d+)\)$/.exec(a.a||""),sb=/^(.+) \(([-−+]?\d+)\)$/.exec(b.a||""),nm=x=>Number(String(x).replace("−","-"));
+ if(sa&&sb&&sa[1]===sb[1]&&a.a!==b.a&&!/you/.test(sb[1]))o.push("Still "+sb[1]+" towards you, "+(nm(sb[2])>nm(sa[2])?(nm(sa[2])>=25?"and":"but")+" a little warmer":(nm(sb[2])>=25?"but":"and")+" a little cooler")+" than when you last read of them ("+sa[2]+" → "+sb[2]+").");else if(a.a!==b.a&&b.a)o.push((/you/.test(b.a)?cap(b.a):"Towards you now: "+b.a)+(a.a&&!/you/.test(a.a+b.a)?"; before that: "+a.a:"")+".");
  if(a.o!==b.o)o.push(b.o&&s.nations[b.o]?"Now under "+the(b.o)+".":"Pays tribute to nobody any more.");
  const w=out(b.w,a.w),W=out(a.w,b.w),f=out(b.f,a.f),F=out(a.f,b.f);if(w.length)o.push("Now at war with "+names(w)+".");if(W.length)o.push("No longer at war with "+names(W)+".");if(f.length)o.push("New allies: "+names(f)+".");if(F.length)o.push("No longer allied with "+names(F)+".");
  if(Math.abs(b.p-a.p)>=Math.max(1,a.p*.25))o.push("Strength now "+wfFmt(b.p)+" levy units, "+(b.p>a.p?"up":"down")+" from "+wfFmt(a.p)+".");return o.join(" ")};
