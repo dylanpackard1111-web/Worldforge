@@ -47,7 +47,7 @@ const WFPolishRuler=wfAncientRulerName;wfAncientRulerName=function(id,s=gameStat
 const wfRulersMany=t=>/^the (?:leaders|chiefs|kings|governors|khagan and bek|\p{L}+ (?:governors|kings))\b/iu.test(t)||/^\p{Lu}[^()]* and (?:the lord|\p{Lu})/u.test(String(t).replace(/ of .*$/,""));
 const WFPolishPersona=wfAncientPersonaLine;wfAncientPersonaLine=function(subject,k){const l=WFPolishPersona(subject,k);return wfRulersMany(subject)?l.replace(/\b(weighs|seeks|puts|counts|forgets|hates|prefers)\b/g,w=>w.slice(0,-1)):l};
 /* G288: "Sickness in Peoples of the Amazon", "King of Kush dies" */
-const wfPolishBits=t=>typeof t==="string"?t.replace(/\bin (the )?[Pp]eoples of\b/g,"among the peoples of").replace(/(^|[:.] )King of (?=[^.:]{2,40} dies\b)/g,"$1The king of "):t;
+const wfPolishBits=t=>typeof t==="string"?t.replace(/\bin (the )?[Pp]eoples of\b/g,"among the peoples of").replace(/(^|[:.] )King of (?=[^.:]{2,40} dies\b)/g,"$1The king of ").replace(/(defeats?) (.{2,40}?) near \2$/,"$1 $2 at the gates")/* "Welsh defeat Dublin near Dublin" */.replace(/([\p{L},] (?:[a-z]+ )?)The (Great Army|Papacy)\b/gu,(m,a,b)=>/[a-z,] (?:[a-z]+ )?$/.test(a)?a+"the "+b:m):t;
 const WFPolishHead=wfAncientHeadline;wfAncientHeadline=function(...a){return wfPolishBits(WFPolishHead(...a))};
 const WFPolishTold2=wfAncientTold;wfAncientTold=function(...a){return wfPolishBits(WFPolishTold2(...a))};
 /* G288: see wfCallTooFar in rules.js */
@@ -77,3 +77,15 @@ const WFPolishRuler2=wfAncientRulerName;wfAncientRulerName=function(id,s=gameSta
 
 /* G328: the short line on top of a card said "sends gifts to Kingdom of Dublin" and "Emirate of Córdoba declares war" */
 const WFPolishTldr=wfCardTldr;wfCardTldr=function(e){const t=WFPolishTldr(e);return e&&typeof t==="string"?wfPolishNames(t,new Set([e.nationId,...(e.actors||[])].filter(Boolean))):t};
+/* G331: small things on the cards, seen by reading eight months in Gaul, Ireland, Japan and the Punjab. "News from Suebi" (dated events are otherwise left word for word), half a captive who returns,
+   a besieger who "breaks the siege line" of the besieged, twenty-two senders in one headline, and a war whose reason stood on its card twice. */
+function wfPolishSmall(t){if(typeof t!=="string"||typeof WFScenarioKey==="undefined"||WFScenarioKey==="sumer")return t;
+ return t.replace(/^(News from|In) ([^:]{2,40}):/,(m,a,n)=>{const id=WFAncientIds.find(i=>wfShort(i)===n);return id&&wfTheShort(id)!==n?(a==="In"&&wfWorldPlural(id)?"Among":a)+" "+wfTheShort(id)+":":m})
+  .replace(/\b\d+(?:\.\d+)? captives held by ([^.]{2,60}?) return to ([^.]{2,60})\./g,(m,a,b)=>"The captives held by "+a+" go home to "+b+".").replace(/\bbreaks? the siege line of\b/g,m=>/^breaks/.test(m)?"breaks through the defences of":"break through the defences of")
+  .replace(/(^|[.!?:] )?((?:the )?)High kingship of/gi,(m,a,b)=>(a||"")+(a!==undefined?"The":"the")+" High kingship of")}
+const WFSmallTold=wfAncientTold;wfAncientTold=function(e,s=gameState){return wfPolishSmall(WFSmallTold(e,s))};
+const WFSmallTldr=wfCardTldr;wfCardTldr=function(e){return wfPolishSmall(WFSmallTldr(e))};
+const WFSmallMerge=wfAncientMergeHeadlines;wfAncientMergeHeadlines=function(list){const cut=t=>{const p=t.split(/, | and (?=[^,]+$)/);return p.length>4?p.slice(0,3).join(", ")+" and "+(p.length-3)+" others":t};
+ return WFSmallMerge(list).map(x=>{const m=String(x.h||"").match(/^(.+?) ((?:ships?|sends?|proposes?|offers?) (?:grain|gifts|trade|an alliance|alliance|an oath of peace) to) (.+)$/);return m?{...x,h:cut(m[1])+" "+m[2]+" "+cut(m[3])}:x})};
+const WFSmallShow=wfAncientShowEvent;wfAncientShowEvent=function(i){WFSmallShow(i);const c=$("eventCopy"),p=gameState.ui.eventPlayback,e=p?.events?.[p.index];if(!c||!e||!/ Reason: /.test(e.text||""))return;
+ for(const u of c.querySelectorAll("ul.wf-why")){for(const l of [...u.children])if(/^Reason given:/.test(l.textContent.trim()))l.remove();if(!u.children.length)(u.closest("details")||u).remove()}};
