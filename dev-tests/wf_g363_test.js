@@ -1,0 +1,24 @@
+/* G363: wars do not begin before their date in the list of events (relief/province.js); haters send no gifts; the war of two others is told once and then shortly;
+   names with "and" in a list (relief/calm.js) */
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch(),errs=[];let good=0,bad=0;const ok=(c,m)=>{c?good++:bad++;console.log((c?"PASS ":"FAIL ")+m)};
+const page=async()=>{const p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"]})).newPage();p.on("pageerror",e=>errs.push(e.message));await p.goto("file://"+path.resolve(process.argv[2]||"../index.html"));await p.waitForTimeout(900);
+ await p.evaluate(async()=>{persist=()=>{};wfAncientChooseScenario("caesar");wfAncientCreateCampaign("ROM");await new Promise(r=>setTimeout(r,1200));
+  window.first=(k,l,N,pairs)=>{wfAncientChooseScenario(k);wfAncientCreateCampaign(l);(gameState.settings??={}).stewards=false;const o={},s=()=>gameState;for(let i=0;i<N;i++){wfAncientAdvance({force:true});wfAncientDismissEvents();for(const [x,y] of pairs)if(!o[x+y]&&wfAtWar(s(),x,y))o[x+y]=s().date.year+"/"+(s().date.month+1)}return o}});return p};
+const p=await page();
+const v=await p.evaluate(()=>first("vikings","DAN",26,[["GHA","NHU"],["GHA","MCI"],["GHA","EAG"]]));
+ok(v.GHANHU==="866/12","the Great Army goes to York in November 866, not before ("+v.GHANHU+")");ok(!v.GHAMCI||+v.GHAMCI.slice(0,3)>=867&&!v.GHAMCI.startsWith("866"),"Mercia is not drawn in a year early ("+v.GHAMCI+")");
+const c=await p.evaluate(()=>first("caesar","ARV",28,[["ROM","BEL"],["ROM","VNT"],["ROM","PTH"]]));
+ok(c.ROMBEL==="-57/5"&&c.ROMVNT==="-56/5"&&!c.ROMPTH,"Belgae in 57, Veneti in 56, no Parthia yet "+JSON.stringify(c));
+const r=await p.evaluate(()=>{const o={};wfAncientChooseScenario("vikings");wfAncientCreateCampaign("DAN");let s=gameState;const w=(a,b)=>wfAncientCheckOrder(s,a,{type:"declare_war",nationId:a,targetNation:b,reason:"x"});
+ o.ai=w("GHA","NHU");o.army=(()=>{wfAncientCreateCampaign("GHA");s=gameState;return w("GHA","NHU")})();
+ wfAncientCreateCampaign("DAN");s=gameState;const n=WFAncientIds.find(x=>x!=="DAN"&&s.nations[x]?.economy&&wfAncientNeighbourIds(s,"DAN").includes(x));const g=v=>{s.nations[n].diplomacy.relations.DAN=v;s.nations[n].economy.silver=20;return wfAncientCheckOrder(s,n,{type:"improve_relations",nationId:n,targetNation:"DAN"})};o.hate=g(-28);o.cool=g(-5);
+ const d=()=>({...s.date}),E=(a,b,type,h)=>({date:d(),type,nationId:a,actors:[a,b],headline:h,text:h+"."});const war=()=>[E("GMV","SLE","assault","Moravia storms the Silesians"),E("GMV","SLE","assault","Moravia wins a siege, but the Silesians fight on"),E("GMV","SLE","battle","Moravia defeats the Silesians")];
+ const t=L=>L.map(e=>e.type).join();o.w1=t(wfCalmWars(war(),"DAN"));o.again=t(wfCalmWars(war(),"DAN"));s.date.turn+=3;o.w2=t(wfCalmWars(war(),"DAN"));s.date.turn+=12;o.w3=t(wfCalmWars(war(),"DAN"));
+ o.own=t(wfCalmWars([E("DAN","SLE","assault","Danes storm the Silesians"),E("DAN","SLE","assault","Danes win a siege, but the Silesians fight on")],"DAN"));
+ o.l1=wfLandList(["Kush","Gerrha and Dilmun"]);o.l2=wfLandList(["Kush","Egypt"]);o.l3=wfCalmAllied(["Austria proposes alliance to Lorraine and Trier","Lorraine and Trier accept Austria's alliance agreement"]).join("|");return o});
+ok(/not yet/.test(r.ai||""),"nobody begins a dated war early: "+r.ai);ok(!/not yet/.test(r.army||""),"whoever plays the Great Army is free "+r.army);
+ok(/no gifts/.test(r.hate||"")&&!/no gifts/.test(r.cool||""),"no gifts from those who hate you: "+r.hate+" / "+r.cool);
+ok(r.w1==="assault,battle"&&r.again===r.w1,"the first storming is one card "+r.w1);ok(r.w2==="siege,siege","three months later it is short news "+r.w2);ok(r.w3==="assault,battle","after a year it is told again "+r.w3);ok(r.own==="assault,assault","your own war keeps every card");
+ok(r.l1==="Kush, and Gerrha and Dilmun"&&r.l2==="Kush and Egypt"&&r.l3==="Austria, and Lorraine and Trier are allies now","lists read well "+[r.l1,r.l3].join(" | "));
+ok(!errs.length,"no page errors "+errs.slice(0,3).join("; "));console.log(good+" passed, "+bad+" failed");await b.close();process.exit(bad?1:0)})();
