@@ -1,0 +1,13 @@
+/* G374: what the player of a small or far-off people types first (relief/short.js, relief/plainly.js) */
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch(),errs=[],p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"]})).newPage();p.on("pageerror",e=>errs.push(e.message));let good=0,bad=0;const ok=(c,m)=>{c?good++:bad++;console.log((c?"PASS ":"FAIL ")+m)};
+await p.goto("file://"+path.resolve(process.argv[2]||"../index.html"));await p.waitForTimeout(900);
+const T={"greece:ABO":{"move the camp":/^custom_action.*camps move/,"find a new home":/^custom_action.*camps move/,"follow the herds":/^custom_action/,"learn farming":/^custom_action.*Useful plants/,"ask the shaman":/^custom_action.*signs/,"survive":/Which one first/,"meet other people":/^improve_relations/},
+ "greece:MAY":{"move the camp":/a village does not move/,"learn farming":/^build_irrigation/,"make fire":/^custom_action.*gather around the fire/,"catch fish":/^improve_harvest/,"find an island":/Which way should the explorers go/,"grow the tribe":/What helps most/},
+ "greece:SIB":{"follow the herds":/^custom_action/},"vikings:DAN":{"find a new home":/nearly every good valley/,"burn the camp":/^(?!custom_action.*camps move)/}};
+const r=await p.evaluate(async T=>{persist=()=>{};wfAncientChooseScenario("caesar");wfAncientCreateCampaign("ROM");await new Promise(r=>setTimeout(r,1000));const o={};for(const k in T){const [K,L]=k.split(":");wfAncientChooseScenario(K);wfAncientCreateCampaign(L);for(const t of T[k]){const q=await wfAncientMakePlan(t,"actions");o[k+" "+t]=(q.orders||[]).map(x=>x.type+":"+(x.title||"")).join(",")||"?"+(q.question||"")+" "+(q.advice||[]).join(" ")+" ["+(q.choices||[]).map(c=>c.label).join(" / ")+"]";
+ for(const c of q.choices||[]){const z=await wfAncientMakePlan(c.text||c.label,"actions");if(!z.orders?.length&&!z.question)(o.lost??=[]).push(t+": "+c.label)}}}
+ wfAncientChooseScenario("greece");wfAncientCreateCampaign("MAY");const A=q=>{const e=wfAncientAdvisorPlain(q).entry;return e?e.title+": "+e.lines.join(" "):"none"};o.a1=A("who are my people");o.a2=A("why are we hungry");gameState.nations.MAY.economy.grain=2;o.a3=A("why are we hungry");return o},Object.fromEntries(Object.entries(T).map(([k,v])=>[k,Object.keys(v)])));
+for(const k in T)for(const t in T[k])ok(T[k][t].test(r[k+" "+t]),k+" "+t+" -> "+r[k+" "+t].slice(0,190));ok(!r.lost,"every choice leads somewhere "+r.lost);
+ok(/^Who you are/.test(r.a1),r.a1);ok(/^Nobody goes hungry/.test(r.a2),r.a2);ok(/^Why food is short/.test(r.a3),r.a3);
+ok(!errs.length,"no page errors "+errs.slice(0,3).join("; "));console.log(good+" passed, "+bad+" failed");await b.close();process.exit(bad?1:0)})();
