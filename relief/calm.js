@@ -44,6 +44,42 @@ const WFTaleEvents=wfAncientPlaybackEvents;wfAncientPlaybackEvents=function(even
  let n=0;const keep=events.filter(e=>{if(!e||e.type==="report"||e.nationId===P||(e.actors||[]).includes(P)||WF_ANCIENT_SHOW_ALWAYS.includes(e.type)||e.major||wfDated(e)||!wfCalmDull(wfAncientHeadline(e)))return true;n++;return false}),L=WFTaleEvents(keep,P);if(!n)return L;
  const sum=L.find(e=>e.type==="summary");if(sum){sum.more=(sum.more||0)+n;if(sum.headlines){sum.headlines=wfCalmAllied(sum.headlines);sum.text=sum.headlines.join(". ")+"."}return L}const t=wfTaleCard(gameState);if(!t)return L;const at=L.findIndex(e=>e.type==="report");L.splice(at<0?L.length:at,0,t);return L};
 
+/* G359: ten months under siege were ten times the same card, word for word, with two more about hunger under it. Now a month of siege is one card: a scene that goes with how long it has lasted,
+   the figures of the blockade and of the hunger, and what can be ordered. Hunger without a siege is one card too. The scenes say nothing about the state of the war; the figures are the game's own. */
+const WF_SIEGE_MONTHS=[
+ "The roads are closed. From the walls one sees smoke where the outlying farms stood, and at night the camp of the enemy looks like a town.",
+ "Those who fled in from the country sleep in yards, sheds and doorways. By now everyone knows which family snores.",
+ "The guards know the men on the other side by their voices. In the morning insults go back and forth, and sometimes, when nobody looks, a little trade.",
+ "Somebody heard digging in the night. Bowls of water are set on the ground along the wall, and children watch them for ripples.",
+ "A messenger was let down in the dark and crawled away along the ditch. Whether he got through, nobody can say.",
+ "Too many people live too close together. The first of them have a fever, and those who care for the sick ask for more room. There is none.",
+ "Somebody said aloud in the street that terms might not be so bad. Nobody answered him, and everyone had heard.",
+ "The besiegers are tired too. Their tents have patches, and the carts that come in full go home with the sick.",
+ "Doors, fences and old roof beams go into the cooking fires. Nobody asks any more whose they were.",
+ "A child that was born after the gates were shut is carried along the wall to see the world. It is mostly tents.",
+ "The feet of the guards have worn a path along the wall. They could walk it asleep, and some do.",
+ "Grass grows on the road before the gate. Older people try to remember who was the last to come in by it."],
+ WF_HUNGER_MONTHS=[
+ "The daily portion is cut, and then cut again. People eat slowly, as if that made it more.",
+ "Seed that was kept for the sowing is guarded day and night. The guards are hungry as well.",
+ "Families sell what they have for a bowl of anything. The old say that they are not hungry and give their share away.",
+ "Bark, roots and boiled leather are in the pots. Many have left to look for food with relatives, and few of them write or send word.",
+ "It has grown quiet. Children do not run any more, and the burials are held in the evening, all at once."],
+ WF_ORDINAL=["first","second","third","fourth","fifth","sixth","seventh","eighth","ninth","tenth","eleventh","twelfth"];
+/* how many months in a row a thing has lasted; asking twice in a month gives the same answer */
+function wfCalmLasts(key){const c=gameState.courtesies??={},now=gameState.date.turn,x=c[key];if(!x||x.last<now-1||x.from>now)c[key]={from:now,last:now};else x.last=now;return c[key].last-c[key].from}
+function wfCalmSiege(L,P){const own=e=>e.nationId===P,h=e=>String(e.headline||""),n=gameState.nations[P],hun=L.filter(e=>e.type==="shortage"&&own(e)),bl=L.find(e=>e.type==="siege"&&own(e)&&/\bunder blockade$/.test(h(e)));
+ if(!hun.length&&!bl)return L;const k=bl?wfCalmLasts("siege:"):0,q=hun.length?wfCalmLasts("hunger:"):0,by=n?.economy?.blockadedBy,first=bl||hun[0],o=(i)=>WF_ORDINAL[i]||"next",
+  scene=bl?WF_SIEGE_MONTHS[k<12?k:4+(k-12)%7]:"",food=hun.length?WF_HUNGER_MONTHS[Math.min(q,4)]:"";
+ const e={...first,headline:bl?(k?"The "+(k<12?o(k)+" month of the siege":"siege goes on into its second year")+(hun.length?": hunger":""):h(bl)):q?"The "+(q<12?o(q):"next")+" month of hunger":h(hun[0]),
+  text:[bl?.text,...hun.map(x=>x.text)].filter(Boolean).join(" "),diary:[scene,food].filter(Boolean).join(" "),
+  short:bl?wfAncientCap(by&&gameState.nations[by]?wfTheShort(by):"the enemy")+(by&&wfWorldPlural(by)?" stand":" stands")+" before your "+(k?"walls for the "+o(Math.min(k,11))+" month":"walls")+(hun.length?", and there is not enough to eat.":"."):"There is not enough to eat"+(q?", for the "+o(Math.min(q,11))+" month":"")+".",
+  todo:bl&&by&&gameState.nations[by]?"You can still act: “Sally out against "+wfShort(by)+"”, “Propose peace to "+wfShort(by)+"” or “Ask my allies for help”.":hun.length&&!bl?"What helps: “Send the levy to the fields”, “Buy grain” or “Ask my neighbours for food”.":""};
+ return L.filter(x=>x===first||x!==bl&&!hun.includes(x)).map(x=>x===first?e:x)}
+const WFSiegeTold=wfAncientTold;wfAncientTold=function(e,...a){const t=WFSiegeTold(e,...a);return e?.diary?e.diary+" "+t+(e.todo?" "+e.todo:""):t};
+const WFSiegeTldr=wfCardTldr;wfCardTldr=function(e){return e?.diary?e.short+(e.type==="siege"&&!/not enough/.test(e.short)?" You have "+wfCardCover()+" left.":""):WFSiegeTldr(e)};
+const WFSiegeEvents=wfAncientPlaybackEvents;wfAncientPlaybackEvents=function(events,P){const L=WFSiegeEvents(events,P);return typeof WFScenarioKey==="undefined"||WFScenarioKey==="sumer"||!Array.isArray(L)||!gameState?.date||!gameState.nations?.[P]?L:wfCalmSiege(L,P)};
+
 /* Names made of two places are no people ("The Navarre and Béarn send"), and a state named in full takes its own verb ("The Kingdom of the Danes declare war", "The Papal States proposes"). */
 const WF_CALM_PLACES="Navarre and Béarn|Naples and Sicily|Cleves, Jülich and Cologne|Cleves and Jülich|Brandenburg and Pomerania|Hamburg, Lübeck and Holstein|Hamburg and Lübeck|Brunswick(?! Lüneburg)|Lorraine, Trier and Alsace|Lorraine and Trier|Franconia and Nuremberg|Württemberg and|Pamplona and|Neapolis|Phocis|Croton|Allada|Vidisha",
  WF_CALM_THE=new RegExp("(^|[^\\p{L}])[Tt]he ("+WF_CALM_PLACES+")(?![\\p{L}])","gu"),
