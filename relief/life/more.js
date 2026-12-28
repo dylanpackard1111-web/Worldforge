@@ -153,7 +153,7 @@ function wfLifeMoreHtml(e,L){const ask=!!e.life&&e.chosen==null,p=gameState.ui.e
  if(e.diff?.length)out.push(wfMoreH("What changed")+`<ul class="lf-chg">${e.diff.map(d=>`<li class="${d.up?"up":"down"}">${wfMoreMd(d.t)}</li>`).join("")}</ul>`);
  if(L.dead||e.end)return out.join("");
  if(!e.life&&!e.diff){const c=wfLifeCast(L,e);if(c.length&&!e.quiet)out.push(wfMoreH("Who is in it")+c.map(q=>`<p>${wfMoreMd(wfLifeCastLine(L,q))}</p>`).join(""));out.push(wfMoreH("How things stand")+`<p>${wfMoreMd(wfLifeStands(L))}</p>`);
-  if(e.quiet){const N=L.people.filter(q=>q.alive&&q.news&&q.land===L.land).slice(-2);if(N.length)out.push(wfMoreH("The people around you")+N.map(q=>`<p>${wfMoreMd("**"+q.name+"**: "+q.news.replace(/[.]$/,"")+".")}</p>`).join(""))}}
+  if(e.quiet){const M=wfMonthNo(),N=L.people.filter(q=>q.alive&&q.news&&q.land===L.land&&(q.newsSeen?.[0]!==q.news||q.newsSeen[1]===M)).slice(-2);for(const q of N)q.newsSeen=[q.news,M];if(N.length)out.push(wfMoreH("The people around you")+N.map(q=>`<p>${wfMoreMd("**"+q.name+"**: "+q.news.replace(/[.]$/,"")+".")}</p>`).join(""))}}
  if(last){const I=wfLifeIdeas(L).slice(0,3);if(I.length)out.push(wfMoreH("What you could do next")+`<div class="wf-card-ideas">${I.map(t=>`<button type="button" data-life-next="${escapeText(t)}">${escapeText(t)}</button>`).join("")}</div>`)}
  return out.join("")}
 document.addEventListener("click",e=>{const b=e.target.closest?.("[data-life-next]");if(!b||!wfL())return;const t=b.dataset.lifeNext;wfAncientDismissEvents();if(!wfL()||wfL().dead)return;openContextPanel("actions");wfLifeSubmit(t)});
