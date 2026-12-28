@@ -1,0 +1,11 @@
+/* G398: rulers say more than one line in a chat (end of relief/askruler.js) */
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const file=path.resolve(__dirname,process.argv[2]||"../index.html"),b=await chromium.launch(),p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"],deviceScaleFactor:1})).newPage(),errs=[];let bad=0;const ok=(c,t)=>{console.log((c?"PASS ":"FAIL ")+t);if(!c)bad++};p.on("pageerror",e=>errs.push(e.message));await p.goto("file://"+file);await p.waitForTimeout(700);
+ await p.evaluate(()=>{persist=()=>{};wfAncientChooseScenario("caesar");wfAncientCreateCampaign("ROM")});await p.waitForTimeout(1000);
+ const r=await p.evaluate(async()=>{const o={},say=async(id,q)=>{const pl=await wfAncientMakePlan(q,"chat:"+id);(gameState.chats[id]??=[]).push({speaker:"player",text:q,date:{...gameState.date}});const t=wfAncientChatReply(id,pl);gameState.chats[id].push({speaker:id,text:t,date:{...gameState.date}});return t};
+  wfAncientChooseScenario("vikings");wfAncientCreateCampaign("SVE");gameState.nations.DAN.diplomacy.relations.SVE=40;gameState.nations.SVE.diplomacy.relations.DAN=40;
+  o.kids=await say("DAN","do you have kids");o.food=await say("DAN","what is your favourite food");o.slave=await say("DAN","be my slave");o.gift=await say("DAN","give me a present");o.stop=await say("DAN","stop fighting them");o.bye=await say("DAN","bye");
+  wfAncientChooseScenario("caesar");wfAncientCreateCampaign("HEL");o.war=await say("ROM","do you have kids");o.sad=await say("ROM","i want to kill myself");o.scenes=WF_CHAT_MORE.length;return o});
+ ok(r.kids.length>200&&r.food.length>200,"a second thought follows: "+r.kids);ok(r.kids.slice(-60)!==r.food.slice(-60),"and not the same one twice");ok(!/good to hear from you|Between allies/.test(r.slave),"no warm words after an insult: "+r.slave);
+ ok(!/more plainly/.test(r.gift+r.stop),"a present, and a war of others: "+r.gift.slice(0,60)+" | "+r.stop.slice(0,60));ok(r.bye.length<90,"a goodbye stays short");ok(/spears have not met/.test(r.war),"a war without battles has no graves: "+r.war);ok(!/spears|graves/.test(r.sad),"care comes alone");
+ ok(!errs.length,"no errors "+errs);await b.close();process.exit(bad?1:0)})();

@@ -1,0 +1,7 @@
+/* G399: the Advisor on winter and on great rulers; "The Helvetii are", not "is" (relief/plainly.js) */
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const file=path.resolve(__dirname,process.argv[2]||"../index.html"),b=await chromium.launch(),p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"],deviceScaleFactor:1})).newPage(),errs=[];let bad=0;const ok=(c,t)=>{console.log((c?"PASS ":"FAIL ")+t);if(!c)bad++};p.on("pageerror",e=>errs.push(e.message));await p.goto("file://"+file);await p.waitForTimeout(700);
+ await p.evaluate(()=>{persist=()=>{};wfAncientChooseScenario("caesar");wfAncientCreateCampaign("ROM")});await p.waitForTimeout(1000);
+ const r=await p.evaluate(()=>{const o={},ask=q=>JSON.stringify(wfAncientAdvisorPlain(q));wfAncientChooseScenario("caesar");wfAncientCreateCampaign("HEL");o.win=ask("am i winning");o.can=ask("what can i do");o.best=ask("who was the best ruler");o.w=ask("when is winter");o.month=monthNames[gameState.date.month];wfAncientChooseScenario("samurai");wfAncientCreateCampaign("ODA");o.w2=ask("when is winter");o.month2=monthNames[gameState.date.month];return o});
+ ok(/The Helvetii are neither/.test(r.win),"am i winning");ok(/Aedui attack us/.test(r.can),"what can i do");ok(/Caesar/.test(r.best),"the best ruler");ok(r.w.includes("It is "+r.month)&&/December to February/.test(r.w),"winter: "+r.w.slice(0,160));ok(r.w2.includes("It is "+r.month2),"in Japan: "+r.w2.slice(0,120));
+ ok(!errs.length,"no errors "+errs);await b.close();process.exit(bad?1:0)})();
