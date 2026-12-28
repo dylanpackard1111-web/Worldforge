@@ -1,0 +1,8 @@
+/* G447: lands that change hands have scenes of their own on the card, and 30 more events of the samurai age have a second paragraph */
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch(),p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"]})).newPage(),errs=[];let bad=0;const ok=(c,t)=>{console.log((c?"PASS ":"FAIL ")+t);if(!c)bad++};p.on("pageerror",e=>errs.push(e.message));await p.goto("file://"+path.resolve(__dirname,process.argv[2]||"../index.html"));await p.waitForTimeout(900);
+const r=await p.evaluate(async()=>{persist=()=>{};const o={},start=(K,P)=>{wfAncientChooseScenario(K);wfAncientCreateCampaign(P);gameState.ui.guideOff=true;enterGameplay();(gameState.settings??={}).stewards=false},
+ ev=headline=>({type:"diplomacy",nationId:gameState.playerNation,actors:[gameState.playerNation],headline,text:headline+".",date:{...gameState.date}});
+ start("caesar","ROM");o.t=["Gaul passes to Rome","The Matsudaira pass to Rome","Judea has rulers of its own again","The Helvetii have rulers of their own again","Judea is released from tribute"].map(h=>[h,wfOutcomeText(ev(h))||""]);
+ start("samurai","ODA");await new Promise(r=>setTimeout(r,900));const ids=["trent1562","mexico1568","komaki1584b","kawachi1560","sibir1598","pegu1599b"];o.m=ids.map(i=>[i,(typeof WF_AGE_MORE==="undefined"?{}:WF_AGE_MORE)[i]||""]);return o});
+for(const [h,t] of r.t)ok(t.length>150,h+": "+t.slice(0,70));for(const [i,t] of r.m)ok(t.length>=200&&t.length<=700,i+": "+t.length);ok(!errs.length,"no errors "+errs);await b.close();process.exit(bad?1:0)})();
