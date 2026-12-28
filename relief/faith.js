@@ -2,10 +2,10 @@
    where that is the God of Christians, Muslims or Jews, cards and chats use the words of that faith. Only what is shown changes. Dated events keep their own words. */
 function wfFaithOf(id){const g=String(typeof WF_ANCIENT_GODS==="undefined"?"":WF_ANCIENT_GODS?.[id]||"");return /^God, called Allah/.test(g)?"mus":/^the God of Israel/.test(g)?"jew":/^God\b/.test(g)?"chr":null}
 const WF_FAITH_HOUSE={chr:["church","churches"],mus:["mosque","mosques"],jew:["house of prayer","houses of prayer"]};
-const WF_FAITH_VERB={are:"is",were:"was",have:"has",want:"wants",hear:"hears",know:"knows",see:"sees",love:"loves",give:"gives",send:"sends",watch:"watches",say:"says",favour:"favours"};
+const WF_FAITH_VERB={intend:"intends",are:"is",were:"was",have:"has",want:"wants",hear:"hears",know:"knows",see:"sees",love:"loves",give:"gives",send:"sends",watch:"watches",say:"says",favour:"favours"};
 function wfFaithWords(t,id){const f=typeof t==="string"&&/\bgods?\b|temple/i.test(t)&&wfFaithOf(id);if(!f||/\(Historical event/.test(t))return t;const [one,many]=WF_FAITH_HOUSE[f],cap=(w,m)=>/^[A-Z]/.test(m)?w[0].toUpperCase()+w.slice(1):w;
  return t.replace("the gods and their temples","God and the "+(f==="jew"?"Temple":many)).replace("in honour of the gods",f==="chr"?"in honour of the saints":"at the great feast").replace("We will ask the gods before we decide.","We will pray before we decide.").replace("The gods hear every oath","God hears every oath").replace("May the gods guide","May God guide")
-  .replace(/\bthe gods (are|were|have|want|hear|know|see|love|give|send|watch|say|favour)\b/gi,(m,v)=>"God "+WF_FAITH_VERB[v.toLowerCase()]).replace(/\b(?:the|our|their|your|its) gods\b/gi,"God")
+  .replace(/\bthe gods (are|were|have|want|hear|know|see|love|give|send|watch|say|favour|intend)\b/gi,(m,v)=>"God "+WF_FAITH_VERB[v.toLowerCase()]).replace(/\b(?:the|our|their|your|its) gods\b/gi,"God")
   .replace(/\bTemple works\b/gi,m=>f==="chr"?cap("church building",m):f==="mus"?cap("works on the mosques",m):m).replace(/\btemple offerings\b/gi,m=>cap(f==="chr"?"gifts to the churches":f==="mus"?"gifts to the mosques":"offerings at the Temple",m)).replace(/^From temple and (council|palace|court): /,(m,a)=>f==="jew"?m:"From "+one+" and "+a+": ")
   .replace(/\btemples?\b/gi,m=>f==="jew"?m:cap(/s$/i.test(m)?many:one,m))}
 /* a boy of six does not weigh grudges: his regent rules */
