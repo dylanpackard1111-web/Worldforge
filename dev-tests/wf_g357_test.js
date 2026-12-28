@@ -1,0 +1,20 @@
+/* G357: routine gifts, repeated offers and lapsed offers get no card of their own month after month; dated events, wars and deaths stand before courtesies; names of two places carry no "the". */
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const file=path.resolve(__dirname,process.argv[2]||"../index.html"),b=await chromium.launch(),p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"],deviceScaleFactor:1})).newPage(),errs=[];let bad=0;
+ const ok=(c,t)=>{console.log((c?"PASS ":"FAIL ")+t);if(!c)bad++};p.on("pageerror",e=>errs.push(e.message));await p.goto("file://"+file);await p.waitForTimeout(700);
+ await p.evaluate(()=>{persist=()=>{};wfAncientChooseScenario("caesar");wfAncientCreateCampaign("ROM")});await p.waitForTimeout(1200);
+ for(const [sc,id] of [["caesar","PTH"],["samurai","SPA"]]){const r=await p.evaluate(async([sc,id])=>{wfAncientChooseScenario(sc);wfAncientCreateCampaign(id);(gameState.settings??={}).stewards=false;const M=[],by={},log=[];
+   for(let i=0;i<14;i++){wfAncientAdvance({force:true});await new Promise(r=>setTimeout(r,40));const E=gameState.ui.eventPlayback?.events||[],K=E.map(e=>wfCalmKind(e));M.push(E.map(e=>e.headline||e.type));
+     const first=K.findIndex(Boolean),late=E.findIndex((e,j)=>j>first&&!e.tale&&/^(?:war|battle|politics|harvest|assault|siege)$/.test(e.type));if(first>=0&&late>=0)log.push("month "+i+": "+E[first].headline+" before "+E[late].headline);
+     E.forEach((e,j)=>{if(K[j])for(const x of e.mergedGifts||e.mergedTrade||[e.nationId])(by[K[j]]??={})[x]=(by[K[j]][x]||0)+1});wfAncientDismissEvents()}
+   const h=M.flat(),chron=(gameState.eventLog||gameState.chronicle||[]).length;return {n:h.length,lapse:h.filter(x=>/lapses?$/.test(x)),gifts:h.filter(x=>/sends? gifts to|Gifts arrive/.test(x)).length,by,log,the:h.filter(x=>/\bthe (?:Navarre|Naples|Cleves|Lorraine|Württemberg)/i.test(x))}},[sc,id]);
+  ok(!r.lapse.length,`${sc} ${id}: no card tells only that an offer lapses ${r.lapse.join(" | ")}`);ok(r.gifts<=5,`${sc} ${id}: ${r.gifts} cards about gifts in 14 months`);
+  ok(Object.values(r.by.trade||{}).every(x=>x<=2)&&Object.values(r.by.oath||{}).every(x=>x<=2),`${sc} ${id}: a land comes with the same offer at most twice in 14 months ${JSON.stringify(r.by)}`);
+  ok(!r.log.length,`${sc} ${id}: real news stands before courtesies ${r.log.join(" ; ")}`);ok(!r.the.length,`${sc} ${id}: no "the" before two places ${r.the.join(" | ")}`)}
+ const g=await p.evaluate(()=>{const L=()=>wfAncientPlaybackEvents([{type:"diplomacy",nationId:"VEN",actors:["VEN","SPA"],date:{...gameState.date},headline:"Venice sends gifts to Spain",text:"x"}],"SPA").length;gameState.courtesies={};const a=[L(),L()];gameState.date.turn+=20;a.push(L());
+  return {a,t:["The Navarre and Béarn send envoys.","The Kingdom of the Danes declare war on the Rani of Rügen.","The Emirate of Córdoba and the Kingdom of the Danes make peace.","Battle at Pamplona: Pamplona and Aragon defeats the Emirate of Córdoba.","The Papal States proposes a trade agreement.","The Netherlands's request lapses."].map(wfPolishSmall),
+   gov:[wfProvinceOf(gameState,"MIL"),wfProvinceOf(gameState,"LOW"),wfProvinceOf(gameState,"PRU"),wfProvinceOf(gameState,"FRA")],names:(wfAncientChooseScenario("alexander"),wfAncientCreateCampaign("MAC"),["NEA","PHO","ETR"].map(wfTheShort))}});
+ ok(g.a.join()==="1,1,0","a gift from a land is a card once, and asking twice in a month changes nothing: "+g.a);
+ ok(g.t[0]==="Navarre and Béarn send envoys."&&/Danes declares war/.test(g.t[1])&&/Danes make peace/.test(g.t[2])&&/Aragon defeat the/.test(g.t[3])&&/States propose a/.test(g.t[4])&&/Netherlands' request/.test(g.t[5]),"verbs and names: "+g.t.join(" / "));
+ ok(g.gov.join()==="SPA,SPA,,","Milan and the Netherlands are led by governors of Spain, Prussia by its own duke: "+g.gov);ok(g.names.join()==="Neapolis,Phocis,the Etruscan cities","places are no peoples: "+g.names);
+ ok(!errs.length,"no page errors "+errs.join("; "));await b.close();console.log(bad?bad+" failed":"all passed");process.exit(bad?1:0)})();

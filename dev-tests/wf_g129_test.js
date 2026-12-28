@@ -17,7 +17,7 @@ ok(m.reduce((a,x)=>a+x.n,0)===9,'every headline is counted once',JSON.stringify(
 const r=await p.evaluate(()=>{wfAncientChooseScenario('greece');(gameState.settings??={}).stewards=false;gameState.settings.useAI=false;wfAncientCreateCampaign('ATH');const reps=[];
  for(let i=0;i<3;i++){const S=resolveTurn(gameState,[]);Object.assign(gameState,S);reps.push((S.lastTurnEvents||[]).find(e=>e.type==='report')?.text||'')}
  const ev=[['SYR','SPA','Syracuse ships grain to Sparta'],['SYR','COR','Syracuse ships grain to Corinth'],['SYR','ARG','Syracuse ships grain to Argos'],['MAC','COR','Macedon ships grain to Corinth']].map(([a,t,h])=>({type:'trade',nationId:a,actors:[a,t],headline:h,text:h+'.',date:{...gameState.date,turn:gameState.date.turn+5}}));
- const pb=wfAncientPlaybackEvents(ev,'ATH').find(e=>e.type==='summary');return {reps,sum:pb?.headlines,more:pb?.more}});
+ wfCalmDull=()=>false;/* G358: routine is only counted now; this test is about how lines are merged */const pb=wfAncientPlaybackEvents(ev,'ATH').find(e=>e.type==='summary');return {reps,sum:pb?.headlines,more:pb?.more}});
 ok(!/since last month/.test(r.reps[0])&&/Stores: [\d.]+ grain \([\d.]+ months; (up|down) [\d.]+ since last month\)/.test(r.reps[1]+' '+r.reps[2]),'from the second month the report says how stores moved',JSON.stringify(r.reps));
 ok(JSON.stringify(r.sum)===JSON.stringify(['Syracuse ships grain to Sparta, Corinth and Argos','Macedon ships grain to Corinth'])&&r.more===0,'the elsewhere card uses the merged lines, and "more" counts what was left out',JSON.stringify(r));
 ok(errs.length===0,'no page errors',errs.join(' | '));
