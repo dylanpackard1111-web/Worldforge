@@ -1,0 +1,13 @@
+/* G331 (relief/polish.js): small things on the cards */
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch();let good=0,bad=0;const errs=[],ok=(c,m)=>{c?good++:bad++;console.log((c?"PASS ":"FAIL ")+m)};
+const page=async()=>{const p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"]})).newPage();p.on("pageerror",e=>errs.push(e.message));await p.goto("file://"+path.resolve(process.argv[2]||"../index.html"));await p.waitForTimeout(800);return p};
+const run=async(K,id)=>{const p=await page(),r=await p.evaluate(([K,id])=>{persist=()=>{};wfAncientChooseScenario(K);wfAncientCreateCampaign(id);(gameState.settings??={}).stewards=false;gameState.ui.guideOff=true;enterGameplay();const o={n:0,bad:[]};
+ for(let k=0;k<7;k++){wfAncientAdvance({force:true});const q=gameState.ui.eventPlayback.events;for(let i=0;i<q.length;i++){wfAncientShowEvent(i);const t=document.querySelector("#eventSequence").innerText;o.n++;
+  if(/News from Suebi|\d captives held|siege line|(join|joins|with|against|of) High kingship|Reason given:/.test(t))o.bad.push(t.replace(/\s+/g," ").slice(0,300));
+  for(const l of document.querySelectorAll("#eventCopy .wf-headlines li"))if(l.textContent.split(",").length>5)o.bad.push(l.textContent)}wfAncientDismissEvents()}return o},[K,id]);await p.close();return [K+" "+id,r]};
+for(const [k,r] of await Promise.all([["caesar","AED"],["vikings","DUB"],["samurai","MOR"]].map(x=>run(...x))))ok(r.n>15&&!r.bad.length,k+": "+r.n+" cards read "+r.bad.slice(0,2).join(" | "));
+const p=await page(),t=await p.evaluate(()=>{persist=()=>{};wfAncientChooseScenario("caesar");wfAncientCreateCampaign("AED");const L=wfAncientMergeHeadlines(["Sequani","Remi","Treveri","Arverni","Senones","Carnutes"].map(x=>"Rome ships grain to "+x)).map(x=>x.h),S=wfAncientMergeHeadlines(["Sequani","Remi"].map(x=>"Rome ships grain to "+x)).map(x=>x.h);
+ return [L.join("|"),S.join("|"),wfPolishSmall("News from Suebi: they fight."),wfPolishSmall("Peace. 0.5 captives held by the Remi return to the Suebi."),wfPolishSmall("Leinster joins High kingship of Tara's war. High kingship of Tara wins.")]});
+ok(t[0]==="Rome ships grain to Sequani, Remi, Treveri and 3 others",t[0]);ok(t[1]==="Rome ships grain to Sequani and Remi",t[1]);ok(t[2]==="News from the Suebi: they fight.",t[2]);ok(t[3]==="Peace. The captives held by the Remi go home to the Suebi.",t[3]);ok(t[4]==="Leinster joins the High kingship of Tara's war. The High kingship of Tara wins.",t[4]);
+ok(!errs.length,"no page errors "+errs.join("; "));console.log(good+" passed, "+bad+" failed");await b.close();process.exit(bad?1:0)})();
