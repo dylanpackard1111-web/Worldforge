@@ -3009,7 +3009,7 @@ function wfAncientMilitaryFacts(s,cities){
    if(a&&a.status==="besieging"&&a.provinceId===wfHome(id)){const ao=wfAncientOdds(s,P,"assault",id);odds.assault=r2(ao.p);odds.assaultText=wfAncientOddsText(ao)}
    c.peaceWouldAccept=!!wfAncientPeaceEvaluate(s,id,P,{captives:"return"}).accept;
    const ids=wfAncientCallEligible(s,P,id);callForecast[id]={ids,all:ids.length?wfAncientCallForecastText(s,P,id):""};for(const x of Object.keys(cities))if(x!==id&&!wfAtWar(s,P,x))callForecast[id][x]=wfAncientCallForecastText(s,P,id,x)}
-  c.odds=odds;isolateScore[id]={};for(const x of Object.keys(cities))if(x!==id)isolateScore[id][x]=r2((wfAllied(s,id,x)?3:0)+(wfAncientActiveTradePartners(s,id).includes(x)?2:0)+(wfAncientNeighbours(s,id).includes(x)?1:0)+wfRel(s,P,x)/50)}
+  c.odds=odds;const T=wfAncientActiveTradePartners(s,id),N=wfAncientNeighbours(s,id),I=isolateScore[id]={};for(const x in cities)if(x!==id)I[x]=r2((wfAllied(s,id,x)?3:0)+(T.includes(x)?2:0)+(N.includes(x)?1:0)+wfRel(s,P,x)/50)}
  return {military:{levy:r1(s.nations[P].economy.levy),strength:r1(wfAncientFieldPower(s,P,{})),homeStrength:r1(wfAncientFieldPower(s,P,{home:true,walls:wfAncientWalls(s,P)})),cityDefence:r1(wfAncientCityDefence(s,P)),canRaise,besieging:a&&a.status==="besieging"?wfCityOf(a.provinceId):null,note:"Odds are game estimates from the resolver's own strengths and luck ranges."},callForecast,isolateScore}}
 function wfAncientFindTargetF(q,F){return wfNamesIn(q,F)[0]?.id||null}
 function wfAncientFindTarget(q,s){return wfAncientFindTargetF(q,wfAncientFacts(s))}
@@ -7224,7 +7224,7 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 
 </script>
 <script src="relief/pace.js?v=245"></script>
-<script src="relief/words.js?v=338"></script><script src="relief/short.js?v=343"></script>
+<script src="relief/words.js?v=338"></script><script src="relief/short.js?v=356"></script>
 <script src="relief/homeland.js?v=346"></script>
 <script src="relief/talk.js?v=249"></script>
 <script src="relief/voice.js?v=341"></script><script src="relief/warchat.js?v=341"></script>
@@ -7234,7 +7234,7 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/lords.js?v=302"></script>
 <script src="relief/broker.js?v=308"></script><script src="relief/province.js?v=329"></script>
 <script src="relief/ifthen.js?v=250"></script>
-<script src="relief/polish.js?v=344"></script><script src="relief/people.js?v=351"></script><script src="relief/faith.js?v=336"></script><script src="relief/matters.js?v=347"></script><script src="relief/said.js?v=352"></script>
+<script src="relief/quick.js?v=354"></script><script src="relief/polish.js?v=344"></script><script src="relief/people.js?v=351"></script><script src="relief/faith.js?v=336"></script><script src="relief/matters.js?v=347"></script><script src="relief/said.js?v=352"></script>
 <script src="relief/replay.js?v=254"></script>
 <script src="relief/signs.js?v=255"></script>
 <script src="relief/intervene.js?v=234"></script>
@@ -7256,4 +7256,4 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/life/after.js?v=263"></script>
 <script src="relief/life/local.js?v=285"></script>
 <script src="relief/life/place.js?v=311"></script><script src="relief/life/not.js?v=314"></script><script src="relief/life/know.js?v=319"></script><script src="relief/life/plain.js?v=323"></script>
-<script src="relief/life/ui.js?v=337"></script><script src="relief/life/news.js?v=333"></script><script src="relief/life/year.js?v=332"></script><script src="relief/life/warlife.js?v=340"></script><script src="relief/life/dry.js?v=337"></script><script src="relief/game.js?v=320"></script><script src="relief/plainly.js?v=350"></script><script src="relief/seasons.js?v=328"></script><script src="relief/seasons2.js?v=348"></script><script src="relief/about.js?v=353"></script>
+<script src="relief/life/ui.js?v=337"></script><script src="relief/life/news.js?v=333"></script><script src="relief/life/year.js?v=332"></script><script src="relief/life/warlife.js?v=340"></script><script src="relief/life/dry.js?v=337"></script><script src="relief/game.js?v=320"></script><script src="relief/plainly.js?v=350"></script><script src="relief/seasons.js?v=328"></script><script src="relief/seasons2.js?v=348"></script><script src="relief/about.js?v=353"></script><script src="relief/askruler.js?v=355"></script>
