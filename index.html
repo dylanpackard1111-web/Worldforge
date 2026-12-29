@@ -3279,7 +3279,7 @@ function wfAncientCreativeClause(q,F,ctx){
    {label:"Offerings to "+gName+" (small): "+cc(wfAncientCustomCost({category:"religion",scale:"small"})),text:"Make small offerings to "+gName},
    {label:"Festival for "+gName+": "+cc(wfAncientCustomCost({category:"religion",scale:"medium"})),text:"Hold a festival for "+gName},
    {label:"Temple works"+(own?"":" in our own city")+": "+cc(tc),text:"Build temple works"}]})}
- if(has(/\b(boundary|border)\s+(stones?|markers?|steles?|stelae)\b|\bboundary stones?\b|\bmark (the |our )?(boundary|border)\b/)){const fld=Object.values(F.cities).map(c=>c.field).find(Boolean),nb=t||Object.keys(F.cities).find(id=>C(id).field);return add({title:"Boundary stones"+(fld?" on the "+fld.name:"")+(nb?" facing "+sh(nb):""),category:"internal"})}
+ if(has(/\b(boundary|border)\s+(stones?|markers?|steles?|stelae)\b|\bboundary stones?\b|\bmark (the |our )?(boundary|border)\b/)){const fld=Object.values(F.cities).map(c=>c.field).find(Boolean),nb=t||Object.keys(F.cities).find(id=>C(id).field);return add({title:"Boundary stones"+(fld?" on the "+fld.name:"")+(nb&&!fld?" facing "+sh(nb):""),category:"internal"})}
  if(has(/\b(mediat\w*|arbitrat\w*|arbiter|go-between|broker (a |the )?peace)\b/)){const t=F.chatWith&&/\byou\b/.test(q)&&!C(F.chatWith).atWar?F.chatWith:ctx.named||ctx.tellTarget||null;if(!t)return Object.assign(out,{question:"Which city should mediate?",choices:[{label:"Kish (an attested arbiter, c. Mesalim)",text:"Ask Kish to mediate"},{label:"Nippur",text:"Ask Nippur to mediate"}]});
   if(C(t).atWar)return Object.assign(out,{question:sh(t)+" is at war with you and cannot mediate. Which city should?",choices:[{label:"Kish",text:"Ask Kish to mediate"},{label:"Nippur",text:"Ask Nippur to mediate"}]});return add({title:"Mediation by "+sh(t),category:"diplomacy",targetNation:t})}
  if(has(/\b(spy|spies|spying|informants?|agents?|espionage|infiltrate)\b/)){const x=t||(F.atWar[0])||null;if(!x)return Object.assign(out,{question:"Spy on which city?",choices:Object.keys(F.cities).sort((a,b)=>C(a).relations-C(b).relations).slice(0,3).map(id=>({label:sh(id),text:"Spy on "+sh(id)}))});return add({title:"Spies in "+sh(x),category:"intelligence",targetNation:x})}
@@ -7225,7 +7225,7 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 
 </script>
 <script src="relief/pace.js?v=245"></script>
-<script src="relief/words.js?v=495"></script><script src="relief/short.js?v=495"></script>
+<script src="relief/words.js?v=518"></script><script src="relief/short.js?v=495"></script>
 <script src="relief/homeland.js?v=346"></script>
 <script src="relief/talk.js?v=249"></script>
 <script src="relief/voice.js?v=341"></script><script src="relief/warchat.js?v=341"></script>
@@ -7257,4 +7257,4 @@ Object.assign(window.WorldForge,{gameState,resolveTurn,translatePlayerPromptToOr
 <script src="relief/life/after.js?v=437"></script>
 <script src="relief/life/local.js?v=285"></script>
 <script src="relief/life/place.js?v=311"></script><script src="relief/life/not.js?v=478"></script><script src="relief/life/know.js?v=319"></script><script src="relief/life/plain.js?v=489"></script><script src="relief/life/deeds.js?v=508"></script>
-<script src="relief/life/ui.js?v=337"></script><script src="relief/life/news.js?v=503"></script><script src="relief/life/year.js?v=332"></script><script src="relief/life/warlife.js?v=340"></script><script src="relief/life/dry.js?v=360"></script><script src="relief/game.js?v=320"></script><script src="relief/plainly.js?v=399"></script><script src="relief/seasons.js?v=501"></script><script src="relief/seasons2.js?v=348"></script><script src="relief/about.js?v=353"></script><script src="relief/askruler.js?v=515"></script><script src="relief/calm.js?v=499"></script><script src="relief/spell.js?v=435"></script><script src="relief/outcome.js?v=444"></script><script src="relief/fresh.js?v=515"></script>
+<script src="relief/life/ui.js?v=337"></script><script src="relief/life/news.js?v=503"></script><script src="relief/life/year.js?v=332"></script><script src="relief/life/warlife.js?v=340"></script><script src="relief/life/dry.js?v=360"></script><script src="relief/game.js?v=320"></script><script src="relief/plainly.js?v=399"></script><script src="relief/seasons.js?v=501"></script><script src="relief/seasons2.js?v=348"></script><script src="relief/about.js?v=353"></script><script src="relief/askruler.js?v=515"></script><script src="relief/calm.js?v=499"></script><script src="relief/spell.js?v=435"></script><script src="relief/outcome.js?v=444"></script><script src="relief/fresh.js?v=519"></script>
