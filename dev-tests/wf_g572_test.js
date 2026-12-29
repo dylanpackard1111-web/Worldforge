@@ -1,0 +1,13 @@
+/* G572 (end of relief/fresh.js): looking back on one's own life; a question never becomes a deed */
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch(),errs=[];let bad=0;const ok=(c,m)=>{if(!c)bad++;console.log((c?"PASS ":"FAIL ")+m)};
+const p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"],deviceScaleFactor:1})).newPage();p.on("pageerror",e=>errs.push(e.message));await p.goto("file://"+path.resolve(__dirname,process.argv[2]||"../index.html"));await p.waitForTimeout(700);
+const r=await p.evaluate(()=>{persist=()=>{};const o={bad:[],a:{}},Q=["tell me the story of my life","sum up my life","how will people remember me","what were my biggest mistakes","what was the best day of my life","was it a good life","what have i learned","will i be missed"],live=(K,l,age)=>{wfAncientChooseScenario(K);wfAncientCreateCampaign(l);enterGameplay();return gameState.life=wfLifeNew({land:l,sex:"m",name:"Test",age,work:age>=15?"farmer":undefined})};
+ for(const [K,l,a] of [["greece","ATH",40],["samurai","TAK",9],["sumer","LAG",70],["vikings","WES",16]]){live(K,l,a);for(const q of Q){const x=wfLifeRead(q);if(!x?.say||x.run||x.say.length<120||/undefined|null|NaN|^You ask around/.test(x.say))o.bad.push(K+a+" "+q+": "+(x?.say||x?.head))}
+  for(const q of ["why was the river so loud","who took my spoon","did they build it for us","is it far to the moon","where is the end of the road"]){const x=wfLifeRead(q);if(/^You (set out|try) to/.test(x?.head||""))o.bad.push("deed: "+q)}}
+ const L=live("greece","ATH",50);L.log=[{y:-440,m:2,a:41,t:"You married **Myrto**."},{y:-438,m:2,a:43,t:"Your son **Lysis** was born."},{y:-436,m:3,a:45,t:"Your friend **Kimon** died, aged 44."},{y:-435,m:3,a:46,t:"You tried to take power and failed."}];for(const q of Q)o.a[q]=wfLifeRead(q).say;
+ o.deed=wfLifeRead("build a boat").head;return o});
+ok(!r.bad.length,"answers whole, questions are no deeds: "+r.bad.slice(0,6).join(" | "));
+ok(/At 41, you married \*\*Myrto\*\*/.test(r.a["tell me the story of my life"])&&/At 43, your son/.test(r.a["sum up my life"]),"the story is the log's: "+r.a["sum up my life"].slice(0,260));
+ok(/tried to take power and failed/.test(r.a["what were my biggest mistakes"])&&!/married/.test(r.a["what were my biggest mistakes"]),"mistakes: "+r.a["what were my biggest mistakes"].slice(0,200));ok(/married|was born/.test(r.a["what was the best day of my life"]),"the best day: "+r.a["what was the best day of my life"].slice(0,120));
+ok(r.deed==="You build a boat","a deed stays a deed");ok(!errs.length,"no page errors "+errs.slice(0,2));console.log(bad+" failed");await b.close();process.exit(bad?1:0)})();
