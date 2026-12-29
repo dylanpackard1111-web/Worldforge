@@ -1,0 +1,9 @@
+/* G485: what is said in the middle of a conversation (last block of relief/askruler.js) */
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch(),p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"]})).newPage(),errs=[];let bad=0;const ok=(c,t)=>{console.log((c?"PASS ":"FAIL ")+t);if(!c)bad++};p.on("pageerror",e=>errs.push(e.message));await p.goto("file://"+path.resolve(__dirname,process.argv[2]||"../index.html"));await p.waitForTimeout(900);
+const r=await p.evaluate(async()=>{persist=()=>{};const o=[],W=["declare_war","march_levy"],stock=/Say it more plainly|wrote that down|only passing the time|not told to answer|another evening|sooner not say/;
+ const T=["if you attack me i will destroy you", "thats not enough", "no deal", "why did you not come", "who told you that", "prove it", "which part do you want", "what if we both attack them in spring", "how many men can you bring", "will you be there", "she is too young", "i am sending an army past your land do not worry", "what do you think of my new title", "i will tell everyone what you did", "write to me again", "whose side are you on", "if you attack the welsh we will help you", "if you give me grain i will give you silver"];
+ for(const [K,P,O] of [["vikings","WES","MCI"],["samurai","ODA","MTD"],["greece","ATH","SPA"]]){wfAncientChooseScenario(K);wfAncientCreateCampaign(P);enterGameplay();await new Promise(r=>setTimeout(r,500));
+  for(const t of T){gameState.chats[O]=[{speaker:O,text:"We have thought about it.",date:{...gameState.date}},{speaker:"player",text:t,date:{...gameState.date}}];const q=await wfAncientMakePlan(t,"chat:"+O),x=String(wfAncientChatReply(O,q));o.push([O+": "+t+" → "+x.slice(0,110),!(q.orders||[]).length&&x.length>4&&!stock.test(x)&&!/undefined|NaN/.test(x)])}}
+ return o});
+for(const [t,c] of r)ok(c,t);ok(!errs.length,"no errors "+errs);await b.close();process.exit(bad?1:0)})();
