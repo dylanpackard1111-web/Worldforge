@@ -17,7 +17,7 @@ const WFNotRead=wfLifeRead;wfLifeRead=function(text){const L=gameState.life,a=wf
  if(a<15&&/^(help|helping|do (my|the|any) (chores?|work|jobs?)|carry water)\b/.test(x))return WFNotRead("skip my chores");
  if(/\b(go to (the )?war|fight|join the (army|levy)|be a soldier|become a soldier|serve)\b/.test(x)&&a>=15&&!who())return {say:L.levy?"You have been called up, so staying away means running away. Write “desert”, if you dare.":L.work==="soldier"?"Fighting is your trade. Write “leave the army”, or say what you want to become.":"Nobody has called you up, so you stay at home."};
  if(WF_NOT_HABIT.test(x)&&!who()&&(st||/\bnever\b|\bno longer\b|\b(again|any ?more)$/.test(q)||a<15))return a>=15?WFNotRead("break a bad habit"):{say:"You promise it, with your hand on your heart. No time goes by."};
- const be={say:"Then you let it be. Nothing happens, and no time goes by. Write what you do want to do."};
+ const be={say:["Then you let it be.","Then you let it be, and nobody will ever know that you thought about it.","Then you let it be. It is a decision too, and it has cost you nothing.","Then you let it be. You notice that you are a little lighter than before.","Then you let it be. The day goes on as if you had not said anything."][L.beN=((L.beN??-1)+1)%5]+" Nothing happens, and no time goes by. Write what you do want to do."};
  if(m&&WF_NOT_PASS.test(x)){const A=WFNotRead(text);return /^You set out to\b/.test(A?.head||"")?be:A}
  return be};
 /* G314: the most ordinary short wishes, in the words that people use, are read as the wish that already has a scene; three have a scene or an answer of their own */
