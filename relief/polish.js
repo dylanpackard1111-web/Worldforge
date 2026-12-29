@@ -3,7 +3,7 @@
 const wfPolishOne=v=>v==="are"?"is":v==="have"?"has":/(s|x|sh|ch|o)$/.test(v)?v+"es":/[^aeiou]y$/.test(v)?v.slice(0,-1)+"ies":v+"s";
 /* G305: peoples whose names are plural in English although they do not end in s */
 const WF_PLURAL_MORE={greece:["TRI"],alexander:["TRI","TAU"],caesar:["WUS","YUZ","XIO"],vikings:["DOR","MDG","MAN"],samurai:["ARB"]};
-const WFPolishPlural=wfWorldPlural;wfWorldPlural=function(id){return !!WF_PLURAL_MORE[WFScenarioKey]?.includes(id)||WFPolishPlural(id)};
+const WFPolishPlural=wfWorldPlural;wfWorldPlural=function(id){if(WFScenarioKey==="alexander"&&(id==="PHO"||id==="NEA"))return false;/* Phocis and Neapolis end in s and are one */return !!WF_PLURAL_MORE[WFScenarioKey]?.includes(id)||WFPolishPlural(id)};
 const WFPolishBase=wfWorldPolishEvents;wfWorldPolishEvents=function(s,events){WFPolishBase(s,events);if(!Array.isArray(events))return;
  for(const e of events){if(typeof e?.text!=="string"||/\(Historical event/.test(e.text))continue;let t=e.text,h=typeof e.headline==="string"?e.headline:null;
   for(const x of new Set([e.nationId,...(e.actors||[])])){const n=x&&WF_ANCIENT.polities?.[x];if(!n||!wfWorldPlural(x))continue;
