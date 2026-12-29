@@ -10,7 +10,7 @@ const plan=(id,list)=>p.evaluate(async([id,list])=>{wfAncientChooseScenario('gre
 const y=await plan('YAY',['plant rice paddies','build a moated village','found a new village']);
 ok(y['plant rice paddies'].types==='build_irrigation'&&!y['plant rice paddies'].left,'rice paddies are farmland, nothing left over',JSON.stringify(y['plant rice paddies']));
 ok(y['build a moated village'].types==='fortify_city','a moated village is a defence');
-ok(y['found a new village'].types==='build_irrigation','a new village is new farmland');
+ok(/^(build_irrigation|custom_action)$/.test(y['found a new village'].types),'a new village is new farmland, or settlers who are heard of again (G537)');
 const m=await plan('MAY',['plant maize','hold a ball game']);
 ok(m['plant maize'].types==='build_irrigation'&&!m['plant maize'].left,'maize fields are farmland',JSON.stringify(m['plant maize']));
 ok(m['hold a ball game'].types==='custom_action'&&/games and a feast/.test(m['hold a ball game'].title),'a ball game is a festival',JSON.stringify(m['hold a ball game']));
