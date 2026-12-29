@@ -1102,3 +1102,64 @@ WF_WORDS.any.unshift(
  [/^(?:please )?count (?:all )?(?:the |our |my )*(?:sheep|cattle|cows|goats|herds?|animals|grain|barley|stores?|people|houses|men|fields)$/,()=>wfWordsAct("Everything is counted once","internal","small","People, animals and sacks. Those who count are not loved, but afterwards one knows what one has, and who has been keeping quiet."),"one"],
  [/^(?:please )?(?:write|put|carve|scratch) (?:it|this|that|everything|it all|all this) (?:all )?(?:down )?(?:(?:on|in|into) (?:a |an |the |some )?(?:clay )?(?:tablets?|stone|stele|wall|book|scroll))?$/,()=>wfWordsAct("The deeds of the past are gathered","internal","small","What is written down stays, even if it was not quite like that."),"one"],
  [/^(?:please )?(?:be|become|call me|make me|name me) (?:the )?king of kish$/,()=>WFScenarioKey==="sumer"?wfWordsAct("Proclaim a royal title","internal","medium","Rulers who claimed more than their own city called themselves king of Kish. Your title on the map is unchanged (game rule)."):null,"one"])}
+/* G503: more scenes for news from near and far in a life: a young man of Wessex read the same three in twelve years. In the form of G407 (150 characters or more, no rain, no living father or mother) */
+{const add=(k,ch,gr)=>{WF_LIFE_FELT[k][0].push(...ch);WF_LIFE_FELT[k][1].push(...gr)};
+add("far",[
+ "You draw it on the ground with a stick: here we are, there they are, and in between is a lot of nothing. Somebody steps on it by accident. Now the war is under a heel, and you begin again, further to the left.",
+ "The big ones say that it has nothing to do with us. Then they talk about it until it is dark. You have noticed before that the things that have nothing to do with us take the longest.",
+ "You want to know who the good ones are. The man who brought the news scratches his neck. It depends, he says, on who is giving him supper. You think about this for longer than about the war.",
+ "A boy older than you says that he will go there one day and settle it. He shows how. He trips over his own stick, and all of you laugh, and he says that this does not count.",
+ "You learn a new word that evening, the name of a place, and in the night you dream that you live there. It looks just like here, except that everybody knows your name."],[
+ "You hear it while you are holding one end of a beam, and so you cannot do anything but listen. When the beam is in its place, you have forgotten half of it. It does not seem to have been the better half.",
+ "Somebody who was there twenty years ago draws the place in spilled beer with his finger: a river, a gate, a house where a woman laughed at him. Now they are fighting there. He wipes it all away with his sleeve.",
+ "You ask what the war is about, and get three answers from two people. In the end it is always the same, somebody says: one of them has something, and the other has noticed.",
+ "It has taken weeks for the news to get here. Whatever it says, it is over by now, one way or the other, and those people know how it ended, and you do not. It is like looking at a star.",
+ "Nobody here can find the place even with a hand to point. But a woman lays an extra piece of bread on the sill that evening, for no one in particular. For whoever is on the road, she says, when you ask.",
+ "The one who tells it wants to be asked, and so everybody asks him. He was important for an hour. The next morning you see him mending the strap of his load, alone, and he greets you as if you were an old friend.",
+ "You think of the people there who had planned something for just this week: a wedding, a new roof, a talk that had been put off for years. Of all that, no traveller ever tells you anything.",
+ "There is a silence after it, and in the silence somebody asks whether the salt will now become dearer. Everybody is a little ashamed of the question. Everybody waits for the answer.",
+ "One of the old men says a name that nobody knows, and then nothing more. Later you learn that he had a brother, and that the brother had gone in that direction, more than forty years ago."]);
+add("farpeace",[
+ "You are told that they have sworn it with raised hands. You raise yours, to see how it feels. After a while your arm gets heavy, and you wonder how long they had to keep theirs up.",
+ "You and the boy from the next house make peace as well, on the same evening. It is about a knife with no handle. You each get it every second day, and it works for almost a week."],[
+ "The news of the peace arrives before the news of the last battle, because it had the faster messenger. So for two days people are glad, and then they are sad, and in the end nobody is sure in which order it was.",
+ "A trader begins to pack at once, the same night. Where they have stopped fighting, he says, they need everything: pots, ropes, needles, doors. He says it without shame, and he is probably right.",
+ "Somebody asks who has won. The man who brought the news thinks about it honestly. The one side is singing, he says, and the other side is sleeping, and he had rather envied those who slept."]);
+add("crown",[
+ "You are not allowed to laugh today, because far away somebody very important is dead. You had not wanted to laugh at all. Now it comes up in you like bubbles, and you have to go behind the house.",
+ "You ask whether the new one is nice. That is not what they are there for, you are told. You think that one could at least try to be both, and decide to remember it, for the case that you are ever asked."],[
+ "It is a name that one has said for years as one says the name of a mountain. Now it is said once more, a little more softly, and from tomorrow on it will belong to stories. You notice that you do not even know how old he was.",
+ "Somebody knows somebody who once saw the new one ride past. He had looked tired, and had thanked a woman for a cup of water. It is not much to go on, but people have been judged on less.",
+ "The grown men talk about what will change now. A very old woman goes on shelling beans. When they have finished, she says that the beans have never yet noticed who is on the throne, and that somebody might carry the bowl in for her."]);
+add("sick",[
+ "You are to say at once if anything hurts. So you listen to yourself the whole day, very carefully, and by the evening everything hurts a little: a tooth, a knee, and the place where you had thought about it most."],[
+ "At the edge of the village there is a stone, and there people put down what they want to sell to those from over there, and step back, and the others come and lay down what they pay. Nobody has planned it. By the third day everybody knows how it is done.",
+ "You catch yourself counting: who was at the well, who was not, who has had the door closed since yesterday. You go and knock. It takes a while. Then a voice says, rather cross, that one is surely allowed to sleep for once."]);
+add("away",[
+ "Everybody has been given one of them to think of in the evening, so that no one is forgotten. Yours is the one with the red ears who once called you a turnip. You think of him very hard. You leave out the turnip."],[
+ "Work goes on, but it has holes in it. Somebody calls a name across the field out of habit, and then stands there with his mouth open. Nobody says anything. After a while somebody else answers in his place: yes, coming.",
+ "You have been given his tools to look after, and he has told you three times how they are to be hung up. You oil them every week, although nobody uses them. When he comes back he shall have nothing to complain about, and so he shall complain with pleasure."]);
+add("ownfight",[
+ "You find a button in the dust of the road where the soldiers went by, or something like a button. You keep it in your fist all day. In the evening you wonder whether somebody is looking for it, and put it on the wall where one can see it."],[
+ "The man who tells about it always stops at the same place. The third time you hear it, you understand that this is the whole story: everything before it is only the way there. You fill up his cup and say that it is late.",
+ "Somebody has to go to the house at the end of the road and say it. They look at each other, and then you hear your own voice saying that you will go. The way has never been so short."]);
+add("ownwar",[
+ "Suddenly you are allowed to do things that were forbidden: to carry the good knife, to stay up, to go to the well alone. You are proud for exactly one day. Then you begin to understand why."],[
+ "A list is being made, and a man goes from door to door with it. He knows everybody, and everybody knows him, and today he does not sit down anywhere. In front of your door he takes a breath before he knocks. You hear it.",
+ "You bury something behind the house, at night, a jar with not very much in it. While you are smoothing the ground you hear a spade from the next yard, and then another from further away. You all greet each other very kindly the next morning."]);
+add("ownpeace",[
+ "You are given something sweet, and nobody says what you did to earn it. Then a man comes along the road whom you do not recognise, and he recognises you. You have grown, he says, and he says it as though that were the best news of the whole war."],[
+ "The gate is left open that night, simply because one can do it again. You get up twice to look at it. It is just a gate, open, and behind it the road in the moonlight, and nobody on it.",
+ "One of them had said that he would dance if he ever came home, and now they hold him to it. He is bad at it, and he limps, and he does not stop until the last one has clapped. Then he sits down on the ground and stays there for a while."]);
+/* the reasons people give, in more than three ways */
+const W=re=>WF_LIFE_WHY.find(x=>String(x[0])===String(re))?.[1];
+W(/bitter quarrel/)?.push("Their grandfathers had already quarrelled about it, and the grandchildren have learned it like a song.","It is said that one could have settled it over a meal. But nobody wanted to be the one to invite.");
+W(/seeks? hegemony/)?.push("Some people cannot see a neighbour without wanting to count his fields, a traveller says.","The one side calls it order. The other side has another word for it.");
+W(/(is|are) weak/)?.push("Whoever has a broken fence should not wonder about visitors, somebody says, and it does not sound kind.","It is always the same: first one asks how they are, and then how many they are.");
+W(/backs? (its|their) ally|honours? (its|their) alliance/)?.push("They had given their word, and the word has now come to fetch them.","One had helped the other years ago, it is said, and such a thing is not forgotten, neither by those who gave nor by those who took.");}
+/* G503: a city that is shut in for the second and third time does not read the same card (as G418 did for the call to arms) */
+{const SIEGE=[["The gates are closed again","**{foeName}** {foeHas} come back to {place}. The bars are laid across the gates, and this time nobody has to be told what to do.","People know their places by now: who fetches water, who sleeps where, which of the neighbours can be asked for salt and which cannot. A child explains to a younger one how it works. It sounds as if it were about a game with very long rules."],
+ ["Smoke all round","There is smoke on every side of {place}. **{foeName}** {foeHas} closed the roads, and whoever is out is out, and whoever is in is in.","At noon it is so quiet that one can hear them hammering. Somebody says that they are building something, and somebody else says that they are only building huts, and that huts are worse, because then they mean to stay."],
+ ["Counting the days","**{foeName}** {foeHas} surrounded {place}. Somebody has begun to scratch a line into the wall beside the well every morning.","From the last time there are still old lines there, half worn away. Everybody who fetches water counts them, although everybody says that it brings bad luck. You count them as well. Then you go home and look at what there is, and divide it by the old number."]],
+ Card=wfLifeCard;wfLifeCard=function(c,x,L){const e=Card(c,x,L);try{if(c.k==="siege"){const n=(L.sieges=(L.sieges??-1)+1);if(n){const v=SIEGE[(n-1)%SIEGE.length],f=t=>wfLifeFill(t,L,x);e.headline=v[0];e.text=WF_LIFE_CAP(f(v[1]))+" "+f(v[2]);e.moreAlt="siege"}}}catch(err){console.warn("siege",err)}return e};
+ const More=wfLifeMoreHtml;wfLifeMoreHtml=function(e,L){const h=More(e,L);return e?.moreAlt==="siege"?h.replace(escapeText(WF_LIFE_MORE.siege),""):h}}
