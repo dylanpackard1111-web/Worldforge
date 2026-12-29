@@ -1,0 +1,12 @@
+/* G568 (end of relief/fresh.js): the stories of what one has written, of a garden, and of the men from the hills */
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch(),errs=[];let bad=0;const ok=(c,m)=>{if(!c)bad++;console.log((c?"PASS ":"FAIL ")+m)};
+const p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"],deviceScaleFactor:1})).newPage();p.on("pageerror",e=>errs.push(e.message));await p.goto("file://"+path.resolve(__dirname,process.argv[2]||"../index.html"));await p.waitForTimeout(700);
+const r=await p.evaluate(()=>{persist=()=>{};const o={bad:[],seen:{},say:{}};
+ for(const k of ["book","garden","hills"])for(const p of WF_LIFE_PLOTS[k].parts){if(p.x.length<250)o.bad.push(k+" short "+p.t);for(const [l,,r] of p.o)for(const z of r.p!=null?[r.yes,r.no]:[r]){const m=/\u2060([^\u2061]*)\u2061/.exec(z.say);if(!m||m[1].length<150)o.bad.push(k+" result "+l+" "+(m?.[1].length));if(/\b(horses?|carts?|bread|cheese|sheep|goats?|hens?|paper|rain)\b/i.test(z.say+p.x))o.bad.push(k+" word "+l)}}
+ const live=(K,land,age,wish,months,luck,ask)=>{wfAncientChooseScenario(K);wfAncientCreateCampaign(land);enterGameplay();const s=gameState,L=s.life=wfLifeNew({land,sex:"m",name:"Test",age,work:age>=15?"farmer":undefined});L.c=9;const R=Math.random;Math.random=()=>luck;wfLifeRead(wish).run();Math.random=R;const got=[];for(let i=0;i<months;i++){s.date.turn++;const e=wfLifeNextCard(L,s);if(/^plot-/.test(e?.life||""))got.push(i+1+e.life)}if(ask)o.say[ask]=wfLifeRead(ask).say;return got.join()};
+ o.seen.book=live("greece","ATH",30,"write a book",40,0,"how is my book going?");o.seen.garden=live("samurai","ODA",25,"plant a garden",60,0,"how's my garden");o.seen.hills=live("vikings","WES",30,"join the bandits",40,0);o.seen.lost=live("vikings","WES",30,"join the bandits",40,.999);o.seen.child=live("sumer","LAG",9,"plant a garden",60,0);return o});
+ok(!r.bad.length,"cards and results whole: "+r.bad.join(" | "));
+const want={book:"4plot-book1,20plot-book2",garden:"4plot-garden1,9plot-garden2,36plot-garden3",hills:"3plot-hills1,12plot-hills2",lost:"",child:"4plot-garden1,9plot-garden2,36plot-garden3"};for(const k in want)ok(r.seen[k]===want[k],k+": "+r.seen[k]);
+ok(/on its way/.test(r.say["how is my book going?"])&&/manages by itself/.test(r.say["how's my garden"]),"asking how it is going: "+JSON.stringify(r.say).slice(0,200));
+ok(!errs.length,"no page errors "+errs.slice(0,2));console.log(bad+" failed");await b.close();process.exit(bad?1:0)})();
