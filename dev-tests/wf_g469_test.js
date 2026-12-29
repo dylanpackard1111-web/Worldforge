@@ -1,0 +1,22 @@
+/* G469 to G472 (relief/fresh.js, relief/calm.js): headlines that come back get other words; tributes, and several enemies who do the same, stand on one card; the card of a siege tells what the besieged eat */
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch(),p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"]})).newPage(),errs=[];let bad=0;const ok=(c,t)=>{console.log((c?"PASS ":"FAIL ")+t);if(!c)bad++};p.on("pageerror",e=>errs.push(e.message));await p.goto("file://"+path.resolve(__dirname,process.argv[2]||"../index.html"));await p.waitForTimeout(900);
+const r=await p.evaluate(async()=>{persist=()=>{};const go=(K,P)=>{wfAncientChooseScenario(K);wfAncientCreateCampaign(P);enterGameplay();gameState.ui.guideOff=true;gameState.settings??={};gameState.settings.stewards=false};const o={};
+ go("vikings","DAN");const H=(h,...m)=>m.map(x=>wfHeadAgain(h,x));
+ o.trade=H("Great Army proposes trade to Danes",100,100,110,120,130,140);o.late=H("Götar propose trade to Danes",100,170);o.other=H("A new king",1,2,3);o.storm=H("Imagawa prepare to storm the Oda",1,2);o.many=H("Eight lands propose trade to Danes",1,7,13).concat(H("Two lands propose trade to the Danes",20));
+ o.told=!!gameState.headsTold;go("greece","ATH");o.clean=!gameState.headsTold;
+ o.pair=H("Corinth and Thebes besiege Athens",1,2);
+ const cards=[];for(let i=0;i<3;i++){await wfAncientAdvance({force:true});const E=gameState.ui.eventPlayback?.events||[];for(let j=0;j<E.length;j++){wfAncientShowEvent(j);cards.push([i,document.getElementById("eventTitle").innerText,document.getElementById("eventCopy").innerText.replace(/\s+/g," ")])}wfAncientDismissEvents()}o.cards=cards;
+ go("caesar","ROM");const d={...gameState.date},L=[["JUD",9.5],["SYR",12.5]].filter(x=>gameState.nations[x[0]]);const ids=Object.keys(gameState.nations).filter(i=>gameState.nations[i].overlord==="ROM").slice(0,3),mk=(id,n)=>({date:d,type:"tribute",nationId:id,actors:[id,"ROM"],headline:wfShort(id)+" pays tribute to Rome",text:wfShort(id)+" sends "+n+" grain to Rome as tribute."});
+ o.trib=wfMergeProposals([mk(ids[0],5),mk(ids[1],7.5),mk(ids[2],2)]).map(e=>[e.headline,e.text]);o.one=wfMergeProposals([mk(ids[0],5)]).map(e=>e.headline);return o});
+ok(r.trade[0]===r.trade[1]&&new Set(r.trade.slice(1)).size>=4&&r.trade.slice(2).every(x=>/the Great Army/i.test(x)),"a headline keeps its words the first time, then changes: "+r.trade.join(" | "));
+ok(r.late[0]===r.late[1],"after five years it is new again");ok(new Set(r.other).size===1&&r.storm[0]===r.storm[1],"other headlines stay");
+ok(!r.many.some(x=>/lands asks|from Eight lands$/.test(x))&&new Set(r.many).size===4,"several lands: "+r.many.join(" | "));ok(r.told&&r.clean,"a new campaign starts afresh");
+ok(/^Corinth and Thebes stand /.test(r.pair[1]),r.pair[1]);
+const T=r.cards.map(c=>c[1]),S=r.cards.filter(c=>/under blockade|month of the siege/.test(c[1]));
+ok(T.some(t=>/^The levies of .+ and .+ march on Athens$/.test(t))&&T.some(t=>/ and .+ besiege Athens$/.test(t)),"armies that come together share a card");
+ok(S.length>=2&&S.every(c=>/grain comes in by sea/.test(c[2])&&/bought for [\d.]+ silver/.test(c[2]))&&!T.some(t=>/fed by sea|Long Walls/.test(t)),"the siege card tells what the besieged eat");
+ok(S.some(c=>/keeps its levy behind its Long Walls/.test(c[2])),"and that the levy stays inside");
+const J=r.cards.find(c=>/^The levies of/.test(c[1]));ok(J&&/army does not come alone\. If you met only this one outside the walls/.test(J[2])&&(J[2].match(/campaign rations/g)||[]).length===1,"the odds are named as those against one army; a sentence said once");
+ok(r.trib.length===1&&/^Three lands pay their tribute to Rome$/.test(r.trib[0][0])&&/14\.5 grain from three lands/.test(r.trib[0][1]),"tribute on one card: "+r.trib.join(" "));ok(/pays tribute to Rome/.test(r.one[0]),"one tribute keeps its card");
+ok(!errs.length,"no errors "+errs);await b.close();process.exit(bad?1:0)})();
