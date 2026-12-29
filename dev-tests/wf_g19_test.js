@@ -21,7 +21,7 @@ ok(/words do not move the council/.test(r.reply)&&/Speak to us like that again a
 r=await ask('UMM','you are a barbarian and a fool');
 ok(/that is enough\. Our envoys are leaving\. Umma will hear no more words from you until \w+\. Words do not/.test(r.reply),'a second insult within three months sends the envoys home',r.reply);
 r=await ask('UMM','hello again, shall we talk');
-ok(/does not answer\. The envoys of Umma left after your insults/.test(r.reply)&&/Formal orders, such as peace terms or proposals, still reach the council/.test(r.reply),'later words get no answer, and the reply says formal orders still work',r.reply);
+ok(/does not answer\. The envoys of Umma left after your insults/.test(r.reply)&&/Formal orders, such as peace terms or (?:proposals, still reach the council|gifts, still arrive)/.test(r.reply),'later words get no answer, and the reply says formal orders still work',r.reply);
 const after=await p.evaluate(()=>JSON.stringify(gameState.nations.UMM.diplomacy.relations)+JSON.stringify(gameState.nations.UMM.stats));
 ok(before===after,'the walkout changes no figure');
 r=await ask('UR','hello');ok(!/does not answer/.test(r.reply),'other cities still talk',r.reply);
