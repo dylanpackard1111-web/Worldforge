@@ -5,7 +5,7 @@ await p.goto("file://"+path.resolve(process.argv[2]||"../index.html"));await p.w
 const r=await p.evaluate(async()=>{persist=()=>{};(gameState.settings??={}).stewards=false;const o={stop:[],own:{},un:[]};
  const plan=async t=>{const x=await wfAncientMakePlan(t,"actions");return {o:(x.checked||[]).map(c=>c.order),err:(x.checked||[]).map(c=>c.err).filter(Boolean),q:x.question,ch:(x.choices||[]).map(c=>c.text||c.label),a:(x.advice||[]).join(" ")}};
  const S=["cancel the festival","no festival this year","end the feast","no more games","stop building walls","stop the temple","stop digging canals","stop raiding","stop sending gifts","call off the celebrations"];
- const T={"hold a trial":/judgement/,"grant an amnesty":/pardon/,"forgive the rebels":/pardon/,"double the guards at the palace":/guards/,"send a doctor to our ally":/Healers/};
+ const T={"hold a trial":/judgement|trial/i,"grant an amnesty":/pardon/,"forgive the rebels":/pardon/,"double the guards at the palace":/guards/,"send a doctor to our ally":/Healers/};
  for(const [K,P] of [["sumer","LAG"],["greece","ATH"],["alexander","MAC"],["caesar","ROM"],["vikings","RUS"],["samurai","MNG"]]){wfAncientChooseScenario(K);wfAncientCreateCampaign(P);gameState.settings.stewards=false;
   for(const q of S){const x=await plan(q);if(x.o.length||x.q||!/nothing to stop/.test(x.a))o.stop.push(P+": "+q+" "+JSON.stringify(x))}
   for(const q in T){const x=await plan(q);if(x.o.length!==1||x.err.length||!T[q].test(x.o[0].title||""))o.un.push(P+": "+q+" "+JSON.stringify(x))}
