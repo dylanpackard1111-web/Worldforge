@@ -1,0 +1,13 @@
+/* G575 (end of relief/fresh.js): the stories of a letter, a hive and a tree; "go to sea" is no land */
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch(),errs=[];let bad=0;const ok=(c,m)=>{if(!c)bad++;console.log((c?"PASS ":"FAIL ")+m)};
+const p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"],deviceScaleFactor:1})).newPage();p.on("pageerror",e=>errs.push(e.message));await p.goto("file://"+path.resolve(__dirname,process.argv[2]||"../index.html"));await p.waitForTimeout(700);
+const r=await p.evaluate(()=>{persist=()=>{};const o={bad:[],seen:{},say:{}};
+ for(const k of ["letter","hive","tree"])for(const p of WF_LIFE_PLOTS[k].parts){if(p.x.length<250)o.bad.push(k+" short "+p.t);for(const [l,,r] of p.o)for(const z of r.p!=null?[r.yes,r.no]:[r]){const m=/\u2060([^\u2061]*)\u2061/.exec(z.say);if(!m||m[1].length<150)o.bad.push(k+" result "+l+" "+(m?.[1].length));if(/\b(horses?|carts?|bread|cheese|sheep|goats?|hens?|paper|rain)\b/i.test(z.say+p.x))o.bad.push(k+" word "+l)}}
+ const live=(K,land,age,wish,months,luck,ask)=>{wfAncientChooseScenario(K);wfAncientCreateCampaign(land);enterGameplay();const s=gameState,L=s.life=wfLifeNew({land,sex:"m",name:"Test",age,work:age>=15?"farmer":undefined});L.c=9;const R=Math.random;Math.random=()=>luck;wfLifeRead(wish).run();Math.random=R;const got=[];for(let i=0;i<months;i++){s.date.turn++;const e=wfLifeNextCard(L,s);if(/^plot-/.test(e?.life||""))got.push(i+1+e.life)}if(ask)o.say[ask]=wfLifeRead(ask).say;return got.join()};
+ o.seen.letter=live("greece","ATH",30,"write a letter",40,0,"how are my letters");o.seen.hive=live("samurai","ODA",25,"set up a beehive",40,0,"how are my bees?");o.seen.tree=live("sumer","LAG",9,"plant a tree",80,0,"how is my tree");o.sea=wfLifeRead("go to sea");o.none=wfLifeRead("how are my bees").say;live("vikings","WES",30,"rest",1,0);o.sea2=wfLifeRead("go to sea");return o});
+ok(!r.bad.length,"cards and results whole: "+r.bad.join(" | "));
+const want={letter:"3plot-letter1,14plot-letter2",hive:"5plot-hive1,15plot-hive2",tree:"8plot-tree1,60plot-tree2"};for(const k in want)ok(r.seen[k]===want[k],k+": "+r.seen[k]);
+ok(/write to each other/.test(r.say["how are my letters"])&&/They hum/.test(r.say["how are my bees?"])&&/notch/.test(r.say["how is my tree"])&&/no bees/.test(r.none),"asking how it is going: "+JSON.stringify(r.say).slice(0,200));
+ok(!/no land called/.test(JSON.stringify([r.sea,r.sea2]))&&r.sea.head&&r.sea2.head,"go to sea: "+r.sea.head+" / "+r.sea2.head);
+ok(!errs.length,"no page errors "+errs.slice(0,2));console.log(bad+" failed");await b.close();process.exit(bad?1:0)})();
