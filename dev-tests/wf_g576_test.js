@@ -1,0 +1,9 @@
+/* G576 (end of relief/fresh.js): a long hunger is a story with answers */
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch(),errs=[];let bad=0;const ok=(c,m)=>{if(!c)bad++;console.log((c?"PASS ":"FAIL ")+m)};
+const p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"],deviceScaleFactor:1})).newPage();p.on("pageerror",e=>errs.push(e.message));await p.goto("file://"+path.resolve(__dirname,process.argv[2]||"../index.html"));await p.waitForTimeout(700);
+const r=await p.evaluate(()=>{persist=()=>{};const o={bad:[]},S=gameState;
+ const go=(k,l,F)=>{wfAncientChooseScenario(k);wfAncientCreateCampaign(l);enterGameplay();S.matters={last:-9};const e=()=>S.nations[l].economy,got=[];for(const m of F){S.date.turn++;e().shortageMonths=m;const M=wfMatterNext(S);if(/^lean/.test(M?.key||"")){got.push(m+M.key.slice(5));if(M.text.length<250)o.bad.push("short "+M.key);if(/\b(bread|carts?|horses?|sheep|goats?)\b/i.test(M.text))o.bad.push("word "+M.key);for(const w of M.opts){if(w.order.title.length>60||!WF_OUTCOME_MORE.some(x=>x[3]&&x[0].test(w.order.title)&&x[1].length===2&&[...x[1],...x[2]].every(y=>y.length>=170&&!/\b(bread|carts?|horses?|sheep|goats?|ham)\b/i.test(y))))o.bad.push("ending "+w.order.title)}}}return got.join()};
+ o.long=go("vikings","GHA",[0,1,2,3,4,5,6,7,8,9,0,0,0]);o.short=go("samurai","TAK",[0,1,0,0,0]);o.mid=go("sumer","LAG",[1,2,3,0,0,0]);o.save=JSON.stringify(S.lean).length;return o});
+ok(!r.bad.length,"cards and endings whole: "+r.bad.join(" | "));ok(r.long==="2first,4leave,7seed,0after","ten months: "+r.long);ok(r.short==="","one bad month is no story: "+r.short);ok(r.mid==="2first,0after","three months: "+r.mid);ok(r.save<200,"small in the save "+r.save);
+ok(!errs.length,"no page errors "+errs.slice(0,2));console.log(bad+" failed");await b.close();process.exit(bad?1:0)})();
