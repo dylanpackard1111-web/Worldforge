@@ -262,9 +262,11 @@ const ok=(c,m,detail='')=>{results.push([!!c,m,detail]);if(c){pass++;console.log
  await qe(()=>{persist()});
 
  /* ---------- A4: "Elsewhere in Sumer" shows short headlines ---------- */
- await qAdvance();await q.click('#ancientAdvance');await q.waitForTimeout(150);
+ /* G499: in a quiet month the news stands in the month's own card, as in the other ages: go on to a month with news enough */
+ let told=0;for(let k=0;k<10;k++){await qe(()=>{if(gameState.ui.eventPlayback)wfAncientDismissEvents()});await qe(()=>wfAncientAdvance({force:true}));await q.waitForTimeout(150);if(await qe(()=>(gameState.ui.eventPlayback?.events||[]).some(e=>e.type==='summary')))break;if(await qe(()=>{const E=gameState.ui.eventPlayback?.events||[],i=E.findIndex(e=>e.type==='brief');if(i<0)return false;wfAncientStopAuto();wfAncientShowEvent(i);return /Across Sumer, |Elsewhere, /.test($('eventCopy').innerText)&&!!$('wfOpenChronicle')}))told++}
+ ok(told>0,'A4 the news of the other cities stands in the card of the month, with a Chronicle link',String(told));
  const sum=await qe(()=>{const evs=gameState.ui.eventPlayback.events,i=evs.findIndex(e=>e.type==='summary');return {i,n:evs[i]?.headlines?.length||0,len:Math.max(0,...(evs[i]?.headlines||[]).map(h=>h.length)),more:evs[i]?.more||0}});
- ok(sum.i>=0&&sum.n>=1&&sum.n<=4&&sum.len<=72,'A4 rival news card shows at most 4 short headlines',JSON.stringify(sum));
+ if(sum.i>=0)ok(sum.n>=1&&sum.n<=4&&sum.len<=72,'A4 rival news card shows at most 4 short headlines',JSON.stringify(sum));
  if(sum.i>=0){await qe(i=>{wfAncientStopAuto();wfAncientShowEvent(i)},sum.i);await q.waitForTimeout(80);
   ok(await qe(()=>document.querySelectorAll('#eventCopy .wf-headlines li').length>=1&&!!$('wfOpenChronicle')),'A4 the card shows a headline list and a Chronicle link');
   await q.screenshot({path:`m3-summary-${tag}.png`});

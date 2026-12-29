@@ -9,7 +9,7 @@ function wfCalmKind(e){const P=gameState?.playerNation;if(e?.type!=="diplomacy"|
 function wfCalmNew(kind,id){const s=gameState,seen=s.courtesies??={},k=kind+":"+id,t=seen[k],now=s.date.turn;return t==null||t===now||kind!=="gift"&&now-t>=WF_CALM_YEAR}
 function wfCalmGiftsPast(){const t=gameState.courtesies?.["gift:*"];return t!=null&&t!==gameState.date.turn&&gameState.date.turn-t<3}
 function wfCalmSaw(kind,ids){for(const id of ids)if(wfCalmNew(kind,id))gameState.courtesies[kind+":"+id]=gameState.date.turn}
-const WFCalmEvents=wfAncientPlaybackEvents;wfAncientPlaybackEvents=function(events,P){const L=WFCalmEvents(events,P);if(typeof WFScenarioKey==="undefined"||WFScenarioKey==="sumer"||!Array.isArray(L)||!gameState?.date)return L;
+const WFCalmEvents=wfAncientPlaybackEvents;wfAncientPlaybackEvents=function(events,P){const L=WFCalmEvents(events,P);if(typeof WFScenarioKey==="undefined"||!Array.isArray(L)||!gameState?.date)return L;
  const soft=[],rest=[];for(const e of L){const k=wfCalmKind(e);if(k==="lapse")continue;if(k){const ids=e.mergedGifts||e.mergedTrade||[e.nationId];if(!ids.some(id=>wfCalmNew(k,id))||k==="gift"&&wfCalmGiftsPast())continue;wfCalmSaw(k,ids);if(k==="gift")gameState.courtesies["gift:*"]=gameState.date.turn;soft.push(e)}else rest.push(e)}
  /* two trade proposals in one month are one card too (three or more already were) */
  const T=soft.filter(e=>!e.mergedTrade&&wfCalmKind(e)==="trade");if(T.length===2){const ids=T.map(e=>e.nationId),n=ids.map(wfTheShort),me=wfTheShort(gameState.playerNation);soft.splice(soft.indexOf(T[1]),1);soft[soft.indexOf(T[0])]={...T[0],actors:[...ids,gameState.playerNation],meaning:"",headline:"Two lands propose trade to "+me,text:wfAncientCap(wfLandList(n))+" each propose a trade agreement to "+me+". Each agreement earns both sides "+wfR.tradeSilver+" silver a month. Answer each one in Chats.",mergedTrade:ids}}
@@ -42,7 +42,7 @@ const WFTaleTldr=wfCardTldr;wfCardTldr=function(e){const t=WFTaleTldr(e);return 
 /* the small line above the heading: a tale is no politics */
 const WFTaleShow=wfAncientShowEvent;wfAncientShowEvent=function(i){WFTaleShow(i);const p=gameState.ui.eventPlayback,m=document.querySelector("#eventSequence .eyebrow");if(p?.events?.[p.index]?.tale&&m)m.textContent=m.textContent.replace(/^POLITICS/,"A TRAVELLER’S TALE")};
 const WFTaleTold=wfAncientTold;wfAncientTold=function(e,...a){return e?.tale?e.text:WFTaleTold(e,...a)};
-const WFTaleEvents=wfAncientPlaybackEvents;wfAncientPlaybackEvents=function(events,P){if(typeof WFScenarioKey==="undefined"||WFScenarioKey==="sumer"||!Array.isArray(events)||!gameState?.date)return WFTaleEvents(events,P);
+const WFTaleEvents=wfAncientPlaybackEvents;wfAncientPlaybackEvents=function(events,P){if(typeof WFScenarioKey==="undefined"||!Array.isArray(events)||!gameState?.date)return WFTaleEvents(events,P);
  let n=0;const keep=events.filter(e=>{if(!e||e.type==="report"||e.nationId===P||(e.actors||[]).includes(P)||WF_ANCIENT_SHOW_ALWAYS.includes(e.type)||e.major||wfDated(e)||!wfCalmDull(wfAncientHeadline(e)))return true;n++;return false}),L=WFTaleEvents(keep,P);if(!n)return L;
  const sum=L.find(e=>e.type==="summary");if(sum){sum.more=(sum.more||0)+n;if(sum.headlines){sum.headlines=wfCalmAllied(sum.headlines);sum.text=sum.headlines.join(". ")+"."}return L}const t=wfTaleCard(gameState);if(!t)return L;const at=L.findIndex(e=>e.type==="report");L.splice(at<0?L.length:at,0,t);return L};
 
@@ -87,7 +87,7 @@ function wfCalmSiege(L,P){const own=e=>e.nationId===P,h=e=>String(e.headline||""
  return L.filter(x=>x===first||x!==bl&&!hun.includes(x)).map(x=>x===first?e:x)}
 const WFSiegeTold=wfAncientTold;wfAncientTold=function(e,...a){const t=WFSiegeTold(e,...a);return e?.diary?e.diary+" "+t+(e.todo?" "+e.todo:""):t};
 const WFSiegeTldr=wfCardTldr;wfCardTldr=function(e){return e?.diary?e.short+(e.type==="siege"&&!/not enough/.test(e.short)?" You have "+wfCardCover()+" left.":""):WFSiegeTldr(e)};
-const WFSiegeEvents=wfAncientPlaybackEvents;wfAncientPlaybackEvents=function(events,P){const L=WFSiegeEvents(events,P);return typeof WFScenarioKey==="undefined"||WFScenarioKey==="sumer"||!Array.isArray(L)||!gameState?.date||!gameState.nations?.[P]?L:wfCalmSiege(L,P)};
+const WFSiegeEvents=wfAncientPlaybackEvents;wfAncientPlaybackEvents=function(events,P){const L=WFSiegeEvents(events,P);return typeof WFScenarioKey==="undefined"||!Array.isArray(L)||!gameState?.date||!gameState.nations?.[P]?L:wfCalmSiege(L,P)};
 
 /* Names made of two places are no people ("The Navarre and Béarn send"), and a state named in full takes its own verb ("The Kingdom of the Danes declare war", "The Papal States proposes"). */
 const WF_CALM_PLACES="Navarre and Béarn|Naples and Sicily|Cleves, Jülich and Cologne|Cleves and Jülich|Brandenburg and Pomerania|Hamburg, Lübeck and Holstein|Hamburg and Lübeck|Brunswick(?! Lüneburg)|Lorraine, Trier and Alsace|Lorraine and Trier|Franconia and Nuremberg|Württemberg and|Pamplona and|Neapolis|Phocis|Croton|Allada|Vidisha",
@@ -96,7 +96,7 @@ const WF_CALM_PLACES="Navarre and Béarn|Naples and Sicily|Cleves, Jülich and C
  WF_CALM_MANY=Object.fromEntries(Object.entries(WF_CALM_ONE).map(([a,b])=>[b,a])),
  WF_CALM_STATE=new RegExp("(^|[.:;] )(The (?:Kingdom of the (?:Danes|Svear|Picts and Scots)|Swiss Confederacy)) ("+Object.keys(WF_CALM_ONE).join("|")+")(?![\\p{L}])","gu"),
  WF_CALM_PAIR=new RegExp("(^|[.:;] )(Pamplona and Aragon|Oppland and Hedmark|Rogaland and Hordaland|Småland and Blekinge|Vestfold and the Oslo fjord|Algiers and Tripoli|Denmark and Norway|Poland and Lithuania|Adal and Harar|The Papal States|The Papal Lands) ("+Object.keys(WF_CALM_MANY).join("|")+")(?![\\p{L}])","gu");
-const WFCalmSmall=wfPolishSmall;wfPolishSmall=function(t){t=WFCalmSmall(t);return typeof t!=="string"||typeof WFScenarioKey==="undefined"||WFScenarioKey==="sumer"?t:
+const WFCalmSmall=wfPolishSmall;wfPolishSmall=function(t){t=WFCalmSmall(t);return typeof t!=="string"||typeof WFScenarioKey==="undefined"?t:
  t.replace(WF_CALM_THE,"$1$2").replace(WF_CALM_STATE,(m,a,n,v)=>a+n+" "+WF_CALM_ONE[v]).replace(WF_CALM_PAIR,(m,a,n,v)=>a+n+" "+WF_CALM_MANY[v]).replace(/Netherlands's\b/g,"Netherlands'").replace(/\bSwiss' /g,"the Swiss Confederacy's ")
   .replace(/\bViceroys of Philip II of Naples and Sicily (seek|count|weigh|put|keep|never forget)s\b/g,"The viceroys of Philip II in Naples and Sicily $1").replace(/(^|[^\p{L}] )Spanish governor of Milan\b/gu,"$1The Spanish governor of Milan")};
 const WFCalmThe=wfTheShort;wfTheShort=function(id){return WFCalmThe(id).replace(WF_CALM_THE,"$1$2")};
@@ -109,13 +109,13 @@ function wfCalmWars(events,P){const s=gameState,seen=s.courtesies??={},now=s.dat
   const k=pair(e);if(e.type==="assault"&&on.has(k)&&!/, but .+ fights? on$/.test(e.headline||""))continue;
   const key="war:"+e.type+":"+k,t=seen[key];if(t==null||t===now||now-t>=WF_CALM_YEAR){seen[key]=now;out.push(e)}else out.push({...e,type:"siege"})}
  return out}
-const WFWarsEvents=wfAncientPlaybackEvents;wfAncientPlaybackEvents=function(events,P){return WFWarsEvents(typeof WFScenarioKey==="undefined"||WFScenarioKey==="sumer"||!Array.isArray(events)||!gameState?.date||!gameState.nations?.[P]?events:wfCalmWars(events,P),P)};
+const WFWarsEvents=wfAncientPlaybackEvents;wfAncientPlaybackEvents=function(events,P){return WFWarsEvents(typeof WFScenarioKey==="undefined"||!Array.isArray(events)||!gameState?.date||!gameState.nations?.[P]?events:wfCalmWars(events,P),P)};
 /* "Austria and Lorraine and Trier are allies now", "gifts from Kush and Gerrha and Dilmun": a name with "and" in it needs a comma beside another one */
 const WFListPlain=wfLandList;wfLandList=function(L){return L.length>1&&L.some(x=>/ and /.test(String(x)))?L.slice(0,-1).join(", ")+", and "+L[L.length-1]:WFListPlain(L)};
 
 /* G364: "Hunger among Brandenburg and Pomerania", a line of news that ended in "…. ", and battles "at Camp on the Isle of Thanet" when the Great Army had long left Kent (its camp moved every winter) */
 const WF_CALM_AMONG=new RegExp("\\b(Hunger|Sickness|Plague) among (?:the )?(?="+WF_CALM_PLACES+")","g");
-function wfCalmLast(t){return typeof t==="string"&&typeof WFScenarioKey!=="undefined"&&WFScenarioKey!=="sumer"?t.replace(WF_CALM_AMONG,"$1 in ").replace(/…\.(?=\s|$)/g,"…").replace(/\b(at|near|of|storms the walls of) Camp on the Isle of Thanet\b/g,(m,a)=>a.startsWith("storms")?"storms the camp of the Great Army":a+" the camp of the Great Army"):t}
+function wfCalmLast(t){return typeof t==="string"&&typeof WFScenarioKey!=="undefined"?t.replace(WF_CALM_AMONG,"$1 in ").replace(/…\.(?=\s|$)/g,"…").replace(/\b(at|near|of|storms the walls of) Camp on the Isle of Thanet\b/g,(m,a)=>a.startsWith("storms")?"storms the camp of the Great Army":a+" the camp of the Great Army"):t}
 const WFLastSmall=wfPolishSmall;wfPolishSmall=function(t){return wfCalmLast(WFLastSmall(t))};
 const WFLastHead=wfAncientHeadline;wfAncientHeadline=function(...a){return wfCalmLast(WFLastHead(...a))};
 /* G378: "Elsewhere in the world" was the shortest card of all (about 190 characters, most months): four bare headlines, among them "Itō go on lean rations", and "and 95 more".
@@ -175,6 +175,6 @@ globalThis.wfAwayStories=function(events,L,P){said.clear();for(const k in used)d
  for(const [r,w] of T){const W=[...new Set(E.filter(e=>r.test(wfAncientHeadline(e))).map(e=>e.nationId))].sort((x,y)=>near(y)-near(x)||wfWorldKm(P,x)-wfWorldKm(P,y));if(!W.length)continue;rest.push(W.length===1?the(W[0])+" "+(w==="are clearing up after a war"?is(W[0],"is","are")+" clearing up after a war":w.replace("their people",is(W[0],"its","their")+" people").replace("their walls",is(W[0],"its","their")+" walls")):W.length<4?wfLandList(W.map(the))+" "+w:W.length+" lands "+w+", "+wfLandList(W.slice(0,2).map(the))+" among them")}
  return {top:top.map(({h,t})=>({h,t})),rest:rest.length?(new Set(E.map(e=>e.date?.year*12+e.date?.month)).size>1?"Also in these months: ":"Also this month: ")+rest.join("; ")+".":""}};
 globalThis.wfAwayWhere=where;
-const Ev=wfAncientPlaybackEvents;wfAncientPlaybackEvents=function(events,P){const L=Ev(events,P);if(typeof WFScenarioKey==="undefined"||WFScenarioKey==="sumer"||!Array.isArray(L)||!Array.isArray(events)||!gameState?.nations?.[P])return L;const e=L.find(x=>x.type==="summary");if(e)try{const a=wfAwayStories(events,L,P);if(a.top.length||a.rest)e.away=a}catch(err){console.warn("away",err)}return L};
+const Ev=wfAncientPlaybackEvents;wfAncientPlaybackEvents=function(events,P){const L=Ev(events,P);if(typeof WFScenarioKey==="undefined"||!Array.isArray(L)||!Array.isArray(events)||!gameState?.nations?.[P])return L;const e=L.find(x=>x.type==="summary");if(e)try{const a=wfAwayStories(events,L,P);if(a.top.length||a.rest)e.away=a}catch(err){console.warn("away",err)}return L};
 const Sh=wfAncientShowEvent;wfAncientShowEvent=function(i){Sh(i);const p=gameState.ui.eventPlayback,e=p?.events?.[p.index],c=$("eventCopy"),u=c?.querySelector("ul.wf-headlines");if(e?.type!=="summary"||!e.away||!u||typeof wfL==="function"&&wfL())return;const A=e.away,b=t=>wfAncientBoldNames(escapeText(t));
  u.outerHTML=A.top.map(x=>`<p class="wf-away"><b>${escapeText(cap(wfPolishSmall(x.h)))}.</b> ${b(x.t.startsWith(x.h+". ")?x.t.slice(x.h.length+2):x.t)}</p>`).join("");const m=[...c.querySelectorAll("p.muted")].find(x=>/^and \d+ more/.test(x.textContent));if(m)m.remove();if(A.rest)c.querySelector("#wfOpenChronicle")?.insertAdjacentHTML("beforebegin",`<p class="wf-away-rest">${b(A.rest)}</p>`)}}
