@@ -1,0 +1,8 @@
+/* G599 (end of relief/askruler.js): rumours, hostages, a child of theirs, and illness, by mood */
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch(),errs=[];let bad=0;const ok=(c,m)=>{if(!c)bad++;console.log((c?"PASS ":"FAIL ")+m)};
+const p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"],deviceScaleFactor:1})).newPage();p.on("pageerror",e=>errs.push(e.message));await p.goto("file://"+path.resolve(__dirname,process.argv[2]||"../index.html"));await p.waitForTimeout(700);
+const r=await p.evaluate(async()=>{persist=()=>{};const o={bad:[],n:0},Q={"y-rumour":"I heard a rumour about you","y-hostage":"send me your son as a hostage","y-child":"send me your daughter","y-dying":"I am dying"};
+ for(const [K,P,O,Z] of [["samurai","MOR","OTO","the Takeda"],["vikings","WES","MCI","Gwynedd"],["greece","ATH","SPA","Persia"],["greece","ATH","MAC","Persia"]]){wfAncientChooseScenario(K);wfAncientCreateCampaign(P);enterGameplay();for(const k in Q){const V=WF_VOICE.find(v=>v.k===k),q=await wfAncientMakePlan(Q[k].replace("Persia",Z),"chat:"+O),t=String(wfAncientChatReply(O,q));if([...V.war,...V.cold,...V.plain,...V.warm].some(x=>t.includes(x.slice(0,40))))o.n++;else o.bad.push(P+" "+k+": "+t.slice(0,90));if((q.orders||[]).length)o.bad.push("order "+k)}}
+ const q=await wfAncientMakePlan("marry my son to your daughter","chat:MAC");o.other=!(q.orders||[]).length;return o});
+ok(r.n===16&&!r.bad.length,r.n+" answers "+r.bad.join(" ; "));ok(!r.other,"a proper proposal of marriage is still an order");ok(!errs.length,"no page errors "+errs.slice(0,2));console.log(bad+" failed");await b.close();process.exit(bad?1:0)})();
