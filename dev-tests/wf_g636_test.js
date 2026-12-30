@@ -1,0 +1,8 @@
+/* G636 (relief/newer.js): what comes again and again in a war, and the works of a government, have several texts each, all of them long enough and none twice */
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch(),errs=[];let bad=0;const ok=(c,m)=>{if(!c)bad++;console.log((c?"PASS ":"FAIL ")+m)};
+const p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"]})).newPage();p.on("pageerror",e=>errs.push(e.message));await p.goto("file://"+path.resolve(__dirname,process.argv[2]||"../index.html"));await p.waitForTimeout(700);
+const r=await p.evaluate(()=>{const all=[...WF_OUTCOME_WAR.flatMap(o=>o[2]),...WF_OUTCOME_HEAD.flatMap(h=>h.slice(1))];persist=()=>{};wfAncientChooseScenario("alexander");wfAncientCreateCampaign("THE");enterGameplay();const s=gameState,me=wfShort("THE"),seen=[];for(let i=0;i<4;i++)seen.push(wfOutcomeText({type:"war",nationId:"THE",actors:["THE"],headline:me+" levy moves to "+me,date:{...s.date,month:i}}));
+return {thin:WF_OUTCOME_WAR.filter(o=>o[2].length<4).map(o=>o[0]),head:WF_OUTCOME_HEAD.filter(h=>h.length<4).map(h=>String(h[0])),short:all.filter(t=>t.length<200).length,twice:all.length-new Set(all).size,rain:0,seen:new Set(seen.filter(Boolean)).size,first:seen}});
+ok(!r.thin.length,"every happening of a war has at least four texts "+r.thin);ok(!r.head.length,"every work of the government has at least three "+r.head);ok(!r.short,"all long enough");ok(!r.twice,"none twice");ok(r.seen===4,"the army comes home four times with four texts "+r.seen);
+ok(!errs.length,"no errors "+errs.slice(0,3));console.log(bad+" failed");await b.close();process.exit(bad?1:0)})();
