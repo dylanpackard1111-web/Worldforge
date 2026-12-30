@@ -1,0 +1,13 @@
+/* G614: what one did as a grown person comes back years later in a life, each once, never two soon after each other */
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch(),errs=[];let bad=0;const ok=(c,m)=>{if(!c)bad++;console.log((c?"PASS ":"FAIL ")+m)};
+const p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"],deviceScaleFactor:1})).newPage();p.on("pageerror",e=>errs.push(e.message));p.on("console",m=>/^plot/.test(m.text())&&errs.push(m.text()));await p.goto("file://"+path.resolve(__dirname,process.argv[2]||"../index.html"));await p.waitForTimeout(700);
+const WISH={freed:"free my servants",rescued:"save a drowning man",hidden:"hide a runaway",lender:"loan out silver",pupil:"open a school",wanderer:"take in a traveller",sleeve:"chase the thief",spoke:"protest against the ruler",wounded:"help the wounded",together:"persuade the village to build a bridge"};
+for(const [K,P,sex] of [["greece","ATH","f"],["samurai","ODA","m"],["vikings","WES","f"]]){const r=await p.evaluate(([K,P,sex,W])=>{persist=()=>{};wfAncientChooseScenario(K);wfAncientCreateCampaign(P);enterGameplay();const s=gameState,L=s.life=wfLifeNew({land:P,sex,name:"Test",age:22,work:"farmer"}),o={start:[],lost:[],seen:[],opts:[]};const R=Math.random;
+ /* a wish that goes badly begins no story */
+ for(const k of ["pupil","sleeve"]){Math.random=()=>.999;L.c=30;L.h=90;const A=wfLifeRead(W[k]);A?.run?.();if(L.plots?.[k])o.lost.push(k)}
+ s.date.turn+=3;if(!(s.wars||[]).some(w=>JSON.stringify(w).includes(P)))delete W.wounded/* only a land at war has wounded people to sit with */;
+ Math.random=()=>.001;for(const k in W){L.c=30;L.h=90;const A=wfLifeRead(W[k]);A?.run?.();if(!L.plots?.[k])o.start.push(k+": "+(A?.head||A?.say))}Math.random=R;
+ for(let i=0;i<260;i++){s.date.turn++;s.date.month++;if(s.date.month>11){s.date.month=0;s.date.year++}L.h=80;L.c=9;const e=wfLifeNextCard(L,s),k=e&&/^plot-(\w+?)1$/.exec(e.life)?.[1];if(k&&k in W){o.seen.push([k,s.date.turn]);if(e.opts.length!==2||e.text.length<400)o.opts.push(e.life+" "+e.text.length)}}o.n=Object.keys(W).length;return o},[K,P,sex,WISH]);
+ ok(!r.start.length,K+": each begins with what one types "+r.start.join(" | "));ok(!r.lost.length,K+": what went badly begins nothing "+r.lost);const n=r.n;ok(r.seen.length===n&&new Set(r.seen.map(x=>x[0])).size===n,K+": each comes back once: "+r.seen.map(x=>x[0]+" "+x[1]).join(", "));ok(r.seen.every((x,i)=>!i||x[1]-r.seen[i-1][1]>=14),K+": never soon after each other");ok(!r.opts.length,K+": cards whole "+r.opts)}
+ok(!errs.length,"no errors "+errs.slice(0,3));console.log(bad+" failed");await b.close();process.exit(bad?1:0)})();
