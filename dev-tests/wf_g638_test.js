@@ -1,0 +1,12 @@
+/* G638 (relief/newer.js): everyday deeds of a life have several texts, and a grown person's texts take turns: the same one never comes twice running */
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch(),errs=[];let bad=0;const ok=(c,m)=>{if(!c)bad++;console.log((c?"PASS ":"FAIL ")+m)};
+const p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"]})).newPage();p.on("pageerror",e=>errs.push(e.message));await p.goto("file://"+path.resolve(__dirname,process.argv[2]||"../index.html"));await p.waitForTimeout(700);
+const r=await p.evaluate(()=>{persist=()=>{};const o={thin:[],short:[],run:[],open:[],marks:[]},say=x=>x?.say==null?[]:[].concat(x.say);
+ for(const k of "sing drunk woodcut foragegrown boardgame plough music speak joke roof handmade snare paint".split(" ")){const c=WF_GROWN_DO.find(c=>c.k===k);if(say(c.r.yes).length<2||say(c.r.no).length<2)o.thin.push(k)}
+ for(const k of "dance meal tendbeasts bakebread fetchwater washing rowing helpharvest gorun hearmusic idleday alone invite nightout bathgrown grave elders sayrumour brawl".split(" ")){const c=WF_GROWN_DO.find(c=>c.k===k);if(say(c.r).length<2)o.thin.push(k)}
+ for(const A of [WF_GROWN_DO,WF_CHILD_DO])for(const c of A)for(const x of [c.r,c.r?.yes,c.r?.no])for(const t of say(x))if(typeof t==="string"&&/\.replace\(|undefined/.test(t))o.marks.push(c.k);
+ for(const [K,P] of [["greece","ATH"],["vikings","MAY"]]){wfAncientChooseScenario(K);wfAncientCreateCampaign(P);enterGameplay();for(const q of ["sing","go fishing","dance","fetch water","chop wood","take a day off","tell a joke"]){const L=gameState.life=wfLifeNew({land:P,sex:"female",name:"Test",age:28,work:"farmer"}),last={};let n=0;for(let i=0;i<9;i++){L.c=6;const A=wfLifeRead(q);if(!A.run)break;const before=JSON.stringify(L.turnOf||{});A.run();const t=String(L.told?.say||""),key=Object.entries(L.turnOf||{}).filter(([k,m])=>m[1]===gameState.date.turn).map(x=>x[0]).join();if(t&&key&&last[key]===t)o.run.push(P+" "+q);if(key){last[key]=t;n++}gameState.date.turn+=2}if(!n&&q==="sing")o.open.push(q)}gameState.life=null}
+ return o});
+ok(!r.thin.length,"each of these deeds has at least two texts "+r.thin);ok(!r.run.length,"never the same text twice running "+r.run);ok(!r.open.length,"singing takes turns "+r.open);ok(!r.marks.length,"texts are whole "+r.marks);
+ok(!errs.length,"no errors "+errs.slice(0,3));console.log(bad+" failed");await b.close();process.exit(bad?1:0)})();
