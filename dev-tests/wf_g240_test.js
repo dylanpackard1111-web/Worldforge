@@ -1,4 +1,4 @@
-// G240: type your own "What if…?" on the land page (relief/whattype.js)
+// G240: type your own "What if…?" on the land page (relief/whatif.js)
 const {chromium,devices}=require("playwright"),path=require("path");
 (async()=>{const file="file://"+path.resolve(process.argv[2]||"../index.html"),b=await chromium.launch(),p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"]})).newPage(),errs=[];p.on("pageerror",e=>errs.push(e.message));let ok=0,bad=0;const t=(c,m)=>{c?ok++:bad++;console.log((c?"PASS ":"FAIL ")+m)};
 await p.goto(file);await p.waitForTimeout(900);
