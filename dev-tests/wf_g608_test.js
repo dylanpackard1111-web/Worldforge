@@ -1,0 +1,10 @@
+/* G608: the Advisor tells what has become of the people one helped, and what one is known for */
+const {chromium,devices}=require("playwright"),path=require("path");
+(async()=>{const b=await chromium.launch(),errs=[];let bad=0;const ok=(c,m)=>{if(!c)bad++;console.log((c?"PASS ":"FAIL ")+m)};
+const p=await(await b.newContext({...devices[process.argv[3]||"iPhone 13"],deviceScaleFactor:1})).newPage();p.on("pageerror",e=>errs.push(e.message));p.on("console",m=>/^became/.test(m.text())&&errs.push(m.text()));await p.goto("file://"+path.resolve(__dirname,process.argv[2]||"../index.html"));await p.waitForTimeout(700);
+const r=await p.evaluate(()=>{persist=()=>{};wfAncientChooseScenario("greece");wfAncientCreateCampaign("ATH");enterGameplay();const s=gameState,o={bad:[]},a=q=>{const x=wfAncientAdvisorPlain(q),e=x?.entry||x||{};return (e.title||"none")+": "+(e.lines||[]).join(" ")};
+ const Q={exile:"What happened to the exile?",maker:"what is the maker making",debt:"what became of the thief",lostchild:"how is the lost child doing",twins:"how are the twins"};o.none=a(Q.exile);
+ for(const k in Q){s.plots={last:-9,[k]:{at:s.date.turn,told:{},n:0}};const before=a(Q[k]);if(!before.includes(WF_BUSY[k](s)[1]))o.bad.push(k+" before "+before);s.plots[k].told[WF_PLOTS[k].parts[0].k]=s.date.turn;for(const w of WF_PLOTS[k].parts[0].opts()){wfReign.get(s).d=[[1,w.order.title]];const t=a(Q[k]);if(/no news|undefined/.test(t)||t===before)o.bad.push(w.order.title+" "+t)}}
+ wfReign.get(s).c={war:9};s.plots={last:-9,exile:{at:0,told:{}}};o.name=a("why do they call me the fierce");o.known=a("what am i known for");o.exile=a("send the exile home");o.boy=a("who is my heir");return o});
+ok(!r.bad.length,"before and after each decision: "+r.bad.slice(0,4).join(" | "));ok(!/^The exile/.test(r.none),"without a story the older answer stays: "+r.none.slice(0,60));ok(/Fierce/.test(r.name)&&/Fierce/.test(r.known),"what one is known for: "+r.known.slice(0,120));ok(!/^The exile/.test(r.exile),"an order is not a question");
+ok(!errs.length,"no errors "+errs.slice(0,3));console.log(bad+" failed");await b.close();process.exit(bad?1:0)})();
